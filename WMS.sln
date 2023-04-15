@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.4.33205.214
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Web", "WMS.Web\WMS.Web.csproj", "{593FC952-88E2-45E7-976B-D426A2F2EEED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.BLL", "WMS.BLL\WMS.BLL.csproj", "{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Helper", "WMS.Helper\WMS.Helper.csproj", "{E5C7413E-B75E-4A94-8FAB-348698B72171}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Model", "WMS.Model\WMS.Model.csproj", "{5A18D98C-5FA2-4B6A-8390-FAABFA7E867A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Repository", "WMS.Repository\WMS.Repository.csproj", "{00279C78-7F3D-4ECC-A6F6-CFB3C033DCEA}"
+EndProject
+Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "WMS.Database", "WMS.Database\WMS.Database.sqlproj", "{F76BE83B-0081-4E0D-A2C3-C66076929937}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5C7413E-B75E-4A94-8FAB-348698B72171}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5C7413E-B75E-4A94-8FAB-348698B72171}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5C7413E-B75E-4A94-8FAB-348698B72171}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5C7413E-B75E-4A94-8FAB-348698B72171}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A18D98C-5FA2-4B6A-8390-FAABFA7E867A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A18D98C-5FA2-4B6A-8390-FAABFA7E867A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A18D98C-5FA2-4B6A-8390-FAABFA7E867A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A18D98C-5FA2-4B6A-8390-FAABFA7E867A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00279C78-7F3D-4ECC-A6F6-CFB3C033DCEA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00279C78-7F3D-4ECC-A6F6-CFB3C033DCEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00279C78-7F3D-4ECC-A6F6-CFB3C033DCEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00279C78-7F3D-4ECC-A6F6-CFB3C033DCEA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F76BE83B-0081-4E0D-A2C3-C66076929937}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {94B6F2E8-AD26-40C0-A238-06B63776CA46}
+	EndGlobalSection
+EndGlobal
