@@ -1,0 +1,21 @@
+﻿insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/',1,'Root','','',null,'','','','',1,0)
+-------------- Master ----------------
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/1/',2,'Master','Master','',1,'','','fa fa-user-secret','',1,0)
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/1/1/',3,'User Master','User Master','',2,'User','','','',1,0)
+
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/1/2/',4,'User Role Master','User Role Master','',2,'UserRole','','','',1,0)
+
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/1/3/',5,'Pallet Master','Pallet Master','',2,'Pallet','','','',1,0)
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/1/4/',6,'Location Master','Location Master','',2,'Location','','','',1,0)
+
+

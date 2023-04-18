@@ -255,8 +255,8 @@
         var menuMaster = '@Html.Raw(JsonConvert.SerializeObject(data))';
         JsonMenuMaster = JSON.parse(menuMaster);
         UserMenuURL = '@Url.Action("GetMenuAccessRights", "UserRole", new { area = "" })';
-        WMS.UserRole.Init();
-        WMS.UserRole.LoadUserWiseMenu();
+        wms.UserRole.Init();
+        wms.UserRole.LoadUserWiseMenu();
         $('.treeGrid').treegrid();
     })
 </script>

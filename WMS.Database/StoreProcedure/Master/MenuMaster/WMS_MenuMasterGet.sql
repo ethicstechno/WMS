@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_UserMasterObj 
+* PROCEDURE	: WMS_MenuMasterGet 
 * PURPOSE	: For gets the user records 
 * REMARKS	: 
 * CREATED ON: 17.04.2023
@@ -93,36 +93,36 @@ BEGIN
 			 ON URD.FormId=M.FormId AND URD.UserRoleId=@userRoleId  AND M.DeActivated=0 AND URD.MenuType ='M'
 			 LEFT JOIN UserRole UR ON UR.UserRoleId=URD.UserRoleId
 
-			UNION 
+			--UNION 
 
-			SELECT 
-			3 as MenuLevel ,
-			ReportId as FormId,
-			ReportName MenuText,
-			ReportName MenuDescription,
-			'' NavigationUrl,
-			0 ParentId,
-			0 DeActivated,
-			'Report' Controller,
-			ReportName Action,
-			'' Class,
-			'' ImageSrc,
-			1 DisplayRank,
-			HasAccess = CASE WHEN @userrolename='admin' THEN 1   
-                        WHEN @userrolename<>'admin' AND (URD.FormId) IS NOT NULL THEN 1  
-                        ELSE 0 END,
-			ISNULL(URD.UserRoleDetailsId,0) as UserRoleDetailsId,
-			AllowRights = CASE WHEN @userrolename='admin' THEN 1 ELSE ISNULL(URD.AllowRights,0) END,
-			AllowAdd = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowAdd,0) END,
-			AllowDelete = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowDelete,0) END,
-			AllowEdit = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowEdit,0) END,
-			AllowView = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowView,0) END,
-			 'R' AS MenuType
-			 FROM Report
-			 LEFT JOIN UserRoleDetails URD 
-			 ON URD.FormId=ReportId AND URD.UserRoleId=@userRoleId  AND DeActivated=0  AND URD.MenuType ='R'
-			 LEFT JOIN UserRole UR 
-			 ON UR.UserRoleId=URD.UserRoleId
+			--SELECT 
+			--3 as MenuLevel ,
+			--ReportId as FormId,
+			--ReportName MenuText,
+			--ReportName MenuDescription,
+			--'' NavigationUrl,
+			--0 ParentId,
+			--0 DeActivated,
+			--'Report' Controller,
+			--ReportName Action,
+			--'' Class,
+			--'' ImageSrc,
+			--1 DisplayRank,
+			--HasAccess = CASE WHEN @userrolename='admin' THEN 1   
+   --                     WHEN @userrolename<>'admin' AND (URD.FormId) IS NOT NULL THEN 1  
+   --                     ELSE 0 END,
+			--ISNULL(URD.UserRoleDetailsId,0) as UserRoleDetailsId,
+			--AllowRights = CASE WHEN @userrolename='admin' THEN 1 ELSE ISNULL(URD.AllowRights,0) END,
+			--AllowAdd = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowAdd,0) END,
+			--AllowDelete = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowDelete,0) END,
+			--AllowEdit = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowEdit,0) END,
+			--AllowView = CASE WHEN @userrolename='admin' THEN 1 ELSE  ISNULL(URD.AllowView,0) END,
+			-- 'R' AS MenuType
+			-- FROM Report
+			-- LEFT JOIN UserRoleDetails URD 
+			-- ON URD.FormId=ReportId AND URD.UserRoleId=@userRoleId  AND DeActivated=0  AND URD.MenuType ='R'
+			-- LEFT JOIN UserRole UR 
+			-- ON UR.UserRoleId=URD.UserRoleId
 
 
 

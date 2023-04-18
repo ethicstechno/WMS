@@ -84,6 +84,7 @@
     <None Include="StoreProcedure\Master\UserRoleDetails\WMS_UserRoleDetailsDelete.sql" />
     <None Include="StoreProcedure\Master\UserRoleDetails\WMS_UserRoleDetailsInsertUpdate.sql" />
     <None Include="StoreProcedure\Master\MenuMaster\WMS_MenuMasterGet.sql" />
+    <None Include="Records\MenuScript.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />

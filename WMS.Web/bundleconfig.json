@@ -32,7 +32,8 @@
     "inputFiles": [
       "wwwroot/js/Pages/user.js",
       "wwwroot/js/Pages/pallet.js",
-      "wwwroot/js/Pages/location.js"
+      "wwwroot/js/Pages/location.js",
+      "wwwroot/js/Pages/userrole.js"
     ]
   },
   {
