@@ -1,0 +1,94 @@
+﻿@using WMS.Model
+@model WMS.Model.Master.UserMaster;
+@{
+    ViewBag.Title = "User Master";
+}
+@using (Html.BeginForm("Edit", "User", FormMethod.Post, new { autocomplete = "off" }))
+{
+      if (ViewBag.Message != "" && ViewBag.Message != null)
+    {
+        <div class="text-danger">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title">User Master Details</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                @Html.HiddenFor(d => d.UserMasterId)
+                
+                <div class="col-xs-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.UserName,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.TextBoxFor(model => model.UserName, new { @class = "form-control",@maxlength="50" })
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Password,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.TextBoxFor(model => model.Password, new { @class = "form-control",@maxlength="50" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.UserRoleId,new {@class="control-label"})
+                        @Html.DropDownListFor(model=>model.UserRoleId,new SelectList(ViewBag.UserRole,"Value","DisplayName",Model.UserRoleId),new {@class = "form-control basic-select2", @id = "ddlUserRoleId"})
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.AccountMasterId,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.DropDownListFor(model=>model.AccountMasterId,new SelectList(ViewBag.AccountMaster,"Value","DisplayName",Model.AccountMasterId),new {@class = "form-control basic-select2", @id = "ddlAccountMasterId"})
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.CompanyMasterId,new {@class="control-label"})
+                        @Html.DropDownListFor(model=>model.CompanyMasterId,new SelectList(ViewBag.CompanyMaster,"Value","DisplayName",Model.CompanyMasterId),new {@class = "form-control basic-select2", @id = "ddlCompanyMasterId"})
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="control-label"})
+                        @Html.DropDownListFor(model=>model.BranchGodownMasterId,new SelectList(ViewBag.BranchGodownMaster,"Value","DisplayName",Model.BranchGodownMasterId),new {@class = "form-control basic-select2", @id = "ddlBranchGodownMasterId"})
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.GodownMasterId,new {@class="control-label"})
+                        @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId"})
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="form-group">
+                         @Html.LabelFor(model => model.DeActivated, new { @class = "control-label" })
+                        <div class="checkbox icheck">
+                            @Html.CheckBoxFor(model => model.DeActivated)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-footer">
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Submit</button>
+        <a href="/User" class="btn btn-default cancel">Cancel</a>
+    </div>   
+}
+
+<script>
+    $(document).ready(function(){
+       wms.UserMaster.Init();
+    })
+</script>

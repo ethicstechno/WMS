@@ -1,0 +1,262 @@
+﻿@model WMS.Model.Master.UserRole;
+@using Newtonsoft.Json;
+@using WMS.Model.Master;
+@{
+    ViewBag.Title = "User Role";
+    var data = ViewBag.MenuMaster.Data as List<MenuTreeViewModel>;
+}
+@using (Html.BeginForm("Edit", "UserRole", FormMethod.Post, new { autocomplete = "off" }))
+{
+    if (ViewBag.Message != "" && ViewBag.Message != null)
+    {
+        <div class="text-danger">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title">User Role Details</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                @Html.HiddenFor(model => model.UserRoleId)
+                <div class="col-xs-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.UserRoleName)<label class="color_red"> *</label>  
+                        @Html.TextBoxFor(model => model.UserRoleName, new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="form-group">
+                         @Html.LabelFor(model => model.DeActivated, new { @class = "control-label" })
+                        <div class="checkbox icheck">
+                            @Html.CheckBoxFor(model => model.DeActivated)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-4">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li><a href="#tab_2" data-toggle="tab">Access Rights</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane active" id="tab_2">
+                        <div class="row">
+                            <div class="col-xs-4">
+                                <div id="tree"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-8">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li><a href="#tab_3" data-toggle="tab">Access Rights</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane active" id="tab_3">
+                        <table class="table table-bordered table-hover table-responsive treeGrid" width="100%">
+                            <thead>
+                                <tr>
+                                    <th>Menu Name</th>
+                                    <th class="text-center">Allow Rights</th>
+                                    <th class="text-center">Allow Add</th>
+                                    <th class="text-center">Allow View</th>
+                                    <th class="text-center">Allow Edit</th>
+                                    <th class="text-center">Allow Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.UserRoleDetails.Count; i++)
+                                {
+                                    if(Model.UserRoleDetails[i].ParentId==1)
+                                    {
+                                        <tr class="treegrid-@(Model.UserRoleDetails[i].row_num)">
+                                            <td>
+                                                @Html.DisplayFor(model => Model.UserRoleDetails[i].MenuText)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].FormId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].UserRoleDetailsId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].UserRoleId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].MenuText)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].ParentId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].MenuType)
+
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowRights)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowAdd)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowView)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowEdit)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowDelete)
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        <tr class="treegrid-@(Model.UserRoleDetails[i].row_num) treegrid-parent-@(Model.UserRoleDetails[i].ParentId)">
+                                            <td>
+                                                @Html.DisplayFor(model => Model.UserRoleDetails[i].MenuText)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].FormId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].UserRoleDetailsId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].UserRoleId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].MenuText)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].ParentId)
+                                                @Html.HiddenFor(model=>Model.UserRoleDetails[i].MenuType)
+
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowRights)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowAdd)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowView)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowEdit)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>Model.UserRoleDetails[i].AllowDelete)
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+                               @* @foreach (var item in Model.UserRoleDetails)
+                                {
+                                    if (item.ParentId == 1)
+                                    {
+                                        <tr class="treegrid-@(item.FormId)">
+                                            <td>
+                                                @Html.DisplayFor(model => item.MenuText)
+                                                @Html.HiddenFor(model=>item.FormId)
+                                                @Html.HiddenFor(model=>item.UserRoleDetailsId)
+                                                @Html.HiddenFor(model=>item.UserRoleId)
+                                                @Html.HiddenFor(model=>item.MenuLevel)
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowRights)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowAdd)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowView)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowEdit)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowDelete)
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        <tr class="treegrid-@(item.FormId) treegrid-parent-@(item.ParentId)">
+                                            <td>
+                                                @Html.DisplayFor(model => item.MenuText)
+                                                @Html.HiddenFor(model=>item.FormId)
+                                                @Html.HiddenFor(model=>item.UserRoleDetailsId)
+                                                @Html.HiddenFor(model=>item.UserRoleId)
+                                                @Html.HiddenFor(model=>item.MenuLevel)
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowRights)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowAdd)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowView)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowEdit)
+                                                </div>
+                                            </td>
+                                             <td class="text-center">
+                                                <div class="checkbox icheck">
+                                                    @Html.CheckBoxFor(model=>item.AllowDelete)
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }*@
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box-footer">
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Submit</button>
+        <a href="/UserRole" class="btn btn-default cancel">Cancel</a>
+    </div>
+}
+<script>
+    $(document).ready(function() {
+        var menuMaster = '@Html.Raw(JsonConvert.SerializeObject(data))';
+        JsonMenuMaster = JSON.parse(menuMaster);
+        UserMenuURL = '@Url.Action("GetMenuAccessRights", "UserRole", new { area = "" })';
+        WMS.UserRole.Init();
+        WMS.UserRole.LoadUserWiseMenu();
+        $('.treeGrid').treegrid();
+    })
+</script>

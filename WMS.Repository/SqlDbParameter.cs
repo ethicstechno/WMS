@@ -7,76 +7,76 @@ using System.Threading.Tasks;
 
 namespace WMS.Repository
 {
-	public class SqlDbParameter
-	{
-		#region Private Properties
-		private string _parameterName;
-		private object _parameterValue;
-		private DbType _parameterType;
-		private ParameterDirection _parameterDirection;
-		#endregion
+    public class SqlDbParameter
+    {
+        #region Private Properties
+        private string _parameterName;
+        private object _parameterValue;
+        private DbType _parameterType;
+        private ParameterDirection _parameterDirection;
+        #endregion
 
-		#region Constructor
-		public SqlDbParameter()
-		{
+        #region Constructor
+        public SqlDbParameter()
+        {
 
-		}
-		#endregion
+        }
+        #endregion
 
-		#region Public Properties
-		public string ParameterName
-		{
-			get
-			{
-				return _parameterName;
-			}
+        #region Public Properties
+        public string ParameterName
+        {
+            get
+            {
+                return _parameterName;
+            }
 
-			set
-			{
-				_parameterName = value;
-			}
-		}
+            set
+            {
+                _parameterName = value;
+            }
+        }
 
-		public object ParameterValue
-		{
-			get
-			{
-				return _parameterValue;
-			}
+        public object ParameterValue
+        {
+            get
+            {
+                return _parameterValue;
+            }
 
-			set
-			{
-				_parameterValue = value;
-			}
-		}
+            set
+            {
+                _parameterValue = value;
+            }
+        }
 
-		public DbType ParameterType
-		{
-			get
-			{
-				return _parameterType;
-			}
+        public DbType ParameterType
+        {
+            get
+            {
+                return _parameterType;
+            }
 
-			set
-			{
-				_parameterType = value;
-			}
-		}
+            set
+            {
+                _parameterType = value;
+            }
+        }
 
-		public ParameterDirection ParameterDirection
-		{
-			get
-			{
-				return _parameterDirection;
-			}
+        public ParameterDirection ParameterDirection
+        {
+            get
+            {
+                return _parameterDirection;
+            }
 
-			set
-			{
-				_parameterDirection = value;
-			}
-		}
+            set
+            {
+                _parameterDirection = value;
+            }
+        }
 
 
-		#endregion
-	}
+        #endregion
+    }
 }

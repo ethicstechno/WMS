@@ -1,0 +1,297 @@
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.BLL.Master;
+using WMS.Helper;
+using WMS.Model;
+using WMS.Model.Common;
+using WMS.Model.Global;
+using WMS.Model.Master;
+using WMS.Repository.ServiceContracts.Global;
+using WMS.Repository.Services.Global;
+
+namespace WMS.BLL.Common
+{
+    public class BLLCommonAttribute
+    {
+        static IRP_GlobalValidation rp_GlobalValidation;
+        private static readonly string connectionString = Helpers.ConnectionString;
+        public BLLCommonAttribute()
+        {
+            rp_GlobalValidation= new RP_GlobalValidation();
+        }
+        public static StatusCode GetSearchType(string type, bool isSelectedAdd = true)
+        {
+            StatusCode statusCode = new StatusCode();
+            List<DropDownKeyValue> drops = new List<DropDownKeyValue>();
+            DropDownType searchType = (DropDownType)Enum.Parse(typeof(DropDownType), type);
+            switch (searchType)
+            {
+                case DropDownType.GodownMaster:
+                case DropDownType.BranchGodownMaster:
+                case DropDownType.AccountMaster:
+                case DropDownType.CompanyMaster:
+                case DropDownType.UserRole:
+                    drops = GetDropDown(type, isSelectedAdd);
+                    break;
+
+            }
+            statusCode.Code = (int)HttpStatusCode.OK;
+            statusCode.Data = drops;
+            return statusCode;
+        }
+        //public static StatusCode GetSearchAccountType(string searchTearm, string type)
+        //{
+        //    StatusCode statusCode= new StatusCode();
+        //    List<DropDownKeyValue> drops = new List<DropDownKeyValue>();
+        //    AccountType searchType = (AccountType)Enum.Parse(typeof(DropDownType), type);
+        //    switch (searchType)
+        //    {
+        //        case AccountType.S:
+        //        case AccountType.T:
+        //        case AccountType.C:
+        //        case AccountType.E:
+        //        case AccountType.P:
+        //        case AccountType.O:
+        //            drops = GetAccountType(searchTearm, searchType.ToString());
+        //            break;
+
+        //    }
+        //    statusCode.Code = (int)HttpStatusCode.OK;
+        //    statusCode.Data = drops;
+
+        //    return statusCode;
+        //}
+        public static List<DropDownKeyValue> GetDropDown(string type, bool isSelectedAdd = true)
+        {
+            RP_GlobalValidation rp_GlobalValidation = new RP_GlobalValidation();
+            List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
+            if (isSelectedAdd)
+            {
+
+                dropDownKeyValue.Add(new DropDownKeyValue
+                {
+                    DisplayName = "Please Select",
+                    DisplayName1 = "",
+                    Value = "0",
+                });
+            }
+
+            if (type == DropDownType.GodownMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, connectionString);
+                if (result != null)
+                {
+                    var godown = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(godown.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+            }
+            else if (type == DropDownType.BranchGodownMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, connectionString);
+                if (result != null)
+                {
+                    var branch = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(branch.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+            }
+            else if (type == DropDownType.AccountMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, connectionString);
+                if (result != null)
+                {
+                    var account = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(account.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+
+            }
+            else if (type == DropDownType.CompanyMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, connectionString);
+                if (result != null)
+                {
+                    var account = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(account.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+
+            }                     
+            else if (type == DropDownType.UserRole.ToString())
+            {
+                BLLUserRole bLLUserRole = new BLLUserRole();
+                var result = bLLUserRole.Get();
+
+                if (result.Code == (int)HttpStatusCode.OK && result.Data != null)
+                {
+                    var userRoleMaster = result.Data as List<UserRole>;
+                    userRoleMaster = userRoleMaster.Where(x => x.DeActivated == false).ToList();
+                    dropDownKeyValue.AddRange(userRoleMaster.Select(i => new DropDownKeyValue { DisplayName = i.UserRoleName, Value = i.UserRoleId.ToString() }).ToList());
+                }
+
+            }
+            //else if (type == DropDownType.OrderConfirmation.ToString())
+            //{
+            //    dropDownKeyValue = new List<DropDownKeyValue>
+            //    {
+            //        new DropDownKeyValue { DisplayName = "Pending", Value = "0" },
+            //        new DropDownKeyValue { DisplayName = "Confirm", Value = "1" },
+            //        new DropDownKeyValue { DisplayName = "Lost", Value = "2" },
+            //    };
+            //} 
+            return dropDownKeyValue;
+        }
+        //public static List<DropDownKeyValue> GetAccountType(string searchTerm, string type,bool isSelectedAdd=true,string selecttype="A")
+        //{
+        //    List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
+        //    if(isSelectedAdd)
+        //    {
+        //        dropDownKeyValue.Add(new DropDownKeyValue
+        //        {
+        //            DisplayName = "Select",
+        //            DisplayName1 = "",
+        //            Value = "0",
+        //        });
+        //    }
+        //    char[] charArr = type.ToCharArray();
+        //    foreach (char ch in charArr) // Add loop for two type user in one dropdown NISARGI
+        //    {
+        //        BLLAccountMaster bLLAccountMaster = new BLLAccountMaster();
+        //        var result = bLLAccountMaster.GetAccountByType(searchTerm, ch.ToString(), selecttype);
+        //        if (result.Code == (int)HttpStatusCode.OK)
+        //        {
+        //            var categoryMaster = result.Data as List<AccountMaster>;
+        //            dropDownKeyValue.AddRange(categoryMaster.Select(c => new DropDownKeyValue { Value = c.AccountMasterId.ToString(), DisplayName = String.Format("{0}-{1}", c.AccountName, c.CityName) }).ToList());
+        //        }
+        //    }
+
+
+        //    return dropDownKeyValue;
+        //}
+
+        #region DeleteCheckValidation
+        public static StatusCode CheckMasterValidation(string tableName, string ignoreTablelist, decimal referenceId)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                RP_GlobalValidation rp_GlobalValidation=new RP_GlobalValidation();
+                DeleteValidationModel model = new DeleteValidationModel();
+                model.GetView(tableName, ignoreTablelist, referenceId);
+                bool result = rp_GlobalValidation.CheckMasterValidation(model, connectionString);
+                statusCode.Code = (int)HttpStatusCode.OK;
+                statusCode.Data = result;
+                if(result)
+                {
+                    statusCode.Message = MessageResources.RecordAlreadyUse;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.Success;
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserRoleDetails();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = e.Message;
+            }
+            return statusCode;
+        }
+        #endregion
+
+        #region AutoGeneratedCode
+        public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId, int yearId)
+        {
+            return GetDocumentNo(tableName,comapnyMasterId,categoryMasterId,yearId,string.Empty);
+        }
+        public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId,int yearId,string documentDate)
+        {
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                if (!string.IsNullOrEmpty(documentDate))
+                {
+                    yearId = Convert.ToDateTime(documentDate).Month < 4 ? Convert.ToDateTime(documentDate).Year - 1 : Convert.ToDateTime(documentDate).Year;
+                }
+
+                RP_GlobalValidation rp_GlobalValidation = new RP_GlobalValidation();
+                int docNo = rp_GlobalValidation.GetDocumentNo(tableName, comapnyMasterId, categoryMasterId, yearId, connectionString);
+                if (docNo > 0)
+                {
+                    statusCode.Code = (int)HttpStatusCode.OK;
+                    statusCode.Data = docNo;
+                }
+                else
+                {
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    statusCode.Data = 0;
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserRoleDetails();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = e.Message;
+            }
+            return statusCode;
+        }
+        #endregion
+
+        public static ModelStateDictionary ValidateModel(ModelStateDictionary modelState, List<string> removeAttr)
+        {
+
+            for (int i = 0; i < removeAttr.Count; i++)
+            {
+                modelState.Remove(removeAttr[i]);
+            }
+
+            return modelState;
+        }
+
+        public static string ProcessPassword(string stringToProcess, CryptographicMode processMode)
+        {
+            string strResultString = string.Empty;
+            try
+            {
+
+                Encoding encoding1250 = Encoding.GetEncoding(1252);
+                switch (processMode)
+                {
+                    case CryptographicMode.Decrypt:
+
+                        for (int i = 0; i < stringToProcess.Length; i++)
+                        {
+                            strResultString += encoding1250.GetString(new byte[] { (byte)((((int)(stringToProcess[i])) / 2) + ((stringToProcess.Length - (i + 1)) * 3) - ((i + 1) * 2)) });
+                        }
+                        break;
+                    case CryptographicMode.Encrypt:
+
+                        for (int i = 0; i < stringToProcess.Length; i++)
+                        {
+                            strResultString += (char)(((int)(stringToProcess[i]) - ((stringToProcess.Length - (i + 1)) * 3) + ((i + 1) * 2)) * 2);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                return strResultString;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+        }
+
+    }
+}

@@ -1,0 +1,60 @@
+﻿@using WMS.Model
+@model WMS.Model.Master.PalletMaster;
+@{
+    ViewBag.Title = "Pallet Master";
+}
+@using (Html.BeginForm("Edit", "Pallet", FormMethod.Post, new { autocomplete = "off" }))
+{
+      if (ViewBag.Message != "" && ViewBag.Message != null)
+    {
+        <div class="text-danger">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title">Pallet Master Details</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                @Html.HiddenFor(d => d.PalletMasterId)
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PalletCode,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.TextBoxFor(model => model.PalletCode, new { @class = "form-control",@maxlength="10" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PalletName,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.TextBoxFor(model => model.PalletName, new { @class = "form-control",@maxlength="50" })
+                    </div>
+                </div>
+            
+                <div class="col-md-3">
+                    <div class="form-group">
+                         @Html.LabelFor(model => model.DeActivated, new { @class = "control-label" })
+                        <div class="checkbox icheck">
+                            @Html.CheckBoxFor(model => model.DeActivated)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-footer">
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Submit</button>
+        <a href="/Pallet" class="btn btn-default cancel">Cancel</a>
+    </div>   
+}
+
+<script>
+    $(document).ready(function(){
+        wms.PalletMaster.Init();
+    })
+</script>

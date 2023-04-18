@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\WMS.Helper\WMS.Helper.csproj" />
+  </ItemGroup>
+
 </Project>

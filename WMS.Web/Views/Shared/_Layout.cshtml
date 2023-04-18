@@ -3,47 +3,433 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - WMS.Web</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/WMS.Web.styles.css" asp-append-version="true" />
+    <link rel="icon" href="~/img/titleicon/cropped-glasmacFavicon-32x32.png" sizes="32x32" />
+    <link rel="icon" href="~/img/titleicon/cropped-glasmacFavicon-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon-precomposed" href="~/img/titleicon/cropped-glasmacFavicon-180x180.png" />
+    <meta name="msapplication-TileImage" content="~/img/titleicon/cropped-glasmacFavicon-270x270.png" />
+    <title>@ViewBag.Title</title>
+    <!-- Start Theme Css -->
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900|Roboto+Slab:400,700" />
+    <link rel="stylesheet" href="~/Bundles/css.min.css" />
+   @* <script src="~/Bundles/jquery.js"></script>
+    <script src="~/Bundles/jquery.min.js"></script>*@
+    <script src="~/js/plugins/jquery/jquery-3.3.1.min.js"></script>
+    <script src="~/js/plugins/jquery/jquery-3.3.1.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.2/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        var allowAdd = '@ViewBag.AllowAdd';
+        var allowDelete = '@ViewBag.AllowDelete';
+        var allowEdit = '@ViewBag.AllowEdit';
+        var allowView = '@ViewBag.AllowView';
+        $(document).ready(function(){
+            documentAutoGenerateNoURL = '@Url.Action("AutoGenerateCode", "Common", new { area = "" })';
+        })
+        </script>
+    <!-- End Theme Css -->
+    <!-- Start Theme Css -->
+    <!-- End Theme Css -->
+    @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+    @using Microsoft.AspNetCore.Http
+
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">WMS.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+@{
+    
+    string contents = File.ReadAllText(@"wwwroot/Menu/_MenuBar1.cshtml");// SessionUtility.HtmlContent;//
+    //decimal userMasterId = SessionUtility.UserMasterId.ToDecimal();
+}
+<body class="skin-black-light sidebar-mini fixed sidebar-mini-expand-feature">
+    <div class="wrapper">
+        @await Html.PartialAsync("~/Views/Shared/_LoadingPartial.cshtml")
+        @await Html.PartialAsync("_Header")
+
+        <aside class="main-sidebar">
+            <section class="sidebar">
+                <div id="dvSidebarMenu" class="tree">
+                  @*  @Html.Raw(contents)*@
+                    @await Html.PartialAsync("~/wwwroot/Menu/_MenuBar"+1+".cshtml")
+                </div>
+            </section>
+        </aside>
+
+        @*@await Html.PartialAsync("_Sidebar")*@
+
+
+        <div class="content-wrapper">
+            <section class="content-header">
+                <h1>
+                    @ViewBag.Title
+                    <small>@ViewBag.Description</small>
+                </h1>
+            </section>
+
+            <section class="content">
+
+
+                @if (@ViewBag.Message != "" && @ViewBag.Message != null)
+                {
+                    <script type="text/javascript">
+                        $(document).ready(function () {
+                            debugger;
+                            var msgType = '@ViewBag.MessageType';
+                            var msg = ('@ViewBag.Message').replace('&#xD;&#xA;','<br/>');
+                            if (msgType == 'E') {
+                                swal("Error", msg, "error");
+                            }
+                            else if (msgType == 'W') {
+                                swal("Warning", msg, "warning");
+                            }
+                                else if (msgType == 'S') {
+                                swal("Success", msg, "success");
+                            }
+                            else{
+                                swal("Alert", msg, "info");
+                            }
+                            });
+
+                    </script>
+                }
+                @if (TempData["Message"] != null)
+                {
+                    <script type="text/javascript">
+                        $(document).ready(function () {
+                            var msgType = '@TempData["MessageType"]';
+                            if (msgType == 'E') {
+                                swal("Error", "@TempData["Message"]", "error");
+                            }
+                            else if (msgType == 'W') {
+                                swal("Warning", "@TempData["Message"]", "warning");
+                            }
+                            else if (msgType == 'S') {
+                                swal("Success", "@TempData["Message"]", "success");
+                            }
+                            else{
+                                swal("Alert", "@TempData["Message"]", "info");
+                            }
+                        });
+                    </script>
+                }
+                @RenderBody()
+            </section>
+        </div>
+
+
+        <footer class="main-footer">
+            <div class="pull-right hidden-xs">
+                <b>Version</b> @(Helpers.Version.ToString())
+            </div>
+            <strong>
+                Copyright &copy;
+                <script>
+                    document.write(new Date().getFullYear())
+                </script> <a href="#">WEB ERP</a>.
+            </strong> All rights reserved.
+        </footer>
+    </div>
+    <script src="~/Bundles/theme.min.js"></script>
+    <script src="~/Bundles/Common.min.js"></script>
+    <script src="~/Bundles/pages.min.js"></script>
+    <script type="text/javascript">
+       
+        $(document).ready(function () {
+            wms.dialog.Init();
+            var proimgpreviewscr = '@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic")';
+
+            $('.ProfilePic').attr('src', proimgpreviewscr);
+            $('.icheck_blue input').iCheck({
+                checkboxClass: 'icheckbox_square-blue',
+                radioClass: 'iradio_square-blue',
+                increaseArea: '20%'
+            });
+
+            $('input[type="checkbox"], input[type="radio"]').on('ifChanged', function (event) { $(event.target).trigger('change'); });
+
+            $('.basic-select2').select2(configParamsObjSelect2DropDown);
+
+            $('.basic-timepicker').timepicker(
+                {
+                    defaultTime: false,
+                    minuteStep: 5,
+                    showInputs: false
+                }
+            );
+            if (Boolean(localStorage.getItem('sidebar-toggle-collapsed'))) {
+                var body = document.getElementsByTagName('body')[0];
+                body.className = body.className + ' sidebar-collapse';
+            }
+            else {
+                var body = document.getElementsByTagName('body')[0];
+                body.className = body.className.replace(' sidebar-collapse', ' ');
+            }
+
+            /* Store sidebar state */
+            $('.sidebar-toggle').click(function (event) {
+                event.preventDefault();
+                if (Boolean(localStorage.getItem('sidebar-toggle-collapsed'))) {
+                    localStorage.setItem('sidebar-toggle-collapsed', '');
+                } else {
+                    localStorage.setItem('sidebar-toggle-collapsed', '1');
+                }
+            });
+             $('form').bind('invalid-form.validate', function (error, element) {
+                if ($('.validation-summary-errors').length > 0) {
+                    $('.error-list').html($('.validation-summary-errors').html());
+                    $('#mError').modal('show');
+                }
+            });
+
+            $("#profileupload-avatar").on('change', function () {
+                uploadImage(this);
+            })
+        });
+
+
+         function openUpdatePwd() {
+            $('#txtpwdUserName').val('@HttpContextAccessor.HttpContext.Session.GetString("UserId")');
+            $('#txtpwdUserMasterId').val('@SessionUtility.UserMasterId.ToDecimal()');
+            
+            $('#modelPwdChange').modal('show');
+        };
+
+        function updChangePwd() {
+            var passwordChange = '@Url.Action("ChangePassword", "User")';
+            var UserName = '@HttpContextAccessor.HttpContext.Session.GetString("UserId")';
+            var UserMasterId = $('#txtpwdUserMasterId').val();
+            var OldPassword = $('#txtpwdOldPassword').val();
+            var NewPassword = $('#txtpwdNewPassword').val();
+            var ConfirmPassowrd = $('#txtpwdConfirmPassword').val();
+            if (UserName == '') {
+                swal("Error", "User Name can not be blank.", "error");
+                $('#txtpwdUserName').focus();
+                return false;
+            }
+            if (UserMasterId == '') {
+                swal("Error", "User id can not be blank.", "error");
+                $('#txtpwdUserName').focus();
+                return false;
+            }
+            else if (OldPassword == '' || NewPassword == '' || ConfirmPassowrd == '') {
+                swal("Error", "Old/New Password can not be blank.", "error");
+                $('#txtpwdUserName').focus();
+                return false;
+            }
+            else if (ConfirmPassowrd != NewPassword) {
+                swal("Error", "Confirm password and New password must match.", "error");
+                $('#txtpwdUserName').focus();
+                return false;
+            }
+            else {
+                $.ajax({
+                    type: "POST",
+                    url: passwordChange,
+                    data: {
+                       // 'userName': UserName,
+                        'userMasterId': UserMasterId,
+                        'newPassword': NewPassword,
+                        'oldPassword': OldPassword
+                    },
+                    success: function (response) {
+                        if (response.message == 'USERNOTEXIST') {
+                            swal("Warning!", 'Sorry user does not exist.', "warning");
+                            $('#modelPwdChange').modal('hide');
+                            $('#txtpwdUserName').val('');
+                            $('#txtpwdOldPassword').val('');
+                            $('#txtpwdNewPassword').val('');
+                            $('#txtpwdConfirmPassword').val('');
+                        }
+                        else if (response.message == 'PASSWORDNOTMATCH') {
+                            swal("Warning!", 'Old password does not match.', "warning");
+                        }
+                        else if (response.message == 'NOTSUCCESS') {
+                            swal("Warning!", 'Password not updated successfully.', "warning");
+                            $('#modelPwdChange').modal('hide');
+                            $('#txtpwdUserName').val('');
+                            $('#txtpwdOldPassword').val('');
+                            $('#txtpwdNewPassword').val('');
+                            $('#txtpwdConfirmPassword').val('');
+                        }
+                        else if (response.message == 'SUCCESS') {
+                            swal("Success!", 'Password updated successfully.', "success");
+                            $('#modelPwdChange').modal('hide');
+                            $('#txtpwdUserName').val('');
+                            $('#txtpwdOldPassword').val('');
+                            $('#txtpwdNewPassword').val('');
+                            $('#txtpwdConfirmPassword').val('');
+                        }
+
+                    }, failure: function (response) {
+                        swal("Failure!", response, "error");
+                        console.log("Failure");
+                    },
+                    error: function (response) {
+                        swal("Exception!", response, "error");
+                    }
+                });
+            }
+        };
+
+        function openUpdateProfile() {
+            var proimgpreviewscr = '@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic")';
+            
+            $('#proimgpreview').attr('src', proimgpreviewscr);
+            $('#modelProfileChange').modal('show');
+        };
+
+         function updChangeProfile() {
+            var profileChange = '@Url.Action("ChangeProfile", "User")';
+            var UserMasterId = '@SessionUtility.UserMasterId.ToDecimal()';
+            var AttachmentURL = $('#hdnProAttachmentURL').val();
+            var FileName = $('#hdnProFileName').val();
+            
+            if (FileName == '') {
+                swal("Error", "Select Profile Picture", "error");
+                $('#hdnFileName').focus();
+                return false;
+            }           
+            else {
+                $.ajax({
+                    type: "POST",
+                    url: profileChange,
+                    data: {
+                        'userMasterId': UserMasterId,
+                        'attachmentData': AttachmentURL,
+                        'attachmentFileName': FileName
+                    },
+                    success: function (response) {
+                         if (response.code == 200) {
+                            swal("Success!", 'Profile updated successfully.', "success");                           
+                            $('#modelProfileChange').modal('hide');
+                            $('#hdnProAttachmentURL').val('');
+                            $('#hdnProFileName').val('');
+                        }
+                        else {
+                            swal("Warning!", 'Profile not updated successfully.', "warning");
+                            $('#modelProfileChange').modal('hide');
+                            $('#hdnProAttachmentURL').val('');
+                            $('#hdnProFileName').val('');
+                        }
+
+                    }, failure: function (response) {
+                        swal("Failure!", response, "error");
+                        console.log("Failure");
+                    },
+                    error: function (response) {
+                        swal("Exception!", response, "error");
+                    }
+                });
+            }
+        };
+
+        var uploadImage = function (event) {
+            if (event.files && event.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var index = $(event).attr("index");
+                    $('#hdnProAttachmentURL').val(e.target.result);
+                    $('#hdnProFileName').val(event.files[0].name);
+                };
+                reader.readAsDataURL(event.files[0]);
+                wms.helper.SetAttribute('proimgpreview', 'src', URL.createObjectURL(event.files[0]));
+            }
+        }
+        function ReportCrystalReport(documentID)
+        {
+            var reportName = '@SessionUtility.ReportName';
+            var crystalReportURL = '@Url.Action("GetCryStalReport", "Report", new { area = "" })';
+            var reportRequest = {
+                ReportName:reportName,
+                DocumentId:documentID
+            }
+
+             wms.ajax.jsonPost(crystalReportURL, {'model':reportRequest} ,
+            function (response) {
+                if (response.code == 200) {
+                    window.open(response.data, '_blank');
+                }
+                else {
+                    wms.dialog.ShowToaster(DialogType.Error, response.message);
+                }
+            },
+            function (error) {
+
+                wms.dialog.ShowToaster(DialogType.Error, error.responseText);
+
+            })
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <div class="modal scale fade" id="modelPwdChange" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <h4 class="modal-title">Change Password</h4>
+                </div>
+                <div class="modal-body">
+                    <table id="tblPasswordChange" class="table nowrap table-bordered table-striped table-condensed">
+                        <tbody>
+                            <tr>
+                                <td>@Html.Label("lblpwdUserId", "User Name", new { @class = "control-label" })</td>
+                                <td>
+                                    @Html.TextBox("txtpwdUserName", "", new { @class = "form-control", @disabled = "disabled" })
+                                    <input type="hidden" id="txtpwdUserMasterId" value="" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.Label("lblpwdOldPassword", "Old Password", new { @class = "control-label" })</td>
+                                <td>
+                                    @Html.Password("txtpwdOldPassword", "", new { @class = "form-control" })
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.Label("lblpwdNewPassword", "New Password", new { @class = "control-label" })</td>
+                                <td>
+                                    @Html.Password("txtpwdNewPassword", "", new { @class = "form-control" })
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.Label("lblpwdConfirmPassword", "Confirm Password", new { @class = "control-label" })</td>
+                                <td>
+                                    @Html.Password("txtpwdConfirmPassword", "", new { @class = "form-control" })
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="btnUpdate" onclick="updChangePwd()">Save</button>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2023 - WMS.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    </div>
+    <div class="modal scale fade" id="modelProfileChange" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <h4 class="modal-title">Change Profile</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="user-avatar user-avatar-xxl fileinput-button">
+                        <input type="hidden" id="hdnProAttachmentURL" name="AttachmentData" value="" />
+                        <input type="hidden" id="hdnProFileName" name="AttachmentFileName" value="" />
+                        <div class="fileinput-button-label"> Change photo </div>
+                        <img src="@(!string.IsNullOrEmpty(@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic"))?@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic"):"/img/user@2x.png")" name="LogoPath" id="proimgpreview" alt="">
+                        <input id="profileupload-avatar" accept="image/" type="file" name="avatar">
+                       @* @Html.HiddenFor(model=>model.LogoPath)*@
+                    </div>
+                    @*<div class="col-xs-12">
+                       
+                    </div>*@
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="btnUpdate" onclick="updChangeProfile()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

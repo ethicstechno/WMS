@@ -56,5 +56,47 @@
   <Import Condition="'$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
   <ItemGroup>
     <Folder Include="Properties" />
+    <Folder Include="Records" />
+    <Folder Include="StoreProcedure" />
+    <Folder Include="StoreProcedure\Master" />
+    <Folder Include="StoreProcedure\Master\Login" />
+    <Folder Include="StoreProcedure\Master\MenuMaster" />
+    <Folder Include="StoreProcedure\Master\UserMaster" />
+    <Folder Include="StoreProcedure\Master\UserRole" />
+    <Folder Include="StoreProcedure\Master\UserRoleDetails" />
+    <Folder Include="StoreProcedure\Global" />
+    <Folder Include="StoreProcedure\Master\PalletMaster" />
+    <Folder Include="StoreProcedure\Master\LocationMaster" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
+    <None Include="StoreProcedure\Global\WMS_GetMaxDocumentNo.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserChangePassword.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserChangeProfile.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserMasterDelete.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserMasterGet.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserMasterInsertUpdate.sql" />
+    <None Include="StoreProcedure\Master\UserMaster\WMS_UserMasterObj.sql" />
+    <None Include="StoreProcedure\Master\UserRole\WMS_UserRoleDelete.sql" />
+    <None Include="StoreProcedure\Master\UserRole\WMS_UserRoleGet.sql" />
+    <None Include="StoreProcedure\Master\UserRole\WMS_UserRoleInsertUpdate.sql" />
+    <None Include="StoreProcedure\Master\UserRole\WMS_UserRoleObj.sql" />
+    <None Include="StoreProcedure\Master\UserRoleDetails\WMS_UserRoleDetailsDelete.sql" />
+    <None Include="StoreProcedure\Master\UserRoleDetails\WMS_UserRoleDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Master\MenuMaster\WMS_MenuMasterGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Master\LocationMaster\WMS_LocationMasterDelete.sql" />
+    <None Include="StoreProcedure\Master\LocationMaster\WMS_LocationMasterGet.sql" />
+    <None Include="StoreProcedure\Master\LocationMaster\WMS_LocationMasterInsertUpdate.sql" />
+    <None Include="StoreProcedure\Master\LocationMaster\WMS_LocationMasterObj.sql" />
+    <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterDelete.sql" />
+    <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterGet.sql" />
+    <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterInsertUpdate.sql" />
+    <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterObj.sql" />
+    <None Include="StoreProcedure\Global\WMS_GetDropDown.sql" />
   </ItemGroup>
 </Project>

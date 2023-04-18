@@ -1,0 +1,138 @@
+﻿@using WMS.Model.Global;
+@model List<FileAttachment>
+<div class="row">
+    <div class="col-lg-4">
+        <label>File Choose</label>
+        <div id="fileupload-dropzone" class="fileinput-dropzone">
+            <span>Drop files or click to upload.</span>
+            <input id="fileupload-dropzone" type="file" name="files[]" multiple="">
+        </div>
+        <div id="progress" class="progress progress-xs rounded-0 fade">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <label>Attachment Details</label>
+        <div class="list-group list-group-flush" id="filelist">
+            @if (Model != null && Model.Count > 0)
+            {
+                for (int i = 0; i < Model.Count; i++)
+                {
+                    <div class="list-group-item" id="filenode_@(i)">
+                        <div class="list-group-item-figure list-group-item-figure-cst">
+                            <a href="@(Model[i].FileAttachmentData)" download class="tile tile-circle bg-primary"><span class="fa fa-file-archive-o"></span></a>
+                        </div>
+                        <div class="list-group-item-body">
+                            <h4 class="list-group-item-title fnt-sm">
+                                <label class="lable-control" id="lblFileName_@(i)">@(Model[i].FileName)</label>
+                                <input type="hidden" class="hdnFileAttachmentData" id="hdnFileAttachment_@(i)" value="@Model[i].FileAttachmentData">
+                                <input type="hidden" class="hdnFileName" id="hdnFileName_@(i)" value="@Model[i].FileName">
+                                <input type="hidden" class="hdnFileAttachmentDetailsId" id="hdnFileAttachmentDetailsId_@(i)" value="@Model[i].FileAttachmentDetailsId">
+                                <input type="hidden" class="hdnFileAttachmentId" id="hdnFileAttachmentId_@(i)" value="@Model[i].FileAttachmentId">
+                            </h4>
+                        </div>
+                        <div class="list-group-item-figure list-group-item-figure-cst">
+                            <button class="btn btn-sm btn-icon btn-primary" id="btnDelete_@(i)" onclick="deleteFile(@Model[i].FileAttachmentDetailsId,this)"><i class="fa fa-trash"></i></button>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+<script>
+    var DeleteFileAttachmentURL='';
+    $(document).ready(function(){
+
+    $("#fileupload-dropzone").on("change", function (e, date) {
+        fileChangeEvent(e);
+    });
+
+    })
+    var uploadFileUI = function (readerData,fileName,i) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+        i = $("#filelist").find(".list-group-item").length + 1;
+        var htmlContent = '<div class="list-group-item" id="filenode_'+i+'">';
+        htmlContent = htmlContent + '<div class="list-group-item-figure list-group-item-figure-cst">';
+        htmlContent = htmlContent + '<a href="#" class="tile tile-circle bg-primary"><span class="fa fa-file-archive-o"></span></a>';
+        htmlContent = htmlContent + '</div>';
+        htmlContent = htmlContent + '<div class="list-group-item-body">';
+        htmlContent = htmlContent + '<h4 class="list-group-item-title fnt-sm">';
+        htmlContent = htmlContent + '<label class="lable-control" id="lblFileName_'+i+'">'+fileName.name+'</label>';
+        htmlContent = htmlContent + '<input type="hidden" class="hdnFileAttachmentData" id="hdnFileAttachment_'+i+'" value="'+e.target.result+'">';
+        htmlContent = htmlContent + '<input type="hidden" class="hdnFileName" id="hdnFileName_'+i+'" value="'+fileName.name+'">';
+        htmlContent = htmlContent + '<input type="hidden" class="hdnFileAttachmentDetailsId" id="hdnFileAttachmentDetailsId_'+i+'" value="0">';
+        htmlContent = htmlContent + '<input type="hidden" class="hdnFileAttachmentId" id="hdnFileAttachmentId_'+i+'" value="0">';
+        htmlContent = htmlContent + '</h4></div>';
+        htmlContent = htmlContent + '<div class="list-group-item-figure list-group-item-figure-cst">';
+        htmlContent = htmlContent + '<button class="btn btn-sm btn-icon btn-primary" onclick="deleteFile(0,this)"><i class="fa fa-trash"></i></button></div>';
+        htmlContent = htmlContent + '</div>';
+        $("#filelist").append(htmlContent);
+        }
+        reader.readAsDataURL(readerData);
+    }
+    var fileChangeEvent = function (e) {
+        if (e.target.files.length > 0) {
+            for(let i=0;i<e.target.files.length; i++)
+            {
+                var file = e.target.files[i];
+                var fileSize = parseFloat((file.size / (1024 * 1024)).toFixed(2))
+                if (fileSize > 25) {
+                     wms.dialog.ShowToaster(DialogType.Error, 'maximum file upload 10MB');
+                    return false;
+                }
+                uploadFileUI(e.target.files[i],file,i);
+            }
+        }
+    }
+    var deleteFile=function(id,event)
+    {
+        
+         swal({
+            title: "Are you sure?",
+            text: "Are you sure want to in Delete this file?",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonClass: "btn-danger",
+            confirmButtonText: "Yes, In-Delete it!",
+            closeOnConfirm: false
+        },
+            function () {
+                    if(id<=0)
+                    { 
+                                $(event).closest('div.list-group-item').remove();
+
+                       swal({
+                            title: "Completed!",
+                            text: "File Deleted Successfully",
+                            type: "success"
+                        },
+                            function () {
+                            });
+                    }
+                    else
+                    {
+
+                wms.ajax.jsonGet(DeleteFileAttachmentURL+"?id="+ id , function (response) {
+                    if (response.code == "200") {
+                        swal({
+                            title: "Completed!",
+                            text: response.message,
+                            type: "success"
+                        },
+                            function () {
+                                $(event).closest('div.list-group-item').remove();
+                            });
+                    }
+                    else {
+                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                    }
+                   
+                }, function (error) {
+                    wms.dialog.ShowToaster(DialogType.Error, error);
+                })
+                    }
+            });
+    }
+</script>

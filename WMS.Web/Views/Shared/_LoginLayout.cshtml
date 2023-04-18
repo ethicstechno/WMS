@@ -1,0 +1,53 @@
+﻿<html>
+
+<head>
+     <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login </title>
+
+    <script src="~/Bundles/jquery.min.js"></script>
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="~/js/plugins/bootstrap/bootstrap.js"></script>
+    <link rel="stylesheet" href="~/Bundles/css.min.css" />
+    <link href="~/css/_loginLayout.css" rel="stylesheet" />
+    <link href="~/css/custom.css" rel="stylesheet" />
+    <link href="~/css/plugins/sweetalert/sweetalert.css" rel="stylesheet" />
+    <script src="~/js/plugins/sweetalert/sweetalert.min.js"></script>
+
+</head>
+
+<body class="body-background">
+    @*<div class="loader_wrapper inner align-items-center text-center">
+        <div class="load7 load-wrapper">
+            <div class="loading_img"></div>
+            <div class="clearfix"></div>
+        </div>
+    </div>*@
+    <div>
+        <div class="login_wrapper">
+            <div class="animate form login_form">
+                <section class="login_content">
+                    @RenderBody()
+
+                </section>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+<script>
+    function ShowLoading() {
+        $(".loader_wrapper").fadeIn("slow");
+    }
+    function HideLoading() {
+        $(".loader_wrapper").fadeOut("slow");
+    }
+    $(window).on("load", function () {
+        /* loading screen */
+        $(".loader_wrapper").fadeOut("slow");
+    });
+</script>
+
+</html>

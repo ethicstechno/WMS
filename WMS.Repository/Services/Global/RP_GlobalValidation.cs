@@ -1,0 +1,145 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Common;
+using WMS.Model.Global;
+using WMS.Model.Master;
+using WMS.Repository.ServiceContracts.Global;
+
+namespace WMS.Repository.Services.Global
+{
+    public class RP_GlobalValidation : IRP_GlobalValidation
+    {
+        private readonly SqlDbConnection context;
+        public RP_GlobalValidation()
+        {
+            context = new SqlDbConnection();
+        }
+        public RP_GlobalValidation(SqlDbConnection _context)
+        {
+            context = _context;
+        }
+        public bool CheckMasterValidation(DeleteValidationModel model, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_CheckMasterDeleteValidation";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@tableName", model.TableName);
+                parameter.AddParam("@ignoreTablelist", model.IgnoreTablelist);
+                parameter.AddParam("@referenceId", model.ReferenceId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = arrayList[0].ToBool();
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+
+        public int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId,int yearId,string connectionString)
+        {
+            try
+            {
+                int documentNo = 0;
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_GetMaxDocumentNo";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@tableName", tableName);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
+                parameter.AddParam("@yearId", yearId, DbType.Decimal);
+                parameter.AddParam("@maxNo",  0.ToLong() ,DbType.Int64,ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    documentNo = Convert.ToInt32(arrayList[0]);
+                }
+                return documentNo;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return 0;
+        }
+
+        public int DuplicateRecordFound(string desc, string type, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_FindDuplicateCountry";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@name", desc.ToLower());
+                parameter.AddParam("@type", type);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    return Convert.ToInt32(arrayList[0]);
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return 0;
+        }
+
+        public DataTable DuplicateFound(string desc, string type, string connectionString)
+        {
+            try
+            {
+                DataTable dataTable = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_FindDuplicate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@name", desc.ToLower());
+                parameter.AddParam("@type", type);
+                context.FillDataTable(connectionString, dataTable, parameter);
+                return dataTable;
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return new DataTable();
+        }
+
+        public List<Dropdown> GetDropDown(string type, string connectionString)
+        {
+            try
+            {
+                DataTable dtDatatable = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_GetDropDown";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@type", type);
+                context.FillDataTable(connectionString, dtDatatable, parameter);
+                return dtDatatable.ConvertToList<Dropdown>();
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+            }
+            return new List<Dropdown>();
+        }
+
+    }
+}

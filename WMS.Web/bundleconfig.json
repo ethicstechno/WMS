@@ -1,0 +1,88 @@
+[
+
+  {
+
+    "outputFileName": "wwwroot/Bundles/css.min.css",
+    "inputFiles": [
+      "wwwroot/css/bootstrap.min.css",
+      "wwwroot/css/bootstrap-select.css",
+      "wwwroot/css/bootstrap-datepicker3.min.css",
+      "wwwroot/css/plugins/timepicker/bootstrap-timepicker.css",
+      "wwwroot/css/font-awesome.min.css",
+      "wwwroot/css/icheck/blue.min.css",
+      "wwwroot/css/plugins/toastr/toastr.css",
+      "wwwroot/css/plugins/treegrid/default.min.css",
+      "wwwroot/css/plugins/treegrid/jquery.treegrid.css",
+      "wwwroot/css/plugins/treegrid/toastr.css",
+      "wwwroot/css/plugins/select2.min.css",
+      "wwwroot/css/plugins/treeview/proton/style.min.css",
+      "wwwroot/css/plugins/datetimepicker/datetimepicker.css",
+      "wwwroot/css/plugins/sweetalert/sweetalert.css",
+      "wwwroot/css/plugins/easyautocomplete/easy-autocomplete.css",
+      "wwwroot/css/datatables.min.css",
+      "wwwroot/css/AdminLTE.css",
+      "wwwroot/css/skins/skin-black-light.css",
+      "wwwroot/css/jquery-ui-1.12.1/jquery-ui-1.12.1/jquery-ui.css",
+      "wwwroot/css/custom.css"
+    ]
+  },
+  {
+
+    "outputFileName": "wwwroot/Bundles/pages.min.js",
+    "inputFiles": [
+      "wwwroot/js/Pages/user.js",
+      "wwwroot/js/Pages/pallet.js",
+      "wwwroot/js/Pages/location.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/Bundles/Common.min.js",
+    "inputFiles": [
+      "wwwroot/js/Common/common.js",
+      "wwwroot/js/Common/extensionHelper.js",
+      "wwwroot/js/Common/tableHelper.js",
+      "wwwroot/js/Common/WMS.ajax.js",
+      "wwwroot/js/Common/WMS.control.js"
+
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/Bundles/theme.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/bootstrap/bootstrap.min.js",
+      "wwwroot/js/jquery-ui-1.12.1/jquery-ui-1.12.1/jquery-ui.js",
+
+      "wwwroot/js/plugins/fastclick/fastclick.js",
+      "wwwroot/js/plugins/slimscroll/jquery.slimscroll.js",
+      "wwwroot/js/plugins/bootstrap-select/bootstrap-select.js",
+      "wwwroot/js/plugins/moment/moment.min.js",
+      "wwwroot/js/plugins/datepicker/bootstrap-datepicker.js",
+      "wwwroot/js/plugins/timepicker/bootstrap-timepicker.js",
+      "wwwroot/js/plugins/icheck/icheck.js",
+      "wwwroot/js/plugins/select2/select2.min.js",
+      "wwwroot/js/plugins/validation.min.js",
+      "wwwroot/js/plugins/jquery.validate.min.js",
+      "wwwroot/js/plugins/jquery.validate.unobtrusive.min.js",
+      "wwwroot/js/plugins/validator.js",
+      "wwwroot/js/plugins/typeahead/typeahead.bundle.min.js",
+      "wwwroot/js/plugins/toastr/toastr.min.js",
+      "wwwroot/js/plugins/datetimepicker/datetimepicker.js",
+      "wwwroot/js/plugins/inputmask/jquery.inputmask.bundle.js",
+      "wwwroot/js/datatables.min.js",
+      "wwwroot/js/plugins/treeview/jstree.min.js",
+      "wwwroot/js/plugins/treegrid/jquery.treegrid.js",
+      "wwwroot/js/plugins/treegrid/jquery.treegrid.bootstrap3.js",
+      "wwwroot/js/plugins/sweetalert/sweetalert.min.js",
+      "wwwroot/js/plugins/easyautocomplete/jquery.easy-autocomplete.js",
+      "wwwroot/js/adminlte.js",
+      "wwwroot/js/init.js"
+    ],
+
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  }
+
+]

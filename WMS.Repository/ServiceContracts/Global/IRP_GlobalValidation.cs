@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Model.Common;
+using WMS.Model.Global;
+using WMS.Model.Master;
+
+namespace WMS.Repository.ServiceContracts.Global
+{
+    public interface IRP_GlobalValidation
+    {
+        bool CheckMasterValidation(DeleteValidationModel model, string connectionString);
+        int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId, int yearId, string connectionString);
+
+        int DuplicateRecordFound(string desc, string type, string connectionString);
+        DataTable DuplicateFound(string desc, string type, string connectionString);
+        public List<Dropdown> GetDropDown(string type, string connectionString);
+    }
+}

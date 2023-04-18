@@ -1,0 +1,67 @@
+﻿@using WMS.Model
+@model WMS.Model.Master.LocationMaster;
+@{
+    ViewBag.Title = "Location Master";
+}
+@using (Html.BeginForm("Edit", "Location", FormMethod.Post, new { autocomplete = "off" }))
+{
+      if (ViewBag.Message != "" && ViewBag.Message != null)
+    {
+        <div class="text-danger">
+            @Html.ValidationSummary()
+        </div>
+    }
+
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title">Location Master Details</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                @Html.HiddenFor(d => d.LocationMasterId)
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.LocationCode,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.TextBoxFor(model => model.LocationCode, new { @class = "form-control",@maxlength="10" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(Model => Model.LocationName,new {@class="control-label"})<label class="color_red"> *</label> 
+                        @Html.TextBoxFor(model => model.LocationName, new { @class = "form-control",@maxlength="50" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(Model => Model.GodownMasterId,new {@class="control-label"})
+                        @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId"})
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                         @Html.LabelFor(model => model.DeActivated, new { @class = "control-label" })
+                        <div class="checkbox icheck">
+                            @Html.CheckBoxFor(model => model.DeActivated)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-footer">
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Submit</button>
+        <a href="/Location" class="btn btn-default cancel">Cancel</a>
+    </div>   
+}
+
+<script>
+    $(document).ready(function(){
+        wms.LocationMaster.Init();
+    })
+</script>

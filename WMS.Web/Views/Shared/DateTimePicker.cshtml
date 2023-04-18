@@ -1,0 +1,39 @@
+﻿@model DateTimePicker
+@*@Html.Partial("DateTimePicker", new DateTimePicker() { AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate = Model.FromDate.Value })*@
+@{
+    var now = DateTime.Now.Date;
+    if (Model.DefaultDate == DateTime.MinValue) { Model.DefaultDate = now; }
+    bool setBlank = (Model.SetBlank && (Model.FieldValue == null || Model.FieldValue == DateTime.MinValue));
+    if (!setBlank && Model.FieldValue != null) { Model.DefaultDate = Model.FieldValue.ConvertToDateTime(); }
+    DateTime backDate = new DateTime(1900, 1, 1);
+    DateTime futureDate = new DateTime(9900, 1, 1);
+    DateTime minDate = Model.MinDate ?? backDate;
+    DateTime maxDate = Model.MaxDate ?? (Model.AllowFutureDate ? futureDate : now);
+    Model.FieldId = string.IsNullOrEmpty(Model.FieldId) ? Model.FieldName : Model.FieldId;
+}
+@{
+    <div class="form-group">
+        @Html.Label(Model.FieldName, Model.FieldCaption, new { @id = "lbl" + Model.FieldName, @class = "control-label" })
+        <div class="input-group date">
+            <div class="input-group-addon">
+                <i class="fa fa-calendar"></i>
+            </div>
+            @Html.TextBox(Model.FieldName, DateTime.Now.ToString(Helpers.DateTimeFormat), new { @id = "txt" + Model.FieldId, @class = "form-control pull-right datepicker" })
+        </div>
+        @Html.ValidationMessage(Model.FieldName)
+    </div>
+}
+<script type="text/javascript">
+    if(@Model.IsRequired.ToString().ToLower()) $("#txt" + "@Model.FieldId").attr('data-val',true).attr('data-val-required',"Please select "+ "@Model.FieldCaption");
+    $(document).ready(function () {
+        DateTimePicker.init({
+            id: 'txt'+'@Model.FieldId',
+            futureDate: @Model.AllowFutureDate.ToString().ToLower(),
+            pastDate: @Model.AllowPastDate.ToString().ToLower(),
+            blank: @Model.SetBlank.ToString().ToLower(),
+            minDate: '@minDate.ToString(Helpers.DateTimeFormat)',
+            maxDate: '@maxDate.ToString(Helpers.DateTimeFormat)',
+            defaultDate: '@Model.DefaultDate.ToString(Helpers.DateTimeFormat)'
+        });
+    });
+</script>

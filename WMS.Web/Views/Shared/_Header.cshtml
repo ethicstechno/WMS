@@ -1,0 +1,54 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<header class="main-header">
+    @* BEGIN Logo *@
+    <a href="@Url.Action("Index", "Home")" class="logo">
+        @* Mini logo for sidebar 50x50 pixels *@
+        <span class="logo-mini"><img src="~/img/titleicon/cropped-glasmacFavicon-32x32.png" /></span>
+        @* Logo for regular state and mobile devices *@
+        <span class="logo-lg"><img src="~/img/glasmacLogo.png" height="35" /></span>
+    </a>
+    @* END Logo *@
+    @* BEGIN Header *@
+    <nav class="navbar navbar-static-top" role="navigation">
+        <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+            <span class="sr-only">Toggle navigation</span>
+        </a>
+        <div class="navbar-custom-menu">
+            <ul class="nav navbar-nav">
+                <li class="dropdown user user-menu">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                        <img src="~/img/Images/avatar5.png" class="user-image ProfilePic" alt="User Image">
+                        <span class="hidden-xs">
+                            @HttpContextAccessor.HttpContext.Session.GetString("UserId")
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li class="user-header">
+                            <img src="~/img/Images/avatar5.png" class="ProfilePic" alt="User Image" style="height: 100%;width: 100%;">
+                            <p>
+                                <small></small>
+                            </p>
+                        </li>
+
+                        <li class="user-footer">
+                            <div class="pull-left">
+                                <a href="#" onclick="openUpdatePwd()" class="btn btn-default btn-flat">Change Password</a>
+                                <br />
+                                <a href="#" onclick="openUpdateProfile()" class="btn btn-default btn-flat" style="margin-top:5px;">Change Profile</a>
+                            </div>
+                            
+                            <div class="pull-right">
+                                <a href='@Url.Action("SignOut","Login")' id="signOut" class="btn btn-default btn-flat">Sign out</a>
+                            </div>
+                        </li>
+                    </ul>
+                </li>
+
+                @*<li>
+                <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
+                </li>*@
+            </ul>
+        </div>
+    </nav>
+</header>

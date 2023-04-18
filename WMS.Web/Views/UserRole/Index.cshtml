@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "UserRole";
+    ViewBag.Description = "List of UserRole";
+}
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">UserRole &nbsp;&nbsp;<a href="@Url.Action("Edit","UserRole")" class="btn btn-sm btn-default allowAdd"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body allowView">
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblUserRole" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>User Role Name</th>
+                            <th>In Active</th>
+                            <th><span class="allowEdit">Edit</span></th>
+                            <th><span class="allowDelete">Delete</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        UserRoleDetailsURL='@Url.Action("Details", "UserRole", new { area = "" })';
+        UserRoleEditURL='@Url.Action("Edit", "UserRole", new { area = "" })';
+        UserRoleDeleteURL='@Url.Action("Delete", "UserRole", new { area = "" })';
+        WMS.UserRole.Init();
+    });
+</script>

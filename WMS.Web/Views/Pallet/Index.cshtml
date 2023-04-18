@@ -1,0 +1,38 @@
+﻿@{
+    ViewBag.Title = "Pallet Master";
+    ViewBag.Description = "List of Pallets";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">Pallet &nbsp;&nbsp;<a href="@Url.Action("Edit","Pallet")" class="btn btn-sm btn-default allowAdd"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body allowView">
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblPalletMaster" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Pallet Code</th>
+                            <th>Pallet Name</th>
+                            <th>In Active</th>
+                           <th><span class="allowEdit">Edit</span></th>
+                            <th><span class="allowDelete">Delete</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        PalletDetailsURL='@Url.Action("Details", "Pallet", new { area = "" })';
+        PalletEditURL='@Url.Action("Edit", "Pallet", new { area = "" })';
+        PalletDeleteURL='@Url.Action("Delete", "Pallet", new { area = "" })';
+        wms.PalletMaster.Init();
+    });
+</script>

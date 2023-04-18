@@ -1,0 +1,262 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model;
+using WMS.Model.Master;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Global;
+using WMS.Repository.ServiceContracts.Master;
+using WMS.Repository.Services.Global;
+using WMS.Repository.Services.Master;
+
+namespace WMS.BLL.Master
+{
+    public class BLLUserMaster
+    {
+        IRP_UserMaster irp_UserMaster;
+        IRP_GlobalValidation iRP_GlobalValidation;
+        private readonly string connectionString = Helpers.ConnectionString;
+        public BLLUserMaster()
+        {
+            irp_UserMaster = new RP_UserMaster();
+            iRP_GlobalValidation = new RP_GlobalValidation();
+            connectionString = Helpers.ConnectionString;
+        }
+        public BLLUserMaster(SqlDbConnection context)
+        {
+            irp_UserMaster = new RP_UserMaster(context);
+            iRP_GlobalValidation = new RP_GlobalValidation(context);
+        }
+
+		public StatusCode Get()
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				statusCode.Code = (int)HttpStatusCode.OK;
+				var userList = irp_UserMaster.Get(connectionString);
+				if (userList?.Count > 0)
+				{
+					statusCode.Data = userList;
+					statusCode.Message = MessageResources.DataFound;
+				}
+				else
+				{
+					statusCode.Message = MessageResources.DataNotFound;
+					statusCode.Data = new List<UserMaster>();
+				}
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new List<UserMaster>();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+			}
+			return statusCode;
+		}
+
+        public StatusCode GetUserObj(int userMasterId)
+        {
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                var obj = irp_UserMaster.GetUserObj(userMasterId, connectionString);
+
+                if (obj != null)
+                {
+                    statusCode.Code = (int)HttpStatusCode.OK;
+                    statusCode.Message = MessageResources.DataFound;
+                    statusCode.Data = obj;
+                }
+                else
+                {
+                    statusCode.Code = (int)HttpStatusCode.NotFound;
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new UserMaster();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserMaster();
+                statusCode.Error.Code = "500";
+                statusCode.Error.Message = e.Message;
+            }
+
+            return statusCode;
+        }
+
+        public StatusCode InsertUpdateState(UserMaster userMaster)
+        {
+            SqlDbConnection dbConnection = new SqlDbConnection();
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                var userDuplicateFound = iRP_GlobalValidation.DuplicateFound(userMaster.UserName, "UserMaster", connectionString);
+
+                if (userDuplicateFound.Rows.Count > 0)
+                {
+                    var records = userDuplicateFound.ConvertToList<UserMaster>();
+
+                    var found = records.Where(x => x.UserMasterId != userMaster.UserMasterId).Any();
+
+                    if (found)
+                    {
+                        statusCode.Code = (int)HttpStatusCode.Found;
+                        statusCode.Message = MessageResources.DataFound;
+                        return statusCode;
+                    }
+                }
+
+                irp_UserMaster = new RP_UserMaster(dbConnection);
+                dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
+
+                userMaster.UserMasterId = irp_UserMaster.InsertUpdate(userMaster, connectionString);
+                dbConnection.CommitTransaction();
+                statusCode.Code = (int)HttpStatusCode.OK;
+                statusCode.Message = MessageResources.Recordsave;
+            }
+            catch (Exception e)
+            {
+                dbConnection.RollbackTransaction();
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Message = e.Message;
+            }
+
+            return statusCode;
+        }
+
+        public StatusCode Delete(decimal userMasterId)
+        {
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
+                bool response = irp_UserMaster.Delete(userMasterId, connectionString);
+                if (response)
+                {
+                    statusCode.Code = (int)HttpStatusCode.OK;
+                    statusCode.Message = MessageResources.Recorddelete;
+                    ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
+                }
+                else
+                {
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    statusCode.Message = MessageResources.DataNotFound;
+                }
+            }
+            catch (Exception e)
+            {
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserMaster();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = e.Message;
+            }
+            return statusCode;
+        }
+
+        public StatusCode ChangePassword(decimal userMasterId, string newPassword, string oldPassword)
+        {
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
+                if(userMaster != null)
+                {
+                    if (userMaster.Password == oldPassword)
+                    {
+                        bool response = irp_UserMaster.ChangePassword(userMasterId, newPassword, connectionString);
+                        if (response)
+                        {
+                            statusCode.Code = (int)HttpStatusCode.OK;
+                            statusCode.Message = "SUCCESS";
+                            ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
+                        }
+                        else
+                        {
+                            statusCode.Code = (int)HttpStatusCode.BadRequest;
+                            statusCode.Message = "NOTSUCCESS";
+                        }
+
+                    }
+                    else
+                    {
+                        statusCode.Code = (int)HttpStatusCode.OK;
+                        statusCode.Message = "PASSWORDNOTMATCH";
+                        ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
+                    }
+
+                }
+                else
+                {
+                    statusCode.Code = (int)HttpStatusCode.OK;
+                    statusCode.Message = "USERNOTEXIST";
+                    ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserMaster();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = e.Message;
+            }
+            return statusCode;
+        }
+
+        public StatusCode ChangeProfile(decimal userMasterId, string attachmentData,string attachmentFileName)
+        {
+            StatusCode statusCode = new StatusCode();
+
+            try
+            {
+                string profilePic = "";
+                if (!string.IsNullOrEmpty(attachmentData) && !string.IsNullOrEmpty(attachmentFileName))
+                {
+                    profilePic = Helpers.UploadAttachment(attachmentData, attachmentFileName, FloderName.ProfilePic.ToString(), false, "");
+                }
+                bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString);
+                if (response)
+                {
+                    statusCode.Code = (int)HttpStatusCode.OK;
+                    statusCode.Message = MessageResources.Success;
+                }
+                else
+                {
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    statusCode.Message = MessageResources.DataNotFound;
+                }
+            }
+            catch (Exception e)
+            {
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new UserMaster();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = e.Message;
+            }
+            return statusCode;
+        }
+
+    }
+}

@@ -1,0 +1,39 @@
+﻿@{
+    ViewBag.Title = "Location Master";
+    ViewBag.Description = "List of Locations";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">Location &nbsp;&nbsp;<a href="@Url.Action("Edit","Location")" class="btn btn-sm btn-default allowAdd"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body allowView">
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblLocationMaster" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Location Code</th>
+                            <th>Location Name</th>
+                            <th>Godown Name</th>
+                            <th>In Active</th>
+                           <th><span class="allowEdit">Edit</span></th>
+                            <th><span class="allowDelete">Delete</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        LocationDetailsURL='@Url.Action("Details", "Location", new { area = "" })';
+        LocationEditURL='@Url.Action("Edit", "Location", new { area = "" })';
+        LocationDeleteURL='@Url.Action("Delete", "Location", new { area = "" })';
+        wms.LocationMaster.Init();
+    });
+</script>
