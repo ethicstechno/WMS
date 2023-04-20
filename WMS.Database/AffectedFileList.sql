@@ -1,0 +1,24 @@
+﻿-------------------------------FUNCTION 
+--WMSF_SplitNumeric
+------------------------------- RECORD 
+-- MenuScript
+-------------------------------SP FOLDER NAME
+--Global
+--LocationMaster
+--Login
+--MenuMaster
+--PalletMaster
+--UserMaster
+--UserRole
+--UserRoleDetails
+-----------------------------TABLE
+--LocationMaster
+--MasterCode
+--MenuMaster
+--PalletMaster
+--StockReceipt
+--StockReceiptDetails
+--UserMaster
+--UserRole
+--UserRoleDetails
+---------------------------------------------------------------------------------END 20/04/2023

@@ -87,6 +87,7 @@
     <None Include="StoreProcedure\Master\UserRoleDetails\WMS_UserRoleDetailsInsertUpdate.sql" />
     <None Include="StoreProcedure\Master\MenuMaster\WMS_MenuMasterGet.sql" />
     <None Include="Records\MenuScript.sql" />
+    <None Include="AffectedFileList.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />
@@ -110,5 +111,10 @@
     <Build Include="Tables\MenuMaster.sql" />
     <Build Include="Tables\UserRoleDetails.sql" />
     <Build Include="Tables\UserRole.sql" />
+    <Build Include="Tables\UserMaster.sql" />
+    <Build Include="Tables\PalletMaster.sql" />
+    <Build Include="Tables\LocationMaster.sql" />
+    <Build Include="Tables\StockReceiptDetails.sql" />
+    <Build Include="Tables\StockReceipt.sql" />
   </ItemGroup>
 </Project>
