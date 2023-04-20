@@ -98,7 +98,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdateState(UserMaster userMaster)
+        public StatusCode InsertUpdate(UserMaster userMaster)
         {
             SqlDbConnection dbConnection = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();

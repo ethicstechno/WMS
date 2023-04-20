@@ -11,20 +11,18 @@
     <!-- Start Theme Css -->
     <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900|Roboto+Slab:400,700" />
     <link rel="stylesheet" href="~/Bundles/css.min.css" />
-   @* <script src="~/Bundles/jquery.js"></script>
-    <script src="~/Bundles/jquery.min.js"></script>*@
-    <script src="~/js/plugins/jquery/jquery-3.3.1.min.js"></script>
-    <script src="~/js/plugins/jquery/jquery-3.3.1.js"></script>
+    <script src="~/Bundles/jquery.js"></script>
+    <script src="~/Bundles/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.2/tinymce.min.js" referrerpolicy="origin"></script>
     <script>
         var allowAdd = '@ViewBag.AllowAdd';
         var allowDelete = '@ViewBag.AllowDelete';
         var allowEdit = '@ViewBag.AllowEdit';
         var allowView = '@ViewBag.AllowView';
-        $(document).ready(function(){
+        $(document).ready(function () {
             documentAutoGenerateNoURL = '@Url.Action("AutoGenerateCode", "Common", new { area = "" })';
         })
-        </script>
+    </script>
     <!-- End Theme Css -->
     <!-- Start Theme Css -->
     <!-- End Theme Css -->
@@ -33,9 +31,8 @@
 
 </head>
 @{
-    
-    string contents = File.ReadAllText(@"wwwroot/Menu/_MenuBar1.cshtml");// SessionUtility.HtmlContent;//
-    //decimal userMasterId = SessionUtility.UserMasterId.ToDecimal();
+    string contents = SessionUtility.HtmlContent;// File.ReadAllText(@"~/wwwroot/Menu/_MenuBar"+userMasterId+".cshtml");
+    decimal userMasterId = SessionUtility.UserMasterId.ToDecimal();
 }
 <body class="skin-black-light sidebar-mini fixed sidebar-mini-expand-feature">
     <div class="wrapper">
@@ -45,8 +42,8 @@
         <aside class="main-sidebar">
             <section class="sidebar">
                 <div id="dvSidebarMenu" class="tree">
-                  @*  @Html.Raw(contents)*@
-                    @await Html.PartialAsync("~/wwwroot/Menu/_MenuBar"+1+".cshtml")
+                    @Html.Raw(contents)
+                    @*@await Html.PartialAsync("~/wwwroot/Menu/_MenuBar"+userMasterId+".cshtml")*@
                 </div>
             </section>
         </aside>
@@ -71,20 +68,20 @@
                         $(document).ready(function () {
                             debugger;
                             var msgType = '@ViewBag.MessageType';
-                            var msg = ('@ViewBag.Message').replace('&#xD;&#xA;','<br/>');
+                            var msg = ('@ViewBag.Message').replace('&#xD;&#xA;', '<br/>');
                             if (msgType == 'E') {
                                 swal("Error", msg, "error");
                             }
                             else if (msgType == 'W') {
                                 swal("Warning", msg, "warning");
                             }
-                                else if (msgType == 'S') {
+                            else if (msgType == 'S') {
                                 swal("Success", msg, "success");
                             }
-                            else{
+                            else {
                                 swal("Alert", msg, "info");
                             }
-                            });
+                        });
 
                     </script>
                 }
@@ -102,7 +99,7 @@
                             else if (msgType == 'S') {
                                 swal("Success", "@TempData["Message"]", "success");
                             }
-                            else{
+                            else {
                                 swal("Alert", "@TempData["Message"]", "info");
                             }
                         });
@@ -129,7 +126,7 @@
     <script src="~/Bundles/Common.min.js"></script>
     <script src="~/Bundles/pages.min.js"></script>
     <script type="text/javascript">
-       
+
         $(document).ready(function () {
             wms.dialog.Init();
             var proimgpreviewscr = '@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic")';
@@ -170,7 +167,7 @@
                     localStorage.setItem('sidebar-toggle-collapsed', '1');
                 }
             });
-             $('form').bind('invalid-form.validate', function (error, element) {
+            $('form').bind('invalid-form.validate', function (error, element) {
                 if ($('.validation-summary-errors').length > 0) {
                     $('.error-list').html($('.validation-summary-errors').html());
                     $('#mError').modal('show');
@@ -183,10 +180,10 @@
         });
 
 
-         function openUpdatePwd() {
+        function openUpdatePwd() {
             $('#txtpwdUserName').val('@HttpContextAccessor.HttpContext.Session.GetString("UserId")');
             $('#txtpwdUserMasterId').val('@SessionUtility.UserMasterId.ToDecimal()');
-            
+
             $('#modelPwdChange').modal('show');
         };
 
@@ -222,7 +219,7 @@
                     type: "POST",
                     url: passwordChange,
                     data: {
-                       // 'userName': UserName,
+                        // 'userName': UserName,
                         'userMasterId': UserMasterId,
                         'newPassword': NewPassword,
                         'oldPassword': OldPassword
@@ -269,22 +266,22 @@
 
         function openUpdateProfile() {
             var proimgpreviewscr = '@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic")';
-            
+
             $('#proimgpreview').attr('src', proimgpreviewscr);
             $('#modelProfileChange').modal('show');
         };
 
-         function updChangeProfile() {
+        function updChangeProfile() {
             var profileChange = '@Url.Action("ChangeProfile", "User")';
             var UserMasterId = '@SessionUtility.UserMasterId.ToDecimal()';
             var AttachmentURL = $('#hdnProAttachmentURL').val();
             var FileName = $('#hdnProFileName').val();
-            
+
             if (FileName == '') {
                 swal("Error", "Select Profile Picture", "error");
                 $('#hdnFileName').focus();
                 return false;
-            }           
+            }
             else {
                 $.ajax({
                     type: "POST",
@@ -295,8 +292,8 @@
                         'attachmentFileName': FileName
                     },
                     success: function (response) {
-                         if (response.code == 200) {
-                            swal("Success!", 'Profile updated successfully.', "success");                           
+                        if (response.code == 200) {
+                            swal("Success!", 'Profile updated successfully.', "success");
                             $('#modelProfileChange').modal('hide');
                             $('#hdnProAttachmentURL').val('');
                             $('#hdnProFileName').val('');
@@ -331,29 +328,28 @@
                 wms.helper.SetAttribute('proimgpreview', 'src', URL.createObjectURL(event.files[0]));
             }
         }
-        function ReportCrystalReport(documentID)
-        {
+        function ReportCrystalReport(documentID) {
             var reportName = '@SessionUtility.ReportName';
             var crystalReportURL = '@Url.Action("GetCryStalReport", "Report", new { area = "" })';
             var reportRequest = {
-                ReportName:reportName,
-                DocumentId:documentID
+                ReportName: reportName,
+                DocumentId: documentID
             }
 
-             wms.ajax.jsonPost(crystalReportURL, {'model':reportRequest} ,
-            function (response) {
-                if (response.code == 200) {
-                    window.open(response.data, '_blank');
-                }
-                else {
-                    wms.dialog.ShowToaster(DialogType.Error, response.message);
-                }
-            },
-            function (error) {
+            wms.ajax.jsonPost(crystalReportURL, { 'model': reportRequest },
+                function (response) {
+                    if (response.code == 200) {
+                        window.open(response.data, '_blank');
+                    }
+                    else {
+                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                    }
+                },
+                function (error) {
 
-                wms.dialog.ShowToaster(DialogType.Error, error.responseText);
+                    wms.dialog.ShowToaster(DialogType.Error, error.responseText);
 
-            })
+                })
         }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
@@ -419,10 +415,10 @@
                         <div class="fileinput-button-label"> Change photo </div>
                         <img src="@(!string.IsNullOrEmpty(@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic"))?@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic"):"/img/user@2x.png")" name="LogoPath" id="proimgpreview" alt="">
                         <input id="profileupload-avatar" accept="image/" type="file" name="avatar">
-                       @* @Html.HiddenFor(model=>model.LogoPath)*@
+                        @* @Html.HiddenFor(model=>model.LogoPath)*@
                     </div>
                     @*<div class="col-xs-12">
-                       
+
                     </div>*@
                 </div>
                 <div class="modal-footer">

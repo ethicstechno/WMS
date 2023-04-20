@@ -72,7 +72,7 @@ namespace WMS.Web.Controllers
                     //model.Password = encryptPass;
 
                     model.EntryUserMasterId = this.UserMasterID;
-                    var result = bllUserMaster.InsertUpdateState(model);
+                    var result = bllUserMaster.InsertUpdate(model);
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();

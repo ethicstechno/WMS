@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Newtonsoft.Json;
+using System.Net;
 using System.Reflection;
+using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model;
@@ -50,6 +52,9 @@ namespace WMS.Web.Controllers
                 //_httpContextAccessor.HttpContext.Session.SetString("ReportName", reportName);
             }
         }
+        private string _masterCode;
+        public string MasterCode { get { return _masterCode; } set { _masterCode = value; } }
+
         private string _tableName;
         public string TableName { get { return _tableName; } set { _tableName = value;} }
 
@@ -165,6 +170,24 @@ namespace WMS.Web.Controllers
            // }
             base.OnActionExecuted(context);
         }
-
+        public void AutoGenerateCode()
+        {
+            try
+            {
+                StatusCode statusCode = new BLLCommonAttribute().AutoGenerateCode(this.FormId);
+                if (statusCode.Code == (int)HttpStatusCode.OK)
+                {
+                    _masterCode = Convert.ToString(statusCode.Data);
+                }
+                else
+                {
+                   // this.ShowMessage("Error Code : " + statusCode.Error.Code + "\n" + statusCode.Error.Message);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
     }
 }

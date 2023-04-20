@@ -14,6 +14,7 @@ namespace WMS.Model
         public BaseEntryUser()
         {
 			DeActivated = false;
+			FormId = 0;
         }
 		public decimal EntryUserMasterId { get; set; }
 		[DisplayFormat(ConvertEmptyStringToNull = false)]
@@ -21,6 +22,7 @@ namespace WMS.Model
 		[DisplayName("DeActivated")]
 		public bool DeActivated { get; set; }
         public  int YearId { get; set; }
-		
+        public short FormId { get; set; }
+
     }
 }

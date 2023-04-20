@@ -61,10 +61,10 @@ namespace WMS.Helper
     public enum FormModeId
     {
 
-        UserMaster = 1,
-        UserRole = 2,
-        PalletMaster = 3,
-        LocationMaster = 4,
+        UserMaster = 3,
+        UserRole = 4,
+        PalletMaster = 5,
+        LocationMaster = 6,
     }
     public enum FormMode
     {

@@ -67,6 +67,8 @@
     <Folder Include="StoreProcedure\Global" />
     <Folder Include="StoreProcedure\Master\PalletMaster" />
     <Folder Include="StoreProcedure\Master\LocationMaster" />
+    <Folder Include="Function" />
+    <Folder Include="Tables" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -99,5 +101,14 @@
     <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterInsertUpdate.sql" />
     <None Include="StoreProcedure\Master\PalletMaster\WMS_PalletMasterObj.sql" />
     <None Include="StoreProcedure\Global\WMS_GetDropDown.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="StoreProcedure\Global\WMS_AutoGenerateCode.sql" />
+    <Build Include="StoreProcedure\Global\WMS_MasterCodeInsertUpdate.sql" />
+    <Build Include="Function\WMSF_SplitNumeric.sql" />
+    <Build Include="Tables\MasterCode.sql" />
+    <Build Include="Tables\MenuMaster.sql" />
+    <Build Include="Tables\UserRoleDetails.sql" />
+    <Build Include="Tables\UserRole.sql" />
   </ItemGroup>
 </Project>

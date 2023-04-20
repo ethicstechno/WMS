@@ -67,13 +67,13 @@ namespace WMS.Web.Controllers
                             HttpContext.Session.SetInt32("UserMasterId", Convert.ToInt32(userMasters?.UserMasterId));
                             SessionUtility.UserMasterId = userMaster.UserMasterId.ToString();
                             var menu = bllMenuMaster.GetMenuByUserId(userMaster.UserRoleId);
-                            //if (menu.Code == (int)HttpStatusCode.OK && (menu.Data as List<MenuMaster>).Count > 0)
-                            //{
-                            //    SessionUtility.UserMenu = JsonConvert.SerializeObject(menu.Data as List<MenuMaster>).ToString();
-                            //    string menuContent = CreateMenuFile.AddTopMenuItems(SessionUtility.UserMenu);
-                            //    SessionUtility.HtmlContent = menuContent;
-                            //    CreateMenuFile.WriteFileMenu(menuContent, SessionUtility.UserMasterId.ToDecimal());
-                            //}
+                            if (menu.Code == (int)HttpStatusCode.OK && (menu.Data as List<MenuMaster>).Count > 0)
+                            {
+                                SessionUtility.UserMenu = JsonConvert.SerializeObject(menu.Data as List<MenuMaster>).ToString();
+                                string menuContent = CreateMenuFile.AddTopMenuItems(SessionUtility.UserMenu);
+                                SessionUtility.HtmlContent = menuContent;
+                                CreateMenuFile.WriteFileMenu(menuContent, SessionUtility.UserMasterId.ToDecimal());
+                            }
                             //SessionUtility.UserMenu =
                             return RedirectToAction("Index", "Home");
                         }

@@ -98,7 +98,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdateState(LocationMaster locationMaster)
+        public StatusCode InsertUpdate(LocationMaster locationMaster)
         {
             SqlDbConnection dbConnection = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
@@ -125,6 +125,10 @@ namespace WMS.BLL.Master
                 dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
 
                 locationMaster.LocationMasterId = irp_LocationMaster.InsertUpdate(locationMaster, connectionString);
+                if(locationMaster.LocationMasterId > 0)
+                {
+                    iRP_GlobalValidation.MasterCodeInsertUpdate(locationMaster.FormId, locationMaster.LocationCode, connectionString) ;
+                }
                 dbConnection.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;

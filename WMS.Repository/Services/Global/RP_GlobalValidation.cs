@@ -141,5 +141,40 @@ namespace WMS.Repository.Services.Global
             return new List<Dropdown>();
         }
 
+        public DataTable AutoGenerateCode(short formId, string connectionString)
+        {
+            try
+            {
+                DataTable dtCode = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_AutoGenerateCode";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@formId", formId, DbType.Int16);
+                context.FillDataTable(connectionString, dtCode, parameter);
+                return dtCode;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public void MasterCodeInsertUpdate(short formId, string code, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MasterCodeInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@formId", formId, DbType.Int16);
+                parameter.AddParam("@code", code);
+                context.ExecuteNonQuery(connectionString, parameter);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
     }
 }

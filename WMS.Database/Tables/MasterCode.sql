@@ -1,0 +1,23 @@
+USE [WMS]
+GO
+
+CREATE TABLE [dbo].[MasterCode](
+	[MasterCodeId] [numeric](18, 0) IDENTITY(1,1) NOT NULL,
+	[FormId] [smallint] NOT NULL,
+	[Code] [varchar](10) NOT NULL,
+ CONSTRAINT [ASPK_MasterCode] PRIMARY KEY CLUSTERED 
+(
+	[MasterCodeId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+
+ALTER TABLE [dbo].[MasterCode] ADD  CONSTRAINT [ASDF_MasterCode_FormId]  DEFAULT ((0)) FOR [FormId]
+GO
+
+ALTER TABLE [dbo].[MasterCode] ADD  CONSTRAINT [ASDF_MasterCode_Code]  DEFAULT ('') FOR [Code]
+GO

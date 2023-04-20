@@ -10,6 +10,9 @@ wms.LocationMaster = (function () {
         console.log("nisargi 1");
         console.log("nisargi" + LocationDetailsURL);
         loadGridData();
+        if (wms.helper.GetString('LocationCode') != "") {
+            wms.helper.SetAttribute('LocationCode', 'readonly', 'readonly')
+        }
     }
     var deleteData = function (id) {
         swal({

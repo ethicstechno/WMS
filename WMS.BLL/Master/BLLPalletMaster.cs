@@ -98,7 +98,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdateState(PalletMaster palletMaster)
+        public StatusCode InsertUpdate(PalletMaster palletMaster)
         {
             SqlDbConnection dbConnection = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
@@ -120,6 +120,10 @@ namespace WMS.BLL.Master
                 irp_PalletMaster = new RP_PalletMaster(dbConnection);
                 dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 palletMaster.PalletMasterId = irp_PalletMaster.InsertUpdate(palletMaster, connectionString);
+                if (palletMaster.PalletMasterId > 0)
+                {
+                    iRP_GlobalValidation.MasterCodeInsertUpdate(palletMaster.FormId, palletMaster.PalletCode,connectionString);
+                }
                 dbConnection.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;

@@ -21,7 +21,7 @@ namespace WMS.Web.Controllers
             bllLocationMaster = new BLLLocationMaster();
             //Helpers.hostingEnvironment = hostingEnvironment;
             //_httpContextAccessor = httpContextAccessor;
-            //this.FormId = (int)FormModeId.LocationMaster;
+            this.FormId = (int)FormModeId.LocationMaster;
             ////this.LocationRigths = this.GetLocationRigths(this.FormId);
         }
         public IActionResult Index()
@@ -48,6 +48,8 @@ namespace WMS.Web.Controllers
             {
                 model = result.Data as LocationMaster;
             }
+            this.AutoGenerateCode();
+            model.LocationCode = this.MasterCode;
             return View(model);
         }
         [HttpPost]
@@ -60,7 +62,8 @@ namespace WMS.Web.Controllers
                 if (ModelState.IsValid)
                 {
                     model.EntryUserMasterId = this.UserMasterID;
-                    var result = bllLocationMaster.InsertUpdateState(model);
+                    model.FormId = this.FormId;
+                    var result = bllLocationMaster.InsertUpdate(model);
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();

@@ -7,6 +7,9 @@ var wms = wms || {}
 wms.PalletMaster = (function () {
     var init = function () {
         loadGridData();
+        if (wms.helper.GetString('PalletCode') != "") {
+            wms.helper.SetAttribute('PalletCode', 'readonly', 'readonly')
+        }
     }
     var deleteData = function (id) {
         swal({

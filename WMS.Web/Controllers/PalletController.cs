@@ -21,7 +21,7 @@ namespace WMS.Web.Controllers
             bllPalletMaster = new BLLPalletMaster();
             //Helpers.hostingEnvironment = hostingEnvironment;
             //_httpContextAccessor = httpContextAccessor;
-            //this.FormId = (int)FormModeId.PalletMaster;
+            this.FormId = (int)FormModeId.PalletMaster;
             //this.PalletRigths = this.GetPalletRigths(this.FormId);
         }
         public IActionResult Index()
@@ -47,6 +47,8 @@ namespace WMS.Web.Controllers
             {
                 model = result.Data as PalletMaster;
             }
+            this.AutoGenerateCode();
+            model.PalletCode = this.MasterCode;
             return View(model);
         }
         [HttpPost]
@@ -57,7 +59,8 @@ namespace WMS.Web.Controllers
                 if (ModelState.IsValid)
                 {
                     model.EntryUserMasterId = this.UserMasterID;
-                    var result = bllPalletMaster.InsertUpdateState(model);
+                    model.FormId = this.FormId;
+                    var result = bllPalletMaster.InsertUpdate(model);
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();
