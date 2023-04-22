@@ -23,7 +23,7 @@ namespace WMS.Repository.Services.Master
             context = _context;
         }
 
-        public List<PalletMaster> Get(string connectionString)
+        public List<PalletMaster> Get(string palletName, int type,string connectionString)
         {
             try
             {
@@ -31,6 +31,8 @@ namespace WMS.Repository.Services.Master
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_PalletMasterGet";
                 parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@palletName", palletName);
+                parameter.AddParam("@type", type);
                 context.FillDataTable(connectionString, dtPalletMaster, parameter);
                 return dtPalletMaster.ConvertToList<PalletMaster>();
             }

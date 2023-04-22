@@ -23,14 +23,16 @@ namespace WMS.Repository.Services.Master
             context = _context;
         }
 
-        public List<LocationMaster> Get(string connectionString)
+        public List<LocationMaster> Get(string locationName,int type, string connectionString)
         {
             try
             {
                 DataTable dtLocationMaster = new DataTable();
                 Parameter parameter = new Parameter();
-                parameter.CommandText = "WMS_LocationMasterGet";
+                parameter.CommandText = "WMS_LocationMasterGet";               
                 parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@locationName", locationName);
+                parameter.AddParam("@type", type);
                 context.FillDataTable(connectionString, dtLocationMaster, parameter);
                 return dtLocationMaster.ConvertToList<LocationMaster>();
             }

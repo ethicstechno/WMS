@@ -1,0 +1,68 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+
+namespace WMS.Model.Tansaction
+{
+
+    public class StockReceiptList
+    {
+        public decimal StockReceiptId { get; set; }
+        public string DocumentNo { get; set; }
+        public string DocumentDate { get; set; }
+        public string CompanyMasterId { get; set; }
+        public string BranchGodownMasterId { get; set; }
+        public string GodownMasterId { get; set; }
+        public string CategoryMasterId { get; set; }
+
+    }
+    public class StockReceipt : BaseEntryUser
+    {
+        public decimal StockReceiptId { get; set; }
+        [DisplayName("Company")]
+        public decimal CompanyMasterId { get; set; }
+        [DisplayName("Category")]
+        public decimal CategoryMasterId { get; set; }
+        [DisplayName("BranchGodown")]
+        public decimal BranchGodownMasterId { get; set; }
+        [DisplayName("Godown")]
+        public string GodownName { get; set; }
+        public decimal GodownMasterId { get; set; }
+        [DisplayName("Division")]
+        public decimal DivisionMasterId { get; set; }
+        [DisplayName("Location")]
+        public string LocationName { get; set; }
+        public decimal LocationMasterId { get; set; }
+        [DisplayName("Pallet")]
+        public string PalletName { get; set; }
+        public decimal PalletMasterId { get; set; }
+        [DisplayName("Document No")]
+        public decimal DocumentNo { get; set; }
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
+        public List<StockReceiptDetails> StockReceiptDetails { get; set; } = new List<StockReceiptDetails> { new StockReceiptDetails() };
+        public bool EditMode { get; set; } = false;        
+        public bool DataLock { get; set; }
+
+    }
+
+    public class StockReceiptDetails
+    {
+        public decimal StockReceiptDetailsId { get; set; }
+        public decimal StockReceiptId { get; set; }
+        public string ItemName { get; set; }
+        public decimal ItemMasterId { get; set; }
+        public decimal Quantity { get; set; } = 0;
+        public string Unit { get; set; }
+        public decimal StockReceiptBatchDetailsStockId { get; set; }
+        public string Remarks { get; set; }
+        public string BatchNo { get; set; }
+        public bool DataLock { get; set; }
+    }
+  
+}

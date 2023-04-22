@@ -34,7 +34,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details()
         {
             
-            var model = bllLocationMaster.Get();
+            var model = bllLocationMaster.Get("",0);
             return Json(model.Data);
         }
 
@@ -107,7 +107,7 @@ namespace WMS.Web.Controllers
         #region Public Methods
         public void Init()
         {
-            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
         #endregion
     }

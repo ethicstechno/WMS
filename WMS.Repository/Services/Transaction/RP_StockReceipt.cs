@@ -1,0 +1,183 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Transaction;
+
+namespace WMS.Repository.Services.Transaction
+{
+    public class RP_StockReceipt : IRP_StockReceipt
+    {
+        private readonly SqlDbConnection context;
+        public RP_StockReceipt()
+        {
+            context = new SqlDbConnection();
+        }
+        public RP_StockReceipt(SqlDbConnection _context)
+        {
+            context = _context;
+        }       
+        public bool DeleteStockReceipt(decimal stockReceiptId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@stockReceiptId", stockReceiptId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptDetailsDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@stockReceiptDetailsId", stockReceiptDetailsId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public List<StockReceiptList> GetStockReceipt(string formdate, string todate, string companyMasterId, string categorymasterId,  string connectionString)
+        {
+
+            try
+            {
+                DataTable dtStockReceipt = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@categorymasterId", categorymasterId, DbType.Decimal);
+                context.FillDataTable(connectionString, dtStockReceipt, parameter);
+                return dtStockReceipt.ConvertToList<StockReceiptList>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<StockReceiptList>();
+        }
+        public DataSet GetStockReceiptDetails(decimal stockReceiptId, string connectionString)
+        {
+            try
+            {
+                DataSet dsStockReceiptDetails = new DataSet();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptDetailsGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@stockReceiptId", stockReceiptId, DbType.Decimal);
+                context.FillDataSet(connectionString, dsStockReceiptDetails, parameter);
+                return dsStockReceiptDetails;
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+            }
+        }
+        public decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@stockReceiptId", stockReceipt.StockReceiptId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", stockReceipt.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", stockReceipt.BranchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@godownMasterId", stockReceipt.GodownMasterId, DbType.Decimal);
+                parameter.AddParam("@categoryMasterId", stockReceipt.CategoryMasterId, DbType.Decimal);
+                parameter.AddParam("@divisionMasterId", stockReceipt.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", stockReceipt.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", stockReceipt.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@documentNo", stockReceipt.DocumentNo, DbType.Decimal);
+                parameter.AddParam("@yearId", stockReceipt.YearId, DbType.Int32);
+                parameter.AddParam("@documentDate", stockReceipt.DocumentDate.ToDateYYYYMMDD(), DbType.Date);                
+                parameter.AddParam("@entryUserMasterId", stockReceipt.EntryUserMasterId);
+                parameter.AddParam("@entryVersion", stockReceipt.EntryVersion);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    stockReceipt.StockReceiptId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+
+            }
+            return stockReceipt.StockReceiptId ;
+
+        }
+        public decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_StockReceiptDetailsInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@stockReceiptDetailsId", stockReceiptDetails.StockReceiptDetailsId, DbType.Decimal);
+                parameter.AddParam("@stockReceiptId", stockReceiptDetails.StockReceiptId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", stockReceiptDetails.ItemMasterId,DbType.Decimal);             
+                parameter.AddParam("@quantity", stockReceiptDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@unit", stockReceiptDetails.Unit);
+                parameter.AddParam("@batchNo", stockReceiptDetails.BatchNo);
+                parameter.AddParam("@stockReceiptBatchDetailsStockId", stockReceiptDetails.StockReceiptBatchDetailsStockId,DbType.Decimal);
+                parameter.AddParam("@remarks", stockReceiptDetails.Remarks);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    stockReceiptDetails.StockReceiptDetailsId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return stockReceiptDetails.StockReceiptDetailsId;
+        }
+   }
+}

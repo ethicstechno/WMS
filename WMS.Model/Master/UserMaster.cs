@@ -24,8 +24,10 @@ namespace WMS.Model.Master
         public string EmployeeName { get; set; }
         public string ProfilePic { get; set; }
         [DisplayName("Company Name")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please Select Company Name")]
         public decimal CompanyMasterId { get; set; }
         [DisplayName("Branch Godown Name")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please Select Branch Godown Name")]
         public decimal BranchGodownMasterId { get; set; }
         [DisplayName("Godown Name")]
         public decimal GodownMasterId { get; set; }

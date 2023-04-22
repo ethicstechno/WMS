@@ -14,15 +14,15 @@ namespace WMS.Web.Controllers
     {
 
         BLLPalletMaster bllPalletMaster;
-        //private readonly IHttpContextAccessor _httpContextAccessor;
-        //private ISession _session => _httpContextAccessor.HttpContext.Session;
-        public PalletController() 
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private ISession _session => _httpContextAccessor.HttpContext.Session;
+        public PalletController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor)
         {
             bllPalletMaster = new BLLPalletMaster();
-            //Helpers.hostingEnvironment = hostingEnvironment;
-            //_httpContextAccessor = httpContextAccessor;
+            Helpers.hostingEnvironment = hostingEnvironment;
+            _httpContextAccessor = httpContextAccessor;
             this.FormId = (int)FormModeId.PalletMaster;
-            //this.PalletRigths = this.GetPalletRigths(this.FormId);
+           // this.PalletRigths = this.GetPalletRigths(this.FormId);
         }
         public IActionResult Index()
         {
@@ -34,7 +34,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details()
         {
             
-            var model = bllPalletMaster.Get();
+            var model = bllPalletMaster.Get("",0);
             return Json(model.Data);
         }
 

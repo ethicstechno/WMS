@@ -21,8 +21,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE WMS_GetDropDown(
-@type VARCHAR(50)
+CREATE PROCEDURE WMS_GetDropDown(	
+	@type VARCHAR(50),
+	@searchcretiria nvarchar(100) = ''
 )
 
 WITH ENCRYPTION
@@ -32,16 +33,23 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @sqlString varchar(MAX)=''
+
 
 	IF @type = 'GodownMaster'
 	BEGIN
+			SET @sqlString = '
 			SELECT GodownMasterId AS Id,GodownName AS Name 
 			FROM Munim002..GodownMaster
+			WHERE Type = ''G'' And GodownLevel = 1 '+@searchcretiria+'  '
+			PRINT (@sqlString)
+			EXEC (@sqlString)
 	END
 	ELSE IF @type = 'BranchGodownMaster'
 	BEGIN
-			SELECT BranchGodownMasterId AS Id,GodownName AS Name 
+			SELECT GodownMasterID AS Id,GodownName AS Name 
 			FROM Munim002..GodownMaster
+			WHERE Type = 'B' And GodownLevel = 1
 	END
 	ELSE IF @type = 'AccountMaster'
 	BEGIN
@@ -57,6 +65,17 @@ BEGIN
 			SELECT  CompanyName AS Name,CompanyMasterId AS Id
 			FROM Munim002..CompanyMaster  
 	END
+	ELSE IF @type = 'CategoryMaster'
+	BEGIN
+			SELECT CategoryName AS Name,CategoryMasterId AS Id 
+			FROM Munim002..CategoryMaster WHERE ApplicableFormId = 213
+	END
+	ELSE IF @type = 'DivisionMaster'
+	BEGIN
+			SELECT DivisionName AS Name,DivisionMasterId AS Id 
+			FROM Munim002..DivisionMaster 
+	END
+
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

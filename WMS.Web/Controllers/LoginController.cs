@@ -11,6 +11,7 @@ using WMS.Helper;
 using WMS.Model.Master;
 using WMS.Web.Models;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
+using Microsoft.AspNetCore.Http;
 
 namespace WMS.Web.Controllers
 {
@@ -59,7 +60,13 @@ namespace WMS.Web.Controllers
                                 userMaster.ProfilePic = "~/img/Images/avatar5.png";
                             }
                             HttpContext.Session.SetString("ProfilePic", userMaster.ProfilePic);
-
+                            HttpContext.Session.SetInt32("CompanyMasterId", Convert.ToInt32(userMaster?.CompanyMasterId));
+                            HttpContext.Session.SetInt32("BranchGodownMasterId", Convert.ToInt32(userMaster?.BranchGodownMasterId));
+                            HttpContext.Session.SetInt32("GodownMasterId", Convert.ToInt32(userMaster?.GodownMasterId));
+                            SessionUtility.CompanyMasterId = userMaster.CompanyMasterId.ToString();
+                            SessionUtility.BranchGodownMasterId = userMaster.BranchGodownMasterId.ToString();
+                            SessionUtility.GodownMasterId = userMaster.GodownMasterId.ToString();
+                            
                             var EntryUsername = _session.GetString("UserId");
                             var UserMasterId = bLLlogin.GetUserID(EntryUsername);
 

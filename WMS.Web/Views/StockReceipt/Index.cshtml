@@ -1,0 +1,84 @@
+﻿@{
+    ViewBag.Title = "Stock Receipt";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Details &nbsp;&nbsp;<a href="/StockReceipt/Edit/0" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Company","Company",new {@class="control-label"})
+                    @Html.DropDownList("ddlCompany", new SelectList(ViewBag.CompanyMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
+
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Category","Category",new {@class="control-label"})
+                    @Html.DropDownList("ddlCategory", new SelectList(ViewBag.CategoryMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
+                </div>
+            </div>
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                   <button type="button" id="btnSearch" class="btn btn-sm btn-default"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box-body">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblStockReceipt" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>SR Date</th>
+                            <th>SR NO</th>
+                            <th>Print</th>
+                            <th><span class="">Edit</span></th>
+                            <th><span class="">Delete</span></th>
+                        </tr>
+                    </thead>
+                     <tfoot align="right">
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        StockReceiptDeleteURL = '@Url.Action("DeleteStockReceipt", "StockReceipt", new { area = "" })';
+        StockReceiptDetailsURL='@Url.Action("Details", "StockReceipt", new { area = "" })';
+        StockReceiptEditURL='@Url.Action("Edit", "StockReceipt", new { area = "" })';
+        StockReceiptSalesExecutiveURL = '@Url.Action("DropDownAccounrByJson", "Common", new { area = "" })';
+        wms.StockReceipt.Init();
+    });
+</script>

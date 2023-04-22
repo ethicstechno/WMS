@@ -32,6 +32,36 @@ namespace WMS.Web.Models
             }
         }
 
+        public static string CompanyMasterId
+        {
+            get { return GetFromSession("CompanyMasterId"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("CompanyMasterId", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
+
+        public static string BranchGodownMasterId
+        {
+            get { return GetFromSession("BranchGodownMasterId"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("BranchGodownMasterId", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
+
+        public static string GodownMasterId
+        {
+            get { return GetFromSession("GodownMasterId"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("GodownMasterId", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
+
         public static string UserMenu
         {
             get { return GetFromSession("UserMenu"); }

@@ -122,7 +122,7 @@ namespace WMS.Repository.Services.Global
             return new DataTable();
         }
 
-        public List<Dropdown> GetDropDown(string type, string connectionString)
+        public List<Dropdown> GetDropDown(string type, string searchcretiria, string connectionString)
         {
             try
             {
@@ -131,6 +131,7 @@ namespace WMS.Repository.Services.Global
                 parameter.CommandText = "WMS_GetDropDown";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@type", type);
+                parameter.AddParam("@searchcretiria", searchcretiria);
                 context.FillDataTable(connectionString, dtDatatable, parameter);
                 return dtDatatable.ConvertToList<Dropdown>();
             }
@@ -174,6 +175,25 @@ namespace WMS.Repository.Services.Global
             {
                 throw;
             }
+        }
+        public List<ItemMaster> GetItem(string itemname, int type, string connectionString)
+        {
+            try
+            {
+                DataTable dtItemMaster = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemMasterGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemname", itemname);
+                parameter.AddParam("@type", type);
+                context.FillDataTable(connectionString, dtItemMaster, parameter);
+                return dtItemMaster.ConvertToList<ItemMaster>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return new List<ItemMaster>();
         }
 
     }

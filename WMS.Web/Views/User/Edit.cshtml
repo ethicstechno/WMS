@@ -51,13 +51,13 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        @Html.LabelFor(model=>model.CompanyMasterId,new {@class="control-label"})
+                        @Html.LabelFor(model=>model.CompanyMasterId,new {@class="control-label"})<label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.CompanyMasterId,new SelectList(ViewBag.CompanyMaster,"Value","DisplayName",Model.CompanyMasterId),new {@class = "form-control basic-select2", @id = "ddlCompanyMasterId"})
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="control-label"})
+                        @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="control-label"})<label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.BranchGodownMasterId,new SelectList(ViewBag.BranchGodownMaster,"Value","DisplayName",Model.BranchGodownMasterId),new {@class = "form-control basic-select2", @id = "ddlBranchGodownMasterId"})
                     </div>
                 </div>
@@ -66,7 +66,7 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         @Html.LabelFor(model=>model.GodownMasterId,new {@class="control-label"})
-                        @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId"})
+                       @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMaster"})
                     </div>
                 </div>
                 <div class="col-xs-3">
@@ -89,6 +89,7 @@
 
 <script>
     $(document).ready(function(){
+        UserMasterGodownMasterURL = '@Url.Action("DropDownByJson", "Common", new { area = "" })';
        wms.UserMaster.Init();
     })
 </script>

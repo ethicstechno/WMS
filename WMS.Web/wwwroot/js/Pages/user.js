@@ -3,12 +3,31 @@ var UserDetailsURL = '';
 var UserEditURL = '';
 var UserDeleteURL = '';
 var DropDownURL = '';
+var UserMasterGodownMasterURL = '';
 var wms = wms || {}
 wms.UserMaster = (function () {
 
     console.log("nisargi");
     var init = function () {
         loadGridData();
+        $("#ddlBranchGodownMasterId").on('change', function () {
+            getGodownMaster(wms.helper.GetNumericValue('ddlBranchGodownMasterId option:selected'));
+        })
+    }
+    var getGodownMaster = function (id) {
+        console.log(UserMasterGodownMasterURL + " nisargi");
+        var param = $.param({ 'type': 'GodownMaster', 'searchcretiria': 'And BranchGodownMasterId ='+id })
+        wms.ajax.htmlGet(UserMasterGodownMasterURL + "?" + param,
+            function (response) {
+                console.log(response);
+                if (response.code === 200) {
+                    BindDropDownListSelect2('ddlGodownMaster', response.data, 'value', 'displayName', '', '')
+                }
+                else {
+                    wms.dialog.ShowToaster(response.message);
+                }
+            },
+            function (error) { })
     }
     var deleteData = function (id) {
         swal({

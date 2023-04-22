@@ -18,4 +18,13 @@ VALUES('/1/1/3/',5,'Pallet Master','Pallet Master','',2,'Pallet','','','',1,0)
 insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
 VALUES('/1/1/4/',6,'Location Master','Location Master','',2,'Location','','','',1,0)
 
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/',7,'Transaction','Transaction','',1,'','','fa fa-user-secret','',1,0)
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/1/',8,'Stock Receipt','Stock Receipt','',7,'StockReceipt','','','',1,0)
+
+
+
+
 

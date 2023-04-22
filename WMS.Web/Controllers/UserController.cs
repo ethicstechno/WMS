@@ -4,6 +4,7 @@ using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Model.Common;
 using WMS.Model.Master;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 
@@ -13,15 +14,15 @@ namespace WMS.Web.Controllers
     {
 
         BLLUserMaster bllUserMaster;
-        //private readonly IHttpContextAccessor _httpContextAccessor;
-        //private ISession _session => _httpContextAccessor.HttpContext.Session;
-        public UserController() 
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private ISession _session => _httpContextAccessor.HttpContext.Session;
+        public UserController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor)
         {
             bllUserMaster = new BLLUserMaster();
-            //Helpers.hostingEnvironment = hostingEnvironment;
-            //_httpContextAccessor = httpContextAccessor;
-            //this.FormId = (int)FormModeId.UserMaster;
-            ////this.UserRigths = this.GetUserRigths(this.FormId);
+            Helpers.hostingEnvironment = hostingEnvironment;
+            _httpContextAccessor = httpContextAccessor;
+            this.FormId = (int)FormModeId.UserMaster;
+            //this.UserRigths = this.GetUserRigths(this.FormId);
         }
         public IActionResult Index()
         {
@@ -150,11 +151,18 @@ namespace WMS.Web.Controllers
         #region Public Methods
         public void Init()
         {
-            ViewBag.UserRole = BLLCommonAttribute.GetDropDown(DropDownType.UserRole.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
+            dropDownKeyValue.Add(new DropDownKeyValue
+            {
+                DisplayName = "Please Select",
+                DisplayName1 = "",
+                Value = "0",
+            });
+            ViewBag.UserRole = BLLCommonAttribute.GetDropDown(DropDownType.UserRole.ToString(),"", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.GodownMaster = dropDownKeyValue;
         }
         #endregion
     }

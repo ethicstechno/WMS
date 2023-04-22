@@ -27,11 +27,11 @@ namespace WMS.Web.Controllers
             this._httpContextAccessor = httpContextAccessor;
             this._session = _httpContextAccessor.HttpContext.Session;
             
-           // this.YearId = this.GetFinancialYear();
+            this.YearId = this.GetFinancialYear();
         }
         public BaseController()
         {
-           // this.YearId = this.GetFinancialYear();
+           this.YearId = this.GetFinancialYear();
         }
 
         private FormMode _currentFormMode = FormMode.None;
@@ -69,16 +69,20 @@ namespace WMS.Web.Controllers
 
         //public decimal UserMasterID { get { return _session.GetInt32("UserMasterId").ToString().ToDecimal(); } }
         public decimal UserMasterID { get { return SessionUtility.UserMasterId.ToDecimal(); } }
+        public decimal CompanyMasterId { get { return SessionUtility.CompanyMasterId.ToDecimal(); } }
+        public decimal BranchGodownMasterId { get { return SessionUtility.BranchGodownMasterId.ToDecimal(); } }
+        public decimal GodownMasterId { get { return SessionUtility.GodownMasterId.ToDecimal(); } }
+
         public string MenuType { get { return _menuType; } set { _menuType = value; } }
 
-        //private int GetFinancialYear()
-        //{
-        //    BLLFinancialYear year = new BLLFinancialYear();
-        //    var currentFinacialYear = year.GetFinancialYear();
-        //    _yearId = currentFinacialYear.HasValue ? currentFinacialYear.Value : DateTime.Now.Year;
-        //    this.YearId = _yearId;
-        //    return this.YearId;
-        //}
+        private int GetFinancialYear()
+        {
+            BLLFinancialYear year = new BLLFinancialYear();
+            var currentFinacialYear = year.GetFinancialYear();
+            _yearId = currentFinacialYear.HasValue ? currentFinacialYear.Value : DateTime.Now.Year;
+            this.YearId = _yearId;
+            return this.YearId;
+        }
         public int GetFinancialYearDatewise(string DocumentDate)
         {
             int year = 0;
@@ -162,12 +166,12 @@ namespace WMS.Web.Controllers
                 base.OnActionExecuted(context);
                 return;
             }
-           // var rigths = GetUserRigths(SessionUtility.FormID.ToInt(),reportName);
-           //if(!rigths.AllowRights && !context.HttpContext.Request.RouteValues.Values.Where(x => x.ToString().ToLower() == "home").Any())
-           // {
-           //     context.Result = new RedirectResult("/Home/UnAuthorizeAccess");
-           //     return;
-           // }
+            var rigths = GetUserRigths(SessionUtility.FormID.ToInt(), reportName);
+            if (!rigths.AllowRights && !context.HttpContext.Request.RouteValues.Values.Where(x => x.ToString().ToLower() == "home").Any())
+            {
+                context.Result = new RedirectResult("/Home/UnAuthorizeAccess");
+                return;
+            }
             base.OnActionExecuted(context);
         }
         public void AutoGenerateCode()

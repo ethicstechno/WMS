@@ -13,15 +13,15 @@ namespace WMS.Web.Controllers
         #region ctor
         BLLUserRole bllUserRole;
         BLLMenuMaster bllMenuMaster;
-        //private readonly IHttpContextAccessor _httpContextAccessor;
-        //private ISession _session => _httpContextAccessor.HttpContext.Session;
-        public UserRoleController()
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private ISession _session => _httpContextAccessor.HttpContext.Session;
+        public UserRoleController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor)
         {
             bllUserRole = new BLLUserRole();
             bllMenuMaster = new BLLMenuMaster();
-           // Helpers.hostingEnvironment = hostingEnvironment;
-           // _httpContextAccessor = httpContextAccessor;
-           // this.FormId = (int)FormModeId.UserRoleMaster;
+            Helpers.hostingEnvironment = hostingEnvironment;
+            _httpContextAccessor = httpContextAccessor;
+            this.FormId = (int)FormModeId.UserRole;
             //this.UserRigths = this.GetUserRigths(this.FormId);
         }
         #endregion

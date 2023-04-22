@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
+using WMS.Helper;
 using WMS.Model.Master;
 
 namespace WMS.Web.Controllers.Common
@@ -14,7 +15,13 @@ namespace WMS.Web.Controllers.Common
         [HttpGet]
         public IActionResult DropDownMasterByJson(string type, bool isSelectedAdd = true)
         {
-            var result = BLLCommonAttribute.GetSearchType(type, isSelectedAdd);
+            var result = DropDownByJson(type, "", isSelectedAdd);
+            return Json(result);
+        }
+        [HttpGet]
+        public IActionResult DropDownByJson(string type, string searchcretiria, bool isSelectedAdd = true)
+        {
+            var result = BLLCommonAttribute.GetSearchType(type, searchcretiria, isSelectedAdd);
             return Json(result);
         }
         //[HttpGet]
@@ -37,5 +44,27 @@ namespace WMS.Web.Controllers.Common
         //    var model = bllItemMaster.Get(itemname,type);
         //    return Json((model.Data as List<ItemMaster>).Where(x=>!x.DeActivated && x.ItemMasterId!= idNotAllowed).ToList());
         //}
+        [HttpGet]
+        public IActionResult ItemDetails(string itemname = "", int type = 0)
+        {
+            BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
+            var model = bLLCommonAttribute.GetItem(itemname, type);
+            return Json((model.Data as List<ItemMaster>).ToList());
+            
+        }
+        [HttpGet]
+        public IActionResult LocationDetails(string locationName = "", int type = 0)
+        {
+            BLLLocationMaster bllLocationMaster = new BLLLocationMaster();
+            var model = bllLocationMaster.Get(locationName, type);
+            return Json((model.Data as List<LocationMaster>).ToList());
+        }
+        [HttpGet]
+        public IActionResult PalletDetails(string palletName = "", int type = 0)
+        {
+            BLLPalletMaster bllPalletMaster = new BLLPalletMaster();
+            var model = bllPalletMaster.Get(palletName, type);
+            return Json((model.Data as List<PalletMaster>).ToList());
+        }
     }
 }

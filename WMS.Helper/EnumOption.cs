@@ -32,7 +32,9 @@ namespace WMS.Helper
         BranchGodownMaster = 2,
         AccountMaster = 3,
         CompanyMaster = 4,
-        UserRole = 5
+        UserRole = 5,
+        CategoryMaster = 6,
+        DivisionMaster = 7
     }
     public enum AccountType
     {
@@ -65,6 +67,7 @@ namespace WMS.Helper
         UserRole = 4,
         PalletMaster = 5,
         LocationMaster = 6,
+        StockReceipt = 8
     }
     public enum FormMode
     {

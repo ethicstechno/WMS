@@ -69,6 +69,9 @@
     <Folder Include="StoreProcedure\Master\LocationMaster" />
     <Folder Include="Function" />
     <Folder Include="Tables" />
+    <Folder Include="StoreProcedure\Transaction" />
+    <Folder Include="StoreProcedure\Transaction\StockReceipt" />
+    <Folder Include="StoreProcedure\Master\Finance" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -104,17 +107,31 @@
     <None Include="StoreProcedure\Global\WMS_GetDropDown.sql" />
   </ItemGroup>
   <ItemGroup>
-    <Build Include="StoreProcedure\Global\WMS_AutoGenerateCode.sql" />
-    <Build Include="StoreProcedure\Global\WMS_MasterCodeInsertUpdate.sql" />
-    <Build Include="Function\WMSF_SplitNumeric.sql" />
-    <Build Include="Tables\MasterCode.sql" />
-    <Build Include="Tables\MenuMaster.sql" />
-    <Build Include="Tables\UserRoleDetails.sql" />
-    <Build Include="Tables\UserRole.sql" />
-    <Build Include="Tables\UserMaster.sql" />
-    <Build Include="Tables\PalletMaster.sql" />
-    <Build Include="Tables\LocationMaster.sql" />
-    <Build Include="Tables\StockReceiptDetails.sql" />
-    <Build Include="Tables\StockReceipt.sql" />
+    <None Include="StoreProcedure\Global\WMS_AutoGenerateCode.sql" />
+    <None Include="StoreProcedure\Global\WMS_MasterCodeInsertUpdate.sql" />
+    <None Include="Function\WMSF_SplitNumeric.sql" />
+    <None Include="Tables\MasterCode.sql" />
+    <None Include="Tables\MenuMaster.sql" />
+    <None Include="Tables\UserRoleDetails.sql" />
+    <None Include="Tables\UserRole.sql" />
+    <None Include="Tables\UserMaster.sql" />
+    <None Include="Tables\PalletMaster.sql" />
+    <None Include="Tables\LocationMaster.sql" />
+    <None Include="Tables\StockReceiptDetails.sql" />
+    <None Include="Tables\StockReceipt.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDelete.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptGet.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptInsertUpdate.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Master\Finance\ERP_FinancialYearGet.sql" />
+    <None Include="StoreProcedure\Master\Finance\ERP_FinancialYearInsertUpdate.sql" />
+    <None Include="Tables\FinancialYear.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Global\WMS_ItemMasterGet.sql" />
   </ItemGroup>
 </Project>

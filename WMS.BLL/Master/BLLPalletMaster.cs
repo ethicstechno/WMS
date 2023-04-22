@@ -34,13 +34,13 @@ namespace WMS.BLL.Master
             iRP_GlobalValidation = new RP_GlobalValidation(context);
         }
 
-		public StatusCode Get()
+		public StatusCode Get(string palletName, int type)
 		{
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var palletList = irp_PalletMaster.Get(connectionString);
+				var palletList = irp_PalletMaster.Get(palletName,type, connectionString);
 				if (palletList?.Count > 0)
 				{
 					statusCode.Data = palletList;

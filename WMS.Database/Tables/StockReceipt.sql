@@ -1,5 +1,5 @@
 
-/****** Object:  Table [dbo].[StockReceipt]    Script Date: 20-04-2023 14:26:46 ******/
+/****** Object: drop  Table [dbo].[StockReceipt]    Script Date: 20-04-2023 14:26:46 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -17,6 +17,7 @@ CREATE TABLE [dbo].[StockReceipt](
 	[PalletMasterId] [numeric](18, 0) NOT NULL,
 	[DocumentDate] [date] NULL,
 	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
 	[EntryDateTime] [datetime] NULL,
 	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
 	[EntryVersion] [varchar](12) NOT NULL,
