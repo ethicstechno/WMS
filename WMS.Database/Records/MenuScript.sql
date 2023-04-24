@@ -23,7 +23,10 @@ VALUES('/1/2/',7,'Transaction','Transaction','',1,'','','fa fa-user-secret','',1
 
 insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
 VALUES('/1/2/1/',8,'Stock Receipt','Stock Receipt','',7,'StockReceipt','','','',1,0)
-
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/2/',9,'Location Transfer','Location Transfer','',7,'LocationTransfer','','','',1,0)
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/3/',10,'Pallet Transfer','Pallet Transfer','',7,'PalletTransfer','','','',1,0)
 
 
 
