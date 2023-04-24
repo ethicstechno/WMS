@@ -1,0 +1,110 @@
+﻿USE [WMS]
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletTransferInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferInsertUpdate 
+* PURPOSE	: For insert the PalletTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferInsertUpdate]
+(
+	@palletTransferId numeric(18,0),
+	@companyMasterId numeric(18,0),
+	@branchGodownMasterId numeric(18,0),
+	@fromPalletMasterId numeric(18,0),
+	@toPalletMasterId numeric(18,0),
+	@locationMasterId numeric(18,0),		
+	@documentNo numeric(18,0),
+	@documentDate date,	
+	@yearId int,
+	@entryUserMasterId numeric(18,0),
+	@entryVersion varchar(12),
+	@returnValue numeric(18,0) out
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
+
+	IF NOT EXISTS (SELECT 1 FROM PalletTransfer WITH(NOLOCK) WHERE PalletTransferId = @palletTransferId)
+	BEGIN
+		INSERT INTO PalletTransfer 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			FromPalletMasterId,
+			ToPalletMasterId,
+			LocationMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@fromPalletMasterId,
+			@toPalletMasterId,
+			@locationMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+
+		UPDATE PalletTransfer 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			FromPalletMasterId= @fromPalletMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			LocationMasterId = @locationMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId
+			WHERE PalletTransferId=@palletTransferId
+
+			set @returnValue = @palletTransferId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END

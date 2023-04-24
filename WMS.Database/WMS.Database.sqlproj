@@ -72,6 +72,8 @@
     <Folder Include="StoreProcedure\Transaction" />
     <Folder Include="StoreProcedure\Transaction\StockReceipt" />
     <Folder Include="StoreProcedure\Master\Finance" />
+    <Folder Include="StoreProcedure\Transaction\LocationTransfer" />
+    <Folder Include="StoreProcedure\Transaction\PalletTransfer" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -136,5 +138,23 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_LocationGlobalGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="Tables\LocationTransferDetails.sql" />
+    <Build Include="Tables\LocationTransfer.sql" />
+    <Build Include="Tables\PalletTransferDetails.sql" />
+    <Build Include="Tables\PalletTransfer.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDelete.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferGet.sql" />
+    <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDelete.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferGet.sql" />
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferInsertUpdate.sql" />
   </ItemGroup>
 </Project>

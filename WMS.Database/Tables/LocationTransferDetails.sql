@@ -1,0 +1,57 @@
+USE [WMS]
+GO
+
+/****** Object:  Table [dbo].[LocationTransferDetails]    Script Date: 21-04-2023 18:16:45 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[LocationTransferDetails](
+	[LocationTransferDetailsId] [numeric](18, 0) IDENTITY(1,1) NOT NULL,
+	[LocationTransferId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[StockReceiptBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DocumentDetailsId] Decimal(18,0),
+	[DocumentType] Varchar(100)
+ CONSTRAINT [PK_LocationTransferDetails_LocationTransferDetailsID] PRIMARY KEY CLUSTERED 
+(
+	[LocationTransferDetailsId] ASC
+)WITH (PAD_INDEX = ON, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 85, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_LocationTransferId]  DEFAULT ((0)) FOR [LocationTransferId]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_ItemMasterId]  DEFAULT ((0)) FOR [ItemMasterId]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_Quantity]  DEFAULT ((0)) FOR [Quantity]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_PendingQuantity]  DEFAULT ((0)) FOR [PendingQuantity]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_Unit]  DEFAULT (space((0))) FOR [Unit]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_BatchNo]  DEFAULT (space((0))) FOR [BatchNo]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_StockReceiptBatchDetailsStockId]  DEFAULT ((0)) FOR [StockReceiptBatchDetailsStockId]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_DocumentDetailsId]  DEFAULT ((0)) FOR [DocumentDetailsId]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_DocumentType]  DEFAULT (space((0))) FOR [DocumentType]
+GO
+
+
