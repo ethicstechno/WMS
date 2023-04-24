@@ -20,6 +20,9 @@ namespace WMS.Model.Master
         [DisplayName("Godown Name")]
         public decimal GodownMasterId { get; set; }
         public string GodownName { get; set; } = string.Empty;
+        public int Type { get; set; } = 0;
+        public decimal BranchGodownMasterId { get; set; } = 0;
+        public decimal PalletMasterId { get; set; } = 0;
     }
     public class LocationMasters
     {

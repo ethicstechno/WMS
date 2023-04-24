@@ -6,10 +6,13 @@ var DropDownURL = '';
 var UserMasterGodownMasterURL = '';
 var wms = wms || {}
 wms.UserMaster = (function () {
-
-    console.log("nisargi");
     var init = function () {
+        console.log('bansi');
+        console.log(wms.helper.GetNumericValue('GodownMasterId'));
         loadGridData();
+        //if (wms.helper.GetNumericValue('hdnUserMasterId') > 0) {
+        //    getGodownMaster(wms.helper.GetNumericValue('ddlBranchGodownMasterId option:selected'));
+        //}
         $("#ddlBranchGodownMasterId").on('change', function () {
             getGodownMaster(wms.helper.GetNumericValue('ddlBranchGodownMasterId option:selected'));
         })
@@ -20,6 +23,7 @@ wms.UserMaster = (function () {
         wms.ajax.htmlGet(UserMasterGodownMasterURL + "?" + param,
             function (response) {
                 console.log(response);
+                console.log(wms.helper.GetNumericValue('GodownMasterId'));
                 if (response.code === 200) {
                     BindDropDownListSelect2('ddlGodownMaster', response.data, 'value', 'displayName', '', '')
                 }

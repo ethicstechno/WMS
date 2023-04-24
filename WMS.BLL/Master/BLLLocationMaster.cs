@@ -34,13 +34,13 @@ namespace WMS.BLL.Master
             iRP_GlobalValidation = new RP_GlobalValidation(context);
         }
 
-		public StatusCode Get(string locationName, int type)
+		public StatusCode Get()
 		{
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var locationList = irp_LocationMaster.Get(locationName,type, connectionString);
+				var locationList = irp_LocationMaster.Get(connectionString);
 				if (locationList?.Count > 0)
 				{
 					statusCode.Data = locationList;

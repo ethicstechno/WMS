@@ -61,7 +61,15 @@ namespace WMS.Web.Models
                 Session = _httpContextAccessor.HttpContext.Session;
             }
         }
-
+        public static string GodownName
+        {
+            get { return GetFromSession("GodownName"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("GodownName", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
         public static string UserMenu
         {
             get { return GetFromSession("UserMenu"); }

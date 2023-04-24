@@ -31,6 +31,7 @@ namespace WMS.Model.Master
         public decimal BranchGodownMasterId { get; set; }
         [DisplayName("Godown Name")]
         public decimal GodownMasterId { get; set; }
+        public string GodownName { get; set; }
     }
     public class UserMasters
     {

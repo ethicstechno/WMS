@@ -72,7 +72,7 @@ namespace WMS.Web.Controllers
         public decimal CompanyMasterId { get { return SessionUtility.CompanyMasterId.ToDecimal(); } }
         public decimal BranchGodownMasterId { get { return SessionUtility.BranchGodownMasterId.ToDecimal(); } }
         public decimal GodownMasterId { get { return SessionUtility.GodownMasterId.ToDecimal(); } }
-
+        public string GodownName { get { return SessionUtility.GodownName.ToString(); } }
         public string MenuType { get { return _menuType; } set { _menuType = value; } }
 
         private int GetFinancialYear()

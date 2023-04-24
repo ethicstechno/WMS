@@ -53,12 +53,20 @@ namespace WMS.Web.Controllers.Common
             
         }
         [HttpGet]
-        public IActionResult LocationDetails(string locationName = "", int type = 0)
+        public IActionResult LocationDetails(string locationname = "", decimal palletMasterId = 0, int type = 0)
         {
-            BLLLocationMaster bllLocationMaster = new BLLLocationMaster();
-            var model = bllLocationMaster.Get(locationName, type);
+            BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
+            LocationMaster locationMaster = new LocationMaster();
+            locationMaster.LocationName = locationname;
+            locationMaster.Type = type;
+            locationMaster.BranchGodownMasterId = this.BranchGodownMasterId;
+            locationMaster.GodownMasterId = this.GodownMasterId;
+            locationMaster.PalletMasterId = palletMasterId;
+            var model = bLLCommonAttribute.GetLocation(locationMaster);
             return Json((model.Data as List<LocationMaster>).ToList());
+
         }
+       
         [HttpGet]
         public IActionResult PalletDetails(string palletName = "", int type = 0)
         {

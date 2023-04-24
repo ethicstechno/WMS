@@ -9,7 +9,7 @@ namespace WMS.Repository.ServiceContracts.Master
 {
     public interface IRP_LocationMaster
     {
-        List<LocationMaster> Get(string locationName, int type, string connectionString);
+        List<LocationMaster> Get(string connectionString);
         LocationMaster GetLocationObj(decimal locationMasterId, string connecionString);
         decimal InsertUpdate(LocationMaster locationMaster, string connectionString);
         bool Delete(decimal locationMasterId, string connectionString);

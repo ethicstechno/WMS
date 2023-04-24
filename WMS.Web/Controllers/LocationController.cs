@@ -34,7 +34,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details()
         {
             
-            var model = bllLocationMaster.Get("",0);
+            var model = bllLocationMaster.Get();
             return Json(model.Data);
         }
 

@@ -35,15 +35,27 @@ BEGIN
 
 	IF @userName IS NOT NULL AND @passWord IS NOT NULL
 	BEGIN
-	 	SELECT * FROM UserMaster WHERE UserName = @userName AND Password = @passWord
+	 	SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		FROM UserMaster UM
+		LEFT JOIN Munim002..GodownMaster GM
+		ON UM.GodownMasterId = GM.GodownMasterId
+		WHERE UM.UserName = @userName AND UM.Password = @passWord
 	END
 	ELSE IF @userName IS NOT NULL
 	BEGIN
-		SELECT * FROM UserMaster WHERE UserName = @userName
+		SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		FROM UserMaster UM
+		LEFT JOIN Munim002..GodownMaster GM
+		ON UM.GodownMasterId = GM.GodownMasterId
+		WHERE UM.UserName = @userName
 	END
 	ELSE IF @passWord IS NOT NULL
 	BEGIN
-		SELECT * FROM UserMaster WHERE Password = @passWord
+		SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		FROM UserMaster UM
+		LEFT JOIN Munim002..GodownMaster GM
+		ON UM.GodownMasterId = GM.GodownMasterId
+		WHERE UM.Password = @passWord
 	END
 
 

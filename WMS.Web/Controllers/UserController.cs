@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Reflection;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
@@ -43,17 +44,22 @@ namespace WMS.Web.Controllers
         {
             UserMaster model = new UserMaster();
             var result = bllUserMaster.GetUserObj(Id);
-            Init();
+            decimal BranchGodownMasterId = 0;
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 model = result.Data as UserMaster;
-
+                if (model != null)
+                {
+                    BranchGodownMasterId = model.BranchGodownMasterId;
+                }
                 //if (model != null)
                 //{
                 //    var decryptPass = BLLCommonAttribute.ProcessPassword(model.Password, CryptographicMode.Decrypt);
                 //    model.Password = decryptPass;
                 //}
             }
+           
+            Init(BranchGodownMasterId);
             return View(model);
         }
         [HttpPost]
@@ -149,7 +155,7 @@ namespace WMS.Web.Controllers
         }
 
         #region Public Methods
-        public void Init()
+        public void Init(decimal BranchGodownMasterId = 0)
         {
             List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
             dropDownKeyValue.Add(new DropDownKeyValue
@@ -162,7 +168,7 @@ namespace WMS.Web.Controllers
             ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.GodownMaster = dropDownKeyValue;
+            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "And BranchGodownMasterId =" + BranchGodownMasterId, true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
         #endregion
     }

@@ -173,7 +173,36 @@ namespace WMS.BLL.Common
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var locationList = rp_GlobalValidation.GetItem(itemname, type, connectionString);
+                var itemList = rp_GlobalValidation.GetItem(itemname, type, connectionString);
+                if (itemList?.Count > 0)
+                {
+                    statusCode.Data = itemList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<ItemMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<ItemMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetLocation(LocationMaster locationMaster)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var locationList = rp_GlobalValidation.GetLocation(locationMaster, connectionString);
                 if (locationList?.Count > 0)
                 {
                     statusCode.Data = locationList;
@@ -182,7 +211,7 @@ namespace WMS.BLL.Common
                 else
                 {
                     statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<ItemMaster>();
+                    statusCode.Data = new List<LocationMaster>();
                 }
             }
             catch (Exception e)

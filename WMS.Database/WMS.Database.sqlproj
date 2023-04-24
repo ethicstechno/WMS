@@ -132,6 +132,9 @@
     <None Include="Tables\FinancialYear.sql" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="StoreProcedure\Global\WMS_ItemMasterGet.sql" />
+    <None Include="StoreProcedure\Global\WMS_ItemGlobalGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Global\WMS_LocationGlobalGet.sql" />
   </ItemGroup>
 </Project>

@@ -2,16 +2,16 @@
 GO
 
 
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemMasterGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemGlobalGet')
 BEGIN
 	
-	DROP PROCEDURE WMS_ItemMasterGet
+	DROP PROCEDURE WMS_ItemGlobalGet
 
 END
 GO
 
 /*******************************************************************
-* PROCEDURE	: WMS_ItemMasterGet 
+* PROCEDURE	: WMS_ItemGlobalGet 
 * PURPOSE	: For gets the Item records 
 * REMARKS	: 
 * CREATED ON: 17.04.2023
@@ -24,7 +24,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE PROCEDURE WMS_ItemMasterGet
+CREATE PROCEDURE WMS_ItemGlobalGet
 (
 	@ItemName nvarchar(100)='',
 	@type int = 0 -- 0 all data, 1 activedata , 2 inactive

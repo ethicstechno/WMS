@@ -63,10 +63,12 @@ namespace WMS.Web.Controllers
                             HttpContext.Session.SetInt32("CompanyMasterId", Convert.ToInt32(userMaster?.CompanyMasterId));
                             HttpContext.Session.SetInt32("BranchGodownMasterId", Convert.ToInt32(userMaster?.BranchGodownMasterId));
                             HttpContext.Session.SetInt32("GodownMasterId", Convert.ToInt32(userMaster?.GodownMasterId));
+                            HttpContext.Session.SetString("GodownName", userMaster.GodownName);
                             SessionUtility.CompanyMasterId = userMaster.CompanyMasterId.ToString();
                             SessionUtility.BranchGodownMasterId = userMaster.BranchGodownMasterId.ToString();
                             SessionUtility.GodownMasterId = userMaster.GodownMasterId.ToString();
-                            
+                            SessionUtility.GodownName = userMaster.GodownName.ToString();
+
                             var EntryUsername = _session.GetString("UserId");
                             var UserMasterId = bLLlogin.GetUserID(EntryUsername);
 

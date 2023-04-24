@@ -51,25 +51,17 @@
                     @Html.DropDownListFor(model=>model.CompanyMasterId,new SelectList(ViewBag.CompanyMaster,"Value","DisplayName",Model.CompanyMasterId),new {@id = "ddlCompany", @class = "form-control basic-select2"})
                 </div>
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.DivisionMasterId)
-                    @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
+                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
+                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
+                
             </div>
             <div class="col-lg-2 col-sm-3">
             
                 <div class="form-group">
                     @Html.LabelFor(model=>model.BranchGodownMasterId)
                     @Html.DropDownListFor(model=>model.BranchGodownMasterId,new SelectList(ViewBag.BranchGodownMaster,"Value","DisplayName",Model.BranchGodownMasterId),new {@id = "ddlBranchGodown", @class = "form-control basic-select2"})
-                </div>
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CategoryMasterId)
-                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2"})
-                </div>
-            </div>
-            <div class="col-lg-2 col-sm-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
                 <div class="form-group">
                     @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})
@@ -79,7 +71,8 @@
             </div>
             <div class="col-lg-2 col-sm-3">
                 <div class="form-group">
-                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
                 <div class="form-group">
                     @Html.LabelFor(model=>model.GodownName,new {@class="lable-control"})
@@ -89,12 +82,22 @@
             </div>
             <div class="col-lg-2 col-sm-3">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
-                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                </div>
+               
+            </div>
+            <div class="col-lg-2 col-sm-3">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.DivisionMasterId)
+                    @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
                 </div>
             </div>
-            
+            <div class="col-lg-2 col-sm-3">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CategoryMasterId)
+                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2"})
+                </div>
+            </div>
         </div>
        
     </div>
@@ -148,6 +151,8 @@
         console.log(@SessionUtility.CompanyMasterId.ToDecimal());
         wms.helper.SetValue('ddlCompany', @SessionUtility.CompanyMasterId.ToDecimal() > 0 ? @SessionUtility.CompanyMasterId.ToDecimal() : 0);
         wms.helper.SetValue('ddlBranchGodown', @SessionUtility.BranchGodownMasterId.ToDecimal() > 0 ? @SessionUtility.BranchGodownMasterId.ToDecimal() : 0);
+        wms.helper.SetValue('hdnGodownMasterId', @SessionUtility.GodownMasterId.ToDecimal() > 0 ? @SessionUtility.GodownMasterId.ToDecimal() : 0);
+        wms.helper.SetValue('txtGodownName', '@SessionUtility.GodownName.ToString()');
         $("#ddlCompany").prop('disabled', true);
         $("#ddlBranchGodown").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);

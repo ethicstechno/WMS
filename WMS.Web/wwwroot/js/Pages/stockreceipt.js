@@ -51,7 +51,7 @@ wms.StockReceipt = (function () {
         $(".locationsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'locationName': request.term, 'type': 1 })
+                var param = $.param({ 'locationName': request.term, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
                 wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {

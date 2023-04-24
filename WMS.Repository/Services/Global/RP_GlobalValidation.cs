@@ -182,7 +182,7 @@ namespace WMS.Repository.Services.Global
             {
                 DataTable dtItemMaster = new DataTable();
                 Parameter parameter = new Parameter();
-                parameter.CommandText = "WMS_ItemMasterGet";
+                parameter.CommandText = "WMS_ItemGlobalGet";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemname", itemname);
                 parameter.AddParam("@type", type);
@@ -194,6 +194,28 @@ namespace WMS.Repository.Services.Global
                 ExceptionLog.WriteErrorLog(e);
             }
             return new List<ItemMaster>();
+        }
+        public List<LocationMaster> GetLocation(LocationMaster locationMaster, string connectionString)
+        {
+            try
+            {
+                DataTable dtLocationMaster = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_LocationGlobalGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@locationName", locationMaster.LocationName);
+                parameter.AddParam("@type", locationMaster.Type);
+                parameter.AddParam("@godownMasterId", locationMaster.GodownMasterId);
+                parameter.AddParam("@branchGodownMasterId", locationMaster.BranchGodownMasterId);
+                parameter.AddParam("@palletMasterId", locationMaster.PalletMasterId);
+                context.FillDataTable(connectionString, dtLocationMaster, parameter);
+                return dtLocationMaster.ConvertToList<LocationMaster>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return new List<LocationMaster>();
         }
 
     }
