@@ -19,6 +19,8 @@ namespace WMS.Model.Tansaction
         public string LocationName { get; set; }
         public string PalletName { get; set; }
         public string ItemName { get; set; }
+        public decimal PendingQuantity { get; set; }
+        public decimal Quantity { get; set; }
 
     }
     public class StockReceipt : BaseEntryUser

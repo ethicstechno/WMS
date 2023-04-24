@@ -42,7 +42,8 @@ BEGIN
 		SELECT 
 		SR.StockReceiptId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName,PM.PalletName,IM.ItemName
+		LM.LocationName,PM.PalletName,IM.ItemName,
+		ISNULL(SUM(SRD.PendingQuantity),0) AS PendingQuantity,ISNULL(SUM(SRD.Quantity),0) AS Quantity
 		FROM StockReceipt SR With (Nolock)
 		LEFT JOIN StockReceiptDetails SRD
 		ON SR.StockReceiptId = SRD.StockReceiptId
@@ -76,6 +77,8 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		END
+		SET @sqlString = @sqlString + ' GROUP BY SR.StockReceiptId,
+		SR.DocumentNo,SR.DocumentDate,LM.LocationName,PM.PalletName,IM.ItemName'
 
 		PRINT @sqlString
 		EXEC (@sqlString)
