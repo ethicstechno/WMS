@@ -142,19 +142,28 @@
             wms.StockReceipt.SaveDetails();
         });
 
-        orderType = '@ViewBag.FormMode';
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
         StockReceiptItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
+        GodownName = @SessionUtility.GodownName.ToString()
         wms.StockReceipt.Init();
-        console.log(@SessionUtility.CompanyMasterId.ToDecimal());
-        wms.helper.SetValue('ddlCompany', @SessionUtility.CompanyMasterId.ToDecimal() > 0 ? @SessionUtility.CompanyMasterId.ToDecimal() : 0);
-        wms.helper.SetValue('ddlBranchGodown', @SessionUtility.BranchGodownMasterId.ToDecimal() > 0 ? @SessionUtility.BranchGodownMasterId.ToDecimal() : 0);
-        wms.helper.SetValue('hdnGodownMasterId', @SessionUtility.GodownMasterId.ToDecimal() > 0 ? @SessionUtility.GodownMasterId.ToDecimal() : 0);
-        wms.helper.SetValue('txtGodownName', '@SessionUtility.GodownName.ToString()');
-        $("#ddlCompany").prop('disabled', true);
-        $("#ddlBranchGodown").prop('disabled', true);
-        $("#txtGodownName").prop('disabled', true);
+       
+        //console.log(@SessionUtility.CompanyMasterId.ToDecimal());
+        //wms.helper.SetValue('ddlCompany', @SessionUtility.CompanyMasterId.ToDecimal() > 0 ? @SessionUtility.CompanyMasterId.ToDecimal() : 0);
+        //wms.helper.SetValue('ddlBranchGodown', @SessionUtility.BranchGodownMasterId.ToDecimal() > 0 ? @SessionUtility.BranchGodownMasterId.ToDecimal() : 0);
+        
+        //if(wms.helper.GetNumericValue('hdnStockReceiptId') == 0)
+        //{
+        //    wms.helper.SetValue('hdnGodownMasterId', @SessionUtility.GodownMasterId.ToDecimal() > 0 ? @SessionUtility.GodownMasterId.ToDecimal() : 0);
+        //    wms.helper.SetValue('txtGodownName', '@SessionUtility.GodownName.ToString()');
+        
+        //}
+        //$("#ddlCompany").prop('disabled', true);
+        //$("#ddlBranchGodown").prop('disabled', true);
+        //$("#txtGodownName").prop('disabled', true);
     })
 </script>

@@ -24,17 +24,32 @@
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
-                <div class="form-group">
-                    @Html.Label("Company","Company",new {@class="control-label"})
-                    @Html.DropDownList("ddlCompany", new SelectList(ViewBag.CompanyMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
-
-                </div>
-            </div>
+           
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("Category","Category",new {@class="control-label"})
                     @Html.DropDownList("ddlCategory", new SelectList(ViewBag.CategoryMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Location","Location",new {@class="lable-control"})
+                    @Html.TextBox("LocationName","", new {@id="txtLocationNameMain" ,@class = "form-control locationsearchmain" })
+                    @Html.Hidden("hdnLocationMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Pallet","Pallet",new {@class="lable-control"})
+                    @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
+                    @Html.Hidden("hdnPalletMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("ItemName","Item Name",new {@class="lable-control"})
+                    @Html.TextBox("ItemName","",new{@id="txtItemNameMain",@class="form-control itemsearchmain"})
+                    @Html.Hidden("hdnItemMasterIdMain")
                 </div>
             </div>
             <div class="col-lg-1 col-sm-1">
@@ -51,15 +66,19 @@
                 <table id="tblStockReceipt" class="table table-bordered table-hover table-responsive" style="width:100%">
                     <thead>
                         <tr>
-                            <th>SR Date</th>
                             <th>SR NO</th>
-                            <th>Print</th>
+                            <th>SR Date</th>                            
+                            <th>Location Name</th>
+                            <th>Pallet Name</th>
+                            <th>Item Name</th>
                             <th><span class="">Edit</span></th>
                             <th><span class="">Delete</span></th>
                         </tr>
                     </thead>
                      <tfoot align="right">
                         <tr>
+                            <th></th>
+                            <th></th>
                             <th></th>
                             <th></th>
                             <th></th>
@@ -75,6 +94,9 @@
 </div>
 <script>
     $(document).ready(function() {
+        StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        StockReceiptItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         StockReceiptDeleteURL = '@Url.Action("DeleteStockReceipt", "StockReceipt", new { area = "" })';
         StockReceiptDetailsURL='@Url.Action("Details", "StockReceipt", new { area = "" })';
         StockReceiptEditURL='@Url.Action("Edit", "StockReceipt", new { area = "" })';

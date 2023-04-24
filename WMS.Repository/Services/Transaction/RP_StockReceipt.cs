@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<StockReceiptList> GetStockReceipt(string formdate, string todate, string companyMasterId, string categorymasterId,  string connectionString)
+        public List<StockReceiptList> GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId,  string connectionString)
         {
 
             try
@@ -83,8 +83,10 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
                 parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
-                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
                 parameter.AddParam("@categorymasterId", categorymasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtStockReceipt, parameter);
                 return dtStockReceipt.ConvertToList<StockReceiptList>();
             }

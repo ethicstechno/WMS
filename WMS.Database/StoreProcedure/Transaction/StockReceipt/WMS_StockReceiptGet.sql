@@ -22,10 +22,12 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptGet]
 (
-	@fromdate date='2022-10-01',
-	@todate date='2022-10-17',
-	@companyMasterId numeric(18,0)=0,
-	@categorymasterId numeric(18,0)=0
+	@fromdate date='2023-04-01',
+	@todate date='2023-04-30',
+	@categorymasterId numeric(18,0)=0,
+	@locationMasterId numeric(18,0)=0,
+	@palletMasterId numeric(18,0)=0,
+	@itemMasterId numeric(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -34,17 +36,49 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @sqlString NVARCHAR(max) =''
 
+	SET @sqlString = '
 		SELECT 
-		 *,2023 as YearId
-		From StockReceipt SR With (Nolock)
-			
+		SR.StockReceiptId,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		LM.LocationName,PM.PalletName,IM.ItemName
+		FROM StockReceipt SR With (Nolock)
+		LEFT JOIN StockReceiptDetails SRD
+		ON SR.StockReceiptId = SRD.StockReceiptId
+		LEFT JOIN LocationMaster LM
+		ON SR.LocationMasterId = LM.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.PalletMasterId = PM.PalletMasterId
+		LEFT JOIN Munim002..ItemMaster IM
+		ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
-		SR.DocumentDate >=@fromdate AND
-		SR.DocumentDate <= @todate  
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
+		IF @categorymasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
+		END
+		IF @locationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		END
+		IF @palletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		END
+		IF @itemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		END
 
-	
+		PRINT @sqlString
+		EXEC (@sqlString)
 
 
 	SET NOCOUNT OFF

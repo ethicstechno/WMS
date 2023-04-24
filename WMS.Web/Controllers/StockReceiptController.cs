@@ -33,10 +33,10 @@ namespace WMS.Web.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult Details(string formdate, string todate, string companyMasterId, string categorymasterId)
+        public IActionResult Details(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllStockReceipt.GetStockReceipt(formdate, todate, companyMasterId, categorymasterId);
+            var model = bllStockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId);
             return Json(model.Data);
             #endregion
         }
@@ -48,6 +48,8 @@ namespace WMS.Web.Controllers
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 model = result.Data as StockReceipt;
+                if(id > 0) { model.EditMode = true; }
+               
             }
 
             Init();
