@@ -22,18 +22,18 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferDetailsInsertUpdate]
 (
-	@locationTransferDetailsId numeric(18,0),
-	@locationTransferId numeric(18,0),
-	@itemMasterId numeric(18,0),
-	@quantity numeric(18,3),
-	@pendingQuantity numeric(18,3),
-	@unit varchar(10),
-	@batchNo varchar(10),
-	@stockReceiptBatchDetailsStockId  numeric(18,0),
-	@remarks  varchar(250),
-	@documentDetailsId  numeric(18,0),
-	@documentType  varchar(100),
-	@returnValue numeric(18,0) out
+	@locationTransferDetailsId NUMERIC(18,0),
+	@locationTransferId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@stockReceiptBatchDetailsStockId  NUMERIC(18,0),
+	@remarks  VARCHAR(250),
+	@documentDetailsId  NUMERIC(18,0),
+	@documentType  VARCHAR(100),
+	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
 AS

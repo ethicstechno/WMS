@@ -20,8 +20,8 @@ GO
 
 CREATE PROCEDURE [WMS_PalletTransferDetailsDelete]
 (
-	@palletTransferDetailsId numeric(18,0),
-	@returnValue bit out
+	@palletTransferDetailsId NUMERIC(18,0),
+	@returnValue bit OUT
 )
 WITH ENCRYPTION
 AS
@@ -31,7 +31,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (select 1 from PalletTransferDetails  WITH(NOLOCK) where PalletTransferDetailsId =@palletTransferDetailsId)
+	IF EXISTS (SELECT 1 FROM PalletTransferDetails  WITH(NOLOCK) WHERE PalletTransferDetailsId =@palletTransferDetailsId)
 	BEGIN
 		DELETE FROM PalletTransferDetails where PalletTransferDetailsId=@palletTransferDetailsId
 		SET @returnValue=1

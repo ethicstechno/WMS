@@ -22,20 +22,20 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptInsertUpdate]
 (
-	@stockReceiptId numeric(18,0),
-	@companyMasterId numeric(18,0),
-	@branchGodownMasterId numeric(18,0),
-	@godownMasterId numeric(18,0),
-	@categoryMasterId numeric(18,0),
-	@divisionMasterId numeric(18,0),
-	@locationMasterId numeric(18,0),
-	@palletMasterId numeric(18,0),	
-	@documentNo numeric(18,0),
-	@documentDate date,	
-	@yearId int,
-	@entryUserMasterId numeric(18,0),
-	@entryVersion varchar(12),
-	@returnValue numeric(18,0) out
+	@stockReceiptId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),	
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
 AS

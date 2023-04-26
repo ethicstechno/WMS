@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_PalletTransferDetailsGet]
 (
-	@palletTransferId numeric(18,0)
+	@palletTransferId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -37,12 +37,12 @@ BEGIN
 	
 
 	SELECT PT.*,ISNULL(LM.LocationName,'') LocationName,
-	ISNULL(PM.PalletName,'') FromPalletName,
+	ISNULL(PM.PalletName,'') FROMPalletName,
 	ISNULL(PM1.PalletName,'') ToPalletName,
 	@dataLock as DataLock
 	FROM PalletTransfer PT
 	LEFT JOIN LocationMaster LM ON PT.LocationMasterId = LM.LocationMasterId
-	LEFT JOIN PalletMaster PM ON PT.FromPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId
 	LEFT JOIN PalletMaster PM1 ON PT.ToPalletMasterId = PM1.PalletMasterId
 	WHERE PT.PalletTransferId = @palletTransferId
 
@@ -51,12 +51,7 @@ BEGIN
 	FROM PalletTransferDetails PTD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON PTD.ItemMasterId=IM.ItemMasterId	
-	where PalletTransferId = @palletTransferId 
-
-	
-
-	
-
+	WHERE PalletTransferId = @palletTransferId 
 
 
 	SET NOCOUNT OFF

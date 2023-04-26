@@ -22,18 +22,18 @@ GO
 
 CREATE PROCEDURE [WMS_PalletTransferInsertUpdate]
 (
-	@palletTransferId numeric(18,0),
-	@companyMasterId numeric(18,0),
-	@branchGodownMasterId numeric(18,0),
-	@fromPalletMasterId numeric(18,0),
-	@toPalletMasterId numeric(18,0),
-	@locationMasterId numeric(18,0),		
-	@documentNo numeric(18,0),
-	@documentDate date,	
-	@yearId int,
-	@entryUserMasterId numeric(18,0),
-	@entryVersion varchar(12),
-	@returnValue numeric(18,0) out
+	@palletTransferId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@FROMPalletMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),		
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
 AS
@@ -50,7 +50,7 @@ BEGIN
 		(	
 			CompanyMasterId,
 			BranchGodownMasterId,
-			FromPalletMasterId,
+			FROMPalletMasterId,
 			ToPalletMasterId,
 			LocationMasterId,
 			DocumentDate,
@@ -64,7 +64,7 @@ BEGIN
 		(	
 			@companyMasterId,
 			@branchGodownMasterId,
-			@fromPalletMasterId,
+			@FROMPalletMasterId,
 			@toPalletMasterId,
 			@locationMasterId,
 			@documentDate,
@@ -84,7 +84,7 @@ BEGIN
 		SET
 			CompanyMasterId=@companyMasterId,
 			BranchGodownMasterId = @branchGodownMasterId,
-			FromPalletMasterId= @fromPalletMasterId,
+			FROMPalletMasterId= @FROMPalletMasterId,
 			ToPalletMasterId = @toPalletMasterId,
 			LocationMasterId = @locationMasterId,
 			DocumentNo=@documentNo,
@@ -95,7 +95,7 @@ BEGIN
 			YearId = @yearId
 			WHERE PalletTransferId=@palletTransferId
 
-			set @returnValue = @palletTransferId
+			SET @returnValue = @palletTransferId
 
 	END
 

@@ -22,19 +22,19 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferInsertUpdate]
 (
-	@locationTransferId numeric(18,0),
-	@companyMasterId numeric(18,0),
-	@branchGodownMasterId numeric(18,0),
-	@godownMasterId numeric(18,0),
-	@currentLocationMasterId numeric(18,0),
-	@toLocationMasterId numeric(18,0),
-	@palletMasterId numeric(18,0),	
-	@documentNo numeric(18,0),
-	@documentDate date,	
-	@yearId int,
-	@entryUserMasterId numeric(18,0),
-	@entryVersion varchar(12),
-	@returnValue numeric(18,0) out
+	@locationTransferId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@currentLocationMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),	
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
 AS
@@ -99,15 +99,11 @@ BEGIN
 			YearId = @yearId
 			WHERE locationTransferId=@locationTransferId
 
-			set @returnValue = @locationTransferId
+			SET @returnValue = @locationTransferId
 
-	END
+	END	
 
-	
 	RETURN @returnValue
-	
-
-
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 

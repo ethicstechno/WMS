@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferDetailsGet]
 (
-	@locationTransferId numeric(18,0)
+	@locationTransferId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -53,13 +53,7 @@ BEGIN
 	FROM LocationTransferDetails SOD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON SOD.ItemMasterId=IM.ItemMasterId	
-	where LocationTransferId = @locationTransferId 
-
-	
-
-	
-
-
+	WHERE LocationTransferId = @locationTransferId 
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

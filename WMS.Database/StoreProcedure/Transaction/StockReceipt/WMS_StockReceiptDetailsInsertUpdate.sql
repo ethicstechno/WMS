@@ -22,15 +22,15 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptDetailsInsertUpdate]
 (
-	@stockReceiptDetailsId numeric(18,0),
-	@stockReceiptId numeric(18,0),
-	@itemMasterId numeric(18,0),
-	@quantity numeric(18,3),
-	@unit varchar(10),
-	@batchNo varchar(10),
-	@stockReceiptBatchDetailsStockId  numeric(18,0),
-	@remarks  varchar(250),
-	@returnValue numeric(18,0) out
+	@stockReceiptDetailsId NUMERIC(18,0),
+	@stockReceiptId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@stockReceiptBatchDetailsStockId  NUMERIC(18,0),
+	@remarks  VARCHAR(250),
+	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
 AS
@@ -41,9 +41,9 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	
 	
-	IF NOT EXISTS (SELECT 1 FROM stockReceiptDetails WITH(NOLOCK) WHERE stockReceiptDetailsId = @stockReceiptDetailsId)
+	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
 	BEGIN
-		INSERT INTO stockReceiptDetails 
+		INSERT INTO StockReceiptDetails 
 		(
 		StockReceiptId,
 		ItemMasterId,
@@ -75,7 +75,7 @@ BEGIN
 	ELSE
 	BEGIN
 
-		UPDATE stockReceiptDetails
+		UPDATE StockReceiptDetails
 		SET
 			StockReceiptId = @stockReceiptId,
 			ItemMasterId = @itemMasterId,
@@ -84,7 +84,7 @@ BEGIN
 			BatchNo = @batchNo,
 			StockReceiptBatchDetailsStockId = @stockReceiptBatchDetailsStockId,
 			Remarks = @remarks
-			WHERE stockReceiptDetailsId=@stockReceiptDetailsId			
+			WHERE StockReceiptDetailsId=@stockReceiptDetailsId			
 
 			set @returnValue = @stockReceiptDetailsId
 	END

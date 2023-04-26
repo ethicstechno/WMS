@@ -20,8 +20,8 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferDelete]
 (
-	@locationTransferId numeric(18,0),
-	@returnValue bit out
+	@locationTransferId NUMERIC(18,0),
+	@returnValue bit OUT
 )
 WITH ENCRYPTION
 AS
@@ -31,10 +31,10 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (select 1 from LocationTransfer  WITH(NOLOCK) where LocationTransferId=@locationTransferId)
+	IF EXISTS (SELECT 1 FROM LocationTransfer  WITH(NOLOCK) WHERE LocationTransferId=@locationTransferId)
 	BEGIN
-		DELETE FROM LocationTransferDetails where LocationTransferId=@locationTransferId
-		DELETE FROM LocationTransfer where LocationTransferId=@locationTransferId
+		DELETE FROM LocationTransferDetails WHERE LocationTransferId=@locationTransferId
+		DELETE FROM LocationTransfer WHERE LocationTransferId=@locationTransferId
 		SET @returnValue=1
 	END
 	RETURN @returnValue

@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptDetailsGet]
 (
-	@stockReceiptId numeric(18,0)
+	@stockReceiptId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -51,14 +51,9 @@ BEGIN
 	FROM StockReceiptDetails SOD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON SOD.ItemMasterId=IM.ItemMasterId	
-	where StockReceiptId = @stockReceiptId 
+	WHERE StockReceiptId = @stockReceiptId 
 
 	
-
-	
-
-
-
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 

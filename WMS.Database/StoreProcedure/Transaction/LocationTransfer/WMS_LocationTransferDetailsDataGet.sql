@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferDetailsDataGet]
 (
-	@palletMasterId numeric(18,0)
+	@palletMasterId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS

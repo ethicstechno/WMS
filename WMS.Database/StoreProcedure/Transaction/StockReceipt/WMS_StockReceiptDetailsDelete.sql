@@ -20,8 +20,8 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptDetailsDelete]
 (
-	@stockReceiptDetailsId numeric(18,0),
-	@returnValue bit out
+	@stockReceiptDetailsId NUMERIC(18,0),
+	@returnValue bit OUT
 )
 WITH ENCRYPTION
 AS
@@ -31,7 +31,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (select 1 from StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@stockReceiptDetailsId)
+	IF EXISTS (SELECT 1 FROM StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@stockReceiptDetailsId)
 	BEGIN
 		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
 		SET @returnValue=1

@@ -22,12 +22,12 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferGet]
 (
-	@fromdate date='2023-04-01',
-	@todate date='2023-04-30',
-	@currentLocationMasterId numeric(18,0)=0,
-	@tolocationMasterId numeric(18,0)=0,
-	@palletMasterId numeric(18,0)=0,
-	@itemMasterId numeric(18,0)=0
+	@FROMdate DATE='2023-04-01',
+	@todate DATE='2023-04-30',
+	@currentLocationMasterId NUMERIC(18,0)=0,
+	@tolocationMasterId NUMERIC(18,0)=0,
+	@palletMasterId NUMERIC(18,0)=0,
+	@itemMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -42,7 +42,7 @@ BEGIN
 		SELECT 
 		SR.LocationTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,IM.ItemName,
+		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,IM.ItemName,
 		ISNULL(SUM(SRD.PendingQuantity),0) AS PendingQuantity,ISNULL(SUM(SRD.Quantity),0) AS Quantity
 		FROM LocationTransfer SR With (Nolock)
 		LEFT JOIN LocationTransferDetails SRD
@@ -56,7 +56,7 @@ BEGIN
 		LEFT JOIN Munim002..ItemMaster IM
 		ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
-		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@fromdate) + ''' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@FROMdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
 		IF @currentLocationMasterId > 0
