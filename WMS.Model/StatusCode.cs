@@ -12,7 +12,6 @@ namespace WMS.Model
         public object Data { get; set; }
         public string Message { get; set; }
         public Error Error { get; set; }
-
         public StatusCode()
         {
             Error = new Error();

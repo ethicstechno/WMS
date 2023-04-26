@@ -23,7 +23,7 @@ GO
 
 CREATE PROCEDURE WMS_PalletMasterDelete
 (
-	@PalletMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 
@@ -35,9 +35,9 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (SELECT 1 FROM PalletMaster  WITH(NOLOCK) WHERE PalletMasterId=@PalletMasterId)
+	IF EXISTS (SELECT 1 FROM PalletMaster  WITH(NOLOCK) WHERE PalletMasterId=@palletMasterId)
 	BEGIN
-		DELETE FROM PalletMaster WHERE PalletMasterId=@PalletMasterId
+		DELETE FROM PalletMaster WHERE PalletMasterId=@palletMasterId
 		SET @returnValue=1
 	
 	END

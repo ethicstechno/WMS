@@ -23,7 +23,7 @@ GO
 
 CREATE PROCEDURE WMS_LocationMasterDelete
 (
-	@LocationMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 
@@ -35,9 +35,9 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (SELECT 1 FROM LocationMaster  WITH(NOLOCK) WHERE LocationMasterId=@LocationMasterId)
+	IF EXISTS (SELECT 1 FROM LocationMaster  WITH(NOLOCK) WHERE LocationMasterId=@locationMasterId)
 	BEGIN
-		DELETE FROM LocationMaster WHERE LocationMasterId=@LocationMasterId
+		DELETE FROM LocationMaster WHERE LocationMasterId=@locationMasterId
 		SET @returnValue=1
 	
 	END

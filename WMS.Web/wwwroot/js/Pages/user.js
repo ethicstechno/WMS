@@ -7,23 +7,15 @@ var UserMasterGodownMasterURL = '';
 var wms = wms || {}
 wms.UserMaster = (function () {
     var init = function () {
-        console.log('bansi');
-        console.log(wms.helper.GetNumericValue('GodownMasterId'));
         loadGridData();
-        //if (wms.helper.GetNumericValue('hdnUserMasterId') > 0) {
-        //    getGodownMaster(wms.helper.GetNumericValue('ddlBranchGodownMasterId option:selected'));
-        //}
         $("#ddlBranchGodownMasterId").on('change', function () {
             getGodownMaster(wms.helper.GetNumericValue('ddlBranchGodownMasterId option:selected'));
         })
     }
     var getGodownMaster = function (id) {
-        console.log(UserMasterGodownMasterURL + " nisargi");
         var param = $.param({ 'type': 'GodownMaster', 'searchcretiria': 'And BranchGodownMasterId ='+id })
         wms.ajax.htmlGet(UserMasterGodownMasterURL + "?" + param,
             function (response) {
-                console.log(response);
-                console.log(wms.helper.GetNumericValue('GodownMasterId'));
                 if (response.code === 200) {
                     BindDropDownListSelect2('ddlGodownMaster', response.data, 'value', 'displayName', '', '')
                 }
@@ -65,7 +57,6 @@ wms.UserMaster = (function () {
             });
     }
     var loadGridData = function () {
-        console.log("nisargi" + UserDetailsURL);
         UserDetails = $("#tblUserMaster").DataTable({
             "processing": true, // for show progress bar
             "bDestroy": true,
@@ -80,7 +71,6 @@ wms.UserMaster = (function () {
                 "type": "get",
                 "datatype": "json",
                 "dataSrc": function (json) {
-                    console.log(json);
                     return json;
                 }
             },
@@ -93,10 +83,8 @@ wms.UserMaster = (function () {
                 commonfunction();
             },
             "columns": [
-
-                //{ "data": "employeeName", "name": "employeeName", "autoWidth": true },
-                //{ "data": "userRole", "name": "userRole", "autoWidth": true },
                 { "data": "userName", "name": "userName", "autoWidth": true },
+                { "data": "userRoleName", "name": "userRoleName", "autoWidth": true },
                 {
                     "className": "text-center",
                     "render": function (data, type, full) {

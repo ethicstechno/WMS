@@ -22,13 +22,13 @@
         <div class="box-body">
             <div class="row">
                 @Html.HiddenFor(d => d.PalletMasterId)
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
                         @Html.LabelFor(model => model.PalletCode,new {@class="control-label"})<label class="color_red"> *</label>
                         @Html.TextBoxFor(model => model.PalletCode, new { @class = "form-control",@maxlength="10" })
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
                         @Html.LabelFor(model => model.PalletName,new {@class="control-label"})<label class="color_red"> *</label>
                         @Html.TextBoxFor(model => model.PalletName, new { @class = "form-control",@maxlength="50" })

@@ -24,7 +24,7 @@ GO
 
 CREATE PROCEDURE WMS_LocationMasterObj
 (
-	@LocationMasterId NUMERIC(18,0)
+	@locationMasterId NUMERIC(18,0)
 )
 
 WITH ENCRYPTION
@@ -35,7 +35,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-		SELECT * FROM LocationMaster WHERE LocationMasterId=@LocationMasterId
+		SELECT * FROM LocationMaster WHERE LocationMasterId=@locationMasterId
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

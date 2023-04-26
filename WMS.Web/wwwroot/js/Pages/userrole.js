@@ -24,7 +24,6 @@ wms.UserRole = (function () {
                 "type": "get",
                 "datatype": "json",
                 "dataSrc": function (json) {
-                    console.log(json);
                     return json;
                 }
             },

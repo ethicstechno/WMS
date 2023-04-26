@@ -50,7 +50,6 @@ namespace WMS.Repository.Services.Global
             }
             return returnValue;
         }
-
         public int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId,int yearId,string connectionString)
         {
             try
@@ -78,7 +77,6 @@ namespace WMS.Repository.Services.Global
             }
             return 0;
         }
-
         public int DuplicateRecordFound(string desc, string type, string connectionString)
         {
             try
@@ -101,7 +99,6 @@ namespace WMS.Repository.Services.Global
             }
             return 0;
         }
-
         public DataTable DuplicateFound(string desc, string type, string connectionString)
         {
             try
@@ -121,7 +118,6 @@ namespace WMS.Repository.Services.Global
             }
             return new DataTable();
         }
-
         public List<Dropdown> GetDropDown(string type, string searchcretiria, string connectionString)
         {
             try
@@ -141,7 +137,6 @@ namespace WMS.Repository.Services.Global
             }
             return new List<Dropdown>();
         }
-
         public DataTable AutoGenerateCode(short formId, string connectionString)
         {
             try
@@ -159,7 +154,6 @@ namespace WMS.Repository.Services.Global
                 throw;
             }
         }
-
         public void MasterCodeInsertUpdate(short formId, string code, string connectionString)
         {
             try
@@ -216,6 +210,25 @@ namespace WMS.Repository.Services.Global
                 ExceptionLog.WriteErrorLog(e);
             }
             return new List<LocationMaster>();
+        }
+        public List<PalletMaster> GetPallet(string palletName, int type, string connectionString)
+        {
+            try
+            {
+                DataTable dtPalletMaster = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_PalletGlobalGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@palletName", palletName);
+                parameter.AddParam("@type", type);
+                context.FillDataTable(connectionString, dtPalletMaster, parameter);
+                return dtPalletMaster.ConvertToList<PalletMaster>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return new List<PalletMaster>();
         }
 
     }

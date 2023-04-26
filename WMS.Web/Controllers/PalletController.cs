@@ -28,13 +28,10 @@ namespace WMS.Web.Controllers
         {
             return View();
         }
-
-
         [HttpGet]
         public IActionResult Details()
-        {
-            
-            var model = bllPalletMaster.Get("",0);
+        {            
+            var model = bllPalletMaster.Get();
             return Json(model.Data);
         }
 
@@ -47,8 +44,11 @@ namespace WMS.Web.Controllers
             {
                 model = result.Data as PalletMaster;
             }
-            this.AutoGenerateCode();
-            model.PalletCode = this.MasterCode;
+            if (Id == 0)
+            {
+                this.AutoGenerateCode();
+                model.PalletCode = this.MasterCode;
+            }            
             return View(model);
         }
         [HttpPost]
@@ -90,7 +90,6 @@ namespace WMS.Web.Controllers
             }
             return View(model);
         }
-
         [HttpGet]
         public IActionResult Delete(decimal id)
         {

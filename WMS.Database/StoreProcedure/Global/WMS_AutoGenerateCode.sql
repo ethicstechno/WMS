@@ -23,7 +23,7 @@ GO
 
 CREATE PROCEDURE WMS_AutoGenerateCode
 (
-	@formId smallint = 0
+	@formId SMALLINT = 0
 )
 WITH ENCRYPTION
 AS
@@ -34,7 +34,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	
-	DECLARE @l_Code varchar(10) = ''
+	DECLARE @l_Code VARCHAR(10) = ''
 	DECLARE @l_String VARCHAR(10) = ''
 	DECLARE @l_Number VARCHAR(10) = ''
 	DECLARE @l_MaxNumber INT 
@@ -91,7 +91,7 @@ BEGIN
 	ELSE
 	BEGIN
 
-		SELECT '' AS NewCode, CAST(0 AS BIT) AS Valid, 'Code is blank. please set first.' AS Error
+		SELECT '' AS NewCode, CAST(0 AS BIT) AS Valid, 'Code is blank. please SET first.' AS Error
 
 	END
 	

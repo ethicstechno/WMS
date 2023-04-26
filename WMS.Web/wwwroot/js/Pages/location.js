@@ -4,11 +4,7 @@ var LocationEditURL = '';
 var LocationDeleteURL = '';
 var wms = wms || {}
 wms.LocationMaster = (function () {
-
-    console.log("nisargi");
     var init = function () {
-        console.log("nisargi 1");
-        console.log("nisargi" + LocationDetailsURL);
         loadGridData();
         if (wms.helper.GetString('LocationCode') != "") {
             wms.helper.SetAttribute('LocationCode', 'readonly', 'readonly')
@@ -46,7 +42,6 @@ wms.LocationMaster = (function () {
             });
     }
     var loadGridData = function () {
-        console.log("nisargi" + LocationDetailsURL);
         LocationDetails = $("#tblLocationMaster").DataTable({
             "processing": true, // for show progress bar
             "bDestroy": true,
@@ -61,7 +56,6 @@ wms.LocationMaster = (function () {
                 "type": "get",
                 "datatype": "json",
                 "dataSrc": function (json) {
-                    console.log(json);
                     return json;
                 }
             },

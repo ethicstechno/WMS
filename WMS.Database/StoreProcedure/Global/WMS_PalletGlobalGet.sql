@@ -1,0 +1,118 @@
+﻿USE [WMS]
+GO
+
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletGlobalGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletGlobalGet
+
+END
+GO
+
+/*******************************************************************
+* PROCEDURE	: WMS_PalletGlobalGet 
+* PURPOSE	: For gets the Pallet records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE WMS_PalletGlobalGet
+(
+	@palletName NVARCHAR(100)='',
+	@type INT = 0 -- 0 all data, 1 activedata , 2 inactive
+
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
+	DECLARE @sqlQuery VARCHAR(MAX)=''
+	DECLARE @conditionQuery VARCHAR(MAX)=''
+
+	IF(len(@palletName)>0)
+	BEGIN
+		set @palletName = ''''+@palletName+'%'''
+	END
+	ELSE 
+	BEGIN
+		set @palletName='''%'''
+	END
+
+	if(@type=1)
+	BEGIN
+		SET @conditionQuery = ' AND PM.DeActivated = 0'
+	END
+	ELSE if(@type=2)
+	BEGIN
+		SET @conditionQuery = ' AND PM.DeActivated = 1'
+	END
+	
+	--SET @sqlQuery=  '
+	--SELECT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
+	--ISNULL(LM.LocationName,'''') AS LocationName FROM PalletMaster AS PM
+	--LEFT JOIN StockReceipt SR
+	--ON PM.PalletMasterId = SR.PalletMasterId
+	--LEFT JOIN LocationMaster LM
+	--ON SR.LocationMasterId = LM.LocationMasterId
+	--WHERE PM.PalletName like  '+ @palletName +' OR
+	--PM.PalletCode like  '+ @palletName +''
+	--print @sqlQuery
+
+	SET @sqlQuery=  '
+	SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
+	ISNULL(LM.LocationName,'''') AS LocationName 
+	FROM PalletMaster AS PM
+	INNER JOIN StockReceipt SR
+	ON PM.PalletMasterId = SR.PalletMasterId '+@conditionQuery+' AND
+	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+	INNER JOIN StockReceiptDetails SRD
+	ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
+	INNER JOIN LocationMaster LM
+	ON SR.LocationMasterId = LM.LocationMasterId
+	
+	UNION
+
+	SELECT DISTINCT PM.*,ISNULL(LT.CurrentLocationMasterId,0) AS LocationMasterId,
+	ISNULL(LM.LocationName,'''') AS LocationName 
+	FROM PalletMaster AS PM
+	INNER JOIN LocationTransfer LT
+	ON PM.PalletMasterId = LT.PalletMasterId '+@conditionQuery+' AND
+	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+	INNER JOIN LocationTransferDetails LTD
+	ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
+	INNER JOIN LocationMaster LM
+	ON LT.ToLocationMasterId = LM.LocationMasterId
+
+	UNION 
+
+	SELECT DISTINCT PM.*,ISNULL(PT.LocationMasterId,0) AS LocationMasterId,
+	ISNULL(LM.LocationName,'''') AS LocationName 
+	FROM PalletMaster AS PM
+	INNER JOIN PalletTransfer PT
+	ON PM.PalletMasterId = PT.ToPalletMasterId '+@conditionQuery+' AND 
+	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+	INNER JOIN PalletTransferDetails PTD
+	ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
+	INNER JOIN LocationMaster LM
+	ON PT.LocationMasterId = LM.LocationMasterId'
+
+	PRINT @sqlQuery
+	EXEC (@sqlQuery  + @conditionQuery)
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END

@@ -12,11 +12,11 @@ namespace WMS.Repository.ServiceContracts.Global
 {
     public interface IRP_GlobalValidation
     {
+        List<PalletMaster> GetPallet(string palletName, int type, string connectionString);
         List<ItemMaster> GetItem(string itemname, int type, string connectionString);
         List<LocationMaster> GetLocation(LocationMaster locationMaster, string connectionString);
         bool CheckMasterValidation(DeleteValidationModel model, string connectionString);
         int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId, int yearId, string connectionString);
-
         int DuplicateRecordFound(string desc, string type, string connectionString);
         DataTable DuplicateFound(string desc, string type, string connectionString);
         public List<Dropdown> GetDropDown(string type, string searchcretiria, string connectionString);

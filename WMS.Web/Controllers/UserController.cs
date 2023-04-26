@@ -23,22 +23,18 @@ namespace WMS.Web.Controllers
             Helpers.hostingEnvironment = hostingEnvironment;
             _httpContextAccessor = httpContextAccessor;
             this.FormId = (int)FormModeId.UserMaster;
-            //this.UserRigths = this.GetUserRigths(this.FormId);
+            this.UserRigths = this.GetUserRigths(this.FormId);
         }
         public IActionResult Index()
         {
             return View();
         }
-
-
         [HttpGet]
         public IActionResult Details()
-        {
-            
+        {            
             var model = bllUserMaster.Get();
             return Json(model.Data);
         }
-
         [HttpGet]
         public IActionResult Edit(int Id = 0)
         {
@@ -57,8 +53,7 @@ namespace WMS.Web.Controllers
                 //    var decryptPass = BLLCommonAttribute.ProcessPassword(model.Password, CryptographicMode.Decrypt);
                 //    model.Password = decryptPass;
                 //}
-            }
-           
+            }           
             Init(BranchGodownMasterId);
             return View(model);
         }
@@ -110,7 +105,6 @@ namespace WMS.Web.Controllers
             Init();
             return View(model);
         }
-
         [HttpGet]
         public IActionResult Delete(decimal id)
         {
@@ -118,8 +112,6 @@ namespace WMS.Web.Controllers
             statusCode = bllUserMaster.Delete(id);
             return Json(statusCode);
         }
-
-
         [HttpPost]
         [Route("User/ChangePassword")]
         public IActionResult ChangePassword(decimal userMasterId, string newPassword, string oldPassword)
@@ -136,7 +128,6 @@ namespace WMS.Web.Controllers
             }
 
         }
-
         [HttpPost]
         [Route("User/ChangeProfile")]
         public IActionResult ChangeProfile(decimal userMasterId, string attachmentData, string attachmentFileName)
@@ -153,7 +144,6 @@ namespace WMS.Web.Controllers
             }
 
         }
-
         #region Public Methods
         public void Init(decimal BranchGodownMasterId = 0)
         {

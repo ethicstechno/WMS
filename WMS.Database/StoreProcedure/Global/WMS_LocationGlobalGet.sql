@@ -26,11 +26,11 @@ GO
 
 CREATE PROCEDURE WMS_LocationGlobalGet
 (
-	@locationName nvarchar(100)='',
-	@type int = 0, -- 0 all data, 1 activedata , 2 inactive
-	@godownMasterId numeric(18,0) = 0,
-	@branchGodownMasterId numeric(18,0) = 0,
-	@palletMasterId numeric(18,0) = 0
+	@locationName NVARCHAR(100)='',
+	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
+	@godownMasterId NUMERIC(18,0) = 0,
+	@branchGodownMasterId NUMERIC(18,0) = 0,
+	@palletMasterId NUMERIC(18,0) = 0
 )
 WITH ENCRYPTION
 AS
@@ -40,16 +40,16 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	DECLARE @sqlQuery varchar(MAX)=''
-	DECLARE @conditionQuery varchar(MAX)=''
+	DECLARE @sqlQuery VARCHAR(MAX)=''
+	DECLARE @conditionQuery VARCHAR(MAX)=''
 
 	IF(len(@locationName)>0)
 	BEGIN
-		set @locationName = ''''+@locationName+'%'''
+		SET @locationName = ''''+@locationName+'%'''
 	END
 	ELSE 
 	BEGIN
-		set @locationName='''%'''
+		SET @locationName='''%'''
 	END
 
 	if(@type=1)
@@ -64,7 +64,7 @@ BEGIN
 	DECLARE @IsExist int = 0
 
 
-		SELECT @IsExist = (1) from StockReceipt  where PalletMasterId = @palletMasterId
+		SELECT @IsExist = (1) FROM StockReceipt  WHERE PalletMasterId = @palletMasterId
  
  
 		 IF(@IsExist = 1)
@@ -77,7 +77,7 @@ BEGIN
 			 ON LM.GodownMasterId = GM.GodownMasterId
 			 WHERE (LM.LocationName like  '+ @locationname +' OR
 			 LM.LocationCode like  '+ @locationname +'
-			 )AND PalletMasterId = ' + CONVERT(varchar(18),@palletMasterId)
+			 )AND PalletMasterId = ' + CONVERT(VARCHAR(18),@palletMasterId)
 		 END
 		 ELSE IF @godownMasterId > 0
 		 BEGIN
@@ -87,7 +87,7 @@ BEGIN
 			ON LM.GodownMasterId = GM.GodownMasterId
 			WHERE (LM.LocationName like  '+ @locationname +' OR
 			LM.LocationCode like  '+ @locationname +'
-			) AND LM.GodownMasterId = '+ CONVERT(varchar(18),@godownMasterId)
+			) AND LM.GodownMasterId = '+ CONVERT(VARCHAR(18),@godownMasterId)
 		 END
 		 ELSE
 		 BEGIN
@@ -106,8 +106,8 @@ BEGIN
 	--ON LM.GodownMasterId = GM.GodownMasterId
 	--WHERE LM.LocationName like  '+ @locationname +' OR
 	--LM.LocationCode like  '+ @locationname +''
-	print @sqlQuery
-		exec (@sqlQuery  + @conditionQuery)
+		PRINT @sqlQuery
+		EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

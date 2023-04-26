@@ -21,7 +21,6 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-
         public UserMaster CheckUser(string username, string password, string connecionString)
         {
             try

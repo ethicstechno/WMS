@@ -22,7 +22,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE WMS_UserRoleDelete(
+CREATE PROCEDURE WMS_UserRoleDelete
+(
 		@userRoleId NUMERIC(18,0),
 		@returnValue BIT out
 )

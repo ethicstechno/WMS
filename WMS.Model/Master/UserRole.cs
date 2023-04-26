@@ -12,7 +12,7 @@ namespace WMS.Model.Master
     {
         public decimal UserRoleId { get; set; }
         [Required(ErrorMessage ="Please Enter User Role Name")]
-		[DisplayName("User Role Name")]
+		[DisplayName("User Role")]
         public string UserRoleName { get; set; }
 		public List<UserRoleDetails> UserRoleDetails { get; set; } = null!;
 	}

@@ -22,7 +22,6 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-
         public List<FinancialYear> Get(string connectionString)
         {
             try
@@ -40,7 +39,6 @@ namespace WMS.Repository.Services.Master
             }
             return new List<FinancialYear>();
         }
-
         public decimal InsertUpdate(FinancialYear financial, string connectionString)
         {
             try

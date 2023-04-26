@@ -23,7 +23,7 @@ GO
 
 CREATE PROCEDURE WMS_GetDropDown(	
 	@type VARCHAR(50),
-	@searchcretiria nvarchar(100) = ''
+	@searchcretiria NVARCHAR(100) = ''
 )
 
 WITH ENCRYPTION
@@ -33,7 +33,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-	DECLARE @sqlString varchar(MAX)=''
+	DECLARE @sqlString VARCHAR(MAX)=''
 
 
 	IF @type = 'GodownMaster'

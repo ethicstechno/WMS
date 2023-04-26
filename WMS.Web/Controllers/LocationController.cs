@@ -28,12 +28,9 @@ namespace WMS.Web.Controllers
         {
             return View();
         }
-
-
         [HttpGet]
         public IActionResult Details()
-        {
-            
+        {            
             var model = bllLocationMaster.Get();
             return Json(model.Data);
         }
@@ -48,8 +45,12 @@ namespace WMS.Web.Controllers
             {
                 model = result.Data as LocationMaster;
             }
-            this.AutoGenerateCode();
-            model.LocationCode = this.MasterCode;
+            if(Id == 0)
+            {
+                this.AutoGenerateCode();
+                model.LocationCode = this.MasterCode;
+            }
+           
             return View(model);
         }
         [HttpPost]
@@ -102,7 +103,6 @@ namespace WMS.Web.Controllers
             statusCode = bllLocationMaster.Delete(id);
             return Json(statusCode);
         }
-
 
         #region Public Methods
         public void Init()

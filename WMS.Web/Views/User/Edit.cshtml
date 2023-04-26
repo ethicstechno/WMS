@@ -22,54 +22,54 @@
         <div class="box-body">
             <div class="row">
                 @Html.HiddenFor(d => d.UserMasterId,new{ @id = "hdnUserMasterId"})
-                
-                <div class="col-xs-4">
+
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model => model.UserName,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.LabelFor(model => model.UserName,new {@class="control-label"}) <label class="color_red"> *</label>
                         @Html.TextBoxFor(model => model.UserName, new { @class = "form-control",@maxlength="50" })
                     </div>
                 </div>
-                <div class="col-xs-4">
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model => model.Password,new {@class="control-label"})<label class="color_red"> *</label>
-                        @Html.TextBoxFor(model => model.Password, new { @class = "form-control",@maxlength="50" })
+                        @Html.LabelFor(model => model.Password,new {@class="control-label"}) <label class="color_red"> *</label>
+                        @Html.PasswordFor(model => model.Password, new {@value = Model.Password, @class = "form-control",@maxlength="50" })
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model => model.UserRoleId,new {@class="control-label"})
+                        @Html.LabelFor(model => model.UserRoleId,new {@class="control-label"}) <label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.UserRoleId,new SelectList(ViewBag.UserRole,"Value","DisplayName",Model.UserRoleId),new {@class = "form-control basic-select2", @id = "ddlUserRoleId"})
                     </div>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
+           
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model=>model.AccountMasterId,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.LabelFor(model=>model.AccountMasterId,new {@class="control-label"}) <label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.AccountMasterId,new SelectList(ViewBag.AccountMaster,"Value","DisplayName",Model.AccountMasterId),new {@class = "form-control basic-select2", @id = "ddlAccountMasterId"})
                     </div>
                 </div>
-                <div class="col-md-4">
+            </div>
+            <div class="row">
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model=>model.CompanyMasterId,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.LabelFor(model=>model.CompanyMasterId,new {@class="control-label"}) <label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.CompanyMasterId,new SelectList(ViewBag.CompanyMaster,"Value","DisplayName",Model.CompanyMasterId),new {@class = "form-control basic-select2", @id = "ddlCompanyMasterId"})
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
-                        @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="control-label"})<label class="color_red"> *</label>
+                        @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="control-label"}) <label class="color_red"> *</label>
                         @Html.DropDownListFor(model=>model.BranchGodownMasterId,new SelectList(ViewBag.BranchGodownMaster,"Value","DisplayName",Model.BranchGodownMasterId),new {@class = "form-control basic-select2", @id = "ddlBranchGodownMasterId"})
                     </div>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
+           
+                <div class="col-md-3">
                     <div class="form-group">
                         @Html.LabelFor(model=>model.GodownMasterId,new {@class="control-label"})
                        @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMaster"})
                     </div>
                 </div>
-                <div class="col-xs-3">
+                <div class="col-md-3">
                     <div class="form-group">
                          @Html.LabelFor(model => model.DeActivated, new { @class = "control-label" })
                         <div class="checkbox icheck">
@@ -89,7 +89,7 @@
 
 <script>
     $(document).ready(function(){
-        UserMasterGodownMasterURL = '@Url.Action("DropDownByJson", "Common", new { area = "" })';
+       UserMasterGodownMasterURL = '@Url.Action("DropDownByJson", "Common", new { area = "" })';
        wms.UserMaster.Init();
     })
 </script>

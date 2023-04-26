@@ -140,10 +140,10 @@
     <None Include="StoreProcedure\Global\WMS_LocationGlobalGet.sql" />
   </ItemGroup>
   <ItemGroup>
-    <Build Include="Tables\LocationTransferDetails.sql" />
-    <Build Include="Tables\LocationTransfer.sql" />
-    <Build Include="Tables\PalletTransferDetails.sql" />
-    <Build Include="Tables\PalletTransfer.sql" />
+    <None Include="Tables\LocationTransferDetails.sql" />
+    <None Include="Tables\LocationTransfer.sql" />
+    <None Include="Tables\PalletTransferDetails.sql" />
+    <None Include="Tables\PalletTransfer.sql" />
     <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDelete.sql" />
     <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsDelete.sql" />
     <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsGet.sql" />
@@ -156,5 +156,13 @@
     <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsInsertUpdate.sql" />
     <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferGet.sql" />
     <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferInsertUpdate.sql" />
+    <None Include="StoreProcedure\Global\WMS_PalletGlobalGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsDataGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Global\ERP_CheckMasterDeleteValidation.sql" />
+    <None Include="Function\WMSF_Split.sql" />
   </ItemGroup>
 </Project>

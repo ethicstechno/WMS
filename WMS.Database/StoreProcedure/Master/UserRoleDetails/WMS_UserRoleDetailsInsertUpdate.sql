@@ -90,8 +90,10 @@ BEGIN
 	 AllowEdit,
 	 AllowDelete,
 	 MenuType
-	 )values
-	 (@userRoleId,
+	 )
+	 values
+	 (
+	 @userRoleId,
 	 @formId,
 	 @allowRights,
 	 @allowAdd,

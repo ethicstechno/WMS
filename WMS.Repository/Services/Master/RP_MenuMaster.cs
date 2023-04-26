@@ -39,7 +39,6 @@ namespace WMS.Repository.Services.Master
             }
             return new List<MenuMaster>();
         }
-
         public List<UserRoleDetails> GetByUserRight(decimal userRoleId, string connectionString)
         {
             try

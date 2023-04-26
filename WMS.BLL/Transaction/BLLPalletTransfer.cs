@@ -1,0 +1,210 @@
+﻿using Microsoft.SqlServer.Server;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Master;
+using WMS.Repository.ServiceContracts.Transaction;
+using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
+
+namespace WMS.BLL.Transaction
+{
+    public class BLLPalletTransfer
+    {
+		
+        IRP_PalletTransfer rp_PalletTransfer;
+        private readonly string connectionString = Helpers.ConnectionString;
+        public BLLPalletTransfer()
+        {
+            rp_PalletTransfer = new RP_PalletTransfer();
+			
+			connectionString = Helpers.ConnectionString;
+        }
+        public BLLPalletTransfer(SqlDbConnection context)
+        {
+            rp_PalletTransfer = new RP_PalletTransfer(context);
+			
+		}
+		public StatusCode InsertUpdate(PalletTransfer palletTransfer)
+		{
+			SqlDbConnection context = new SqlDbConnection();
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString);
+				if(palletTransfer.PalletTransferDetails!=null && palletTransfer.PalletTransferDetails.Count>0)
+                {
+                    foreach (var item in palletTransfer.PalletTransferDetails)
+                    {
+						item.PalletTransferId = palletTransfer.PalletTransferId;
+						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString);
+                        if(item.Quantity<=0)
+                        {
+							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString);
+						}
+					}
+                }
+				if (palletTransfer.PalletTransferId>0)
+				{ 
+					context.CommitTransaction();
+					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recordsave;
+				}
+				else
+                {
+					context.RollbackTransaction();
+					statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.RecordNotSave;
+				}
+			}
+			catch (Exception e)
+			{
+				context.RollbackTransaction();
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Message = e.Message;
+            }
+            return statusCode;
+        }
+		public StatusCode GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string locationMasterId, string itemMasterId)
+
+        {
+            StatusCode statusCode = new StatusCode();
+			try
+			{
+				statusCode.Code = (int)HttpStatusCode.OK;
+				var companyList = rp_PalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, locationMasterId, itemMasterId, connectionString);
+				if (companyList?.Count > 0)
+				{
+					statusCode.Data = companyList;
+					statusCode.Message = MessageResources.DataFound;
+				}
+				else
+				{
+					statusCode.Message = MessageResources.DataNotFound;
+					statusCode.Data = new List<PalletTransfer>();
+				}
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new List<PalletTransfer>();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+			}
+			return statusCode;
+		}
+		public StatusCode GetPalletTransferById(decimal palletTransferId)
+        {
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				PalletTransfer order=new PalletTransfer();
+
+				var dsPalletTransferDetails = rp_PalletTransfer.GetPalletTransferDetails(palletTransferId, connectionString);
+				if(dsPalletTransferDetails!=null)
+                {
+					if (dsPalletTransferDetails != null && dsPalletTransferDetails.Tables.Count > 0)
+					{
+						if (dsPalletTransferDetails.Tables[0].Rows.Count > 0)
+						{
+							order = dsPalletTransferDetails.Tables[0].ConvertToModel<PalletTransfer>();
+
+						}
+					}
+					if (dsPalletTransferDetails != null && dsPalletTransferDetails.Tables.Count > 1)
+					{
+						if (dsPalletTransferDetails.Tables[1].Rows.Count>0)
+                        {
+							order.PalletTransferDetails = dsPalletTransferDetails.Tables[1].ConvertToList<PalletTransferDetails>();
+                        }
+					}
+					if(palletTransferId>0)
+                    {
+						order.EditMode = true;
+                    }
+				}
+				statusCode.Data = order;
+				statusCode.Code = (int)HttpStatusCode.OK;
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new PalletTransfer();
+				statusCode.Error.Code = "500";
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+		public StatusCode DeletePalletTransfer(decimal palletTransferId = 0)
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				var palletTransfer = rp_PalletTransfer.GetPalletTransferDetails(palletTransferId, connectionString);
+				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString);
+				if (result)
+				{
+					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recorddelete;
+					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletTransfer), this.ToString(), "Delete");
+				}
+				else
+				{
+					statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.DataNotFound;
+				}
+			}
+			catch (Exception e)
+			{
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new PalletTransfer();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+		public StatusCode DeletePalletTransferDetails(decimal palletTransferDetailsId = 0)
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				bool result = rp_PalletTransfer.DeletePalletTransferDetails(palletTransferDetailsId, connectionString);
+				if (result)
+				{
+					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recorddelete;
+				}
+				else
+				{
+					statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.DataNotFound;
+				}
+			}
+			catch (Exception e)
+			{
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+	}
+}

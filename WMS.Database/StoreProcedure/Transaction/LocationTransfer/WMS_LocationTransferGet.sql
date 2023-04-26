@@ -24,8 +24,8 @@ CREATE PROCEDURE [WMS_LocationTransferGet]
 (
 	@fromdate date='2023-04-01',
 	@todate date='2023-04-30',
-	@categorymasterId numeric(18,0)=0,
-	@locationMasterId numeric(18,0)=0,
+	@currentLocationMasterId numeric(18,0)=0,
+	@tolocationMasterId numeric(18,0)=0,
 	@palletMasterId numeric(18,0)=0,
 	@itemMasterId numeric(18,0)=0
 )
@@ -42,7 +42,7 @@ BEGIN
 		SELECT 
 		SR.LocationTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName,LM1.LocationName,PM.PalletName,IM.ItemName,
+		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,IM.ItemName,
 		ISNULL(SUM(SRD.PendingQuantity),0) AS PendingQuantity,ISNULL(SUM(SRD.Quantity),0) AS Quantity
 		FROM LocationTransfer SR With (Nolock)
 		LEFT JOIN LocationTransferDetails SRD
@@ -59,15 +59,15 @@ BEGIN
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
-		IF @categorymasterId > 0
+		IF @currentLocationMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
+		AND SR.CurrentLocationMasterId = ' +  CONVERT(VARCHAR(18),@currentLocationMasterId)
 		END
-		IF @locationMasterId > 0
+		IF @tolocationMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		AND SR.ToLocationMasterId = ' +  CONVERT(VARCHAR(18),@tolocationMasterId) 
 		END
 		IF @palletMasterId > 0
 		BEGIN

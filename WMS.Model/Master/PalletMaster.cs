@@ -17,6 +17,8 @@ namespace WMS.Model.Master
         [DisplayName("Pallet Code")]
         [Required(ErrorMessage = "Please Enter Pallet Code")]
         public string PalletCode { get; set; }
+        public decimal LocationMasterId { get; set; } = 0;
+        public string LocationName { get; set; } = string.Empty;
     }
     public class PalletMasters
     {

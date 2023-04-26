@@ -43,7 +43,6 @@ wms.PalletMaster = (function () {
             });
     }
     var loadGridData = function () {
-        console.log("nisargi" + PalletDetailsURL);
         PalletDetails = $("#tblPalletMaster").DataTable({
             "processing": true, // for show progress bar
             "bDestroy": true,
@@ -58,7 +57,6 @@ wms.PalletMaster = (function () {
                 "type": "get",
                 "datatype": "json",
                 "dataSrc": function (json) {
-                    console.log(json);
                     return json;
                 }
             },

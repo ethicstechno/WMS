@@ -17,7 +17,9 @@ namespace WMS.Model.Master
         [DisplayName("Location Code")]
         [Required(ErrorMessage = "Please Enter Location Code")]
         public string LocationCode { get; set; }
+
         [DisplayName("Godown Name")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please Select Godown Name")]
         public decimal GodownMasterId { get; set; }
         public string GodownName { get; set; } = string.Empty;
         public int Type { get; set; } = 0;

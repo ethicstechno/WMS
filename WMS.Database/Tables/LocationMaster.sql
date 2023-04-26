@@ -12,11 +12,9 @@ CREATE TABLE [dbo].[LocationMaster](
 	[LocationCode] [char](10) NOT NULL,
 	[LocationName] [varchar](50) NOT NULL,
 	[DeActivated] [bit] NOT NULL,
-	[EntryComputer] [varchar](25) NOT NULL,
 	[EntryDateTime] [datetime] NULL,
 	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
 	[EntryVersion] [varchar](12) NOT NULL,
-	[EditComputer] [varchar](25) NOT NULL,
 	[EditDateTime] [datetime] NULL,
 	[EditUserMasterId] [numeric](18, 0) NOT NULL,
 	[EditVersion] [varchar](12) NOT NULL,
@@ -40,16 +38,10 @@ GO
 ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_DeActivated]  DEFAULT ((0)) FOR [DeActivated]
 GO
 
-ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_EntryComputer]  DEFAULT (space((0))) FOR [EntryComputer]
-GO
-
 ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_EntryUserMasterId]  DEFAULT ((0)) FOR [EntryUserMasterId]
 GO
 
 ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_EntryVersion]  DEFAULT (space((0))) FOR [EntryVersion]
-GO
-
-ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_EditComputer]  DEFAULT (space((0))) FOR [EditComputer]
 GO
 
 ALTER TABLE [dbo].[LocationMaster] ADD  CONSTRAINT [DF_LocationMaster_EditUserMasterId]  DEFAULT ((0)) FOR [EditUserMasterId]

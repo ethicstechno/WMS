@@ -33,7 +33,7 @@ namespace WMS.BLL.Master
             rp_UserRole = new RP_UserRole(context);
 			rp_MenuMaster = new RP_MenuMaster(context);
 		}
-		public StatusCode Get(string companyName = "")
+		public StatusCode Get()
 		{
 			StatusCode statusCode = new StatusCode();
 			try

@@ -49,6 +49,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT * FROM UserMaster WHERE UserMasterId = @userMasterId)
 	BEGIN
+
 		INSERT INTO UserMaster(
 			 UserRoleId
 			,UserName

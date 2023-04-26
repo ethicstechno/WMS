@@ -22,7 +22,6 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-
         public List<LocationMaster> Get(string connectionString)
         {
             try
@@ -40,7 +39,6 @@ namespace WMS.Repository.Services.Master
             }
             return new List<LocationMaster>();
         }
-
         public LocationMaster GetLocationObj(decimal locationMasterId, string connecionString)
         {
             try
@@ -59,7 +57,6 @@ namespace WMS.Repository.Services.Master
             }
             return new LocationMaster();
         }
-
         public decimal InsertUpdate(LocationMaster locationMaster, string connectionString)
         {
             try
@@ -87,7 +84,6 @@ namespace WMS.Repository.Services.Master
             }
             return locationMaster.LocationMasterId;
         }
-
         public bool Delete(decimal locationMasterId, string connectionString)
         {
             bool returnValue = false;

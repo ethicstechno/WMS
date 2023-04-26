@@ -23,8 +23,8 @@ GO
 
 CREATE PROCEDURE [WMS_MasterCodeInsertUpdate]
 (
-	@formId smallint,
-	@code varchar(10)
+	@formId SMALLINT,
+	@code VARCHAR(10)
 )
 WITH ENCRYPTION
 AS

@@ -11,7 +11,6 @@ namespace WMS.Model.Global
         public string TableName { get; set; }
         public string IgnoreTablelist { get; set; }
         public decimal ReferenceId { get; set; }
-
         public void GetView(string tableName,string ignoreTablelist,decimal referenceId)
         {
             this.TableName = tableName;

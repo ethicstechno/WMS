@@ -1,0 +1,175 @@
+﻿@model List<WMS.Model.Tansaction.LocationTransferDetails>;
+
+@{
+    string disableDiv = "";
+    //if(Model)
+    //{
+    //    disableDiv = "disableDiv";
+    //}
+}
+<div class="row @disableDiv">
+    <div class="col-xs-12 table-responsive">
+        <table id="dtItemDetails" class="table">
+            <thead>
+                <tr>
+                    <th width="35%">Item Name</th>
+                    <th>
+                        Available Quantity
+                    </th>
+                    <th>Unit</th>
+                    <th>BatchNo</th>                  
+                    <th>Remarks</th>
+                    @*<th>Action</th>*@
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    string disabled = "disabled";
+                    if (Model[i].DataLock)
+                    {
+                        disableDiv = "disable";
+                    }
+
+                    <tr>
+                        <td class="@disableDiv">
+                            @Html.HiddenFor(model=>Model[i].LocationTransferDetailsId,new {@id="hdnLocationTransferDetailsId_"+i.ToString(),@class="locationtransferdetailsid"})
+                            @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
+                            @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].StockReceiptBatchDetailsStockId,new {@id="hdnStockReceiptBatchDetailsStockId_"+i.ToString()})
+                        </td>
+                        
+                        <td class="@disableDiv">
+                            @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal",@readonly=true})
+                        </td>
+                      
+                        <td class="@disableDiv">
+                            @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                        </td>
+                        <td class="@disableDiv">
+                            @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                        </td>                     
+                            
+                        <td class="@disableDiv">
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                        </td>
+                        @*<td></td>*@
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+   $(document).ready(function () {
+        var allow = true;
+        DeleteLocationTransferItemDetails = '@Url.Action("DeleteLocationTransferDetails", "LocationTransfer", new { area = "" })';
+        wms.LocationTransfer.Init();
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
+       
+    });
+
+
+    function Init() {
+
+        
+        wms.LocationTransfer.AutoComplete();
+        wms.LocationTransfer.ChangeEvent();
+        commonfunction();
+        if ($(this)[0].id === 'btnRemove')
+        {
+            var row = $(this)[0].closest('tr');
+            var rowIndex = $(row).attr('data-row-id');
+           
+            var locationTransferDetailsId = $(row).find('#hdnLocationTransferDetailsId_' + rowIndex).val() ?? 0;
+            if (locationTransferDetailsId > 0)
+            {
+                swal({
+            title: "Are you sure?",
+            text: "Are you sure want to in Delete this LocationTransfer Item Details?",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonClass: "btn-danger",
+            confirmButtonText: "Yes, Delete it!",
+            closeOnConfirm: false
+        },
+            function ()
+            {
+                wms.ajax.jsonGet(DeleteLocationTransferItemDetails + "?id=" + locationTransferDetailsId,
+                function (response) {
+                    if (response.code == "200")
+                    {
+                        swal({
+                            title: "Completed!",
+                            text: response.message,
+                            type: "success"
+                        },
+                        function ()
+                        {
+                                wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                return true;
+                        });
+                    }
+                    else
+                    {
+                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                    }
+                    return false;
+
+                },
+                function (error)
+                {
+                    wms.dialog.ShowToaster(DialogType.Error, error);
+                    return false;
+                })
+            });
+            }
+                return true;
+        }
+        if($(this)[0].id==='btnAdd' || $(this)[0].id === 'btnRemove')
+        {
+            var tr = $(this).closest('tr')[0];
+             var locationTransferDetailsId = parseFloat($(tr).find('.salesorderdetailsid').val());
+             if(locationTransferDetailsId>=0)
+             {
+                 
+                 $(tr).find('#btnRemove').attr('disabled',true);
+             }
+             else
+             {
+                 $(tr).find('#btnRemove').removeAttr('disabled');
+             }
+              var row = $('#tbody tr:last');
+              locationTransferDetailsId = parseFloat($(row).find('.salesorderdetailsid').val());
+              if(locationTransferDetailsId>=0)
+             {
+                 $(row).find('#btnRemove').attr('disabled',true);
+             }
+             else
+             {
+                 $(row).find('#btnRemove').removeAttr('disabled');
+             }
+             
+        }
+        if($(this)[0].id === 'btnAdd')
+        {
+             var row = $('#tbody tr:last');
+             $(row).find('.disamount').removeAttr('readonly');
+             $(row).find('.itemamount').removeAttr('readonly');
+             $(row).find('td').removeClass('disableDiv');
+             $(row).find('input').removeAttr('disabled');
+             $(row).find('textarea').removeAttr('disabled');
+        }
+        var tableLastRow= $('#tbody tr:last');
+        var salesorderdetailsid =  parseInt($(tableLastRow).find('.salesorderdetailsid').val()==''?'0':$(tableLastRow).find('.salesorderdetailsid').val());
+    
+
+    }
+</script>
+

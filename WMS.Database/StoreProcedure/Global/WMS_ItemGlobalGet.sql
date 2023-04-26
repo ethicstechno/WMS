@@ -26,8 +26,8 @@ GO
 
 CREATE PROCEDURE WMS_ItemGlobalGet
 (
-	@ItemName nvarchar(100)='',
-	@type int = 0 -- 0 all data, 1 activedata , 2 inactive
+	@ItemName NVARCHAR(100)='',
+	@type INT = 0 -- 0 all data, 1 activedata , 2 inactive
 )
 WITH ENCRYPTION
 AS
@@ -37,16 +37,16 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	DECLARE @sqlQuery varchar(MAX)=''
-	DECLARE @conditionQuery varchar(MAX)=''
+	DECLARE @sqlQuery VARCHAR(MAX)=''
+	DECLARE @conditionQuery VARCHAR(MAX)=''
 
 	IF(len(@ItemName)>0)
 	BEGIN
-		set @ItemName = ''''+@ItemName+'%'''
+		SET @ItemName = ''''+@ItemName+'%'''
 	END
 	ELSE 
 	BEGIN
-		set @ItemName='''%'''
+		SET @ItemName='''%'''
 	END
 
 	if(@type=1)
@@ -64,7 +64,7 @@ BEGIN
 	WHERE ItemName like  '+ @Itemname +' OR
 	ItemCode like  '+ @Itemname +''
 	--print @sqlQuery
-		exec (@sqlQuery  + @conditionQuery)
+		EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

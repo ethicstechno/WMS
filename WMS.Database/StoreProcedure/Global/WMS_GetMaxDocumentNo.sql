@@ -41,8 +41,29 @@ BEGIN
 
 
 		DECLARE @sqlString NVARCHAR(max) =''
+		DECLARE @params NVARCHAR(MAX) 
 	
-		DECLARE @params NVARCHAR(MAX) = '@companyMasterId NUMERIC(18,0), @categoryMasterId NUMERIC(18,0),@yearId NUMERIC(18,0),@maxDoc bigINT =0 OUTPUT'
+		IF @categoryMasterId = 0
+		BEGIN
+			SET @params = '@companyMasterId NUMERIC(18,0),@yearId NUMERIC(18,0),@maxDoc bigINT =0 OUTPUT'
+
+		SET @sqlString = '
+		SELECT
+		@maxDoc = ISNULL(MAX(DocumentNo), 0) + 1
+		FROM '+ @tableName +'
+		 WHERE  
+		CompanyMasterId = @companyMasterId
+		AND YearId = @yearId '
+
+		--PRINT @sqlString
+
+		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@yearId=@yearId, @maxDoc = @maxNo out
+		
+		END
+		ELSE
+		BEGIN
+
+		SET @params  = '@companyMasterId NUMERIC(18,0), @categoryMasterId NUMERIC(18,0),@yearId NUMERIC(18,0),@maxDoc bigINT =0 OUTPUT'
 
 		SET @sqlString = '
 		SELECT
@@ -55,9 +76,9 @@ BEGIN
 		--PRINT @sqlString
 
 		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@categoryMasterId=@categoryMasterId,@yearId=@yearId, @maxDoc = @maxNo out
-	
+		
 	--RETURN @maxNo
-	
+		END
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

@@ -17,6 +17,7 @@ using WMS.Model.Master;
 using WMS.Repository.ServiceContracts.Global;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Global;
+using WMS.Repository.Services.Master;
 
 namespace WMS.BLL.Common
 {
@@ -220,6 +221,35 @@ namespace WMS.BLL.Common
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new List<ItemMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetPallet(string palletName, int type)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var palletList = rp_GlobalValidation.GetPallet(palletName, type, connectionString);
+                if (palletList?.Count > 0)
+                {
+                    statusCode.Data = palletList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<PalletMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<PalletMaster>();
                 statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
                 statusCode.Error.Message = Helpers.GetExceptionMessage(e);
             }

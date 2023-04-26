@@ -1,0 +1,74 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+
+namespace WMS.Model.Tansaction
+{
+
+    public class LocationTransferList
+    {
+        public decimal LocationTransferId { get; set; }
+        public string DocumentNo { get; set; }
+        public string DocumentDate { get; set; }
+        public string FromLocationName { get; set; }
+        public string ToLocationName { get; set; }
+        public string PalletName { get; set; }
+        public string ItemName { get; set; }
+        public decimal PendingQuantity { get; set; }
+        public decimal Quantity { get; set; }
+
+    }
+    public class LocationTransfer : BaseEntryUser
+    {
+        public decimal LocationTransferId { get; set; }
+        [DisplayName("Company")]
+        public decimal CompanyMasterId { get; set; }
+        [DisplayName("BranchGodown")]
+        public decimal BranchGodownMasterId { get; set; }
+        [DisplayName("Godown")]
+        public string GodownName { get; set; }
+        public decimal GodownMasterId { get; set; }
+     
+        [DisplayName("Current Location")]
+        public string CurrentLocationName { get; set; }
+        public decimal CurrentLocationMasterId { get; set; }
+        [DisplayName("To Location")]
+        public string ToLocationName { get; set; }
+        public decimal ToLocationMasterId { get; set; }
+
+        [DisplayName("Pallet")]
+        public string PalletName { get; set; }
+        public decimal PalletMasterId { get; set; }
+        [DisplayName("Document No")]
+        public decimal DocumentNo { get; set; }
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
+        public List<LocationTransferDetails> LocationTransferDetails { get; set; } = new List<LocationTransferDetails> { new LocationTransferDetails() };
+        public bool EditMode { get; set; } = false;        
+        public bool DataLock { get; set; }
+
+    }
+
+    public class LocationTransferDetails
+    {
+        public decimal LocationTransferDetailsId { get; set; }
+        public decimal LocationTransferId { get; set; }
+        public string ItemName { get; set; }
+        public decimal ItemMasterId { get; set; }
+        public decimal Quantity { get; set; } = 0;
+        public decimal PendingQuantity { get; set; } = 0;
+        public string Unit { get; set; }
+        public decimal StockReceiptBatchDetailsStockId { get; set; }
+        public string Remarks { get; set; }
+        public string BatchNo { get; set; }
+        public decimal DocumentDetailsId { get; set; } = 0;
+        public string DocumentType { get; set; }
+        public bool DataLock { get; set; }
+    }
+  
+}

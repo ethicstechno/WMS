@@ -24,7 +24,7 @@ GO
 
 CREATE PROCEDURE WMS_PalletMasterObj
 (
-	@PalletMasterId NUMERIC(18,0)
+	@palletMasterId NUMERIC(18,0)
 )
 
 WITH ENCRYPTION
@@ -35,7 +35,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-		SELECT * FROM PalletMaster WHERE PalletMasterId=@PalletMasterId
+		SELECT * FROM PalletMaster WHERE PalletMasterId=@palletMasterId
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

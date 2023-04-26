@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using WMS.BLL.Common;
 using WMS.Helper;
 using WMS.Model;
 using WMS.Model.Master;
@@ -150,6 +151,14 @@ namespace WMS.BLL.Master
 
             try
             {
+                var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("LocationMaster", "LocationMaster", locationMasterId);
+                if (checkDeleteValidation.Code == (int)HttpStatusCode.OK && checkDeleteValidation.Data.ToBool())
+                {
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    statusCode.Message = checkDeleteValidation.Message;
+                    return statusCode;
+                }
+
                 var locationMaster = irp_LocationMaster.GetLocationObj(locationMasterId, connectionString);
                 bool response = irp_LocationMaster.Delete(locationMasterId, connectionString);
                 if (response)

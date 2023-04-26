@@ -67,7 +67,9 @@ namespace WMS.Helper
         UserRole = 4,
         PalletMaster = 5,
         LocationMaster = 6,
-        StockReceipt = 8
+        StockReceipt = 8,
+        LocationTransfer = 9,
+        PalletTransfer = 10
     }
     public enum FormMode
     {

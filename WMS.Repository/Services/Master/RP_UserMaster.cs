@@ -22,7 +22,6 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-
         public List<UserMaster> Get(string connectionString)
         {
             try
@@ -40,7 +39,6 @@ namespace WMS.Repository.Services.Master
             }
             return new List<UserMaster>();
         }
-
         public UserMaster GetUserObj(decimal userMasterId, string connecionString)
         {
             try
@@ -59,7 +57,6 @@ namespace WMS.Repository.Services.Master
             }
             return new UserMaster();
         }
-
         public decimal InsertUpdate(UserMaster userMaster, string connectionString)
         {
             try
@@ -91,7 +88,6 @@ namespace WMS.Repository.Services.Master
             }
             return userMaster.UserMasterId;
         }
-
         public bool Delete(decimal userMasterId, string connectionString)
         {
             bool returnValue = false;
@@ -115,7 +111,6 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-
         public bool ChangePassword(decimal userMasterId, string newPassword, string connectionString)
         {
             bool returnValue = false;
@@ -140,7 +135,6 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-
         public bool ChangeProfile(decimal userMasterId,string profilePic, string connectionString)
         {
             bool returnValue = false;

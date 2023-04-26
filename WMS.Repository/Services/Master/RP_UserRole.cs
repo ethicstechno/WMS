@@ -45,7 +45,6 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-
         public bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString)
         {
             bool returnValue = false;
@@ -69,7 +68,6 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-
         public List<UserRole> Get(string connectionString)
         {
             try
@@ -87,7 +85,6 @@ namespace WMS.Repository.Services.Master
             }
             return new List<UserRole>();
         }
-
         public UserRole GetUserRoleById(decimal userRoleId, string connecionString)
         {
             try
@@ -106,7 +103,6 @@ namespace WMS.Repository.Services.Master
             }
             return new UserRole();
         }
-
         public decimal InsertUpdate(UserRole userRole, string connectionString)
         {
             try

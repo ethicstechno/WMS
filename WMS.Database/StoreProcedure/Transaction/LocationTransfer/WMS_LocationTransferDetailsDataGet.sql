@@ -1,0 +1,74 @@
+﻿USE [WMS]
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDataGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationTransferDetailsDataGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferDetailsDataGet 
+* PURPOSE	: For get the LocationTransfer records 
+* REMARKS	: 
+* CREATED ON: 25.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferDetailsDataGet]
+(
+	@palletMasterId numeric(18,0)
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @dataLock BIT =0
+	
+
+	SELECT SRD.ItemMasterId,IM.ItemName,SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
+	,SRD.StockReceiptDetailsId AS DocumentDetailsId,
+	'StockReceipt' AS DocumentType
+	FROM StockReceipt SR
+	INNER JOIN StockReceiptDetails SRD
+	ON SRD.StockReceiptId = SR.StockReceiptId 
+	AND PalletMasterId = @palletMasterId AND SRD.PendingQuantity > 0
+	INNER JOIN Munim002..ItemMaster IM
+	ON SRD.ItemMasterId = IM.ItemMasterId
+
+	UNION
+
+	SELECT LTD.ItemMasterId,IM.ItemName,LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
+	,LTD.LocationTransferDetailsId AS DocumentDetailsId,
+	'LocationTransfer' AS DocumentType FROM LocationTransfer LT
+	INNER JOIN LocationTransferDetails LTD
+	ON LT.LocationTransferId = LTD.LocationTransferId 
+	AND PalletMasterId = @palletMasterId  AND LTD.PendingQuantity > 0
+	INNER JOIN Munim002..ItemMaster IM
+	ON LTD.ItemMasterId = IM.ItemMasterId
+
+	UNION
+
+	SELECT PTD.ItemMasterId,IM.ItemName,PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
+	,PTD.PalletTransferDetailsId AS DocumentDetailsId,
+	'PalletTransfer' AS DocumentType FROM PalletTransfer PT
+	INNER JOIN PalletTransferDetails PTD
+	ON PTD.PalletTransferId = PT.PalletTransferId 
+	AND TOPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0
+	INNER JOIN Munim002..ItemMaster IM
+	ON PTD.ItemMasterId = IM.ItemMasterId
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END

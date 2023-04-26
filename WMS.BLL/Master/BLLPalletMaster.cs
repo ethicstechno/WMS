@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using WMS.BLL.Common;
 using WMS.Helper;
 using WMS.Model;
 using WMS.Model.Master;
@@ -34,13 +35,13 @@ namespace WMS.BLL.Master
             iRP_GlobalValidation = new RP_GlobalValidation(context);
         }
 
-		public StatusCode Get(string palletName, int type)
+		public StatusCode Get()
 		{
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var palletList = irp_PalletMaster.Get(palletName,type, connectionString);
+				var palletList = irp_PalletMaster.Get(connectionString);
 				if (palletList?.Count > 0)
 				{
 					statusCode.Data = palletList;
@@ -144,6 +145,14 @@ namespace WMS.BLL.Master
             StatusCode statusCode = new StatusCode();
             try
             {
+                var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("PalletMaster", "PalletMaster", palletMasterId);
+                if (checkDeleteValidation.Code == (int)HttpStatusCode.OK && checkDeleteValidation.Data.ToBool())
+                {
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    statusCode.Message = checkDeleteValidation.Message;
+                    return statusCode;
+                }
+
                 var palletMaster = irp_PalletMaster.GetPalletObj(palletMasterId, connectionString);
                 bool response = irp_PalletMaster.Delete(palletMasterId, connectionString);
                 if (response)
