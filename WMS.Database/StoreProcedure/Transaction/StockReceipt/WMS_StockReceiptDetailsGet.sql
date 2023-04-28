@@ -47,7 +47,7 @@ BEGIN
 	WHERE SR.StockReceiptId = @stockReceiptId
 
 	
-	SELECT DISTINCT SOD.*,IM.ItemName
+	SELECT DISTINCT SOD.*,IM.ItemName,SOD.Quantity - SOD.PendingQuantity AS UsedQuantity
 	FROM StockReceiptDetails SOD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON SOD.ItemMasterId=IM.ItemMasterId	

@@ -61,11 +61,15 @@ namespace WMS.Web.Controllers
                             }
                             HttpContext.Session.SetString("ProfilePic", userMaster.ProfilePic);
                             HttpContext.Session.SetInt32("CompanyMasterId", Convert.ToInt32(userMaster?.CompanyMasterId));
+                            HttpContext.Session.SetString("CompanyName", userMaster.CompanyName);
                             HttpContext.Session.SetInt32("BranchGodownMasterId", Convert.ToInt32(userMaster?.BranchGodownMasterId));
+                            HttpContext.Session.SetString("BranchGodownName", userMaster.BranchGodownName);
                             HttpContext.Session.SetInt32("GodownMasterId", Convert.ToInt32(userMaster?.GodownMasterId));
                             HttpContext.Session.SetString("GodownName", userMaster.GodownName);
                             SessionUtility.CompanyMasterId = userMaster.CompanyMasterId.ToString();
+                            SessionUtility.CompanyName = userMaster.CompanyName.ToString();
                             SessionUtility.BranchGodownMasterId = userMaster.BranchGodownMasterId.ToString();
+                            SessionUtility.BranchGodownName = userMaster.BranchGodownName.ToString();
                             SessionUtility.GodownMasterId = userMaster.GodownMasterId.ToString();
                             SessionUtility.GodownName = userMaster.GodownName.ToString();
 

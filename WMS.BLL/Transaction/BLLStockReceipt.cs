@@ -92,7 +92,7 @@ namespace WMS.BLL.Transaction
 				else
 				{
 					statusCode.Message = MessageResources.DataNotFound;
-					statusCode.Data = new List<StockReceipt>();
+					statusCode.Data = new List<StockReceiptList>();
 				}
 			}
 			catch (Exception e)
@@ -100,7 +100,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
-				statusCode.Data = new List<StockReceipt>();
+				statusCode.Data = new List<StockReceiptList>();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
 			}

@@ -27,7 +27,8 @@ GO
 CREATE PROCEDURE WMS_PalletGlobalGet
 (
 	@palletName NVARCHAR(100)='',
-	@type INT = 0 -- 0 all data, 1 activedata , 2 inactive
+	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
+	@dataFlag int -- 0 from master, 1 logic wise
 
 )
 WITH ENCRYPTION
@@ -59,54 +60,61 @@ BEGIN
 		SET @conditionQuery = ' AND PM.DeActivated = 1'
 	END
 	
-	--SET @sqlQuery=  '
-	--SELECT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-	--ISNULL(LM.LocationName,'''') AS LocationName FROM PalletMaster AS PM
-	--LEFT JOIN StockReceipt SR
-	--ON PM.PalletMasterId = SR.PalletMasterId
-	--LEFT JOIN LocationMaster LM
-	--ON SR.LocationMasterId = LM.LocationMasterId
-	--WHERE PM.PalletName like  '+ @palletName +' OR
-	--PM.PalletCode like  '+ @palletName +''
+
 	--print @sqlQuery
-
-	SET @sqlQuery=  '
-	SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-	ISNULL(LM.LocationName,'''') AS LocationName 
-	FROM PalletMaster AS PM
-	INNER JOIN StockReceipt SR
-	ON PM.PalletMasterId = SR.PalletMasterId '+@conditionQuery+' AND
-	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-	INNER JOIN StockReceiptDetails SRD
-	ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
-	INNER JOIN LocationMaster LM
-	ON SR.LocationMasterId = LM.LocationMasterId
+	IF @dataFlag = 0
+	BEGIN
+			SET @sqlQuery=  '
+			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
+			ISNULL(LM.LocationName,'''') AS LocationName 
+			FROM PalletMaster AS PM
+			LEFT JOIN StockReceipt SR
+			ON PM.PalletMasterId = SR.PalletMasterId
+			LEFT JOIN LocationMaster LM
+			ON SR.LocationMasterId = LM.LocationMasterId
+			WHERE PM.PalletName like  '+ @palletName +' OR
+			PM.PalletCode like  '+ @palletName +''
+	END
+	ELSE
+	BEGIN
+		SET @sqlQuery=  '
+			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
+			ISNULL(LM.LocationName,'''') AS LocationName 
+			FROM PalletMaster AS PM
+			INNER JOIN StockReceipt SR
+			ON PM.PalletMasterId = SR.PalletMasterId '+@conditionQuery+' AND
+			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+			INNER JOIN StockReceiptDetails SRD
+			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
+			INNER JOIN LocationMaster LM
+			ON SR.LocationMasterId = LM.LocationMasterId
 	
-	UNION
+			UNION
 
-	SELECT DISTINCT PM.*,ISNULL(LT.CurrentLocationMasterId,0) AS LocationMasterId,
-	ISNULL(LM.LocationName,'''') AS LocationName 
-	FROM PalletMaster AS PM
-	INNER JOIN LocationTransfer LT
-	ON PM.PalletMasterId = LT.PalletMasterId '+@conditionQuery+' AND
-	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-	INNER JOIN LocationTransferDetails LTD
-	ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
-	INNER JOIN LocationMaster LM
-	ON LT.ToLocationMasterId = LM.LocationMasterId
+			SELECT DISTINCT PM.*,ISNULL(LT.CurrentLocationMasterId,0) AS LocationMasterId,
+			ISNULL(LM.LocationName,'''') AS LocationName 
+			FROM PalletMaster AS PM
+			INNER JOIN LocationTransfer LT
+			ON PM.PalletMasterId = LT.PalletMasterId '+@conditionQuery+' AND
+			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+			INNER JOIN LocationTransferDetails LTD
+			ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
+			INNER JOIN LocationMaster LM
+			ON LT.ToLocationMasterId = LM.LocationMasterId
 
-	UNION 
+			UNION 
 
-	SELECT DISTINCT PM.*,ISNULL(PT.LocationMasterId,0) AS LocationMasterId,
-	ISNULL(LM.LocationName,'''') AS LocationName 
-	FROM PalletMaster AS PM
-	INNER JOIN PalletTransfer PT
-	ON PM.PalletMasterId = PT.ToPalletMasterId '+@conditionQuery+' AND 
-	(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-	INNER JOIN PalletTransferDetails PTD
-	ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
-	INNER JOIN LocationMaster LM
-	ON PT.LocationMasterId = LM.LocationMasterId'
+			SELECT DISTINCT PM.*,ISNULL(PT.LocationMasterId,0) AS LocationMasterId,
+			ISNULL(LM.LocationName,'''') AS LocationName 
+			FROM PalletMaster AS PM
+			INNER JOIN PalletTransfer PT
+			ON PM.PalletMasterId = PT.ToPalletMasterId '+@conditionQuery+' AND 
+			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+			INNER JOIN PalletTransferDetails PTD
+			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
+			INNER JOIN LocationMaster LM
+			ON PT.LocationMasterId = LM.LocationMasterId'
+	END
 
 	PRINT @sqlQuery
 	EXEC (@sqlQuery  + @conditionQuery)

@@ -19,19 +19,20 @@ namespace WMS.Model.Tansaction
         public string LocationName { get; set; }
         public string PalletName { get; set; }
         public string ItemName { get; set; }
-        public decimal PendingQuantity { get; set; }
-        public decimal Quantity { get; set; }
+        public decimal UsedQuantity { get; set; }
 
     }
     public class StockReceipt : BaseEntryUser
     {
         public decimal StockReceiptId { get; set; }
-        [DisplayName("Company")]
+        [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
         [DisplayName("Category")]
         public decimal CategoryMasterId { get; set; }
-        [DisplayName("BranchGodown")]
+        [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
+        public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Godown")]
         public string GodownName { get; set; }
         public decimal GodownMasterId { get; set; }
@@ -59,6 +60,8 @@ namespace WMS.Model.Tansaction
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }
         public decimal Quantity { get; set; } = 0;
+        public decimal PendingQuantity { get; set; } = 0;
+        public decimal UsedQuantity { get; set; } = 0;
         public string Unit { get; set; }
         public decimal StockReceiptBatchDetailsStockId { get; set; }
         public string Remarks { get; set; }

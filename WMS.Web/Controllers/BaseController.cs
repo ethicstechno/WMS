@@ -70,7 +70,10 @@ namespace WMS.Web.Controllers
         //public decimal UserMasterID { get { return _session.GetInt32("UserMasterId").ToString().ToDecimal(); } }
         public decimal UserMasterID { get { return SessionUtility.UserMasterId.ToDecimal(); } }
         public decimal CompanyMasterId { get { return SessionUtility.CompanyMasterId.ToDecimal(); } }
+        public string CompanyName { get { return SessionUtility.CompanyMasterId.ToString(); } }
         public decimal BranchGodownMasterId { get { return SessionUtility.BranchGodownMasterId.ToDecimal(); } }
+
+        public string BranchGodownName { get { return SessionUtility.BranchGodownMasterId.ToString(); } }
         public decimal GodownMasterId { get { return SessionUtility.GodownMasterId.ToDecimal(); } }
         public string GodownName { get { return SessionUtility.GodownName.ToString(); } }
         public string MenuType { get { return _menuType; } set { _menuType = value; } }

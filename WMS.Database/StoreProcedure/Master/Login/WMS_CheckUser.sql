@@ -36,25 +36,43 @@ BEGIN
 	IF @userName IS NOT NULL AND @passWord IS NOT NULL
 	BEGIN
 	 	SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		,ISNULL(BM.GodownName,'') AS BranchGodownName
+		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
 		LEFT JOIN Munim002..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim002..CompanyMaster CM
+		ON UM.CompanyMasterId = CM.CompanyMasterId
+		LEFT JOIN Munim002..GodownMaster BM
+		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.UserName = @userName AND UM.Password = @passWord
 	END
 	ELSE IF @userName IS NOT NULL
 	BEGIN
-		SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+	 	SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		,ISNULL(BM.GodownName,'') AS BranchGodownName
+		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
 		LEFT JOIN Munim002..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim002..CompanyMaster CM
+		ON UM.CompanyMasterId = CM.CompanyMasterId
+		LEFT JOIN Munim002..GodownMaster BM
+		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.UserName = @userName
 	END
 	ELSE IF @passWord IS NOT NULL
 	BEGIN
-		SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+	 	SELECT UM.*,ISNULL(GM.GodownName,'') AS GodownName
+		,ISNULL(BM.GodownName,'') AS BranchGodownName
+		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
 		LEFT JOIN Munim002..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim002..CompanyMaster CM
+		ON UM.CompanyMasterId = CM.CompanyMasterId
+		LEFT JOIN Munim002..GodownMaster BM
+		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.Password = @passWord
 	END
 

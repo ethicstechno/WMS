@@ -41,6 +41,15 @@ namespace WMS.Web.Models
                 Session = _httpContextAccessor.HttpContext.Session;
             }
         }
+        public static string CompanyName
+        {
+            get { return GetFromSession("CompanyName"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("CompanyName", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
 
         public static string BranchGodownMasterId
         {
@@ -48,6 +57,15 @@ namespace WMS.Web.Models
             set
             {
                 _httpContextAccessor.HttpContext.Session.SetString("BranchGodownMasterId", value);
+                Session = _httpContextAccessor.HttpContext.Session;
+            }
+        }
+        public static string BranchGodownName
+        {
+            get { return GetFromSession("BranchGodownName"); }
+            set
+            {
+                _httpContextAccessor.HttpContext.Session.SetString("BranchGodownName", value);
                 Session = _httpContextAccessor.HttpContext.Session;
             }
         }

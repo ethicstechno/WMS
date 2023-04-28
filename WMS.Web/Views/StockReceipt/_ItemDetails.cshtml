@@ -33,7 +33,8 @@
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
                             @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch"})
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
-                          
+                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
+                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
                         </td>
                         
                         <td class="@disableDiv">
@@ -69,26 +70,23 @@
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
-       
+        
     });
 
 
     function Init() {
-
-        //$("#tbody tr").each(function(row){
-        //    var stockReceiptDetailsId = parseFloat($(this).find('.salesorderdetailsid').val());
-        //    if(stockReceiptDetailsId>0)
-        //    {
-        //         $(this).find('#btnRemove').attr('disabled',true);
-        //    }
-        //    else
-        //    {
-        //         $(this).find('#btnRemove').removeAttr('disabled');
-        //    }
-        //});
         wms.StockReceipt.AutoComplete();
-        wms.StockReceipt.ChangeEvent();
         commonfunction();
+        $("#tbody tr").each(function (row) {
+            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var quantity = parseFloat($(this).find('.quantity').val());
+            if (pendingquantity == quantity) {
+                $(this).find('#btnRemove').removeAttr('disabled');
+            }
+            else {
+                $(this).find('#btnRemove').attr('disabled', true);
+            }
+        });
         if ($(this)[0].id === 'btnRemove')
         {
             var row = $(this)[0].closest('tr');
@@ -139,43 +137,5 @@
             }
                 return true;
         }
-        if($(this)[0].id==='btnAdd' || $(this)[0].id === 'btnRemove')
-        {
-            var tr = $(this).closest('tr')[0];
-             var stockReceiptDetailsId = parseFloat($(tr).find('.salesorderdetailsid').val());
-             if(stockReceiptDetailsId>=0)
-             {
-                 
-                 $(tr).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(tr).find('#btnRemove').removeAttr('disabled');
-             }
-              var row = $('#tbody tr:last');
-              stockReceiptDetailsId = parseFloat($(row).find('.salesorderdetailsid').val());
-              if(stockReceiptDetailsId>=0)
-             {
-                 $(row).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(row).find('#btnRemove').removeAttr('disabled');
-             }
-             
-        }
-        if($(this)[0].id === 'btnAdd')
-        {
-             var row = $('#tbody tr:last');
-             $(row).find('.disamount').removeAttr('readonly');
-             $(row).find('.itemamount').removeAttr('readonly');
-             $(row).find('td').removeClass('disableDiv');
-             $(row).find('input').removeAttr('disabled');
-             $(row).find('textarea').removeAttr('disabled');
-        }
-        var tableLastRow= $('#tbody tr:last');
-        var salesorderdetailsid =  parseInt($(tableLastRow).find('.salesorderdetailsid').val()==''?'0':$(tableLastRow).find('.salesorderdetailsid').val());
-    
-
-    }
+      }
 </script>

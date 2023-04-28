@@ -12,7 +12,7 @@ namespace WMS.Repository.ServiceContracts.Global
 {
     public interface IRP_GlobalValidation
     {
-        List<PalletMaster> GetPallet(string palletName, int type, string connectionString);
+        List<PalletMaster> GetPallet(string palletName, int type, int dataFlag, string connectionString);
         List<ItemMaster> GetItem(string itemname, int type, string connectionString);
         List<LocationMaster> GetLocation(LocationMaster locationMaster, string connectionString);
         bool CheckMasterValidation(DeleteValidationModel model, string connectionString);

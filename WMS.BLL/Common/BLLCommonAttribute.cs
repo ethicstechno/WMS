@@ -226,13 +226,13 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }
-        public StatusCode GetPallet(string palletName, int type)
+        public StatusCode GetPallet(string palletName, int type, int dataFlag)
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var palletList = rp_GlobalValidation.GetPallet(palletName, type, connectionString);
+                var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, connectionString);
                 if (palletList?.Count > 0)
                 {
                     statusCode.Data = palletList;
