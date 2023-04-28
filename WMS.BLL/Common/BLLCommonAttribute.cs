@@ -361,10 +361,7 @@ namespace WMS.BLL.Common
             return statusCode;
         }
 
-        public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId, int yearId)
-        {
-            return GetDocumentNo(tableName,comapnyMasterId,categoryMasterId,yearId,string.Empty);
-        }
+       
         public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId,int yearId,string documentDate)
         {
             StatusCode statusCode = new StatusCode();

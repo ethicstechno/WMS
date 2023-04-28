@@ -59,11 +59,7 @@
         </table>
     </div>
 </div>
-@{
-    DateTime minDate = new DateTime(1900, 1, 1);
-    DateTime maxDate = new DateTime(9900, 1, 1);
-    var now = string.IsNullOrEmpty(Model.DocumentDate) ? DateTime.Now : Helpers.GetDate(Model.DocumentDate);
-}
+
 <script>
    $(document).ready(function () {
         var allow = true;

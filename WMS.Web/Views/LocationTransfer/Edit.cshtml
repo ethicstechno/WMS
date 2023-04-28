@@ -34,7 +34,7 @@
 </style>
 <div class="box box-default @disableDiv">
     <div class="box-header with-border">
-        <h3 class="box-title">@ViewBag.FormMode Form</h3>
+        <h3 class="box-title">@ViewBag.Title Form</h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
         </div>
@@ -43,36 +43,42 @@
         <div class="row">
             @Html.HiddenFor(model=>model.LocationTransferId ,new {@id="hdnLocationTransferId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
-         
-         
-            <div class="col-lg-2 col-sm-3">
+
+            <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CurrentLocationName,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.CurrentLocationName, new {@id="txtCurrentLocationName" ,@class = "form-control" })
-                    @Html.HiddenFor(model => model.CurrentLocationMasterId, new {@id="hdnCurrentLocationMasterId" })
-                </div>
-                
             </div>
-            <div class="col-lg-2 col-sm-3">
+            <div class="col-md-2">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
+            </div>
+            <div class="col-md-2">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"})
+                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"})  <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
+                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CurrentLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.CurrentLocationName, new {@id="txtCurrentLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.CurrentLocationMasterId, new {@id="hdnCurrentLocationMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control locationsearch" })
                     @Html.HiddenFor(model => model.ToLocationMasterId, new {@id="hdnToLocationMasterId" })
                 </div>
             </div>
             <div class="col-lg-2 col-sm-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
-                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
-                </div>
+                
                 <div class="form-group">
                     @Html.LabelFor(model=>model.GodownName,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.GodownName, new {@id="txtGodownName" ,@class = "form-control numeric" })

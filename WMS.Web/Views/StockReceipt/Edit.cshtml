@@ -61,7 +61,7 @@
             </div>
             <div class="col-md-2">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"})
+                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
                     @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
@@ -69,7 +69,7 @@
           
             <div class="col-md-3">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})
+                    @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control locationsearch" })
                     @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
                 </div>
@@ -93,7 +93,7 @@
             </div>
             <div class="col-md-2">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.CategoryMasterId)
+                    @Html.LabelFor(model=>model.CategoryMasterId)  <label class="color_red"> *</label>
                     @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2"})
                 </div>
             </div>
@@ -106,7 +106,7 @@
             </div>
             <div class="col-md-2">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.DivisionMasterId)
+                    @Html.LabelFor(model=>model.DivisionMasterId)  <label class="color_red"> *</label>
                     @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
                 </div>
             </div>

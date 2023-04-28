@@ -76,11 +76,8 @@
     });
 
 
-    function Init() {
-
-        
+    function Init() {        
         wms.LocationTransfer.AutoComplete();
-        wms.LocationTransfer.ChangeEvent();
         commonfunction();
         if ($(this)[0].id === 'btnRemove')
         {
@@ -132,44 +129,7 @@
             }
                 return true;
         }
-        if($(this)[0].id==='btnAdd' || $(this)[0].id === 'btnRemove')
-        {
-            var tr = $(this).closest('tr')[0];
-             var locationTransferDetailsId = parseFloat($(tr).find('.salesorderdetailsid').val());
-             if(locationTransferDetailsId>=0)
-             {
-                 
-                 $(tr).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(tr).find('#btnRemove').removeAttr('disabled');
-             }
-              var row = $('#tbody tr:last');
-              locationTransferDetailsId = parseFloat($(row).find('.salesorderdetailsid').val());
-              if(locationTransferDetailsId>=0)
-             {
-                 $(row).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(row).find('#btnRemove').removeAttr('disabled');
-             }
-             
-        }
-        if($(this)[0].id === 'btnAdd')
-        {
-             var row = $('#tbody tr:last');
-             $(row).find('.disamount').removeAttr('readonly');
-             $(row).find('.itemamount').removeAttr('readonly');
-             $(row).find('td').removeClass('disableDiv');
-             $(row).find('input').removeAttr('disabled');
-             $(row).find('textarea').removeAttr('disabled');
-        }
-        var tableLastRow= $('#tbody tr:last');
-        var salesorderdetailsid =  parseInt($(tableLastRow).find('.salesorderdetailsid').val()==''?'0':$(tableLastRow).find('.salesorderdetailsid').val());
-    
-
+  
     }
 </script>
 

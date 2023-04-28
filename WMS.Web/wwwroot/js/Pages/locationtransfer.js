@@ -23,25 +23,10 @@ wms.LocationTransfer = (function () {
         })
      
         $("#btnSearchDetail").off('click').on('click', function () {
-
-            //if (webERP.helper.GetNumericValue('ddlParty') <= 0) {
-            //    webERP.dialog.ShowToaster(DialogType.Error, "Please Select Party")
-            //    return;
-            //}
-            //if (webERP.helper.GetStringText('ddlTransaction option:selected').toLowerCase() == 'please select' || webERP.helper.GetStringText('ddlTransaction option:selected') == '') {
-            //    webERP.dialog.ShowToaster(DialogType.Error, "Please Select Credit Or Debit")
-            //    return;
-            //}
-            //if (webERP.helper.GetNumericValue('txtAmount') <= 0) {
-            //    webERP.dialog.ShowToaster(DialogType.Error, "Please Input Amount");
-            //    return;
-            //}
-
             loadDetailsGrid();
         })
         loadGrid();
         autoComplete();
-        changeEvent();
         $("#ddlCategory").on('change', function () {
             getDocumentNo();
         })
@@ -51,13 +36,7 @@ wms.LocationTransfer = (function () {
         $("#ddlCompany").on('change', function () {
             getDocumentNo();
         })
-        wms.helper.SetValue('ddlCompany', CompanyMasterId > 0 ? CompanyMasterId : 0);
-        wms.helper.SetValue('ddlBranchGodown', BranchGodownMasterId > 0 ? BranchGodownMasterId : 0);
-        //if (wms.helper.GetNumericValue('hdnLocationTransferId') == 0) {
-        //    wms.helper.SetValue('hdnGodownMasterId', GodownMasterId > 0 ? GodownMasterId : 0);
-        //    wms.helper.SetValue('txtGodownName', GodownName);
-        //}
-
+       
         getDocumentNo();
         $("#txtCurrentLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
@@ -216,21 +195,15 @@ wms.LocationTransfer = (function () {
         })
         
     }
-    var changeEvent = function () {
-        
-     
-    }
- 
-   
     var loadGrid = function () {
-
+        setIds();
         var param = $.param({
             "formdate": wms.helper.GetString('txtFromDate'),
             "todate": wms.helper.GetString('txtToDate'),
-            "currentLocationMasterId": wms.helper.GetString('txtCurrentLocationNameMain') == '' ? 0 : wms.helper.GetString('hdnCurrentLocationMasterIdMain'),
-            "toLocationMasterId": wms.helper.GetString('txtToLocationNameMain') == '' ? 0 : wms.helper.GetString('hdnToLocationMasterIdMain'),
-            "palletMasterId": wms.helper.GetString('txtPalletNameMain') == '' ? 0 : wms.helper.GetString('hdnPalletMasterIdMain'),
-            "itemMasterId": wms.helper.GetString('txtItemNameMain') == '' ? 0 : wms.helper.GetString('hdnItemMasterIdMain')
+            "currentLocationMasterId": wms.helper.GetString('hdnCurrentLocationMasterIdMain'),
+            "toLocationMasterId": wms.helper.GetString('hdnToLocationMasterIdMain'),
+            "palletMasterId": wms.helper.GetString('hdnPalletMasterIdMain'),
+            "itemMasterId": wms.helper.GetString('hdnItemMasterIdMain')
         })
 
         LocationTransferDetails = $("#tblLocationTransfer").DataTable({
@@ -273,34 +246,28 @@ wms.LocationTransfer = (function () {
                     "orderable": false,
                     data: null,
                     render: function (data, type, row) {
-                        return "<div><a href='#' class='btn  btn-sm btn-danger allowDelete' onclick=wms.LocationTransfer.DeleteData('" + row.locationTransferId + "'); ><i class='fa fa-ban'></i></a></div>";
+                        if (row.usedQuantity == 0)
+                            return "<div><a href='#' class='btn  btn-sm btn-danger allowDelete' onclick=wms.LocationTransfer.DeleteData('" + row.locationTransferId + "'); ><i class='fa fa-ban'></i></a></div>";
+                        else
+                            return "<div><a href='#' style='background-color: #dd9188;pointer-events: none;'  class='btn  btn-sm btn-danger allowDelete' onclick=wms.LocationTransfer.DeleteData('" + row.locationTransferId + "'); ><i class='fa fa-ban'></i></a></div>";
                     }
                 }
             ]
         });
     }
-    var loadDetailsGrid = function () {
-
-       
+    var loadDetailsGrid = function () {   
+        setIds();
+        if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            return;
+        } 
         var param = $.param({
-            "palletMasterId": wms.helper.GetString('txtPalletName') == '' ? 0 : wms.helper.GetString('hdnPalletMasterId'),
+            "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
         })
         wms.ajax.htmlGet(LocationTransferDetailsDataURL + "?" + param, function (response) {
 
                 $("#divFinanceDetails").empty();
                 $("#divFinanceDetails").append(response);
-                var totalBillAmount = 0;
-                //$('#tbody tr').each(function (row) {
-                //    totalBillAmount += webERP.helper.GetNumeric(webERP.helper.GetStringText('lblNetAmount_' + row));
-                //})
-               /* webERP.helper.SetText('lbltotalBillAmount', totalBillAmount);*/
-
-                //if ($('#dtItemDetails tr').length > 1) {
-                //    webERP.helper.SetAttribute('ddlParty', 'disabled', 'disabled')
-                //    //  webERP.helper.SetAttribute('txtAmount', 'disabled', 'disabled')
-                //    webERP.helper.SetAttribute('ddlTransaction', 'disabled', 'disabled')
-                //    webERP.helper.SetAttribute('ddlCompany', 'disabled', 'disabled')
-                //}
 
             }, function (error) {
                 wms.dialog.ShowToaster(DialogType.Error, error);
@@ -308,88 +275,60 @@ wms.LocationTransfer = (function () {
 
      
     }
-    //var loadDetailsGrid = function () {
+    var setIds = function () {
 
-    //    var param = $.param({
-    //        "palletMasterId": wms.helper.GetString('txtPalletName') == '' ? 0 : wms.helper.GetString('hdnPalletMasterId'),
-    //     })
-
-    //    LocationTransferDetails = $("#tblLocationTransferDetails").DataTable({
-    //        "processing": true, // for show progress bar
-    //        "bDestroy": true,
-    //        "serverSide": false, // for process server side
-    //        "filter": true, // this is for disable filter (search box)
-    //        "orderMulti": false, // for disable multiple column at once
-    //        "pageLength": 10,
-    //        //"scrollX": true,
-    //        responsive: true,
-    //        "ajax": {
-    //            "url": LocationTransferDetailsDataURL + "?" + param,
-    //            "type": "get",
-    //            "datatype": "json",
-    //            "dataSrc": function (json) {
-    //                console.log(json);
-    //                return json;
-    //            }
-    //        },
-    //        "language": {
-    //            "emptyTable": wms.helper.DataNotFound()
-    //        },
-    //        'drawCallback': function () {
-    //            commonfunction();
-    //        },
-    //        "columns": [
-    //            { "data": "itemname", "name": "documentNo", "autoWidth": true },
-    //            { "data": "documentDate", "name": "Date", "autoWidth": true },
-    //            { "data": "fromlocationName", "name": "fromlocationName", "autoWidth": true },
-    //            { "data": "tolocationName", "name": "tolocationName", "autoWidth": true },
-    //            { "data": "palletName", "name": "palletName", "autoWidth": true },
-    //            { "data": "itemName", "name": "itemName", "autoWidth": true },
-    //            {
-    //                "className": "text-center",
-    //                "orderable": false,
-    //                "render": function (data, type, full, meta) { return '<div><a class="btn btn-sm btn-info allowEdit" href="' + LocationTransferEditURL + '/' + full.stockReceiptId + '"><i class="fa fa-pencil-square-o"></i></a></div>'; }
-    //            },
-    //            {
-    //                "className": "text-center",
-    //                "orderable": false,
-    //                data: null,
-    //                render: function (data, type, row) {
-    //                    return "<div><a href='#' class='btn  btn-sm btn-danger allowDelete' onclick=wms.LocationTransfer.DeleteData('" + row.stockReceiptId + "'); ><i class='fa fa-ban'></i></a></div>";
-    //                }
-    //            }
-    //        ]
-    //    });
-    //}
+        if (wms.helper.GetString('txtCurrentLocationNameMain') == '') {
+            wms.helper.SetValue('hdnCurrentLocationMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtToLocationNameMain') == '') {
+            wms.helper.SetValue('hdnToLocationMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtPalletNameMain') == '') {
+            wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtItemNameMain') == '') {
+            wms.helper.SetValue('hdnItemMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtCurrentLocationName') == '') {
+            wms.helper.SetValue('hdnCurrentLocationMasterId', 0);
+        }
+        if (wms.helper.GetString('txtToLocationName') == '') {
+            wms.helper.SetValue('hdnToLocationMasterId', 0);
+        }
+        if (wms.helper.GetString('txtPalletName') == '') {
+            wms.helper.SetValue('hdnPalletMasterId', 0);
+        }
+        
+    }
 
     var saveDetails = function () {
+        setIds();
         var stockReceiptDetails = [];
        
-       
+        if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");
+            return;
+        }
         if (wms.helper.GetString('txtDocumentDate').trim() == "") {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
-        }
-        //var isValidRow = true;
-        //var rowMessage = [];
-
-        //$('#tbody tr').each(function (row) {
-        //    var uniqueId = parseInt($(this).attr('data-row-id'));
-        //    if (wms.helper.GetNumericValue('hdnLocationTransferDetailsId_' + row)<=0 && wms.helper.GetNumericValue('txtQuantity_' + row) <= 0) {
-        //        isValidRow = false;
-        //        rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
-        //        return;
-        //    }
-            
-        //    if (!isValidRow) {
-        //        return;
-        //    }
-        //});
-        //if (!isValidRow) {
-        //    wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
-        //    return;
-        //}       
-
+        }  
+        if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            return;
+        }  
+        if (wms.helper.GetNumericValue('hdnCurrentLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Current Location");
+            return;
+        }  
+        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter To Location");
+            return;
+        }  
+        if (wms.helper.GetNumericValue('hdnCurrentLocationMasterId') == wms.helper.GetNumericValue('hdnToLocationMasterId')) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Location");
+            return;
+        }  
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
             stockReceiptDetails.push({
@@ -412,8 +351,6 @@ wms.LocationTransfer = (function () {
         var stockreceipt =
         {
             LocationTransferId: wms.helper.GetNumericValue('hdnLocationTransferId'),
-            CompanyMasterId: wms.helper.GetNumericValue('ddlCompany'),
-            BranchGodownMasterId: wms.helper.GetNumericValue('ddlBranchGodown'),
             GodownMasterId: wms.helper.GetNumericValue('hdnGodownMasterId'),
             CurrentLocationMasterId: wms.helper.GetNumericValue('hdnCurrentLocationMasterId'),
             ToLocationMasterId: wms.helper.GetNumericValue('hdnToLocationMasterId'),
@@ -438,19 +375,6 @@ wms.LocationTransfer = (function () {
                 wms.dialog.ShowToaster(DialogType.Error, error.responseText);
 
             })
-    }
-    var getSalesExecutive = function (id) {
-        var param = $.param({ 'search': id, 'type': AccountType.S })
-        wms.ajax.jsonGet(LocationTransferSalesExecutiveURL + "?" + param,
-            function (response) {
-                if (response.code === 200) {
-                    BindDropDownListSelect2('ddlSaleExecutive', response.data, 'value', 'displayName', '', '')
-                }
-                else {
-                    wms.dialog.ShowToaster(response.message);
-                }
-            },
-            function (error) { })
     }
    
     var deleteData = function (id) {
@@ -489,7 +413,6 @@ wms.LocationTransfer = (function () {
         Init: init,
         DeleteData: deleteData,
         AutoComplete: autoComplete,
-        ChangeEvent: changeEvent,
         SaveDetails: saveDetails
     }
 

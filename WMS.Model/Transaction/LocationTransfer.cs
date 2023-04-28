@@ -20,8 +20,7 @@ namespace WMS.Model.Tansaction
         public string ToLocationName { get; set; }
         public string PalletName { get; set; }
         public string ItemName { get; set; }
-        public decimal PendingQuantity { get; set; }
-        public decimal Quantity { get; set; }
+        public decimal UsedQuantity { get; set; }
 
     }
     public class LocationTransfer : BaseEntryUser

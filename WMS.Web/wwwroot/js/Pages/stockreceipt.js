@@ -179,14 +179,14 @@ wms.StockReceipt = (function () {
    
 
     var loadGrid = function () {
-
+        setIds();
         var param = $.param({
             "formdate": wms.helper.GetString('txtFromDate'),
             "todate": wms.helper.GetString('txtToDate'),
             "categorymasterId": wms.helper.GetString('ddlCategory'),
-            "locationMasterId": wms.helper.GetString('txtLocationNameMain') == '' ? 0 :  wms.helper.GetString('hdnLocationMasterIdMain'),
-            "palletMasterId": wms.helper.GetString('txtPalletNameMain') == '' ? 0 : wms.helper.GetString('hdnPalletMasterIdMain'),
-            "itemMasterId": wms.helper.GetString('txtItemNameMain') == '' ? 0 : wms.helper.GetString('hdnItemMasterIdMain')
+            "locationMasterId": wms.helper.GetString('hdnLocationMasterIdMain'),
+            "palletMasterId": wms.helper.GetString('hdnPalletMasterIdMain'),
+            "itemMasterId": wms.helper.GetString('hdnItemMasterIdMain')
         })
 
         StockReceiptDetails = $("#tblStockReceipt").DataTable({
@@ -239,9 +239,27 @@ wms.StockReceipt = (function () {
             ]
         });
     }
+    var setIds = function () {
+        
+        if (wms.helper.GetString('txtLocationNameMain') == '') {
+            wms.helper.SetValue('hdnLocationMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtPalletNameMain') == '') {
+            wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+        }
+        if (wms.helper.GetString('txtLocationName') == '') {
+            wms.helper.SetValue('hdnLocationMasterId', 0);
+        }
+        if (wms.helper.GetString('txtPalletName') == '') {
+            wms.helper.SetValue('hdnPalletMasterId', 0);
+        }
+        if (wms.helper.GetString('txtItemNameMain') == '') {
+            wms.helper.SetValue('hdnItemMasterIdMain', 0);
+        }            
+    }
     var saveDetails = function () {
         var stockReceiptDetails = [];
-       
+        setIds();
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");
             return;
@@ -250,6 +268,22 @@ wms.StockReceipt = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
         }
+        if (wms.helper.GetNumericValue('ddlCategory') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Category");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+            return;
+        }  
+        if (wms.helper.GetNumericValue('ddlDivision') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Division");
+            return;
+        }  
         var isValidRow = true;
         var rowMessage = [];
 
@@ -270,7 +304,7 @@ wms.StockReceipt = (function () {
             wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
             return;
         }       
-
+        
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
             stockReceiptDetails.push({

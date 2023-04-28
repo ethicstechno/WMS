@@ -43,10 +43,18 @@ BEGIN
 		SR.LocationTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
 		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,IM.ItemName,
-		ISNULL(SUM(SRD.PendingQuantity),0) AS PendingQuantity,ISNULL(SUM(SRD.Quantity),0) AS Quantity
+		SR1.UsedQuantity
 		FROM LocationTransfer SR With (Nolock)
 		LEFT JOIN LocationTransferDetails SRD
 		ON SR.LocationTransferId = SRD.LocationTransferId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,LocationTransferId
+		FROM LocationTransferDetails 
+		GROUP BY LocationTransferId
+		)SR1
+		ON SR1.LocationTransferId = SR.LocationTransferId
 		LEFT JOIN LocationMaster LM
 		ON SR.CurrentLocationMasterId = LM.LocationMasterId
 		LEFT JOIN LocationMaster LM1
@@ -79,9 +87,7 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		END
-		SET @sqlString = @sqlString + ' GROUP BY SR.LocationTransferId,
-		SR.DocumentNo,SR.DocumentDate,LM.LocationName,LM1.LocationName,PM.PalletName,IM.ItemName'
-
+		
 		PRINT @sqlString
 		EXEC (@sqlString)
 

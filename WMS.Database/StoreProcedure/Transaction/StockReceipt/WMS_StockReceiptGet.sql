@@ -53,7 +53,7 @@ BEGIN
 		FROM StockReceiptDetails 
 		GROUP BY StockReceiptId
 		)SR1
-		ON SR1.StockReceiptId = SRD.StockReceiptId
+		ON SR1.StockReceiptId = SR.StockReceiptId
 		LEFT JOIN LocationMaster LM
 		ON SR.LocationMasterId = LM.LocationMasterId
 		LEFT JOIN PalletMaster PM
@@ -84,9 +84,7 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		END
-		SET @sqlString = @sqlString + ' GROUP BY SR.StockReceiptId,
-		SR.DocumentNo,SR.DocumentDate,LM.LocationName,PM.PalletName,IM.ItemName,SR1.UsedQuantity'
-
+		
 		PRINT @sqlString
 		EXEC (@sqlString)
 
