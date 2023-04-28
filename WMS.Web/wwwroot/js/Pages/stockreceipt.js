@@ -242,11 +242,14 @@ wms.StockReceipt = (function () {
     var saveDetails = function () {
         var stockReceiptDetails = [];
        
-       
-        //if (wms.helper.GetString('txtPIDate').trim() == "") {
-        //    wms.dialog.ShowToaster(DialogType.Error, "Please Select PI Date");
-        //    return;
-        //}
+        if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");
+            return;
+        }
+        if (wms.helper.GetString('txtDocumentDate').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
+            return;
+        }
         var isValidRow = true;
         var rowMessage = [];
 
@@ -255,7 +258,7 @@ wms.StockReceipt = (function () {
             if (wms.helper.GetNumericValue('hdnStockReceiptDetailsId_' + row) > 0 &&
                 wms.helper.GetNumericValue('hdnUsedQuantity_' + row) >  wms.helper.GetNumericValue('txtQuantity_' + row)) {
                 isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
                 return;
             }
             
