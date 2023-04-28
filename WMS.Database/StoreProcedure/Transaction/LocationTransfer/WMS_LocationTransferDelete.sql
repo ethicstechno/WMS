@@ -31,8 +31,24 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @sqlString NVARCHAR(max) =''
+
 	IF EXISTS (SELECT 1 FROM LocationTransfer  WITH(NOLOCK) WHERE LocationTransferId=@locationTransferId)
 	BEGIN
+
+		SELECT @documentType = DocumentType FROM LocationTransferDetails
+		
+		SET @sqlString = '
+		UPDATE '+@documentType+'Details SET 
+		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		FROM '+@documentType+'Details TD
+		INNER JOIN LocationTransferDetails LTD
+		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+		WHERE LTD.LocationTransferId =' + CONVERT(VARCHAR(18), @locationTransferId)
+		PRINT @sqlString
+		EXEC (@sqlString)
+
 		DELETE FROM LocationTransferDetails WHERE LocationTransferId=@locationTransferId
 		DELETE FROM LocationTransfer WHERE LocationTransferId=@locationTransferId
 		SET @returnValue=1
