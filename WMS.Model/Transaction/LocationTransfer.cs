@@ -47,15 +47,17 @@ namespace WMS.Model.Tansaction
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-        public List<LocationTransferDetails> LocationTransferDetails { get; set; } = new List<LocationTransferDetails> { new LocationTransferDetails() };
+        public List<ItemTransferDetails> ItemTransferDetails { get; set; } = new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;        
         public bool DataLock { get; set; }
 
     }
 
-    public class LocationTransferDetails
+    public class ItemTransferDetails
     {
         public decimal LocationTransferDetailsId { get; set; }
+        public decimal PalletTransferDetailsId { get; set; }
+        public decimal PalletTransferId { get; set; }
         public decimal LocationTransferId { get; set; }
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }

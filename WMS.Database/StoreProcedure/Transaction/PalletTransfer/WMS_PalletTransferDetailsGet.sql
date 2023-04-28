@@ -36,12 +36,13 @@ BEGIN
 	DECLARE @dataLock BIT =0
 	
 
-	SELECT PT.*,ISNULL(LM.LocationName,'') LocationName,
+	SELECT PT.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FROMPalletName,
 	ISNULL(PM1.PalletName,'') ToPalletName,
 	@dataLock as DataLock
 	FROM PalletTransfer PT
-	LEFT JOIN LocationMaster LM ON PT.LocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId
 	LEFT JOIN PalletMaster PM1 ON PT.ToPalletMasterId = PM1.PalletMasterId
 	WHERE PT.PalletTransferId = @palletTransferId

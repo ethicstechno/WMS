@@ -30,9 +30,24 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @sqlString NVARCHAR(max) =''
 
 	IF EXISTS (SELECT 1 FROM LocationTransferDetails  WITH(NOLOCK) WHERE LocationTransferDetailsId =@locationTransferDetailsId)
 	BEGIN
+		SELECT @documentType = DocumentType FROM LocationTransferDetails
+		WHERE LocationTransferDetailsId=@locationTransferDetailsId
+
+		SET @sqlString = '
+		UPDATE '+@documentType+'Details SET 
+		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		FROM '+@documentType+'Details TD
+		INNER JOIN LocationTransferDetails LTD
+		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+		WHERE LTD.LocationTransferDetailsId =' + CONVERT(VARCHAR(18), @locationTransferDetailsId)
+		PRINT @sqlString
+		EXEC (@sqlString)
+
 		DELETE FROM LocationTransferDetails WHERE LocationTransferDetailsId=@locationTransferDetailsId
 		SET @returnValue=1
 	END

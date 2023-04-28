@@ -38,7 +38,8 @@ BEGIN
 	BEGIN
 
 		SELECT @documentType = DocumentType FROM LocationTransferDetails
-		
+		WHERE LocationTransferId=@locationTransferId
+
 		SET @sqlString = '
 		UPDATE '+@documentType+'Details SET 
 		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)

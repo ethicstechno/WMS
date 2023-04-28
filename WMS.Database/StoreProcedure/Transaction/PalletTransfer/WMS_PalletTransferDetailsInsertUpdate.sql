@@ -94,7 +94,24 @@ BEGIN
 
 			set @returnValue = @palletTransferDetailsId
 	END
-
+	IF @returnValue > 0
+	BEGIN  
+		IF @documentType = 'StockReceipt'
+		BEGIN
+			UPDATE StockReceiptDetails SET pendingQuantity = pendingQuantity - @quantity
+			WHERE StockReceiptDetailsId = @documentDetailsId
+		END
+		ELSE IF @documentType = 'LocationTransfer'
+		BEGIN
+			UPDATE LocationTransferDetails SET pendingQuantity = pendingQuantity - @quantity
+			WHERE LocationTransferDetailsId = @documentDetailsId
+		END
+		ELSE IF  @documentType = 'PalletTransfer'
+		BEGIN
+			UPDATE PalletTransferDetails SET pendingQuantity = pendingQuantity - @quantity
+			WHERE PalletTransferDetailsId = @documentDetailsId
+		END
+	END
 
 	RETURN @returnValue
 

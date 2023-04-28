@@ -43,9 +43,9 @@ namespace WMS.BLL.Transaction
 			{
 				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString);
-				if(palletTransfer.PalletTransferDetails!=null && palletTransfer.PalletTransferDetails.Count>0)
+				if(palletTransfer.ItemTransferDetails != null && palletTransfer.ItemTransferDetails.Count>0)
                 {
-                    foreach (var item in palletTransfer.PalletTransferDetails)
+                    foreach (var item in palletTransfer.ItemTransferDetails)
                     {
 						item.PalletTransferId = palletTransfer.PalletTransferId;
 						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString);
@@ -77,14 +77,14 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-		public StatusCode GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string locationMasterId, string itemMasterId)
+		public StatusCode GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId)
 
         {
             StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_PalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, locationMasterId, itemMasterId, connectionString);
+				var companyList = rp_PalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, fromLocationMasterId,toLocationMasterId, itemMasterId, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;
@@ -93,7 +93,7 @@ namespace WMS.BLL.Transaction
 				else
 				{
 					statusCode.Message = MessageResources.DataNotFound;
-					statusCode.Data = new List<PalletTransfer>();
+					statusCode.Data = new List<PalletTransferList>();
 				}
 			}
 			catch (Exception e)
@@ -101,7 +101,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
-				statusCode.Data = new List<PalletTransfer>();
+				statusCode.Data = new List<PalletTransferList>();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
 			}
@@ -129,7 +129,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsPalletTransferDetails.Tables[1].Rows.Count>0)
                         {
-							order.PalletTransferDetails = dsPalletTransferDetails.Tables[1].ConvertToList<PalletTransferDetails>();
+							order.ItemTransferDetails = dsPalletTransferDetails.Tables[1].ConvertToList<ItemTransferDetails>();
                         }
 					}
 					if(palletTransferId>0)

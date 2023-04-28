@@ -18,10 +18,10 @@ namespace WMS.Model.Tansaction
         public string DocumentDate { get; set; }
         public string FromPalletName { get; set; }
         public string ToPalletName { get; set; }
-        public string LocationName { get; set; }
+        public string FromLocationName { get; set; }
+        public string ToLocationName { get; set; }
         public string ItemName { get; set; }
-        public decimal PendingQuantity { get; set; }
-        public decimal Quantity { get; set; }
+        public decimal UsedQuantity { get; set; }
 
     }
     public class PalletTransfer : BaseEntryUser
@@ -35,20 +35,25 @@ namespace WMS.Model.Tansaction
         public string GodownName { get; set; }
         public decimal GodownMasterId { get; set; }
      
-        [DisplayName("FromPallet")]
+        [DisplayName("From Pallet")]
         public string FromPalletName { get; set; }
         public decimal FromPalletMasterId { get; set; }
-        [DisplayName("ToPallet")]
+        [DisplayName("To Pallet")]
         public string ToPalletName { get; set; }
         public decimal ToPalletMasterId { get; set; }
 
-        [DisplayName("Location")]
-        public string LocationName { get; set; }
-        public decimal LocationMasterId { get; set; }
+        [DisplayName("From Location")]
+        public string FromLocationName { get; set; }
+        public decimal FromLocationMasterId { get; set; }
+
+        [DisplayName("To Location")]
+        public string ToLocationName { get; set; }
+        public decimal ToLocationMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-        public List<PalletTransferDetails> PalletTransferDetails { get; set; } = new List<PalletTransferDetails> { new PalletTransferDetails() };
+       // public List<PalletTransferDetails> PalletTransferDetails { get; set; } = new List<PalletTransferDetails> { new PalletTransferDetails() };
+        public List<ItemTransferDetails> ItemTransferDetails { get; set; } = new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;        
         public bool DataLock { get; set; }
 
@@ -70,5 +75,5 @@ namespace WMS.Model.Tansaction
         public string DocumentType { get; set; }
         public bool DataLock { get; set; }
     }
-  
+    
 }

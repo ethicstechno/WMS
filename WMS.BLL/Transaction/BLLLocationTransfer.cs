@@ -43,9 +43,9 @@ namespace WMS.BLL.Transaction
 			{
 				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString);
-				if(locationTransfer.LocationTransferDetails!=null && locationTransfer.LocationTransferDetails.Count>0)
+				if(locationTransfer.ItemTransferDetails != null && locationTransfer.ItemTransferDetails.Count>0)
                 {
-                    foreach (var item in locationTransfer.LocationTransferDetails)
+                    foreach (var item in locationTransfer.ItemTransferDetails)
                     {
 						item.LocationTransferId = locationTransfer.LocationTransferId;
 						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString);
@@ -121,7 +121,7 @@ namespace WMS.BLL.Transaction
                 else
                 {
                     statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<LocationTransferDetails>();
+                    statusCode.Data = new List<ItemTransferDetails>();
                 }
             }
             catch (Exception e)
@@ -129,7 +129,7 @@ namespace WMS.BLL.Transaction
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
-                statusCode.Data = new List<LocationTransferDetails>();
+                statusCode.Data = new List<ItemTransferDetails>();
                 statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
                 statusCode.Error.Message = Helpers.GetExceptionMessage(e);
             }
@@ -157,7 +157,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsLocationTransferDetails.Tables[1].Rows.Count>0)
                         {
-							order.LocationTransferDetails = dsLocationTransferDetails.Tables[1].ConvertToList<LocationTransferDetails>();
+							order.ItemTransferDetails = dsLocationTransferDetails.Tables[1].ConvertToList<ItemTransferDetails>();
                         }
 					}
 					if(locationTransferId>0)

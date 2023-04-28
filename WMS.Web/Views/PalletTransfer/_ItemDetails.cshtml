@@ -1,55 +1,66 @@
-﻿@model WMS.Model.Tansaction.PalletTransfer;
+﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
 @{
     string disableDiv = "";
-    if(Model.DataLock)
-    {
-        disableDiv = "disableDiv";
-    }
+    //if(Model)
+    //{
+    //    disableDiv = "disableDiv";
+    //}
 }
 <div class="row @disableDiv">
     <div class="col-xs-12 table-responsive">
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
-                    <th width="15%">Item Name</th>
-                    <th>Qty</th>
+                    <th width="35%">Item Name</th>
+                    <th>
+                        Available Quantity
+                    </th>
+                    <th>
+                        Quantity
+                    </th>
                     <th>Unit</th>
-                    <th>BatchNo</th>                  
+                    <th>BatchNo</th>
                     <th>Remarks</th>
-                    <th>Action</th>
+                    @*<th>Action</th>*@
                 </tr>
             </thead>
             <tbody id="tbody">
-                @for (var i = 0; i < Model.PalletTransferDetails.Count; i++)
+                @for (var i = 0; i < Model.Count; i++)
                 {
-                    //string disableDiv = "";
-                    if(Model.PalletTransferDetails[i].DataLock)
+                    string disabled = "disabled";
+                    if (Model[i].DataLock)
                     {
-                        disableDiv = "disableDiv";
+                        disableDiv = "disable";
                     }
 
                     <tr>
                         <td class="@disableDiv">
-                            @Html.HiddenFor(model=>Model.PalletTransferDetails[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
-                            @Html.TextBoxFor(model=>Model.PalletTransferDetails[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch"})
-                            @Html.HiddenFor(model=>Model.PalletTransferDetails[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
-                          
+                            @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId_"+i.ToString(),@class="locationtransferdetailsid"})
+                            @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
+                            @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].StockReceiptBatchDetailsStockId,new {@id="hdnStockReceiptBatchDetailsStockId_"+i.ToString()})
                         </td>
-                        
+
                         <td class="@disableDiv">
-                            @Html.TextBoxFor(model=>Model.PalletTransferDetails[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                            @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal",@readonly=true})
                         </td>
                         <td class="@disableDiv">
-                            @Html.TextBoxFor(model=>Model.PalletTransferDetails[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                            @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal"})
                         </td>
                         <td class="@disableDiv">
-                            @Html.TextBoxFor(model=>Model.PalletTransferDetails[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control"})
-                        </td>                     
-                            
-                        <td class="@disableDiv">
-                                @Html.TextAreaFor(model=>Model.PalletTransferDetails[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                            @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
                         </td>
-                        <td></td>
+                        <td class="@disableDiv">
+                            @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                        </td>
+
+                        <td class="@disableDiv">
+                            @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                        </td>
+                       @* <td></td>*@
                     </tr>
                 }
             </tbody>
@@ -58,17 +69,13 @@
         </table>
     </div>
 </div>
-@{
-    DateTime minDate = new DateTime(1900, 1, 1);
-    DateTime maxDate = new DateTime(9900, 1, 1);
-    var now = string.IsNullOrEmpty(Model.DocumentDate) ? DateTime.Now : Helpers.GetDate(Model.DocumentDate);
-}
+
 <script>
    $(document).ready(function () {
         var allow = true;
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';
         wms.PalletTransfer.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
+        //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
        
     });
 
@@ -87,7 +94,6 @@
         //    }
         //});
         wms.PalletTransfer.AutoComplete();
-        wms.PalletTransfer.ChangeEvent();
         commonfunction();
         if ($(this)[0].id === 'btnRemove')
         {
@@ -139,43 +145,5 @@
             }
                 return true;
         }
-        if($(this)[0].id==='btnAdd' || $(this)[0].id === 'btnRemove')
-        {
-            var tr = $(this).closest('tr')[0];
-             var PalletTransferDetailsId = parseFloat($(tr).find('.salesorderdetailsid').val());
-             if(PalletTransferDetailsId>=0)
-             {
-                 
-                 $(tr).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(tr).find('#btnRemove').removeAttr('disabled');
-             }
-              var row = $('#tbody tr:last');
-              PalletTransferDetailsId = parseFloat($(row).find('.salesorderdetailsid').val());
-              if(PalletTransferDetailsId>=0)
-             {
-                 $(row).find('#btnRemove').attr('disabled',true);
-             }
-             else
-             {
-                 $(row).find('#btnRemove').removeAttr('disabled');
-             }
-             
-        }
-        if($(this)[0].id === 'btnAdd')
-        {
-             var row = $('#tbody tr:last');
-             $(row).find('.disamount').removeAttr('readonly');
-             $(row).find('.itemamount').removeAttr('readonly');
-             $(row).find('td').removeClass('disableDiv');
-             $(row).find('input').removeAttr('disabled');
-             $(row).find('textarea').removeAttr('disabled');
-        }
-        var tableLastRow= $('#tbody tr:last');
-        var salesorderdetailsid =  parseInt($(tableLastRow).find('.salesorderdetailsid').val()==''?'0':$(tableLastRow).find('.salesorderdetailsid').val());
-    
-
     }
 </script>

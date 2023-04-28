@@ -99,7 +99,7 @@ namespace WMS.Repository.Services.Transaction
             return new List<LocationTransferList>();
         }
 
-        public List<LocationTransferDetails> GetLocationTransferDetailsData(string palletMasterId, string connectionString)
+        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId, string connectionString)
         {
 
             try
@@ -110,7 +110,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
-                return dtLocationTransfer.ConvertToList<LocationTransferDetails>();
+                return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
             }
             catch (Exception e)
             {
@@ -118,7 +118,7 @@ namespace WMS.Repository.Services.Transaction
                 throw;
 
             }
-            return new List<LocationTransferDetails>();
+            return new List<ItemTransferDetails>();
         }
 
         public DataSet GetLocationTransferDetails(decimal locationTransferId, string connectionString)
@@ -174,7 +174,7 @@ namespace WMS.Repository.Services.Transaction
             return locationTransfer.LocationTransferId ;
 
         }
-        public decimal InsertUpdateLocationTransferDetails(LocationTransferDetails locationTransferDetails, string connectionString)
+        public decimal InsertUpdateLocationTransferDetails(ItemTransferDetails locationTransferDetails, string connectionString)
         {
             try
             {

@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string locationMasterId, string itemMasterId,  string connectionString)
+        public List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId,  string connectionString)
         {
 
             try
@@ -85,7 +85,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
                 parameter.AddParam("@fromPalletMasterId", fromPalletMasterId, DbType.Decimal);
                 parameter.AddParam("@toPalletMasterId", toPalletMasterId, DbType.Decimal);
-                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
+                parameter.AddParam("@fromLocationMasterId", fromLocationMasterId, DbType.Decimal);
+                parameter.AddParam("@toLocationMasterId", toLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtPalletTransfer, parameter);
                 return dtPalletTransfer.ConvertToList<PalletTransferList>();
@@ -128,7 +129,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@branchGodownMasterId", palletTransfer.BranchGodownMasterId, DbType.Decimal);
                 parameter.AddParam("@fromPalletMasterId", palletTransfer.FromPalletMasterId, DbType.Decimal);
                 parameter.AddParam("@toPalletMasterId", palletTransfer.ToPalletMasterId, DbType.Decimal);
-                parameter.AddParam("@locationMasterId", palletTransfer.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@fromLocationMasterId", palletTransfer.FromLocationMasterId, DbType.Decimal);
+                parameter.AddParam("@toLocationMasterId", palletTransfer.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@documentNo", palletTransfer.DocumentNo, DbType.Decimal);
                 parameter.AddParam("@documentDate", palletTransfer.DocumentDate.ToDateYYYYMMDD(), DbType.Date);
                 parameter.AddParam("@yearId", palletTransfer.YearId, DbType.Int32);
@@ -150,7 +152,7 @@ namespace WMS.Repository.Services.Transaction
             return palletTransfer.PalletTransferId ;
 
         }
-        public decimal InsertUpdatePalletTransferDetails(PalletTransferDetails palletTransferDetails, string connectionString)
+        public decimal InsertUpdatePalletTransferDetails(ItemTransferDetails palletTransferDetails, string connectionString)
         {
             try
             {

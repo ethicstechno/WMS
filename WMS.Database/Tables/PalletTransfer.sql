@@ -14,7 +14,8 @@ CREATE TABLE [dbo].[PalletTransfer](
 	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
 	[FromPalletMasterId] [numeric](18, 0) NOT NULL,
 	[ToPalletMasterId] [numeric](18, 0) NOT NULL,
-	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[FromLocationMasterId] [numeric](18, 0) NOT NULL,
+	[ToLocationMasterId] [numeric](18, 0) NOT NULL,
 	[DocumentDate] [date] NULL,
 	[DocumentNo] [int] NOT NULL,
 	[YearId] [int] NOT NULL,
@@ -43,7 +44,9 @@ GO
 ALTER TABLE [dbo].[PalletTransfer] ADD  CONSTRAINT [DF_PalletTransfer_ToPalletMasterId]  DEFAULT ((0)) FOR [ToPalletMasterId]
 GO
 
-ALTER TABLE [dbo].[PalletTransfer] ADD  CONSTRAINT [DF_PalletTransfer_LocationMasterId]  DEFAULT ((0)) FOR [LocationMasterId]
+ALTER TABLE [dbo].[PalletTransfer] ADD  CONSTRAINT [DF_PalletTransfer_FromLocationMasterId]  DEFAULT ((0)) FOR [FromLocationMasterId]
+GO
+ALTER TABLE [dbo].[PalletTransfer] ADD  CONSTRAINT [DF_PalletTransfer_ToLocationMasterId]  DEFAULT ((0)) FOR [ToLocationMasterId]
 GO
 
 ALTER TABLE [dbo].[PalletTransfer] ADD  CONSTRAINT [DF_PalletTransfer_DocumentNo]  DEFAULT ((0)) FOR [DocumentNo]

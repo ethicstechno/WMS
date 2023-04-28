@@ -104,7 +104,7 @@ BEGIN
 
 			UNION 
 
-			SELECT DISTINCT PM.*,ISNULL(PT.LocationMasterId,0) AS LocationMasterId,
+			SELECT DISTINCT PM.*,ISNULL(PT.ToLocationMasterId,0) AS LocationMasterId,
 			ISNULL(LM.LocationName,'''') AS LocationName 
 			FROM PalletMaster AS PM
 			INNER JOIN PalletTransfer PT
@@ -113,7 +113,7 @@ BEGIN
 			INNER JOIN PalletTransferDetails PTD
 			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
-			ON PT.LocationMasterId = LM.LocationMasterId'
+			ON PT.ToLocationMasterId = LM.LocationMasterId'
 	END
 
 	PRINT @sqlQuery

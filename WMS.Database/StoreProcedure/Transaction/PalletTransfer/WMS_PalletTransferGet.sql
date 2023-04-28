@@ -24,9 +24,10 @@ CREATE PROCEDURE [WMS_PalletTransferGet]
 (
 	@FROMdate date='2023-04-01',
 	@todate date='2023-04-30',
-	@FROMPalletMasterId NUMERIC(18,0)=0,
+	@FromPalletMasterId NUMERIC(18,0)=0,
 	@toPalletMasterId NUMERIC(18,0)=0,
-	@locationMasterId NUMERIC(18,0)=0,
+	@FromlocationMasterId NUMERIC(18,0)=0,
+	@tolocationMasterId NUMERIC(18,0)=0,
 	@itemMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
@@ -42,15 +43,26 @@ BEGIN
 		SELECT 
 		SR.PalletTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName,PM.PalletName AS FROMPalletName,PM1.PalletName AS ToPalletName,IM.ItemName,
-		ISNULL(SUM(SRD.PendingQuantity),0) AS PendingQuantity,ISNULL(SUM(SRD.Quantity),0) AS Quantity
+		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,IM.ItemName,
+		SR1.UsedQuantity
 		FROM PalletTransfer SR With (Nolock)
 		LEFT JOIN PalletTransferDetails SRD
 		ON SR.PalletTransferId = SRD.PalletTransferId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,PalletTransferId
+		FROM PalletTransferDetails 
+		GROUP BY PalletTransferId
+		)SR1
+		ON SR1.PalletTransferId = SR.PalletTransferId
 		LEFT JOIN LocationMaster LM
-		ON SR.LocationMasterId = LM.LocationMasterId
+		ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN LocationMaster LM1
+		ON SR.ToLocationMasterId = LM1.LocationMasterId
 		LEFT JOIN PalletMaster PM
-		ON SR.FROMPalletMasterId = PM.PalletMasterId
+		ON SR.FromPalletMasterId = PM.PalletMasterId
 		LEFT JOIN PalletMaster PM1
 		ON SR.ToPalletMasterId = PM1.PalletMasterId
 		LEFT JOIN Munim002..ItemMaster IM
@@ -59,29 +71,32 @@ BEGIN
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@FROMdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
-		IF @FROMPalletMasterId > 0
+		IF @FromPalletMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.FROMPalletMasterId = ' +  CONVERT(VARCHAR(18),@FROMPalletMasterId)
+		AND SR.FromPalletMasterId = ' +  CONVERT(VARCHAR(18),@FromPalletMasterId)
 		END
 		IF @toPalletMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
 		AND SR.ToPalletMasterId= ' +  CONVERT(VARCHAR(18),@toPalletMasterId) 
 		END
-		IF @locationMasterId > 0
+		IF @FromlocationMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		AND SR.FromLocationMasterId = ' +  CONVERT(VARCHAR(18),@FromlocationMasterId) 
 		END
-		
+		IF @tolocationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToLocationMasterId = ' +  CONVERT(VARCHAR(18),@tolocationMasterId) 
+		END
 		IF @itemMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
 		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		END
-		SET @sqlString = @sqlString + ' GROUP BY SR.PalletTransferId,
-		SR.DocumentNo,SR.DocumentDate,LM.LocationName,PM.PalletName,PM1.PalletName,IM.ItemName'
+	
 
 		PRINT @sqlString
 		EXEC (@sqlString)

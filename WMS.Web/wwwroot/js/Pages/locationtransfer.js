@@ -89,7 +89,7 @@ wms.LocationTransfer = (function () {
         $(".palletsearchmain").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
                 wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -151,7 +151,7 @@ wms.LocationTransfer = (function () {
         $(".palletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
                 wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -303,7 +303,7 @@ wms.LocationTransfer = (function () {
 
     var saveDetails = function () {
         setIds();
-        var stockReceiptDetails = [];
+        var locationTransferDetails = [];
        
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");
@@ -331,7 +331,7 @@ wms.LocationTransfer = (function () {
         }  
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            stockReceiptDetails.push({
+            locationTransferDetails.push({
                 LocationTransferDetailsId: wms.helper.GetNumericValue('hdnLocationTransferDetailsId_' + row),
                 LocationTransferId: wms.helper.GetNumericValue('hdnLocationTransferId_' + row),
                 DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
@@ -348,7 +348,7 @@ wms.LocationTransfer = (function () {
         })
 
         
-        var stockreceipt =
+        var locationTransfer =
         {
             LocationTransferId: wms.helper.GetNumericValue('hdnLocationTransferId'),
             GodownMasterId: wms.helper.GetNumericValue('hdnGodownMasterId'),
@@ -357,10 +357,10 @@ wms.LocationTransfer = (function () {
             PalletMasterId: wms.helper.GetNumericValue('hdnPalletMasterId'),
             DocumentNo: wms.helper.GetNumericValue('txtDocumentNo'),
             DocumentDate: wms.helper.GetString('txtDocumentDate'),            
-            LocationTransferDetails: stockReceiptDetails,
+            ItemTransferDetails: locationTransferDetails,
            
         };
-        wms.ajax.jsonPost(LocationTransferSaveURL, { 'model': stockreceipt },
+        wms.ajax.jsonPost(LocationTransferSaveURL, { 'model': locationTransfer },
             function (response) {
                 if (response.code == 200) {
                     wms.dialog.ShowToaster(DialogType.Success, response.message);
