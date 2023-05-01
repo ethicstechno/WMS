@@ -2,13 +2,6 @@
 @{
    
     ViewBag.Title = "Location Transfer";
-    string disableDiv = "";
-    string invisible = "";
-    if(Model.DataLock)
-    {
-        disableDiv = "disableDiv";
-        invisible = "invisible";
-    }
     DateTime minDate = new DateTime(1900, 1, 1);
     DateTime maxDate = DateTime.Now;
     var mode = Model.EditMode;
@@ -32,7 +25,7 @@
         display:none;
     }
 </style>
-<div class="box box-default @disableDiv">
+<div class="box box-default">
     <div class="box-header with-border">
         <h3 class="box-title">@ViewBag.Title Form</h3>
         <div class="box-tools pull-right">
@@ -112,7 +105,7 @@
 
 
     <div class="box-footer">
-    <button type="button" id="btnLocationTransferSubmit" class="btn btn-primary @invisible">Submit</button>
+    <button type="button" id="btnLocationTransferSubmit" class="btn btn-primary">Submit</button>
         <a href="/LocationTransfer" class="btn btn-default cancel">Cancel</a>
     </div>
 

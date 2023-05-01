@@ -33,13 +33,10 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	DECLARE @dataLock BIT =0
 	
-
 	SELECT SR.*,ISNULL(GM.GodownName,'') GodownName,
 	ISNULL(LM.LocationName,'') LocationName,
-	ISNULL(PM.PalletName,'') PalletName,
-	@dataLock as DataLock
+	ISNULL(PM.PalletName,'') PalletName
 	FROM StockReceipt SR
 	LEFT JOIN  Munim002..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId

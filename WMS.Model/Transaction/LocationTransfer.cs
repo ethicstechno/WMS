@@ -48,8 +48,7 @@ namespace WMS.Model.Tansaction
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } = new List<ItemTransferDetails> { new ItemTransferDetails() };
-        public bool EditMode { get; set; } = false;        
-        public bool DataLock { get; set; }
+        public bool EditMode { get; set; } = false;      
 
     }
 
@@ -58,9 +57,13 @@ namespace WMS.Model.Tansaction
         public decimal LocationTransferDetailsId { get; set; }
         public decimal PalletTransferDetailsId { get; set; }
         public decimal PalletTransferId { get; set; }
+        public decimal ItemConvertDetailsId { get; set; }
+        public decimal ItemConvertId { get; set; }
         public decimal LocationTransferId { get; set; }
         public string ItemName { get; set; }
-        public decimal ItemMasterId { get; set; }
+        public decimal ItemMasterId { get; set; }       
+        public string ToItemName { get; set; }
+        public decimal ToItemMasterId { get; set; }
         public decimal Quantity { get; set; } = 0;
         public decimal PendingQuantity { get; set; } = 0;
         public string Unit { get; set; }
@@ -69,7 +72,6 @@ namespace WMS.Model.Tansaction
         public string BatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
-        public bool DataLock { get; set; }
     }
   
 }

@@ -33,13 +33,10 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	DECLARE @dataLock BIT =0
 	
-
 	SELECT PT.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FROMPalletName,
-	ISNULL(PM1.PalletName,'') ToPalletName,
-	@dataLock as DataLock
+	ISNULL(PM1.PalletName,'') ToPalletName
 	FROM PalletTransfer PT
 	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId

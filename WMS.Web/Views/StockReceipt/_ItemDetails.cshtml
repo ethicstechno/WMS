@@ -1,12 +1,6 @@
 ﻿@model WMS.Model.Tansaction.StockReceipt;
-@{
-    string disableDiv = "";
-    if(Model.DataLock)
-    {
-        disableDiv = "disableDiv";
-    }
-}
-<div class="row @disableDiv">
+
+<div class="row">
     <div class="col-xs-12 table-responsive">
         <table id="dtItemDetails" class="table">
             <thead>
@@ -22,14 +16,8 @@
             <tbody id="tbody">
                 @for (var i = 0; i < Model.StockReceiptDetails.Count; i++)
                 {
-                    //string disableDiv = "";
-                    if(Model.StockReceiptDetails[i].DataLock)
-                    {
-                        disableDiv = "disableDiv";
-                    }
-
                     <tr>
-                        <td class="@disableDiv">
+                        <td>
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
                             @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch"})
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
@@ -37,17 +25,17 @@
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
                         </td>
                         
-                        <td class="@disableDiv">
+                        <td>
                             @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
                         </td>
-                        <td class="@disableDiv">
+                        <td>
                             @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
                         </td>
-                        <td class="@disableDiv">
+                        <td>
                             @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control"})
                         </td>                     
                             
-                        <td class="@disableDiv">
+                        <td>
                                 @Html.TextAreaFor(model=>Model.StockReceiptDetails[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
                         </td>
                         <td></td>

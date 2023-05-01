@@ -1,0 +1,63 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+
+namespace WMS.Model.Tansaction
+{
+
+    public class ItemConvertList
+    {
+        public decimal ItemConvertId { get; set; }
+        public string DocumentNo { get; set; }
+        public string DocumentDate { get; set; }
+        public string FromPalletName { get; set; }
+        public string ToPalletName { get; set; }
+        public string FromLocationName { get; set; }
+        public string ToLocationName { get; set; }
+        public string FromItemName { get; set; }
+        public string ToItemName { get; set; }
+        public decimal UsedQuantity { get; set; }
+
+    }
+    public class ItemConvert : BaseEntryUser
+    {
+        public decimal ItemConvertId { get; set; }
+        [DisplayName("Company")]
+        public decimal CompanyMasterId { get; set; }
+        [DisplayName("BranchGodown")]
+        public decimal BranchGodownMasterId { get; set; }
+        [DisplayName("Godown")]
+        public string GodownName { get; set; }
+        public decimal GodownMasterId { get; set; }
+     
+        [DisplayName("From Pallet")]
+        public string FromPalletName { get; set; }
+        public decimal FromPalletMasterId { get; set; }
+        [DisplayName("To Pallet")]
+        public string ToPalletName { get; set; }
+        public decimal ToPalletMasterId { get; set; }
+
+        [DisplayName("From Location")]
+        public string FromLocationName { get; set; }
+        public decimal FromLocationMasterId { get; set; }
+
+        [DisplayName("To Location")]
+        public string ToLocationName { get; set; }
+        public decimal ToLocationMasterId { get; set; }
+        [DisplayName("Document No")]
+        public decimal DocumentNo { get; set; }
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
+       // public List<ItemConvertDetails> ItemConvertDetails { get; set; } = new List<ItemConvertDetails> { new ItemConvertDetails() };
+        public List<ItemTransferDetails> ItemTransferDetails { get; set; } = new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public bool EditMode { get; set; } = false;
+
+    }
+
+    
+}

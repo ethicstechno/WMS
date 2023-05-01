@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_LocationTransferDetailsDataGet 
+* PROCEDURE	: WMS_LocationTransferDetailsDataGet  0
 * PURPOSE	: For get the LocationTransfer records 
 * REMARKS	: 
 * CREATED ON: 25.04.2023
@@ -33,10 +33,9 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	DECLARE @dataLock BIT =0
 	
-
-	SELECT SRD.ItemMasterId,IM.ItemName,SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
+	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	SRD.ItemMasterId,IM.ItemName,SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,
 	'StockReceipt' AS DocumentType
 	FROM StockReceipt SR
@@ -48,7 +47,8 @@ BEGIN
 
 	UNION
 
-	SELECT LTD.ItemMasterId,IM.ItemName,LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
+	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	LTD.ItemMasterId,IM.ItemName,LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,
 	'LocationTransfer' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
@@ -59,14 +59,30 @@ BEGIN
 
 	UNION
 
-	SELECT PTD.ItemMasterId,IM.ItemName,PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
+	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	PTD.ItemMasterId,IM.ItemName,PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,
 	'PalletTransfer' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
 	ON PTD.PalletTransferId = PT.PalletTransferId 
-	AND TOPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0
+	AND ToPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0
 	INNER JOIN Munim002..ItemMaster IM
 	ON PTD.ItemMasterId = IM.ItemMasterId
+
+	UNION
+
+	SELECT ICD.FromItemMasterId AS ItemMasterId,IM.ItemName AS ItemMasterId,ICD.ToItemMasterId,IM1.ItemName AS ToItemName,
+	0 AS ItemMasterId,'' AS ItemName,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity
+	,ICD.ItemConvertDetailsId AS DocumentDetailsId,
+	'ItemConvert' AS DocumentType 
+	FROM ItemConvert IC
+	INNER JOIN ItemConvertDetails ICD
+	ON IC.ItemConvertId = ICD.ItemConvertId 
+	AND ToPalletMasterId = @palletMasterId  AND ICD.PendingQuantity > 0
+	LEFT JOIN Munim002..ItemMaster IM
+	ON ICD.FromItemMasterId = IM.ItemMasterId
+	LEFT JOIN Munim002..ItemMaster IM1
+	ON ICD.ToItemMasterId = IM1.ItemMasterId
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

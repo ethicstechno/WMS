@@ -13,8 +13,12 @@ namespace WMS.Web.Controllers
         public IActionResult Index()
 		{
 			var userID = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-            return View();
+            return View("~/Views/Home/Index1.cshtml");
 		}
-
-	}
+        public IActionResult Index1()
+        {
+            var userID = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return View();
+        }
+    }
 }

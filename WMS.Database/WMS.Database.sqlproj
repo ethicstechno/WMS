@@ -74,6 +74,7 @@
     <Folder Include="StoreProcedure\Master\Finance" />
     <Folder Include="StoreProcedure\Transaction\LocationTransfer" />
     <Folder Include="StoreProcedure\Transaction\PalletTransfer" />
+    <Folder Include="StoreProcedure\Transaction\ItemConvert" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -164,5 +165,15 @@
   <ItemGroup>
     <None Include="StoreProcedure\Global\ERP_CheckMasterDeleteValidation.sql" />
     <None Include="Function\WMSF_Split.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertGet.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertInsertUpdate.sql" />
+    <None Include="Tables\ItemConvertDetails.sql" />
+    <None Include="Tables\ItemConvert.sql" />
   </ItemGroup>
 </Project>

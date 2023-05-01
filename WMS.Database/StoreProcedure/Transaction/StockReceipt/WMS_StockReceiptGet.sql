@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptGet]
 (
-	@FROMdate date='2023-04-01',
+	@Fromdate date='2023-04-01',
 	@todate date='2023-04-30',
 	@categorymasterId NUMERIC(18,0)=0,
 	@locationMasterId NUMERIC(18,0)=0,
@@ -61,7 +61,7 @@ BEGIN
 		LEFT JOIN Munim002..ItemMaster IM
 		ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
-		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@FROMdate) + ''' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
 		IF @categorymasterId > 0

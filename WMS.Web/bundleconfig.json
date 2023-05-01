@@ -36,7 +36,8 @@
       "wwwroot/js/Pages/userrole.js",
       "wwwroot/js/Pages/stockreceipt.js",
       "wwwroot/js/Pages/locationtransfer.js",
-      "wwwroot/js/Pages/pallettransfer.js"
+      "wwwroot/js/Pages/pallettransfer.js",
+      "wwwroot/js/Pages/itemconvert.js"
     ]
   },
   {

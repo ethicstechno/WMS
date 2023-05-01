@@ -1,0 +1,122 @@
+﻿@model WMS.Model.Tansaction.ItemConvert;
+@{
+
+    ViewBag.Title = "Pallet Transfer";
+    DateTime minDate = new DateTime(1900, 1, 1);
+    DateTime maxDate = DateTime.Now;
+    var mode = Model.EditMode;
+    //    if (mode)
+    //    {
+    //        if (DateTime.Now.Year == Model.YearId)
+    //        {
+    //            minDate = new DateTime((Model.YearId), 4, 1);
+    //        }
+    //        else
+    //        {
+    //            minDate = new DateTime((Model.YearId), 4, 1);
+    //            maxDate = new DateTime(Model.YearId + 1, 3, 31);
+    //        }
+
+    //    }
+}
+
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Form</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            @Html.HiddenFor(model=>model.ItemConvertId ,new {@id="hdnItemConvertId"})
+            <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                </div>
+            </div>
+           
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.FromPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.FromPalletName, new {@id="txtFromPalletName" ,@class = "form-control frompalletsearch" })
+                    @Html.HiddenFor(model => model.FromPalletMasterId, new {@id="hdnFromPalletMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="hdnFromLocationMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ToPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.ToPalletName, new {@id="txtToPalletName" ,@class = "form-control topalletsearch" })
+                    @Html.HiddenFor(model => model.ToPalletMasterId, new {@id="hdnToPalletMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.ToLocationMasterId, new {@id="hdnToLocationMasterId" })
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="pull-left">
+            <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
+        </div>
+        <div class="box-tools pull-right">
+
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body" id="divFinanceDetails">
+
+        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
+    </div>
+</div>
+
+
+   <div class="box-footer">
+    <button type="button" id="btnItemConvertSubmit" class="btn btn-primary">Submit</button>
+        <a href="/ItemConvert" class="btn btn-default cancel">Cancel</a>
+    </div>
+
+
+<script>
+    $(document).ready(function () {
+        $("#btnItemConvertSubmit").on('click', function () {
+            wms.ItemConvert.SaveDetails();
+        });
+        ItemConvertDetailsDataURL = '@Url.Action("GetItemConvertDetails", "ItemConvert", new { area = "" })';
+        ItemConvertLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        ItemConvertPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        ItemConvertSaveURL = '@Url.Action("Save", "ItemConvert", new { area = "" })';
+        ItemConvertItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
+        GodownName = @SessionUtility.GodownName.ToString()
+        wms.ItemConvert.Init();
+       
+    })
+</script>

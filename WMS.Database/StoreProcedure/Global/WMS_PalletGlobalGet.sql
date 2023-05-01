@@ -28,7 +28,7 @@ CREATE PROCEDURE WMS_PalletGlobalGet
 (
 	@palletName NVARCHAR(100)='',
 	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
-	@dataFlag int -- 0 from master, 1 logic wise
+	@dataFlag int = 0 -- 0 from master, 1 logic wise
 
 )
 WITH ENCRYPTION
@@ -113,7 +113,22 @@ BEGIN
 			INNER JOIN PalletTransferDetails PTD
 			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
-			ON PT.ToLocationMasterId = LM.LocationMasterId'
+			ON PT.ToLocationMasterId = LM.LocationMasterId
+			
+			UNION 
+
+			SELECT DISTINCT PM.*,ISNULL(IC.ToLocationMasterId,0) AS LocationMasterId,
+			ISNULL(LM.LocationName,'''') AS LocationName 
+			FROM PalletMaster AS PM
+			INNER JOIN ItemConvert IC
+			ON PM.PalletMasterId = IC.ToPalletMasterId '+@conditionQuery+' AND 
+			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
+			INNER JOIN ItemConvertDetails ICD
+			ON ICD.ItemConvertId = IC.ItemConvertId AND PendingQuantity > 0
+			INNER JOIN LocationMaster LM
+			ON IC.ToLocationMasterId = LM.LocationMasterId
+
+			'
 	END
 
 	PRINT @sqlQuery

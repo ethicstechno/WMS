@@ -1,0 +1,188 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Transaction;
+
+namespace WMS.Repository.Services.Transaction
+{
+    public class RP_ItemConvert : IRP_ItemConvert
+    {
+        private readonly SqlDbConnection context;
+        public RP_ItemConvert()
+        {
+            context = new SqlDbConnection();
+        }
+        public RP_ItemConvert(SqlDbConnection _context)
+        {
+            context = _context;
+        }       
+        public bool DeleteItemConvert(decimal itemConvertId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemConvertId", itemConvertId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertDetailsDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemConvertDetailsId", itemConvertDetailsId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string connectionString)
+        {
+
+            try
+            {
+                DataTable dtItemConvert = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@fromPalletMasterId", fromPalletMasterId, DbType.Decimal);
+                parameter.AddParam("@toPalletMasterId", toPalletMasterId, DbType.Decimal);
+                parameter.AddParam("@fromItemMasterId", fromItemMasterId, DbType.Decimal);
+                parameter.AddParam("@toItemMasterId", toItemMasterId, DbType.Decimal);
+                context.FillDataTable(connectionString, dtItemConvert, parameter);
+                return dtItemConvert.ConvertToList<ItemConvertList>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<ItemConvertList>();
+        }
+        public DataSet GetItemConvertDetails(decimal itemConvertId, string connectionString)
+        {
+            try
+            {
+                DataSet dsItemConvertDetails = new DataSet();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertDetailsGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemConvertId", itemConvertId, DbType.Decimal);
+                context.FillDataSet(connectionString, dsItemConvertDetails, parameter);
+                return dsItemConvertDetails;
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+            }
+        }
+        public decimal InsertUpdateItemConvert(ItemConvert itemConvert, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemConvertId", itemConvert.ItemConvertId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", itemConvert.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", itemConvert.BranchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@fromPalletMasterId", itemConvert.FromPalletMasterId, DbType.Decimal);
+                parameter.AddParam("@toPalletMasterId", itemConvert.ToPalletMasterId, DbType.Decimal);
+                parameter.AddParam("@fromLocationMasterId", itemConvert.FromLocationMasterId, DbType.Decimal);
+                parameter.AddParam("@toLocationMasterId", itemConvert.ToLocationMasterId, DbType.Decimal);
+                parameter.AddParam("@documentNo", itemConvert.DocumentNo, DbType.Decimal);
+                parameter.AddParam("@documentDate", itemConvert.DocumentDate.ToDateYYYYMMDD(), DbType.Date);
+                parameter.AddParam("@yearId", itemConvert.YearId, DbType.Int32);
+                parameter.AddParam("@entryUserMasterId", itemConvert.EntryUserMasterId);
+                parameter.AddParam("@entryVersion", itemConvert.EntryVersion);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    itemConvert.ItemConvertId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+
+            }
+            return itemConvert.ItemConvertId ;
+
+        }
+        public decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ItemConvertDetailsInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@itemConvertDetailsId", itemConvertDetails.ItemConvertDetailsId, DbType.Decimal);
+                parameter.AddParam("@itemConvertId", itemConvertDetails.ItemConvertId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", itemConvertDetails.ItemMasterId,DbType.Decimal);
+                parameter.AddParam("@toItemMasterId", itemConvertDetails.ToItemMasterId, DbType.Decimal);
+                parameter.AddParam("@quantity", itemConvertDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@pendingQuantity", itemConvertDetails.PendingQuantity, DbType.Decimal);
+                parameter.AddParam("@unit", itemConvertDetails.Unit);
+                parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
+                parameter.AddParam("@stockReceiptBatchDetailsStockId", itemConvertDetails.StockReceiptBatchDetailsStockId,DbType.Decimal);
+                parameter.AddParam("@remarks", itemConvertDetails.Remarks);
+                parameter.AddParam("@documentDetailsId", itemConvertDetails.DocumentDetailsId, DbType.Decimal);
+                parameter.AddParam("@documentType", itemConvertDetails.DocumentType);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    itemConvertDetails.ItemConvertDetailsId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return itemConvertDetails.ItemConvertDetailsId;
+        }
+   }
+}

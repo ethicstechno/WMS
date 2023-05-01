@@ -22,7 +22,7 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferGet]
 (
-	@FROMdate DATE='2023-04-01',
+	@Fromdate DATE='2023-04-01',
 	@todate DATE='2023-04-30',
 	@currentLocationMasterId NUMERIC(18,0)=0,
 	@tolocationMasterId NUMERIC(18,0)=0,
@@ -64,7 +64,7 @@ BEGIN
 		LEFT JOIN Munim002..ItemMaster IM
 		ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
-		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@FROMdate) + ''' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
 		IF @currentLocationMasterId > 0
