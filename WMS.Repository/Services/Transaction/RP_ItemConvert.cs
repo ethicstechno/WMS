@@ -166,7 +166,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@pendingQuantity", itemConvertDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", itemConvertDetails.Unit);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
-                parameter.AddParam("@stockReceiptBatchDetailsStockId", itemConvertDetails.StockReceiptBatchDetailsStockId,DbType.Decimal);
+                parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
                 parameter.AddParam("@remarks", itemConvertDetails.Remarks);
                 parameter.AddParam("@documentDetailsId", itemConvertDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", itemConvertDetails.DocumentType);

@@ -120,7 +120,6 @@
     <None Include="Tables\UserMaster.sql" />
     <None Include="Tables\PalletMaster.sql" />
     <None Include="Tables\LocationMaster.sql" />
-    <None Include="Tables\StockReceiptDetails.sql" />
     <None Include="Tables\StockReceipt.sql" />
     <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDelete.sql" />
     <None Include="StoreProcedure\Transaction\StockReceipt\WMS_StockReceiptDetailsDelete.sql" />
@@ -141,9 +140,7 @@
     <None Include="StoreProcedure\Global\WMS_LocationGlobalGet.sql" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Tables\LocationTransferDetails.sql" />
     <None Include="Tables\LocationTransfer.sql" />
-    <None Include="Tables\PalletTransferDetails.sql" />
     <None Include="Tables\PalletTransfer.sql" />
     <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDelete.sql" />
     <None Include="StoreProcedure\Transaction\PalletTransfer\WMS_PalletTransferDetailsDelete.sql" />
@@ -173,7 +170,12 @@
     <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertDetailsInsertUpdate.sql" />
     <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertGet.sql" />
     <None Include="StoreProcedure\Transaction\ItemConvert\WMS_ItemConvertInsertUpdate.sql" />
-    <None Include="Tables\ItemConvertDetails.sql" />
     <None Include="Tables\ItemConvert.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tables\StockReceiptDetails.sql" />
+    <None Include="Tables\PalletTransferDetails.sql" />
+    <None Include="Tables\LocationTransferDetails.sql" />
+    <None Include="Tables\ItemConvertDetails.sql" />
   </ItemGroup>
 </Project>

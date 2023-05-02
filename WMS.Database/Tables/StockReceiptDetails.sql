@@ -10,9 +10,11 @@ CREATE TABLE [dbo].[StockReceiptDetails](
 	[StockReceiptId] [numeric](18, 0) NOT NULL,
 	[ItemMasterId] [numeric](18, 0) NOT NULL,
 	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
 	[Unit] [varchar](10) NOT NULL,
 	[BatchNo] [varchar](10) NOT NULL,
-	[StockReceiptBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
  CONSTRAINT [PK_StockReceiptDetails_StockReceiptDetailsID] PRIMARY KEY CLUSTERED 
 (
@@ -30,6 +32,9 @@ GO
 ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_Quantity]  DEFAULT ((0)) FOR [Quantity]
 GO
 
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_PendingQuantity]  DEFAULT ((0)) FOR [PendingQuantity]
+GO
+
 ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_Unit]  DEFAULT (space((0))) FOR [Unit]
 GO
 
@@ -39,5 +44,8 @@ GO
 ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_BatchNo]  DEFAULT (space((0))) FOR [BatchNo]
 GO
 
-ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_StockReceiptBatchDetailsStockId]  DEFAULT ((0)) FOR [StockReceiptBatchDetailsStockId]
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_ReferanceBatchDetailsStockId]  DEFAULT ((0)) FOR [ReferanceBatchDetailsStockId]
+GO
+
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_ReferanceType]  DEFAULT (space((0))) FOR [ReferanceType]
 GO

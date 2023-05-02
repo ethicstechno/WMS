@@ -45,7 +45,7 @@ BEGIN
 	WHERE PT.PalletTransferId = @palletTransferId
 
 	
-	SELECT DISTINCT PTD.*,IM.ItemName
+	SELECT DISTINCT PTD.*,IM.ItemName,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
 	FROM PalletTransferDetails PTD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON PTD.ItemMasterId=IM.ItemMasterId	

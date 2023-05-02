@@ -63,6 +63,8 @@ namespace WMS.Model.Tansaction
         public decimal UsedQuantity { get; set; } = 0;
         public string Unit { get; set; }
         public decimal StockReceiptBatchDetailsStockId { get; set; }
+        public decimal ReferanceBatchDetailsStockId { get; set; }
+        public string ReferanceType { get; set; }
         public string Remarks { get; set; }
         public string BatchNo { get; set; }
     }

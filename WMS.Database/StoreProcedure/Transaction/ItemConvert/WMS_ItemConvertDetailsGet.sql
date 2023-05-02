@@ -34,23 +34,24 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT PT.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	SELECT IC.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FromPalletName,
 	ISNULL(PM1.PalletName,'') ToPalletName
-	FROM ItemConvert PT
-	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
-	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId
-	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId
-	LEFT JOIN PalletMaster PM1 ON PT.ToPalletMasterId = PM1.PalletMasterId
-	WHERE PT.ItemConvertId = @itemConvertId
+	FROM ItemConvert IC
+	LEFT JOIN LocationMaster LM ON IC.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON IC.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON IC.FROMPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON IC.ToPalletMasterId = PM1.PalletMasterId
+	WHERE IC.ItemConvertId = @itemConvertId
 
 	
-	SELECT DISTINCT PTD.FromItemMasterId AS ItemMasterId,PTD.*,IM.ItemName AS ItemName,IM1.ItemName AS ToItemName
-	FROM ItemConvertDetails PTD
+	SELECT DISTINCT ICD.FromItemMasterId AS ItemMasterId,ICD.*,IM.ItemName AS ItemName
+	,IM1.ItemName AS ToItemName,ICD.Quantity - ICD.PendingQuantity AS UsedQuantity
+	FROM ItemConvertDetails ICD
 	LEFT JOIN	Munim002..ItemMaster IM 
-	ON PTD.FromItemMasterId=IM.ItemMasterId	
+	ON ICD.FromItemMasterId=IM.ItemMasterId	
 	LEFT JOIN	Munim002..ItemMaster IM1 
-	ON PTD.ToItemMasterId=IM1.ItemMasterId
+	ON ICD.ToItemMasterId=IM1.ItemMasterId
 	WHERE ItemConvertId = @itemConvertId 
 
 

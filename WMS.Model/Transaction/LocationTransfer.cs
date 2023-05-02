@@ -59,6 +59,7 @@ namespace WMS.Model.Tansaction
         public decimal PalletTransferId { get; set; }
         public decimal ItemConvertDetailsId { get; set; }
         public decimal ItemConvertId { get; set; }
+        public decimal UsedQuantity { get; set; }
         public decimal LocationTransferId { get; set; }
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }       
@@ -68,6 +69,8 @@ namespace WMS.Model.Tansaction
         public decimal PendingQuantity { get; set; } = 0;
         public string Unit { get; set; }
         public decimal StockReceiptBatchDetailsStockId { get; set; }
+        public decimal ReferanceBatchDetailsStockId { get; set; }
+        public string ReferanceType { get; set; }
         public string Remarks { get; set; }
         public string BatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;

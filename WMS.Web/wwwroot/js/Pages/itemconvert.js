@@ -371,7 +371,12 @@ wms.ItemConvert = (function () {
         var rowMessage = [];
 
         $('#tbody tr').each(function (row) {
-            var uniqueId = parseInt($(this).attr('data-row-id'));
+          
+            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                return;
+            }
             if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
@@ -380,6 +385,12 @@ wms.ItemConvert = (function () {
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) > 0 &&
+                wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
                 return;
             }
             if (!isValidRow) {
@@ -399,7 +410,8 @@ wms.ItemConvert = (function () {
                 DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
                 DocumentType: wms.helper.GetString('hdnDocumentType_' + row),
                 PendingQuantity: wms.helper.GetNumericValue('txtPendingQuantity_' + row),
-                StockReceiptBatchDetailsStockId: wms.helper.GetNumericValue('hdnStockReceiptBatchDetailsStockId_' + row),
+                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
+                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 ToItemName: wms.helper.GetString('txtToItemname_' + row),

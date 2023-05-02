@@ -28,7 +28,8 @@ CREATE PROCEDURE [WMS_StockReceiptDetailsInsertUpdate]
 	@quantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),
-	@stockReceiptBatchDetailsStockId  NUMERIC(18,0),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
 	@remarks  VARCHAR(250),
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -51,7 +52,8 @@ BEGIN
 		PendingQuantity,
 		Unit,
 		BatchNo,
-		StockReceiptBatchDetailsStockId,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
 		Remarks,
 		ForwardTransactionDetailsId,
 		ForwardTransactionType
@@ -64,7 +66,8 @@ BEGIN
 		@quantity,
 		@unit,
 		@batchNo,
-		@stockReceiptBatchDetailsStockId,
+		@referanceBatchDetailsStockId,
+		@referanceType,
 		@remarks,
 		0,
 		''
@@ -82,7 +85,8 @@ BEGIN
 			Quantity = @quantity,
 			Unit = @unit,
 			BatchNo = @batchNo,
-			StockReceiptBatchDetailsStockId = @stockReceiptBatchDetailsStockId,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
 			Remarks = @remarks
 			WHERE StockReceiptDetailsId=@stockReceiptDetailsId			
 

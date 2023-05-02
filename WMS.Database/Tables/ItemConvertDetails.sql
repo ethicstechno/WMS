@@ -17,7 +17,10 @@ CREATE TABLE [dbo].[ItemConvertDetails](
 	[PendingQuantity] [decimal](18, 3) NOT NULL,
 	[Unit] [varchar](10) NOT NULL,
 	[BatchNo] [varchar](10) NOT NULL,
-	[StockReceiptBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
+	[TransactionType] [varchar](1) NOT NULL,		-- I for Inward  -- O for Outward
+	[ParentItemConvertDetailsId] [numeric](18, 0) NOT NULL, -- In Case Of I - Inward --> ParentItemConvertId = ItemConvertID Of O (OutWard)
 	[Remarks] [varchar](250) NOT NULL,
 	[DocumentDetailsId] Decimal(18,0),
 	[DocumentType] Varchar(100)
@@ -49,7 +52,10 @@ GO
 ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_BatchNo]  DEFAULT (space((0))) FOR [BatchNo]
 GO
 
-ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_StockReceiptBatchDetailsStockId]  DEFAULT ((0)) FOR [StockReceiptBatchDetailsStockId]
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_ReferanceBatchDetailsStockId]  DEFAULT ((0)) FOR [ReferanceBatchDetailsStockId]
+GO
+
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_ReferanceType]  DEFAULT (space((0))) FOR [ReferanceType]
 GO
 
 ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_DocumentDetailsId]  DEFAULT ((0)) FOR [DocumentDetailsId]

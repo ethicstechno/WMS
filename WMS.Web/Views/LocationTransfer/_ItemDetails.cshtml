@@ -12,7 +12,7 @@
                     <th>Unit</th>
                     <th>BatchNo</th>                  
                     <th>Remarks</th>
-                    @*<th>Action</th>*@
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody id="tbody">
@@ -25,12 +25,15 @@
                             @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
                             @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
                             @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model[i].StockReceiptBatchDetailsStockId,new {@id="hdnStockReceiptBatchDetailsStockId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString(),@class="quantity"})
+                            @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
+                        
                         </td>
                         
                         <td>
-                            @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal",@readonly=true})
+                            @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
                         </td>
                       
                         <td>
@@ -43,7 +46,7 @@
                         <td>
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
                         </td>
-                        @*<td></td>*@
+                        <td></td>
                     </tr>
                 }
             </tbody>
@@ -66,15 +69,35 @@
     function Init() {        
         wms.LocationTransfer.AutoComplete();
         commonfunction();
+        $("#tbody tr").each(function (row) {
+            $(this).find('#btnAdd').hide();
+            if(parseFloat($(this).find('.locationtransferdetailsid').val()) > 0)
+            {
+                $(this).find('#btnRemove').show();
+            }           
+            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var quantity = parseFloat($(this).find('.quantity').val());
+            if (pendingquantity == quantity) {
+                $(this).find('#btnRemove').removeAttr('disabled');
+            }
+            else {
+                $(this).find('#btnRemove').attr('disabled', true);
+            }
+        });
         if ($(this)[0].id === 'btnRemove')
         {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
-           
+            if ($('#dtItemDetails tr:last').attr('data-row-id') == 0)
+            {
+                wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
+            }
+            else
+            {
             var locationTransferDetailsId = $(row).find('#hdnLocationTransferDetailsId_' + rowIndex).val() ?? 0;
             if (locationTransferDetailsId > 0)
             {
-                swal({
+            swal({
             title: "Are you sure?",
             text: "Are you sure want to in Delete this LocationTransfer Item Details?",
             type: "warning",
@@ -82,7 +105,7 @@
             confirmButtonClass: "btn-danger",
             confirmButtonText: "Yes, Delete it!",
             closeOnConfirm: false
-        },
+            },
             function ()
             {
                 wms.ajax.jsonGet(DeleteLocationTransferItemDetails + "?id=" + locationTransferDetailsId,
@@ -114,7 +137,8 @@
                 })
             });
             }
-                return true;
+            }
+            return true;
         }
   
     }

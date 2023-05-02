@@ -165,7 +165,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@quantity", stockReceiptDetails.Quantity,DbType.Decimal);
                 parameter.AddParam("@unit", stockReceiptDetails.Unit);
                 parameter.AddParam("@batchNo", stockReceiptDetails.BatchNo);
-                parameter.AddParam("@stockReceiptBatchDetailsStockId", stockReceiptDetails.StockReceiptBatchDetailsStockId,DbType.Decimal);
+                parameter.AddParam("@referanceBatchDetailsStockId", stockReceiptDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", stockReceiptDetails.ReferanceType);
                 parameter.AddParam("@remarks", stockReceiptDetails.Remarks);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);

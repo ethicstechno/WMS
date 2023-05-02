@@ -288,7 +288,12 @@ wms.StockReceipt = (function () {
         var rowMessage = [];
 
         $('#tbody tr').each(function (row) {
-            var uniqueId = parseInt($(this).attr('data-row-id'));
+           
+            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                return;
+            }
             if (wms.helper.GetNumericValue('hdnStockReceiptDetailsId_' + row) > 0 &&
                 wms.helper.GetNumericValue('hdnUsedQuantity_' + row) >  wms.helper.GetNumericValue('txtQuantity_' + row)) {
                 isValidRow = false;
@@ -310,7 +315,8 @@ wms.StockReceipt = (function () {
             stockReceiptDetails.push({
                 StockReceiptDetailsId: wms.helper.GetNumericValue('hdnStockReceiptDetailsId_' + row),
                 StockReceiptId: wms.helper.GetNumericValue('hdnStockReceiptId_' + row),
-                StockReceiptBatchDetailsStockId: wms.helper.GetNumericValue('hdnStockReceiptBatchDetailsStockId_' + row),
+                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
+                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),

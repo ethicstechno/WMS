@@ -36,7 +36,7 @@ BEGIN
 	
 	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
 	SRD.ItemMasterId,IM.ItemName,SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
-	,SRD.StockReceiptDetailsId AS DocumentDetailsId,
+	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
 	'StockReceipt' AS DocumentType
 	FROM StockReceipt SR
 	INNER JOIN StockReceiptDetails SRD
@@ -49,7 +49,7 @@ BEGIN
 
 	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
 	LTD.ItemMasterId,IM.ItemName,LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
-	,LTD.LocationTransferDetailsId AS DocumentDetailsId,
+	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
 	'LocationTransfer' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
 	ON LT.LocationTransferId = LTD.LocationTransferId 
@@ -61,7 +61,7 @@ BEGIN
 
 	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
 	PTD.ItemMasterId,IM.ItemName,PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
-	,PTD.PalletTransferDetailsId AS DocumentDetailsId,
+	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
 	'PalletTransfer' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
 	ON PTD.PalletTransferId = PT.PalletTransferId 
@@ -73,7 +73,7 @@ BEGIN
 
 	SELECT ICD.FromItemMasterId AS ItemMasterId,IM.ItemName AS ItemMasterId,ICD.ToItemMasterId,IM1.ItemName AS ToItemName,
 	0 AS ItemMasterId,'' AS ItemName,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity
-	,ICD.ItemConvertDetailsId AS DocumentDetailsId,
+	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,
 	'ItemConvert' AS DocumentType 
 	FROM ItemConvert IC
 	INNER JOIN ItemConvertDetails ICD

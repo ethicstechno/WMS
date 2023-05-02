@@ -91,7 +91,7 @@ BEGIN
 	
 			UNION
 
-			SELECT DISTINCT PM.*,ISNULL(LT.CurrentLocationMasterId,0) AS LocationMasterId,
+			SELECT DISTINCT PM.*,ISNULL(LT.ToLocationMasterId,0) AS LocationMasterId,
 			ISNULL(LM.LocationName,'''') AS LocationName 
 			FROM PalletMaster AS PM
 			INNER JOIN LocationTransfer LT

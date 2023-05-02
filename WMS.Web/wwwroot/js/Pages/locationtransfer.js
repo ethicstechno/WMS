@@ -329,6 +329,35 @@ wms.LocationTransfer = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Location");
             return;
         }  
+        var isValidRow = true;
+        var rowMessage = [];
+
+        $('#tbody tr').each(function (row) {
+            
+            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                return;
+            }
+            if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('hdnQuantity_' + row)) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnLocationTransferDetailsId_' + row) > 0 &&
+                wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
+                return;
+            }
+            if (!isValidRow) {
+                return;
+            }
+        });
+        if (!isValidRow) {
+            wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
+            return;
+        } 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
             locationTransferDetails.push({
@@ -337,7 +366,8 @@ wms.LocationTransfer = (function () {
                 DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
                 DocumentType: wms.helper.GetString('hdnDocumentType_' + row),
                 PendingQuantity: wms.helper.GetNumericValue('txtPendingQuantity_' + row),
-                StockReceiptBatchDetailsStockId: wms.helper.GetNumericValue('hdnStockReceiptBatchDetailsStockId_' + row),
+                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
+                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('hdnQuantity_' + row),

@@ -16,7 +16,8 @@ CREATE TABLE [dbo].[LocationTransferDetails](
 	[PendingQuantity] [decimal](18, 3) NOT NULL,
 	[Unit] [varchar](10) NOT NULL,
 	[BatchNo] [varchar](10) NOT NULL,
-	[StockReceiptBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
 	[DocumentDetailsId] Decimal(18,0),
 	[DocumentType] Varchar(100)
@@ -45,7 +46,10 @@ GO
 ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_BatchNo]  DEFAULT (space((0))) FOR [BatchNo]
 GO
 
-ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_StockReceiptBatchDetailsStockId]  DEFAULT ((0)) FOR [StockReceiptBatchDetailsStockId]
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_ReferanceBatchDetailsStockId]  DEFAULT ((0)) FOR [ReferanceBatchDetailsStockId]
+GO
+
+ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_ReferanceType]  DEFAULT (space((0))) FOR [ReferanceType]
 GO
 
 ALTER TABLE [dbo].[LocationTransferDetails] ADD  CONSTRAINT [DF_LocationTransferDetails_DocumentDetailsId]  DEFAULT ((0)) FOR [DocumentDetailsId]

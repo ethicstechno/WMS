@@ -51,7 +51,7 @@ BEGIN
 		SELECT  
 		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
 		,LocationTransferId
-		FROM LocationTransferDetails 
+		FROM LocationTransferDetails
 		GROUP BY LocationTransferId
 		)SR1
 		ON SR1.LocationTransferId = SR.LocationTransferId

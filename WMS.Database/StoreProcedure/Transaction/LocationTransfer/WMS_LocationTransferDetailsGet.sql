@@ -34,23 +34,24 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT SR.*,ISNULL(GM.GodownName,'') GodownName,
+	SELECT LT.*,ISNULL(GM.GodownName,'') GodownName,
 	ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(LM.LocationName,'') CurrentLocationName,
 	ISNULL(PM.PalletName,'') PalletName
-	FROM LocationTransfer SR
-	LEFT JOIN  Munim002..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
-	LEFT JOIN LocationMaster LM ON SR.CurrentLocationMasterId = LM.LocationMasterId
-	LEFT JOIN LocationMaster LM1 ON SR.ToLocationMasterId = LM1.LocationMasterId
-	LEFT JOIN PalletMaster PM ON SR.PalletMasterId = PM.PalletMasterId
-	WHERE SR.LocationTransferId = @locationTransferId
+	FROM LocationTransfer LT
+	LEFT JOIN  Munim002..GodownMaster GM ON LT.GodownMasterId=GM.GodownMasterId
+	LEFT JOIN LocationMaster LM ON LT.CurrentLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON LT.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON LT.PalletMasterId = PM.PalletMasterId
+	WHERE LT.LocationTransferId = @locationTransferId
 
 	
-	SELECT DISTINCT SOD.*,IM.ItemName
-	FROM LocationTransferDetails SOD
+	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity
+	FROM LocationTransferDetails LTD
 	INNER JOIN	Munim002..ItemMaster IM 
-	ON SOD.ItemMasterId=IM.ItemMasterId	
+	ON LTD.ItemMasterId=IM.ItemMasterId	
 	WHERE LocationTransferId = @locationTransferId 
+
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
