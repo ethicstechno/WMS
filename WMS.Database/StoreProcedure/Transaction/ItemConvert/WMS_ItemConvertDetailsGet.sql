@@ -45,14 +45,30 @@ BEGIN
 	WHERE IC.ItemConvertId = @itemConvertId
 
 	
-	SELECT DISTINCT ICD.FromItemMasterId AS ItemMasterId,ICD.*,IM.ItemName AS ItemName
-	,IM1.ItemName AS ToItemName,ICD.Quantity - ICD.PendingQuantity AS UsedQuantity
-	FROM ItemConvertDetails ICD
-	LEFT JOIN	Munim002..ItemMaster IM 
-	ON ICD.FromItemMasterId=IM.ItemMasterId	
-	LEFT JOIN	Munim002..ItemMaster IM1 
-	ON ICD.ToItemMasterId=IM1.ItemMasterId
-	WHERE ItemConvertId = @itemConvertId 
+	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
+	ICD2.*--,IM.ItemName AS ItemName
+	,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity
+	 FROM ItemConvert SR With (Nolock)
+		LEFT JOIN (
+			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+			FROM ItemConvertDetails ICD 
+			LEFT JOIN Munim002..ItemMaster IM
+			ON ICD.ItemMasterId = IM.ItemMasterId 
+			WHERE ICD.ParentItemConvertDetailsId = 0
+		) AS ICD2
+		ON SR.ItemConvertId = ICD2.ItemConvertId 
+		LEFT JOIN (
+			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
+			ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+			FROM ItemConvertDetails  ICD 
+			LEFT JOIN Munim002..ItemMaster IM
+			ON ICD.ItemMasterId = IM.ItemMasterId 
+			WHERE ParentItemConvertDetailsId > 0
+		) AS ICD3
+		ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId
+	WHERE SR.ItemConvertId = @itemConvertId 
 
 
 	SET NOCOUNT OFF

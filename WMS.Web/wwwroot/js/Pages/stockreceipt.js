@@ -37,6 +37,7 @@ wms.StockReceipt = (function () {
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
         getDocumentNo();
+        $("#txtDocumentNo").prop('disabled', true);
         $(".clscompanyname").html(CompanyName);
         $(".clsbranchname").html(BranchGodownName);
         $("#ddlCompany").prop('disabled', true);

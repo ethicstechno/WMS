@@ -51,14 +51,15 @@ BEGIN
 		INSERT INTO ItemConvertDetails 
 		(
 		ItemConvertId,
-		FromItemMasterId,
-		ToItemMasterId,
+		ItemMasterId,
 		Quantity,
 		PendingQuantity,
 		Unit,
 		BatchNo,
 		ReferanceBatchDetailsStockId,
 		ReferanceType,
+		TransactionType,
+		ParentItemConvertDetailsId,
 		Remarks,
 		DocumentDetailsId,
 		DocumentType
@@ -67,6 +68,41 @@ BEGIN
 		(
 		@itemConvertId,
 		@itemMasterId,
+		--@toItemMasterId,
+		@quantity,
+		@pendingQuantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		'O',
+		0,
+		@remarks,
+		@documentDetailsId,
+		@documentType
+		)
+
+		SET @returnValue = @@IDENTITY
+
+		INSERT INTO ItemConvertDetails 
+		(
+		ItemConvertId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		TransactionType,
+		ParentItemConvertDetailsId,
+		Remarks,
+		DocumentDetailsId,
+		DocumentType
+		)
+		VALUES
+		(
+		@itemConvertId,
 		@toItemMasterId,
 		@quantity,
 		@pendingQuantity,
@@ -74,12 +110,13 @@ BEGIN
 		@batchNo,
 		@referanceBatchDetailsStockId,
 		@referanceType,
+		'I',
+		@returnValue,
 		@remarks,
 		@documentDetailsId,
 		@documentType
 		)
 
-		SET @returnValue = @@IDENTITY
 
 		IF @returnValue > 0
 		BEGIN  
@@ -111,8 +148,8 @@ BEGIN
 		UPDATE itemConvertDetails
 		SET
 			ItemConvertId = @itemConvertId,
-			FromItemMasterId = @itemMasterId,
-			ToItemMasterId = @toItemMasterId,
+			--FromItemMasterId = @itemMasterId,
+			--ToItemMasterId = @toItemMasterId,
 			Quantity = @quantity,
 			PendingQuantity = @pendingQuantity,
 			Unit= @unit,
@@ -122,7 +159,7 @@ BEGIN
 			Remarks = @remarks,
 			DocumentDetailsId = @documentDetailsId,
 			DocumentType = @documentType
-			WHERE itemConvertDetailsId=@itemConvertDetailsId			
+			WHERE itemConvertDetailsId=@itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId		 	
 
 			set @returnValue = @itemConvertDetailsId
 	END

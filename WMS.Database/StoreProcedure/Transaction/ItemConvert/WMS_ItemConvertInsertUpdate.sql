@@ -97,7 +97,7 @@ BEGIN
 			EditVersion=@entryVersion,
 			EditDateTime=GETDATE(),
 			YearId = @yearId
-			WHERE ItemConvertId=@itemConvertId
+			WHERE ItemConvertId=@itemConvertId 
 
 			SET @returnValue = @itemConvertId
 

@@ -16,6 +16,8 @@
                 </tr>
             </thead>
             <tbody id="tbody">
+                @if(Model != null)
+                {
                 @for (var i = 0; i < Model.Count; i++)
                 {
                     <tr>
@@ -48,6 +50,7 @@
                         </td>
                         <td></td>
                     </tr>
+                }
                 }
             </tbody>
             <tfoot>

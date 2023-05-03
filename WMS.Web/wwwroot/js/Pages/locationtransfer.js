@@ -38,6 +38,7 @@ wms.LocationTransfer = (function () {
         })
        
         getDocumentNo();
+        $("#txtDocumentNo").prop('disabled', true);
         $("#txtCurrentLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
     }

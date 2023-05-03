@@ -34,8 +34,9 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
-	SRD.ItemMasterId,IM.ItemName,SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
+	SELECT SRD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	--SRD.ItemMasterId,IM.ItemName,
+	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
 	'StockReceipt' AS DocumentType
 	FROM StockReceipt SR
@@ -47,8 +48,9 @@ BEGIN
 
 	UNION
 
-	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
-	LTD.ItemMasterId,IM.ItemName,LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
+	SELECT LTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	--LTD.ItemMasterId,IM.ItemName,
+	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
 	'LocationTransfer' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
@@ -59,8 +61,9 @@ BEGIN
 
 	UNION
 
-	SELECT 0 AS FromItemMasterId,'' AS FromItemName,0 AS ToItemMasterId,'' AS ToItemName,
-	PTD.ItemMasterId,IM.ItemName,PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
+	SELECT PTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	--PTD.ItemMasterId,IM.ItemName,
+	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
 	'PalletTransfer' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
@@ -71,18 +74,34 @@ BEGIN
 
 	UNION
 
-	SELECT ICD.FromItemMasterId AS ItemMasterId,IM.ItemName AS ItemMasterId,ICD.ToItemMasterId,IM1.ItemName AS ToItemName,
-	0 AS ItemMasterId,'' AS ItemName,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity
-	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,
-	'ItemConvert' AS DocumentType 
+	SELECT ICD2.ItemMasterId,ICD2.ItemName,
+	ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,
+	--0 AS ItemMasterId,'' AS ItemName,
+	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.Quantity
+	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
+	--ICD3.PendingQuantity,ICD3.Unit,ICD3.BatchNo,ICD3.Quantity
+	--,ICD3.ItemConvertDetailsId AS DocumentDetailsId,ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType,
+	'ItemConvert' AS DocumentType  
 	FROM ItemConvert IC
-	INNER JOIN ItemConvertDetails ICD
-	ON IC.ItemConvertId = ICD.ItemConvertId 
-	AND ToPalletMasterId = @palletMasterId  AND ICD.PendingQuantity > 0
+	LEFT JOIN (
+	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+	FROM ItemConvertDetails ICD 
 	LEFT JOIN Munim002..ItemMaster IM
-	ON ICD.FromItemMasterId = IM.ItemMasterId
-	LEFT JOIN Munim002..ItemMaster IM1
-	ON ICD.ToItemMasterId = IM1.ItemMasterId
+	ON ICD.ItemMasterId = IM.ItemMasterId 
+	WHERE ICD.ParentItemConvertDetailsId = 0
+	) AS ICD2
+	ON IC.ItemConvertId = ICD2.ItemConvertId 
+	LEFT JOIN (
+	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
+	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+	FROM ItemConvertDetails  ICD 
+	LEFT JOIN Munim002..ItemMaster IM
+	ON ICD.ItemMasterId = IM.ItemMasterId 
+	WHERE ParentItemConvertDetailsId > 0
+	) AS ICD3
+	ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId AND ToPalletMasterId = @palletMasterId
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

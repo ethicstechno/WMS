@@ -40,14 +40,13 @@ namespace WMS.Model.Tansaction
         [DisplayName("To Location")]
         public string ToLocationName { get; set; }
         public decimal ToLocationMasterId { get; set; }
-
         [DisplayName("Pallet")]
         public string PalletName { get; set; }
         public decimal PalletMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-        public List<ItemTransferDetails> ItemTransferDetails { get; set; } = new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;      
 
     }

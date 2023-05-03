@@ -38,6 +38,7 @@ wms.PalletTransfer = (function () {
         })
 
         getDocumentNo();
+        $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
