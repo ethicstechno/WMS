@@ -70,7 +70,8 @@ namespace WMS.Helper
         StockReceipt = 8,
         LocationTransfer = 9,
         PalletTransfer = 10, 
-        ItemConvert = 11
+        ItemConvert = 11,
+        MaterialLoading = 12,
     }
     public enum FormMode
     {

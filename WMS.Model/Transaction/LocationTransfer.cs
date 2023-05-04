@@ -54,12 +54,15 @@ namespace WMS.Model.Tansaction
     public class ItemTransferDetails
     {
         public decimal LocationTransferDetailsId { get; set; }
+        public decimal LocationTransferId { get; set; }
         public decimal PalletTransferDetailsId { get; set; }
         public decimal PalletTransferId { get; set; }
         public decimal ItemConvertDetailsId { get; set; }
         public decimal ItemConvertId { get; set; }
+        public decimal MaterialLoadingDetailsId { get; set; }
+        public decimal MaterialLoadingId { get; set; }
         public decimal UsedQuantity { get; set; }
-        public decimal LocationTransferId { get; set; }
+       
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }       
         public string ToItemName { get; set; }
@@ -74,6 +77,7 @@ namespace WMS.Model.Tansaction
         public string BatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
+        public decimal SalesAdviceDetailsCalculationId { get; set;}
     }
   
 }

@@ -1,0 +1,120 @@
+﻿@model WMS.Model.Tansaction.MaterialLoading;
+@{
+
+    ViewBag.Title = "Material Loading";
+    DateTime minDate = new DateTime(1900, 1, 1);
+    DateTime maxDate = DateTime.Now;
+    var mode = Model.EditMode;
+    if (mode)
+    {
+        if (DateTime.Now.Year == Model.YearId)
+        {
+            minDate = new DateTime((Model.YearId), 4, 1);
+        }
+        else
+        {
+            minDate = new DateTime((Model.YearId), 4, 1);
+            maxDate = new DateTime(Model.YearId + 1, 3, 31);
+        }
+
+    }
+}
+
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Form</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            @Html.HiddenFor(model=>model.MaterialLoadingId ,new {@id="hdnMaterialLoadingId"})
+            <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                </div>
+            </div>
+           <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
+                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.ItemName, new {@id="txtItemName" ,@class = "form-control itemsearch" })
+                    @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.PartyAccountName, new {@id="txtPartyAccountName" ,@class = "form-control partysearch" })
+                    @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="pull-left">
+            <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
+        </div>
+        <div class="box-tools pull-right">
+
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body" id="divFinanceDetails">
+
+        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
+    </div>
+</div>
+
+
+   <div class="box-footer">
+    <button type="button" id="btnMaterialLoadingSubmit" class="btn btn-primary">Submit</button>
+        <a href="/MaterialLoading" class="btn btn-default cancel">Cancel</a>
+    </div>
+
+
+<script>
+    $(document).ready(function () {
+        $("#btnMaterialLoadingSubmit").on('click', function () {
+            wms.MaterialLoading.SaveDetails();
+        });
+        MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
+        MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
+        MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        MaterialLoadingPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        MaterialLoadingSaveURL = '@Url.Action("Save", "MaterialLoading", new { area = "" })';
+        MaterialLoadingItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
+        GodownName = @SessionUtility.GodownName.ToString()
+        wms.MaterialLoading.Init();
+       
+    })
+</script>

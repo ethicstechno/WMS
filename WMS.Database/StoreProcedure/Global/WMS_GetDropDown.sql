@@ -50,7 +50,7 @@ BEGIN
 			SELECT GodownMasterID AS Id,GodownName AS Name 
 			FROM Munim002..GodownMaster
 			WHERE Type = 'B' And GodownLevel = 1
-	END
+	END 
 	ELSE IF @type = 'AccountMaster'
 	BEGIN
 			SELECT  AM.AccountName AS Name,AM.AccountMasterId AS Id

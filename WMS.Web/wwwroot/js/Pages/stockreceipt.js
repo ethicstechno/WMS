@@ -144,6 +144,10 @@ wms.StockReceipt = (function () {
                         return {
                             label: item.palletName,
                             val: item.palletMasterId,
+                            locationName: item.locationName,
+                            locationMasterId: item.locationMasterId,
+                            godownMasterId: item.godownMasterId,
+                            godownName: item.godownName,
                         };
                     }))
                 }, function (error) { })
@@ -151,6 +155,10 @@ wms.StockReceipt = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtPalletName', i.item.label);
                 wms.helper.SetValue('hdnPalletMasterId', i.item.val);
+                wms.helper.SetValue('txtLocationName', i.item.locationName);
+                wms.helper.SetValue('hdnLocationMasterId', i.item.locationMasterId);
+                wms.helper.SetValue('hdnGodownMasterId', i.item.godownMasterId);
+                wms.helper.SetValue('txtGodownName', i.item.godownName);
             },
             minLength: 1
         })

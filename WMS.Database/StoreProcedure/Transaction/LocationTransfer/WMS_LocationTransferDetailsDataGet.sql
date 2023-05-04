@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_LocationTransferDetailsDataGet  0
+* PROCEDURE	: WMS_LocationTransferDetailsDataGet  24,'ARH'
 * PURPOSE	: For get the LocationTransfer records 
 * REMARKS	: 
 * CREATED ON: 25.04.2023
@@ -22,7 +22,8 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferDetailsDataGet]
 (
-	@palletMasterId NUMERIC(18,0)
+	@palletMasterId NUMERIC(18,0),
+	@itemName NVARCHAR(100)=''
 )
 WITH ENCRYPTION
 AS
@@ -32,56 +33,66 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-
+	DECLARE @sqlQuery VARCHAR(MAX)=''
+	DECLARE @conditionQuery VARCHAR(MAX)=''
+	IF(len(@itemName)>0)
+	BEGIN
+		set @itemName = ''''+@itemName+'%'''
+	END
+	ELSE 
+	BEGIN
+		set @itemName='''%'''
+	END
 	
-	SELECT SRD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	SET @sqlQuery=  '
+	SELECT SRD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
 	--SRD.ItemMasterId,IM.ItemName,
 	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
-	'StockReceipt' AS DocumentType
+	''StockReceipt'' AS DocumentType
 	FROM StockReceipt SR
 	INNER JOIN StockReceiptDetails SRD
 	ON SRD.StockReceiptId = SR.StockReceiptId 
-	AND PalletMasterId = @palletMasterId AND SRD.PendingQuantity > 0
+	AND PalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + ' AND SRD.PendingQuantity > 0
 	INNER JOIN Munim002..ItemMaster IM
 	ON SRD.ItemMasterId = IM.ItemMasterId
+	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
 	UNION
 
-	SELECT LTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	SELECT LTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
 	--LTD.ItemMasterId,IM.ItemName,
 	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
-	'LocationTransfer' AS DocumentType FROM LocationTransfer LT
+	''LocationTransfer'' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
 	ON LT.LocationTransferId = LTD.LocationTransferId 
-	AND PalletMasterId = @palletMasterId  AND LTD.PendingQuantity > 0
+	AND PalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + '  AND LTD.PendingQuantity > 0
 	INNER JOIN Munim002..ItemMaster IM
 	ON LTD.ItemMasterId = IM.ItemMasterId
+	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
 	UNION
 
-	SELECT PTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'' AS ToItemName,
+	SELECT PTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
 	--PTD.ItemMasterId,IM.ItemName,
 	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
-	'PalletTransfer' AS DocumentType FROM PalletTransfer PT
+	''PalletTransfer'' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
 	ON PTD.PalletTransferId = PT.PalletTransferId 
-	AND ToPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0
+	AND ToPalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + '  AND PTD.PendingQuantity > 0
 	INNER JOIN Munim002..ItemMaster IM
 	ON PTD.ItemMasterId = IM.ItemMasterId
+	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
 	UNION
 
 	SELECT ICD2.ItemMasterId,ICD2.ItemName,
 	ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,
-	--0 AS ItemMasterId,'' AS ItemName,
 	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.Quantity
 	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
-	--ICD3.PendingQuantity,ICD3.Unit,ICD3.BatchNo,ICD3.Quantity
-	--,ICD3.ItemConvertDetailsId AS DocumentDetailsId,ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType,
-	'ItemConvert' AS DocumentType  
+	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
 	LEFT JOIN (
 	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
@@ -100,8 +111,13 @@ BEGIN
 	LEFT JOIN Munim002..ItemMaster IM
 	ON ICD.ItemMasterId = IM.ItemMasterId 
 	WHERE ParentItemConvertDetailsId > 0
+	AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 	) AS ICD3
-	ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId AND ToPalletMasterId = @palletMasterId
+	ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId 
+	WHERE ToPalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) 
+
+	PRINT @sqlQuery
+	EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

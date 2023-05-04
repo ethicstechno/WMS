@@ -1,0 +1,99 @@
+﻿@{
+    ViewBag.Title = "Material Loading";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Details &nbsp;&nbsp;<a href="/MaterialLoading/Edit/0" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Pallet","Pallet",new {@class="lable-control"})
+                    @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
+                    @Html.Hidden("hdnPalletMasterIdMain")
+                </div>
+            </div>      
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("Location","Location",new {@class="lable-control"})
+                    @Html.TextBox("LocationName","",new{@id="txtLocationNameMain",@class="form-control locationsearchmain"})
+                    @Html.Hidden("hdnLocationMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("PartyAccountMasterName","Account Name",new {@class="lable-control"})
+                    @Html.TextBox("PartyAccountMasterName","",new{@id="txtPartyAccountMasterNameMain",@class="form-control partysearchmain"})
+                    @Html.Hidden("hdnPartyAccountMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblMaterialLoading" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ML NO</th>
+                            <th>ML Date</th>
+                            <th>Pallet Name</th>
+                            <th>Location Name</th>
+                            <th>Account Name</th>
+                            <th>Item Name</th>
+                            <th><span class="">Edit</span></th>
+                            <th><span class="">Delete</span></th>
+                        </tr>
+                    </thead>
+                    <tfoot align="right">
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        MaterialLoadingPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
+        MaterialLoadingItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        MaterialLoadingDeleteURL = '@Url.Action("DeleteMaterialLoading", "MaterialLoading", new { area = "" })';
+        MaterialLoadingDetailsURL='@Url.Action("Details", "MaterialLoading", new { area = "" })';
+        MaterialLoadingEditURL='@Url.Action("Edit", "MaterialLoading", new { area = "" })';
+        wms.MaterialLoading.Init();
+    });
+</script>

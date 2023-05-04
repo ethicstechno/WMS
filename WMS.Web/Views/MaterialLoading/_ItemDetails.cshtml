@@ -1,0 +1,142 @@
+﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
+
+<div class="row">
+    <div class="col-xs-12 table-responsive">
+        <table id="dtItemDetails" class="table">
+            <thead>
+                <tr>
+                    <th width="20%"> Item Name</th>
+                    <th>Available Quantity </th>
+                    <th>Unit</th>
+                    <th>BatchNo</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                @if (Model != null)
+                {
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td >
+                                @Html.HiddenFor(model=>Model[i].MaterialLoadingDetailsId,new {@id="hdnMaterialLoadingDetailsId_"+i.ToString(),@class="itemconvertdetailsid"})
+                                @Html.HiddenFor(model=>Model[i].MaterialLoadingId,new {@id="hdnMaterialLoadingId_"+i.ToString(),@class=""})
+                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
+                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
+                            </td>
+
+                            <td >
+                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
+                            </td>
+                           
+                            <td >
+                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                            </td>
+                            <td >
+                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                            </td>
+
+                            <td >
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                            </td>
+                            <td></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+   $(document).ready(function () {
+        var allow = true;
+        DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
+        wms.MaterialLoading.Init();
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
+       
+    });
+
+
+    function Init() {
+        wms.MaterialLoading.AutoComplete();
+        commonfunction();
+        $("#tbody tr").each(function (row) {
+            $(this).find('#btnAdd').hide();
+            if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
+                $(this).find('#btnRemove').show();
+                $(this).find('#txtToItemname_' + row).attr('disabled', true);
+            }
+            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var quantity = parseFloat($(this).find('.quantity').val());
+            if (pendingquantity == quantity) {
+                $(this).find('#btnRemove').removeAttr('disabled');
+            }
+            else {
+                $(this).find('#btnRemove').attr('disabled', true);
+            }
+        });
+        if ($(this)[0].id === 'btnRemove')
+        {
+            var row = $(this)[0].closest('tr');
+            var rowIndex = $(row).attr('data-row-id');
+            if ($('#dtItemDetails tr:last').attr('data-row-id') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
+            }
+            else {
+            var MaterialLoadingDetailsId = $(row).find('#hdnMaterialLoadingDetailsId_' + rowIndex).val() ?? 0;
+            if (MaterialLoadingDetailsId > 0)
+            {
+                swal({
+            title: "Are you sure?",
+            text: "Are you sure want to in Delete this MaterialLoading Item Details?",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonClass: "btn-danger",
+            confirmButtonText: "Yes, Delete it!",
+            closeOnConfirm: false
+        },
+            function ()
+            {
+                wms.ajax.jsonGet(DeleteMaterialLoadingItemDetails + "?id=" + MaterialLoadingDetailsId,
+                function (response) {
+                    if (response.code == "200")
+                    {
+                        swal({
+                            title: "Completed!",
+                            text: response.message,
+                            type: "success"
+                        },
+                        function ()
+                        {
+                                wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                return true;
+                        });
+                    }
+                    else
+                    {
+                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                    }
+                    return false;
+
+                },
+                function (error)
+                {
+                    wms.dialog.ShowToaster(DialogType.Error, error);
+                    return false;
+                })
+            });
+            }
+            }
+                return true;
+        }
+    }
+</script>

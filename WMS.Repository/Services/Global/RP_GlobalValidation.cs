@@ -231,6 +231,25 @@ namespace WMS.Repository.Services.Global
             }
             return new List<PalletMaster>();
         }
+        public List<AccountMaster> GetPartyName(string partyAccountName, int type, string connectionString)
+        {
+            try
+            {
+                DataTable dtPalletMaster = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_PartyAccountGlobalGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@partyAccountName", partyAccountName);
+                parameter.AddParam("@type", type);
+                context.FillDataTable(connectionString, dtPalletMaster, parameter);
+                return dtPalletMaster.ConvertToList<AccountMaster>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+            }
+            return new List<AccountMaster>();
+        }
 
     }
 }

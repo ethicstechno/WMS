@@ -1,0 +1,187 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Transaction;
+
+namespace WMS.Repository.Services.Transaction
+{
+    public class RP_MaterialLoading : IRP_MaterialLoading
+    {
+        private readonly SqlDbConnection context;
+        public RP_MaterialLoading()
+        {
+            context = new SqlDbConnection();
+        }
+        public RP_MaterialLoading(SqlDbConnection _context)
+        {
+            context = _context;
+        }       
+        public bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingId", materialLoadingId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public bool DeleteMaterialLoadingDetails(decimal materialLoadingDetailsId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDetailsDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string connectionString)
+        {
+
+            try
+            {
+                DataTable dtMaterialLoading = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", partyAccountMasterId, DbType.Decimal);
+                context.FillDataTable(connectionString, dtMaterialLoading, parameter);
+                return dtMaterialLoading.ConvertToList<MaterialLoadingList>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<MaterialLoadingList>();
+        }
+        public DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connectionString)
+        {
+            try
+            {
+                DataSet dsMaterialLoadingDetails = new DataSet();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDetailsGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingId", materialLoadingId, DbType.Decimal);
+                context.FillDataSet(connectionString, dsMaterialLoadingDetails, parameter);
+                return dsMaterialLoadingDetails;
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+            }
+        }
+        public decimal InsertUpdateMaterialLoading(MaterialLoading materialLoading, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingId", materialLoading.MaterialLoadingId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", materialLoading.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", materialLoading.BranchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", materialLoading.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", materialLoading.PartyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", materialLoading.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@documentNo", materialLoading.DocumentNo, DbType.Decimal);
+                parameter.AddParam("@documentDate", materialLoading.DocumentDate.ToDateYYYYMMDD(), DbType.Date);
+                parameter.AddParam("@yearId", materialLoading.YearId, DbType.Int32);
+                parameter.AddParam("@entryUserMasterId", materialLoading.EntryUserMasterId);
+                parameter.AddParam("@entryVersion", materialLoading.EntryVersion);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    materialLoading.MaterialLoadingId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+
+            }
+            return materialLoading.MaterialLoadingId ;
+
+        }
+        public decimal InsertUpdateMaterialLoadingDetails(ItemTransferDetails materialLoadingDetails, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDetailsInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetails.MaterialLoadingDetailsId, DbType.Decimal);
+                parameter.AddParam("@materialLoadingId", materialLoadingDetails.MaterialLoadingId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", materialLoadingDetails.ItemMasterId,DbType.Decimal);
+                parameter.AddParam("@quantity", materialLoadingDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@pendingQuantity", materialLoadingDetails.PendingQuantity, DbType.Decimal);
+                parameter.AddParam("@unit", materialLoadingDetails.Unit);
+                parameter.AddParam("@batchNo", materialLoadingDetails.BatchNo);
+                parameter.AddParam("@referanceBatchDetailsStockId", materialLoadingDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", materialLoadingDetails.ReferanceType);
+                parameter.AddParam("@remarks", materialLoadingDetails.Remarks);
+                parameter.AddParam("@documentDetailsId", materialLoadingDetails.DocumentDetailsId, DbType.Decimal);
+                parameter.AddParam("@documentType", materialLoadingDetails.DocumentType);
+                parameter.AddParam("@documentDetailsId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    materialLoadingDetails.MaterialLoadingDetailsId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return materialLoadingDetails.MaterialLoadingDetailsId;
+        }
+   }
+}

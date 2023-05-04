@@ -31,3 +31,6 @@ VALUES('/1/2/3/',10,'Pallet Transfer','Pallet Transfer','',7,'PalletTransfer',''
 
 insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
 VALUES('/1/2/4/',11,'Item Convert','Item Convert','',7,'ItemConvert','','','',1,0)
+
+insert into MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/5/',12,'Material Loading','Material Loading','',7,'MaterialLoading','','','',1,0)

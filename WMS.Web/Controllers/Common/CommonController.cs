@@ -74,5 +74,12 @@ namespace WMS.Web.Controllers.Common
             var model = bLLCommonAttribute.GetPallet(palletName, type , dataFlag);
             return Json((model.Data as List<PalletMaster>).ToList());
         }
+        [HttpGet]
+        public IActionResult GetPartyName(string partyAccountName = "", int type = 0)
+        {
+            BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
+            var model = bLLCommonAttribute.GetPartyName(partyAccountName, type);
+            return Json((model.Data as List<AccountMaster>).ToList());
+        }
     }
 }

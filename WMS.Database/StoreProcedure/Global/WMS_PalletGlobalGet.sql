@@ -66,12 +66,14 @@ BEGIN
 	BEGIN
 			SET @sqlQuery=  '
 			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName 
+			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName 
 			FROM PalletMaster AS PM
 			LEFT JOIN StockReceipt SR
 			ON PM.PalletMasterId = SR.PalletMasterId
 			LEFT JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
+			LEFT JOIN Munim002..GodownMaster AS GM
+			ON LM.GodownMasterId = GM.GodownMasterId
 			WHERE PM.PalletName like  '+ @palletName +' OR
 			PM.PalletCode like  '+ @palletName +''
 	END
@@ -79,7 +81,7 @@ BEGIN
 	BEGIN
 		SET @sqlQuery=  '
 			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName 
+			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName,GM.GodownMasterId 
 			FROM PalletMaster AS PM
 			INNER JOIN StockReceipt SR
 			ON PM.PalletMasterId = SR.PalletMasterId '+@conditionQuery+' AND
@@ -88,11 +90,13 @@ BEGIN
 			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
+			LEFT JOIN Munim002..GodownMaster AS GM
+			ON LM.GodownMasterId = GM.GodownMasterId
 	
 			UNION
 
 			SELECT DISTINCT PM.*,ISNULL(LT.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName 
+			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName,GM.GodownMasterId 
 			FROM PalletMaster AS PM
 			INNER JOIN LocationTransfer LT
 			ON PM.PalletMasterId = LT.PalletMasterId '+@conditionQuery+' AND
@@ -101,11 +105,13 @@ BEGIN
 			ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON LT.ToLocationMasterId = LM.LocationMasterId
+			LEFT JOIN Munim002..GodownMaster AS GM
+			ON LM.GodownMasterId = GM.GodownMasterId
 
 			UNION 
 
 			SELECT DISTINCT PM.*,ISNULL(PT.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName 
+			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName,GM.GodownMasterId 
 			FROM PalletMaster AS PM
 			INNER JOIN PalletTransfer PT
 			ON PM.PalletMasterId = PT.ToPalletMasterId '+@conditionQuery+' AND 
@@ -114,11 +120,13 @@ BEGIN
 			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON PT.ToLocationMasterId = LM.LocationMasterId
+			LEFT JOIN Munim002..GodownMaster AS GM
+			ON LM.GodownMasterId = GM.GodownMasterId
 			
 			UNION 
 
 			SELECT DISTINCT PM.*,ISNULL(IC.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName 
+			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName,GM.GodownMasterId 
 			FROM PalletMaster AS PM
 			INNER JOIN ItemConvert IC
 			ON PM.PalletMasterId = IC.ToPalletMasterId '+@conditionQuery+' AND 
@@ -127,7 +135,8 @@ BEGIN
 			ON ICD.ItemConvertId = IC.ItemConvertId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON IC.ToLocationMasterId = LM.LocationMasterId
-
+			LEFT JOIN Munim002..GodownMaster AS GM
+			ON LM.GodownMasterId = GM.GodownMasterId
 			'
 	END
 

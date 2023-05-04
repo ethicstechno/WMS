@@ -106,13 +106,13 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-        public StatusCode GetLocationTransferDetailsData(string palletMasterId)
+        public StatusCode GetLocationTransferDetailsData(string palletMasterId,string itemName = "")
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var companyList = rp_LocationTransfer.GetLocationTransferDetailsData(palletMasterId, connectionString);
+                var companyList = rp_LocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, connectionString);
                 if (companyList?.Count > 0)
                 {
                     statusCode.Data = companyList;

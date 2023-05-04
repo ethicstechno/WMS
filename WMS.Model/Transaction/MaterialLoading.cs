@@ -1,0 +1,55 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+
+namespace WMS.Model.Tansaction
+{
+
+    public class MaterialLoadingList
+    {
+        public decimal MaterialLoadingId { get; set; }
+        public string DocumentNo { get; set; }
+        public string DocumentDate { get; set; }
+        public string PalletName { get; set; }
+        public string LocationName { get; set; }
+        public string AccountName { get; set; }
+        public string ItemName { get; set; }
+        public decimal UsedQuantity { get; set; }
+
+    }
+    public class MaterialLoading : BaseEntryUser
+    {
+        public decimal MaterialLoadingId { get; set; }
+        [DisplayName("Company")]
+        public decimal CompanyMasterId { get; set; }
+        [DisplayName("BranchGodown")]
+        public decimal BranchGodownMasterId { get; set; }            
+        [DisplayName("Pallet")]
+        public string PalletName { get; set; }
+        public decimal PalletMasterId { get; set; }
+        [DisplayName("Account")]
+        public string PartyAccountName { get; set; }
+        public decimal PartyAccountMasterId { get; set; }
+        [DisplayName("Location")]
+        public string LocationName { get; set; }
+        public decimal LocationMasterId { get; set; }
+        [DisplayName("Item")]
+        public string ItemName { get; set; }
+        public decimal ItemMasterId { get; set; }
+        [DisplayName("Document No")]
+        public decimal DocumentNo { get; set; }
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
+       // public List<ItemConvertDetails> ItemConvertDetails { get; set; } = new List<ItemConvertDetails> { new ItemConvertDetails() };
+        public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public bool EditMode { get; set; } = false;
+
+    }
+
+    
+}

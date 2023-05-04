@@ -1,0 +1,119 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using NuGet.Packaging;
+using System.Net;
+using WMS.BLL.Common;
+using WMS.BLL.Master;
+using WMS.BLL.Transaction;
+using WMS.Helper;
+using WMS.Model;
+using WMS.Model.Global;
+using WMS.Model.Master;
+using WMS.Model.Tansaction;
+using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
+
+namespace WMS.Web.Controllers
+{
+    public class MaterialLoadingController : BaseController
+    {
+        #region Ctor
+        BLLMaterialLoading bllMaterialLoading;
+        public MaterialLoadingController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        {
+           
+            bllMaterialLoading = new BLLMaterialLoading();
+            //bllItemMaster = new BLLItemMaster();
+            Helpers.hostingEnvironment = hostingEnvironment;
+            this.FormId = (int)FormModeId.MaterialLoading;
+        }
+
+        #endregion
+
+        public IActionResult Index()
+        {
+            Init();
+            return View();
+        }
+        [HttpGet]
+        public IActionResult Details(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId)
+        {
+            #region Data Table Client Side Processing
+            var model = bllMaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId, partyAccountMasterId);
+            return Json(model.Data);
+            #endregion
+        }
+        [Route("MaterialLoading/Edit/{id}")]
+        public IActionResult Edit(decimal id = 0)
+        {
+            MaterialLoading model = new MaterialLoading();
+            var result = bllMaterialLoading.GetMaterialLoadingById(id);
+            if (result.Code == (int)HttpStatusCode.OK)
+            {
+                model = result.Data as MaterialLoading;
+                if(id > 0) { model.EditMode = true; }
+               
+            }
+
+            Init();
+            return View(model);
+        }
+        [HttpGet]
+        public IActionResult GetMaterialLoadingDetails(string palletMasterId, string itemName)
+        {
+            BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
+            #region Data Table Client Side Processing
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName);
+            return Json((model.Data as List<ItemTransferDetails>).ToList());
+            #endregion
+        }
+        [HttpPost]
+        public IActionResult Save(MaterialLoading model)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                model.YearId = this.GetFinancialYearDatewise(model.DocumentDate);// this.YearId;
+                model.EntryUserMasterId = this.UserMasterID;
+                model.CompanyMasterId = this.CompanyMasterId;
+                model.BranchGodownMasterId = this.BranchGodownMasterId;
+                statusCode = bllMaterialLoading.InsertUpdate(model);
+            }
+            catch (Exception ex)
+            {
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error.Code = "Exception";
+                statusCode.Error.Message = ex.Message + "\n" + ex.StackTrace;
+            }
+            return Json(statusCode);
+        }
+        [HttpGet]
+        public IActionResult DeleteMaterialLoading(decimal Id = 0)
+        {
+            StatusCode statusCode = new StatusCode();
+            statusCode = bllMaterialLoading.DeleteMaterialLoading(Id);
+            return Json(statusCode);
+        }
+        [HttpGet]
+        public IActionResult DeleteMaterialLoadingDetails(decimal Id = 0)
+        {
+            StatusCode statusCode = new StatusCode();
+            statusCode = bllMaterialLoading.DeleteMaterialLoadingDetails(Id);
+            return Json(statusCode);
+        }
+     
+      
+
+        #region Public
+        public void Init()
+        {
+            ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(),"", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+           
+        }
+
+        #endregion
+    }
+}

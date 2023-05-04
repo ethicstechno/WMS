@@ -75,6 +75,7 @@
     <Folder Include="StoreProcedure\Transaction\LocationTransfer" />
     <Folder Include="StoreProcedure\Transaction\PalletTransfer" />
     <Folder Include="StoreProcedure\Transaction\ItemConvert" />
+    <Folder Include="StoreProcedure\Transaction\MaterialLoading" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -177,5 +178,18 @@
     <None Include="Tables\PalletTransferDetails.sql" />
     <None Include="Tables\LocationTransferDetails.sql" />
     <None Include="Tables\ItemConvertDetails.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDelete.sql" />
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingGet.sql" />
+    <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingInsertUpdate.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tables\MaterialLoading.sql" />
+    <None Include="Tables\MaterialLoadingDetails.sql" />
+    <None Include="StoreProcedure\Global\WMS_PartyAccountGlobalGet.sql" />
   </ItemGroup>
 </Project>

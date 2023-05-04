@@ -23,4 +23,9 @@ namespace WMS.Model.Master
         public string Unit { get; set; }
         public string AlternateUnit { get; set; }
     }
+    public class AccountMaster : BaseEntryUser
+    {
+        public decimal AccountMasterId { get; set; }
+        public string AccountName { get; set; }
+    }
 }

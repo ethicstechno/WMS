@@ -99,7 +99,7 @@ namespace WMS.Repository.Services.Transaction
             return new List<LocationTransferList>();
         }
 
-        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId, string connectionString)
+        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId,string itemName, string connectionString)
         {
 
             try
@@ -109,6 +109,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_LocationTransferDetailsDataGet";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                parameter.AddParam("@itemName", itemName);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
             }

@@ -19,6 +19,8 @@ namespace WMS.Model.Master
         public string PalletCode { get; set; }
         public decimal LocationMasterId { get; set; } = 0;
         public string LocationName { get; set; } = string.Empty;
+        public decimal GodownMasterId { get; set; } = 0;
+        public string GodownName { get; set; } = string.Empty;
     }
     public class PalletMasters
     {

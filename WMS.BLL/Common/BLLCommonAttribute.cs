@@ -255,6 +255,35 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }
+        public StatusCode GetPartyName(string partyAccountName, int type)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var palletList = rp_GlobalValidation.GetPartyName(partyAccountName, type, connectionString);
+                if (palletList?.Count > 0)
+                {
+                    statusCode.Data = palletList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<AccountMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<AccountMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
 
         //public static List<DropDownKeyValue> GetAccountType(string searchTerm, string type,bool isSelectedAdd=true,string selecttype="A")
         //{
