@@ -3,21 +3,19 @@ var ItemConvertDetailsURL = '';
 var ItemConvertEditURL = '';
 var ItemConvertDeleteURL = '';
 var ItemConvertPalletURL = '';
-var ItemConvertPalletURL = '';
 var ItemConvertItemURL = '';
 var ItemConvertSaveURL = '';
 var ItemConvertDetailsDataURL = '';
 var CompanyMasterId = 0;
-var BranchGodownMasterId = 0;
-var GodownMasterId = 0;
-var GodownName = '';
 
 var wms = wms || {}
 wms.ItemConvert = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-
+        if (editMode) {
+            $("#btnSearchDetail").prop('disabled', true);
+        }
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -41,7 +39,6 @@ wms.ItemConvert = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
-        $("#txtGodownName").prop('disabled', true);
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -309,12 +306,8 @@ wms.ItemConvert = (function () {
         if (wms.helper.GetString('txtToPalletNameMain') == '') {
             wms.helper.SetValue('hdnToPalletMasterIdMain', 0);
         }
-        if (wms.helper.GetString('txtFromLocationNameMain') == '') {
-            wms.helper.SetValue('hdnFromLocationMasterIdMain', 0);
-        }
-        if (wms.helper.GetString('txtToLocationNameMain') == '') {
-            wms.helper.SetValue('hdnToLocationMasterIdMain', 0);
-        }
+      
+      
         if (wms.helper.GetString('txtFromItemNameMain') == '') {
             wms.helper.SetValue('hdnFromItemMasterIdMain', 0);
         }
@@ -418,6 +411,7 @@ wms.ItemConvert = (function () {
                 ToItemName: wms.helper.GetString('txtToItemname_' + row),
                 ToItemMasterId: wms.helper.GetNumericValue('hdnToItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row)

@@ -62,7 +62,7 @@ namespace WMS.Model.Tansaction
         public decimal MaterialLoadingDetailsId { get; set; }
         public decimal MaterialLoadingId { get; set; }
         public decimal UsedQuantity { get; set; }
-       
+        public decimal PreQuantity { get; set; } = 0;
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }       
         public string ToItemName { get; set; }

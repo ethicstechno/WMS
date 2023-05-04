@@ -108,14 +108,11 @@
             wms.ItemConvert.SaveDetails();
         });
         ItemConvertDetailsDataURL = '@Url.Action("GetItemConvertDetails", "ItemConvert", new { area = "" })';
-        ItemConvertLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         ItemConvertPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         ItemConvertSaveURL = '@Url.Action("Save", "ItemConvert", new { area = "" })';
         ItemConvertItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
-        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
-        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
-        GodownName = @SessionUtility.GodownName.ToString()
+       
         wms.ItemConvert.Init();
        
     })

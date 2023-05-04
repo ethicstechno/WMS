@@ -382,6 +382,7 @@ wms.MaterialLoading = (function () {
                 ToItemName: wms.helper.GetString('txtToItemname_' + row),
                 ToItemMasterId: wms.helper.GetNumericValue('hdnToItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row)

@@ -46,7 +46,8 @@ BEGIN
 	WHERE LT.LocationTransferId = @locationTransferId
 
 	
-	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity
+	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
+	LTD.Quantity AS PreQuantity
 	FROM LocationTransferDetails LTD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON LTD.ItemMasterId=IM.ItemMasterId	

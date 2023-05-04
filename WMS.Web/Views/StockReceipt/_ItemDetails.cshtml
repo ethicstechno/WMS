@@ -25,6 +25,7 @@
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
                             @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
+                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
                         </td>
                         
                         <td>

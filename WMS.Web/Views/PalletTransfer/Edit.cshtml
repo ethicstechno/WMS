@@ -118,9 +118,7 @@
         PalletTransferSaveURL = '@Url.Action("Save", "PalletTransfer", new { area = "" })';
         PalletTransferItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
-        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
-        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
-        GodownName = @SessionUtility.GodownName.ToString()
+      
         wms.PalletTransfer.Init();
        
     })

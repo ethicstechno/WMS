@@ -41,6 +41,9 @@ wms.LocationTransfer = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtCurrentLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
+        if (editMode) {
+            $("#btnSearchDetail").prop('disabled', true);
+        }
     }
    var getDocumentNo = function () {
        var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -152,7 +155,7 @@ wms.LocationTransfer = (function () {
         $(".palletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 1 })
                 wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -344,6 +347,7 @@ wms.LocationTransfer = (function () {
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('hdnQuantity_' + row),
+                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row)
@@ -363,6 +367,10 @@ wms.LocationTransfer = (function () {
             ItemTransferDetails: locationTransferDetails,
            
         };
+        if (locationTransferDetails.length == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
+            return;
+        }  
         wms.ajax.jsonPost(LocationTransferSaveURL, { 'model': locationTransfer },
             function (response) {
                 if (response.code == 200) {

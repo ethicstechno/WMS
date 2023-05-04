@@ -30,9 +30,13 @@ wms.StockReceipt = (function () {
         $("#txtDocumentDate").on('change', function () {
             getDocumentNo();
         })
-        if (wms.helper.GetNumericValue('hdnStockReceiptId') == 0) {
+        if (!editMode) {
             wms.helper.SetValue('hdnGodownMasterId', GodownMasterId > 0 ? GodownMasterId : 0);
             wms.helper.SetValue('txtGodownName', GodownName);
+        }
+        else {
+            $("#ddlCategory").prop('disabled', true);
+            $(".itemsearch").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
@@ -159,6 +163,12 @@ wms.StockReceipt = (function () {
                 wms.helper.SetValue('hdnLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('hdnGodownMasterId', i.item.godownMasterId);
                 wms.helper.SetValue('txtGodownName', i.item.godownName);
+                if (i.item.locationMasterId > 0) {
+                    $("#txtLocationName").prop('disabled', true);
+                }
+                else {
+                    $("#txtLocationName").prop('disabled', false);
+                }
             },
             minLength: 1
         })
@@ -277,12 +287,13 @@ wms.StockReceipt = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
         }
-        if (wms.helper.GetNumericValue('ddlCategory') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Select Category");
-            return;
-        }
+        
         if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            return;
+        }
+        if (wms.helper.GetNumericValue('ddlCategory') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Category");
             return;
         }
         if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
@@ -297,7 +308,11 @@ wms.StockReceipt = (function () {
         var rowMessage = [];
 
         $('#tbody tr').each(function (row) {
-           
+            if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter Item Name At th Row ' + (row + 1));
+                return;
+            }
             if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
@@ -329,6 +344,8 @@ wms.StockReceipt = (function () {
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                PendingQuantity: wms.helper.GetNumericValue('hdnPendingQuantity_' + row),
+                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row)

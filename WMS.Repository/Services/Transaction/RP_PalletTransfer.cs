@@ -163,6 +163,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@palletTransferId", palletTransferDetails.PalletTransferId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", palletTransferDetails.ItemMasterId,DbType.Decimal);             
                 parameter.AddParam("@quantity", palletTransferDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@preQuantity", palletTransferDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@pendingQuantity", palletTransferDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", palletTransferDetails.Unit);
                 parameter.AddParam("@batchNo", palletTransferDetails.BatchNo);

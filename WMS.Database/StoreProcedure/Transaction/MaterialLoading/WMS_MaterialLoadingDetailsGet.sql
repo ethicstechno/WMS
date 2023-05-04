@@ -34,20 +34,21 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT LT.*,
+	SELECT ML.*,
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(PM.PalletName,'') PalletName
-	FROM MaterialLoading LT
-	LEFT JOIN LocationMaster LM ON LT.LocationMasterId = LM.LocationMasterId
-	LEFT JOIN PalletMaster PM ON LT.PalletMasterId = PM.PalletMasterId
-	WHERE LT.MaterialLoadingId = @materialLoadingId
+	FROM MaterialLoading ML
+	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
+	LEFT JOIN PalletMaster PM ON ML.PalletMasterId = PM.PalletMasterId
+	WHERE ML.MaterialLoadingId = @materialLoadingId
 
 	
-	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity
-	FROM MaterialLoadingDetails LTD
+	SELECT DISTINCT MLD.*,IM.ItemName ,MLD.Quantity - MLD.PendingQuantity AS UsedQuantity
+	,MLD.Quantity AS PreQuantity
+	FROM MaterialLoadingDetails MLD
 	INNER JOIN	Munim002..ItemMaster IM 
-	ON LTD.ItemMasterId=IM.ItemMasterId	
-	WHERE LTD.MaterialLoadingId = @materialLoadingId 
+	ON MLD.ItemMasterId=IM.ItemMasterId	
+	WHERE MLD.MaterialLoadingId = @materialLoadingId 
 
 
 	SET NOCOUNT OFF

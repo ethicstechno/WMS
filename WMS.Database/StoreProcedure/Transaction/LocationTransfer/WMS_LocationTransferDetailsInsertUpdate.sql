@@ -26,6 +26,7 @@ CREATE PROCEDURE [WMS_LocationTransferDetailsInsertUpdate]
 	@locationTransferId NUMERIC(18,0),
 	@itemMasterId NUMERIC(18,0),
 	@quantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
 	@pendingQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),
@@ -66,7 +67,7 @@ BEGIN
 		@locationTransferId,
 		@itemMasterId,
 		@quantity,
-		@pendingQuantity,
+		@quantity,
 		@unit,
 		@batchNo,
 		@referanceBatchDetailsStockId,
@@ -76,30 +77,7 @@ BEGIN
 		@documentType
 		)
 		SET @returnValue = @@IDENTITY
-
-		IF @returnValue > 0
-		BEGIN  
-			IF @documentType = 'StockReceipt'
-			BEGIN
-				UPDATE StockReceiptDetails SET pendingQuantity = pendingQuantity - @quantity
-				WHERE StockReceiptDetailsId = @documentDetailsId
-			END
-			ELSE IF @documentType = 'LocationTransfer'
-			BEGIN
-				UPDATE LocationTransferDetails SET pendingQuantity = pendingQuantity - @quantity
-				WHERE LocationTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'PalletTransfer'
-			BEGIN
-				UPDATE PalletTransferDetails SET pendingQuantity = pendingQuantity - @quantity
-				WHERE PalletTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'ItemConvert'
-			BEGIN
-				UPDATE ItemConvertDetails SET pendingQuantity = pendingQuantity - @quantity
-				WHERE ItemConvertDetailsId = @documentDetailsId
-			END
-		END
+		
 
 	END
 	ELSE
@@ -110,7 +88,7 @@ BEGIN
 			LocationTransferId = @locationTransferId,
 			ItemMasterId = @itemMasterId,
 			Quantity = @quantity,
-			PendingQuantity = @pendingQuantity,
+			PendingQuantity = @pendingQuantity + (@quantity - @preQuantity),
 			Unit = @unit,
 			BatchNo = @batchNo,
 			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
@@ -123,7 +101,29 @@ BEGIN
 			set @returnValue = @locationTransferDetailsId
 	END
 
-	
+	IF @returnValue > 0
+		BEGIN  
+			IF @documentType = 'StockReceipt'
+			BEGIN
+				UPDATE StockReceiptDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE StockReceiptDetailsId = @documentDetailsId
+			END
+			ELSE IF @documentType = 'LocationTransfer'
+			BEGIN
+				UPDATE LocationTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE LocationTransferDetailsId = @documentDetailsId
+			END
+			ELSE IF  @documentType = 'PalletTransfer'
+			BEGIN
+				UPDATE PalletTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE PalletTransferDetailsId = @documentDetailsId
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+			END
+		END
 
 	RETURN @returnValue
 

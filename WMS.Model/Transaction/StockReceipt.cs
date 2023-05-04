@@ -60,6 +60,7 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterId { get; set; }
         public decimal Quantity { get; set; } = 0;
         public decimal PendingQuantity { get; set; } = 0;
+        public decimal PreQuantity { get; set; } = 0;
         public decimal UsedQuantity { get; set; } = 0;
         public string Unit { get; set; }
         public decimal StockReceiptBatchDetailsStockId { get; set; }

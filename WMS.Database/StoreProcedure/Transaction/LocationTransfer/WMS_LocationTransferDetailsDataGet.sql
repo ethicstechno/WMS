@@ -88,8 +88,9 @@ BEGIN
 
 	UNION
 
-	SELECT ICD2.ItemMasterId,ICD2.ItemName,
-	ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,
+	SELECT ICD3.ItemMasterId,ICD3.ItemName,
+	--ICD2.ItemMasterId AS ToItemMasterId,ICD2.ItemName AS ToItemName,
+	0 AS ToItemMasterId,'''' AS ToItemName,
 	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.Quantity
 	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
 	''ItemConvert'' AS DocumentType  
@@ -114,7 +115,7 @@ BEGIN
 	AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 	) AS ICD3
 	ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId 
-	WHERE ToPalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) 
+	WHERE ICD2.PendingQuantity > 0 AND ToPalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) 
 
 	PRINT @sqlQuery
 	EXEC (@sqlQuery  + @conditionQuery)

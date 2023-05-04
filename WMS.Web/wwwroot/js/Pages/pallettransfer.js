@@ -3,21 +3,21 @@ var PalletTransferDetailsURL = '';
 var PalletTransferEditURL = '';
 var PalletTransferDeleteURL = '';
 var PalletTransferPalletURL = '';
-var PalletTransferPalletURL = '';
+var PalletTransferLocationURL = '';
 var PalletTransferItemURL = '';
 var PalletTransferSaveURL = '';
 var PalletTransferDetailsDataURL = '';
 var CompanyMasterId = 0;
-var BranchGodownMasterId = 0;
-var GodownMasterId = 0;
-var GodownName = '';
+
 
 var wms = wms || {}
 wms.PalletTransfer = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-
+        if (editMode) {
+            $("#btnSearchDetail").prop('disabled', true);
+        }
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -41,7 +41,6 @@ wms.PalletTransfer = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
-        $("#txtGodownName").prop('disabled', true);
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -345,22 +344,24 @@ wms.PalletTransfer = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
         }
-        if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
-            return;
-        }
-        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
-            return;
-        }
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
             return;
         }
         if (wms.helper.GetNumericValue('hdnToPalletMasterId') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter To Pallet");
             return;
         }
+        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
+            return;
+        }
+       
+      
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == wms.helper.GetNumericValue('hdnToPalletMasterId')) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Pallet");
             return;
@@ -408,6 +409,7 @@ wms.PalletTransfer = (function () {
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row)
