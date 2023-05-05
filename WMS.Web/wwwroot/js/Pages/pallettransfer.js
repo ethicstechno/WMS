@@ -376,11 +376,11 @@ wms.PalletTransfer = (function () {
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
+            //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) < wms.helper.GetNumericValue('txtQuantity_' + row)) {
+            //    isValidRow = false;
+            //    rowMessage.push('Please enter a pending quantity greater than quantity At th Row ' + (row + 1));
+            //    return;
+            //}
             if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) > 0 &&
                 wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
                 isValidRow = false;

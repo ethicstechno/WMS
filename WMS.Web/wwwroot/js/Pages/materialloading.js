@@ -342,11 +342,11 @@ wms.MaterialLoading = (function () {
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
+            //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+            //    isValidRow = false;
+            //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
+            //    return;
+            //}
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
