@@ -7,7 +7,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_ItemConvertDetailsDelete 
+* PROCEDURE	: WMS_ItemConvertDetailsDelete  14,0
 * PURPOSE	: For delete the user records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -31,19 +31,23 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @documentType VARCHAR(50);
-	DECLARE @documentDetailsId NUMERIC(18,0)
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @preQuantity NUMERIC(18,0)
 	DECLARE @sqlString NVARCHAR(max) =''
 
 	IF EXISTS (SELECT 1 FROM ItemConvertDetails  WITH(NOLOCK) WHERE ItemConvertDetailsId =@itemConvertDetailsId)
 	BEGIN
 		
-		SELECT @documentType = DocumentType,@documentDetailsId = DocumentDetailsId FROM ItemConvertDetails
+		SELECT @documentType = DocumentType,@documentDetailsId = DocumentDetailsId,@preQuantity = Quantity
+		FROM ItemConvertDetails
 		WHERE ItemConvertDetailsId=@itemConvertDetailsId
 		
 		IF @documentType = 'ItemConvert'
 		BEGIN
-			UPDATE ItemConvertDetails SET PendingQuantity = (PendingQuantity + Quantity)
-			WHERE ItemConvertDetailsId =@documentDetailsId
+			UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity)
+			WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+		--UPDATE ItemConvertDetails SET PendingQuantity = (PendingQuantity + Quantity)
+		--WHERE ItemConvertDetailsId =@documentDetailsId
 		END
 		ELSE
 		BEGIN

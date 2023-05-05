@@ -106,7 +106,7 @@ BEGIN
 		@itemConvertId,
 		@toItemMasterId,
 		@quantity,
-		@pendingQuantity,
+		@quantity,
 		@unit,
 		@batchNo,
 		@referanceBatchDetailsStockId,
