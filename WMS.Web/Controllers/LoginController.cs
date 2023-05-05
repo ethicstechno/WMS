@@ -12,6 +12,7 @@ using WMS.Model.Master;
 using WMS.Web.Models;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 using Microsoft.AspNetCore.Http;
+using WMS.Model;
 
 namespace WMS.Web.Controllers
 {
@@ -104,7 +105,7 @@ namespace WMS.Web.Controllers
             {
                 ViewBag.Message = "Sorry error occured ";
             }
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Login");
         }
 
         private void SignInAsync(UserMaster user)
