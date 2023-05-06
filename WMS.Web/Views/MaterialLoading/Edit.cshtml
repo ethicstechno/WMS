@@ -60,35 +60,57 @@
             </div>
             <div class="col-md-2">
                 <div class="form-group">
-                    @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    @Html.TextBoxFor(model => model.ItemName, new {@id="txtItemName" ,@class = "form-control itemsearch" })
-                    @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
                     @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.PartyAccountName, new {@id="txtPartyAccountName" ,@class = "form-control partysearch" })
                     @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
                 </div>
             </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.ItemName, new {@id="txtItemName" ,@class = "form-control itemsearch" })
+                    @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
+                </div>
+            </div>
+           
         </div>
 
     </div>
 </div>
 <div class="box box-default">
     <div class="box-header with-border">
-        <div class="pull-left">
+       @* <div class="pull-left">
             <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
-        </div>
+        </div>*@
         <div class="box-tools pull-right">
 
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
         </div>
     </div>
     <div class="box-body" id="divFinanceDetails">
+        <div class="row">
+            <div class="col-xs-12 table-responsive">
+                <table id="dtItemDetails" class="table">
+                    <thead>
+                        <tr>
+                            <th width="20%"> Item Name</th>
+                            <th>Available Quantity </th>
+                            <th>Unit</th>
+                            <th>BatchNo</th>
+                            <th>Remarks</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
+                    </tbody>
+                    <tfoot>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
 
-        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
+     
     </div>
 </div>
 
@@ -105,6 +127,7 @@
             wms.MaterialLoading.SaveDetails();
         });
         MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
+        MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         MaterialLoadingPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';

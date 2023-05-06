@@ -36,12 +36,13 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM PalletTransfer  WITH(NOLOCK) WHERE PalletTransferId=@palletTransferId)
 	BEGIN
 
-		SELECT @documentType = DocumentType FROM PalletTransferDetails
+		SELECT @documentType = DocumentType
+		FROM PalletTransferDetails
 		WHERE palletTransferId=@palletTransferId
 		
 		SET @sqlString = '
-		UPDATE '+@documentType+'Details SET 
-		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		UPDATE TD SET 
+		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
 		FROM '+@documentType+'Details TD
 		INNER JOIN PalletTransferDetails LTD
 		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId

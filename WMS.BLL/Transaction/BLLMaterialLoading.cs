@@ -151,7 +151,36 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteMaterialLoading(decimal itemConvertId = 0)
+        public StatusCode GetMaterialLoadingDetailsData(string accountMasterId, string itemMasterId, string itemName, string itemCode, string pendingQuantity,string batchNo)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var companyList = rp_MaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo, connectionString);
+                if (companyList?.Count > 0)
+                {
+                    statusCode.Data = companyList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<ItemTransferDetails>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<ItemTransferDetails>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode DeleteMaterialLoading(decimal itemConvertId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
 			try

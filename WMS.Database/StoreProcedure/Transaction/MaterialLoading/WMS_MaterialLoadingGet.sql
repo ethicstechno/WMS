@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingGet 
+* PROCEDURE	: WMS_MaterialLoadingGet
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -39,7 +39,7 @@ BEGIN
 
 	SET @sqlString = '
 		SELECT 
-		SR.MaterialLoadingId,
+		SR.MaterialLoadingId,AM.AccountName,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
 		LM.LocationName,PM.PalletName,IM.ItemName,SR1.UsedQuantity
 		FROM MaterialLoading SR With (Nolock)
@@ -59,6 +59,8 @@ BEGIN
 		ON SR.PalletMasterId = PM.PalletMasterId
 		LEFT JOIN Munim002..ItemMaster IM
 		ON SRD.ItemMasterId = IM.ItemMasterId
+		LEFT JOIN Munim002..AccountMaster AM
+		ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE  
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''

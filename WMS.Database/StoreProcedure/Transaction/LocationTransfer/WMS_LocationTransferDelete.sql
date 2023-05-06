@@ -37,18 +37,20 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM LocationTransfer  WITH(NOLOCK) WHERE LocationTransferId=@locationTransferId)
 	BEGIN
 
-		SELECT @documentType = DocumentType FROM LocationTransferDetails
+		SELECT @documentType = DocumentType
+		FROM LocationTransferDetails
 		WHERE LocationTransferId=@locationTransferId
 
 		SET @sqlString = '
-		UPDATE '+@documentType+'Details SET 
-		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		UPDATE TD SET 
+		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
 		FROM '+@documentType+'Details TD
 		INNER JOIN LocationTransferDetails LTD
 		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 		WHERE LTD.LocationTransferId =' + CONVERT(VARCHAR(18), @locationTransferId)
 		PRINT @sqlString
 		EXEC (@sqlString)
+		
 
 		DELETE FROM LocationTransferDetails WHERE LocationTransferId=@locationTransferId
 		DELETE FROM LocationTransfer WHERE LocationTransferId=@locationTransferId

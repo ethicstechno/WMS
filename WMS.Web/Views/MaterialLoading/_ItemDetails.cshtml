@@ -1,6 +1,6 @@
 ﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
 
-<div class="row">
+@*<div class="row">
     <div class="col-xs-12 table-responsive">
         <table id="dtItemDetails" class="table">
             <thead>
@@ -13,7 +13,7 @@
                     <th>Action</th>
                 </tr>
             </thead>
-            <tbody id="tbody">
+            <tbody id="tbody">*@
                 @if (Model != null)
                 {
                     @for (var i = 0; i < Model.Count; i++)
@@ -30,6 +30,7 @@
                                 @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
                                 @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString(),@class="quantity"})
                             </td>
 
                             <td >
@@ -50,18 +51,19 @@
                         </tr>
                     }
                 }
-            </tbody>
+            @*</tbody>
             <tfoot>
             </tfoot>
         </table>
     </div>
-</div>
+</div>*@
 
 <script>
    $(document).ready(function () {
         var allow = true;
         var notallow = false;
         DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
+        MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         wms.MaterialLoading.Init();
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
        

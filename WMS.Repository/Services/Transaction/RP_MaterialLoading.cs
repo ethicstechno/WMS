@@ -97,6 +97,33 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialLoadingList>();
         }
+        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string itemMasterId, string itemName, string itemCode, string pendingQuantity ,string batchNo, string connectionString)
+        {
+
+            try
+            {
+                DataTable dtLocationTransfer = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDetailsDataGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@accountMasterId", accountMasterId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                parameter.AddParam("@itemName", itemName);
+                parameter.AddParam("@itemCode", itemCode); 
+                parameter.AddParam("@batchNo", batchNo);                
+                parameter.AddParam("@pendingQuantity", pendingQuantity, DbType.Decimal);
+                context.FillDataTable(connectionString, dtLocationTransfer, parameter);
+                return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<ItemTransferDetails>();
+        }
+
         public DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connectionString)
         {
             try
@@ -169,7 +196,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@remarks", materialLoadingDetails.Remarks);
                 parameter.AddParam("@documentDetailsId", materialLoadingDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", materialLoadingDetails.DocumentType);
-                parameter.AddParam("@documentDetailsId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
+                parameter.AddParam("@salesAdviceDetailsCalculationId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

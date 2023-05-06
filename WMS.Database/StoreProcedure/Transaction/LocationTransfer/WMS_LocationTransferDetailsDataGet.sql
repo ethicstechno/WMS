@@ -45,7 +45,7 @@ BEGIN
 	END
 	
 	SET @sqlQuery=  '
-	SELECT SRD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
+	SELECT SRD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--SRD.ItemMasterId,IM.ItemName,
 	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
@@ -60,7 +60,7 @@ BEGIN
 
 	UNION
 
-	SELECT LTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
+	SELECT LTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--LTD.ItemMasterId,IM.ItemName,
 	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
@@ -74,7 +74,7 @@ BEGIN
 
 	UNION
 
-	SELECT PTD.ItemMasterId,IM.ItemName,0 AS ToItemMasterId,'''' AS ToItemName,
+	SELECT PTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--PTD.ItemMasterId,IM.ItemName,
 	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
@@ -88,7 +88,7 @@ BEGIN
 
 	UNION
 
-	SELECT ICD3.ItemMasterId,ICD3.ItemName,
+	SELECT ICD3.ItemMasterId,ICD3.ItemName,ICD2.ItemCode,
 	--ICD2.ItemMasterId AS ToItemMasterId,ICD2.ItemName AS ToItemName,
 	0 AS ToItemMasterId,'''' AS ToItemName,
 	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.Quantity
@@ -96,7 +96,7 @@ BEGIN
 	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
 	LEFT JOIN (
-	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+	SELECT IM.ItemMasterId,IM.ItemName,IM.ItemCode,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails ICD 
 	LEFT JOIN Munim002..ItemMaster IM

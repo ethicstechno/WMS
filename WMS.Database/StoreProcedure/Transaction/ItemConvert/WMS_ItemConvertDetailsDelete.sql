@@ -30,6 +30,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
 	DECLARE @documentType VARCHAR(50);
 	DECLARE @documentDetailsId NUMERIC(18,0);
 	DECLARE @preQuantity NUMERIC(18,0)
@@ -42,26 +43,17 @@ BEGIN
 		FROM ItemConvertDetails
 		WHERE ItemConvertDetailsId=@itemConvertDetailsId
 		
-		IF @documentType = 'ItemConvert'
-		BEGIN
-			UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity)
-			WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
-		--UPDATE ItemConvertDetails SET PendingQuantity = (PendingQuantity + Quantity)
-		--WHERE ItemConvertDetailsId =@documentDetailsId
-		END
-		ELSE
-		BEGIN
+		
 			SET @sqlString = '
-			UPDATE '+@documentType+'Details SET 
-			PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
 			FROM '+@documentType+'Details TD
 			INNER JOIN ItemConvertDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
 			PRINT @sqlString
 			EXEC (@sqlString)
-		END
-
+		
 		DELETE FROM ItemConvertDetails where ItemConvertDetailsId=@itemConvertDetailsId
 		SET @returnValue=1
 	END

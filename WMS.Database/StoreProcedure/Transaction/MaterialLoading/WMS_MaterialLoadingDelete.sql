@@ -36,12 +36,13 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM MaterialLoading  WITH(NOLOCK) WHERE MaterialLoadingId=@materialLoadingId)
 	BEGIN
 
-		SELECT @documentType = DocumentType FROM MaterialLoadingDetails
+		SELECT @documentType = DocumentType
+		FROM MaterialLoadingDetails
 		WHERE materialLoadingId=@materialLoadingId
 		
 		SET @sqlString = '
-		UPDATE '+@documentType+'Details SET 
-		PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		UPDATE TD SET 
+		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
 		FROM '+@documentType+'Details TD
 		INNER JOIN MaterialLoadingDetails LTD
 		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
