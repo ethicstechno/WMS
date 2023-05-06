@@ -67,11 +67,15 @@
         $("#tbody tr").each(function (row) {
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
-            if (pendingquantity == quantity) {
-                $(this).find('#btnRemove').removeAttr('disabled');
-            }
-            else {
-                $(this).find('#btnRemove').attr('disabled', true);
+            var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
+            if (salesorderdetailsid > 0)
+            {
+                if (pendingquantity == quantity ) {
+                    $(this).find('#btnRemove').removeAttr('disabled');
+                }
+                else {
+                    $(this).find('#btnRemove').attr('disabled', true);
+                }
             }
         });
         if ($(this)[0].id === 'btnRemove')

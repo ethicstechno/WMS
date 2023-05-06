@@ -172,6 +172,7 @@ wms.LocationTransfer = (function () {
                 wms.helper.SetValue('hdnPalletMasterId', i.item.val);
                 wms.helper.SetValue('hdnCurrentLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtCurrentLocationName', i.item.locationName);
+                $("#divDetails").empty();
             },
             minLength: 1
         })
@@ -270,8 +271,8 @@ wms.LocationTransfer = (function () {
         })
         wms.ajax.htmlGet(LocationTransferDetailsDataURL + "?" + param, function (response) {
 
-                $("#divFinanceDetails").empty();
-                $("#divFinanceDetails").append(response);
+                $("#divDetails").empty();
+                $("#divDetails").append(response);
 
             }, function (error) {
                 wms.dialog.ShowToaster(DialogType.Error, error);

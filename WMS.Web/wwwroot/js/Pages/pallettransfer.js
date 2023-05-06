@@ -166,6 +166,7 @@ wms.PalletTransfer = (function () {
                 wms.helper.SetValue('hdnFromPalletMasterId', i.item.val);
                 wms.helper.SetValue('hdnFromLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtFromLocationName', i.item.locationName);
+                $("#divDetails").empty();
             },
             minLength: 1
         })
@@ -291,8 +292,8 @@ wms.PalletTransfer = (function () {
         })
         wms.ajax.htmlGet(PalletTransferDetailsDataURL + "?" + param, function (response) {
 
-            $("#divFinanceDetails").empty();
-            $("#divFinanceDetails").append(response);
+            $("#divDetails").empty();
+            $("#divDetails").append(response);
 
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
@@ -376,11 +377,12 @@ wms.PalletTransfer = (function () {
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
                 return;
             }
-            //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) < wms.helper.GetNumericValue('txtQuantity_' + row)) {
-            //    isValidRow = false;
-            //    rowMessage.push('Please enter a pending quantity greater than quantity At th Row ' + (row + 1));
-            //    return;
-            //}
+            if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) == 0 &&
+                wms.helper.GetNumericValue('txtPendingQuantity_' + row) <= wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
+                return;
+            }
             if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) > 0 &&
                 wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
                 isValidRow = false;

@@ -133,15 +133,6 @@ wms.MaterialLoading = (function () {
         $(".itemsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                //var param = $.param({ 'itemName': request.term, 'type': 1 })
-                //wms.ajax.jsonGet(MaterialLoadingItemURL + "?" + param, function (result) {
-                //    response($.map(result, function (item) {
-                //        return {
-                //            label: item.itemName,
-                //            val: item.itemMasterId,
-                //        };
-                //    }))
-                //}, function (error) { })
                 if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
                     return;
@@ -310,8 +301,6 @@ wms.MaterialLoading = (function () {
             "batchNo": batchNo
         })
         wms.ajax.htmlGet(MaterialLoadingDetailsDataURL + "?" + param, function (response) {
-
-           // $("#divFinanceDetails").empty();
             $("#tbody").append(response);
             wms.helper.SetValue('txtItemName','');
             wms.helper.SetValue('hdnItemMasterId', '0');
@@ -382,40 +371,25 @@ wms.MaterialLoading = (function () {
             return;
         }
         
-        //var isValidRow = true;
-        //var rowMessage = [];
+        var isValidRow = true;
+        var rowMessage = [];
 
-        //$('#tbody tr').each(function (row) {
+        $('#tbody tr').each(function (row) {
           
-        //    if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
-        //        isValidRow = false;
-        //        rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
-        //        return;
-        //    }
-        //    //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-        //    //    isValidRow = false;
-        //    //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
-        //    //    return;
-        //    //}
-        //    if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
-        //        isValidRow = false;
-        //        rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
-        //        return;
-        //    }
-        //    if (wms.helper.GetNumericValue('hdnMaterialLoadingDetailsId_' + row) > 0 &&
-        //        wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-        //        isValidRow = false;
-        //        rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
-        //        return;
-        //    }
-        //    if (!isValidRow) {
-        //        return;
-        //    }
-        //});
-        //if (!isValidRow) {
-        //    wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
-        //    return;
-        //} 
+            //if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+            //    isValidRow = false;
+            //    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+            //    return;
+            //}
+            
+            if (!isValidRow) {
+                return;
+            }
+        });
+        if (!isValidRow) {
+            wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
+            return;
+        } 
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
