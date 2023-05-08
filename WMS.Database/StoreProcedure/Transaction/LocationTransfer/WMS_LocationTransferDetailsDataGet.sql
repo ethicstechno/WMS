@@ -95,7 +95,7 @@ BEGIN
 	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
 	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
-	LEFT JOIN (
+	INNER JOIN (
 	SELECT IM.ItemMasterId,IM.ItemName,IM.ItemCode,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails ICD 
@@ -104,7 +104,7 @@ BEGIN
 	WHERE ICD.ParentItemConvertDetailsId = 0
 	) AS ICD2
 	ON IC.ItemConvertId = ICD2.ItemConvertId 
-	LEFT JOIN (
+	INNER JOIN (
 	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
 	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType

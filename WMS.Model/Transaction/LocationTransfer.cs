@@ -79,6 +79,8 @@ namespace WMS.Model.Tansaction
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set;}
+        public decimal PalletMasterId { get; set; }
+        public decimal LocationMasterId { get; set; }
     }
   
 }

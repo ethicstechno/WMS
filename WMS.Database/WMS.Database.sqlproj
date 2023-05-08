@@ -189,10 +189,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Tables\MaterialLoading.sql" />
-    <None Include="Tables\MaterialLoadingDetails.sql" />
     <None Include="StoreProcedure\Global\WMS_PartyAccountGlobalGet.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsDataGet.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tables\MaterialLoadingDetails.sql" />
   </ItemGroup>
 </Project>

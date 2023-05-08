@@ -134,7 +134,11 @@ wms.MaterialLoading = (function () {
             maxShowItems: 10,
             source: function (request, response) {
                 if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                    return;
+                }
+                if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
                     return;
                 }
                 if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
@@ -160,7 +164,7 @@ wms.MaterialLoading = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtItemName', i.item.label);
                 wms.helper.SetValue('hdnItemMasterId', i.item.val);
-                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo);
+                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
             },
             minLength: 1
         }) 
@@ -199,7 +203,11 @@ wms.MaterialLoading = (function () {
                 //    }))
                 //}, function (error) { })
                 if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                    return;
+                }
+                if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
                     return;
                 }
                 if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
@@ -225,7 +233,7 @@ wms.MaterialLoading = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtItemName', i.item.label);
                 wms.helper.SetValue('hdnItemMasterId', i.item.val);
-                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo);
+                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'),wms.helper.GetNumericValue('hdnLocationMasterId'));
             },
             minLength: 1
         }) 
@@ -290,7 +298,7 @@ wms.MaterialLoading = (function () {
         });
     }
   
-    var loadDetailsGrid = function (accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo) {
+    var loadDetailsGrid = function (accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo, palletMasterId, locationMasterId) {
       
         var param = $.param({
             "accountMasterId": accountMasterId,
@@ -298,7 +306,9 @@ wms.MaterialLoading = (function () {
             "itemName": itemName,
             "itemCode": itemCode,
             "pendingQuantity": pendingQuantity,
-            "batchNo": batchNo
+            "batchNo": batchNo,
+            "palletMasterId": palletMasterId,
+            "locationMasterId": locationMasterId
         })
         wms.ajax.htmlGet(MaterialLoadingDetailsDataURL + "?" + param, function (response) {
             $("#tbody").append(response);
@@ -374,15 +384,28 @@ wms.MaterialLoading = (function () {
         var isValidRow = true;
         var rowMessage = [];
 
-        $('#tbody tr').each(function (row) {
-          
+        $('#dtItemDetails tr').each(function (row) {
+          //  -------------------------------------------------------------------- item pallet and batch wise not save validation pending
+                //$("#dtItemDetails tr").each(function (row1) {
+                //    if ($(this).find("td:eq(row)").find(".itemmasterid").val() == $(this).find("td:eq(row1)").find(".itemmasterid").val()
+                //        && $(this).find("td:eq(row)").find(".batchno").val() == $(this).find("td:eq(row1)").find(".batchno").val())
+                //    {
+                //            isValidRow = false;
+                //           // rowMessage.push('Please enter a diff item At th Row ' + (row + 1));
+                //            return;
+                //    }
+                //    if (!isValidRow) {
+                //        return;
+                //    }
+                //});
+            
             //if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
             //    isValidRow = false;
             //    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
             //    return;
             //}
-            
             if (!isValidRow) {
+                rowMessage.push('Please enter a diff item At th Row ' + (row + 1));
                 return;
             }
         });
@@ -409,7 +432,9 @@ wms.MaterialLoading = (function () {
                 PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
-                Remarks: wms.helper.GetString('txtRemarks_' + row)
+                Remarks: wms.helper.GetString('txtRemarks_' + row),
+                PalletMasterId: wms.helper.GetString('hdnitemPalletMasterId_' + row),
+                LocationMasterId: wms.helper.GetString('hdnitemLocation_' + row)
             })
         })
 

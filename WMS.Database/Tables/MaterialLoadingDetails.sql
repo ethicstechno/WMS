@@ -16,6 +16,8 @@ CREATE TABLE [dbo].[MaterialLoadingDetails](
 	[PendingQuantity] [decimal](18, 3) NOT NULL,
 	[Unit] [varchar](10) NOT NULL,
 	[BatchNo] [varchar](10) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
 	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
 	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
@@ -46,6 +48,12 @@ ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDe
 GO
 
 ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_BatchNo]  DEFAULT (space((0))) FOR [BatchNo]
+GO
+
+ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_PalletMasterId]  DEFAULT ((0)) FOR [PalletMasterId]
+GO
+
+ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_LocationMasterId]  DEFAULT ((0)) FOR [LocationMasterId]
 GO
 
 ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_ReferanceBatchDetailsStockId]  DEFAULT ((0)) FOR [ReferanceBatchDetailsStockId]

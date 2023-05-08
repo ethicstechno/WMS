@@ -66,11 +66,16 @@ namespace WMS.Web.Controllers
             #endregion
         }
         [HttpGet]
-        public IActionResult GetMaterialLoadingDetails(string accountMasterId, string itemMasterId,string itemName,string itemCode,string pendingQuantity,string batchNo)
+        public IActionResult GetMaterialLoadingDetails(string accountMasterId, string itemMasterId,string itemName,string itemCode,string pendingQuantity,string batchNo,string palletMasterId,string locationMasterId)
         {
             #region Data Table Client Side Processing
+            List<ItemTransferDetails> list = new List<ItemTransferDetails>();
             var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo);
-            return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
+            list = model.Data as List<ItemTransferDetails>;
+            //list.Where()
+            ViewBag.PalletMasterId = palletMasterId;
+            list.Select(c => { c.PalletMasterId = Convert.ToDecimal(palletMasterId); c.LocationMasterId = Convert.ToDecimal(locationMasterId); return c; }).ToList();
+            return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", list);
             #endregion
         }
         [HttpPost]
