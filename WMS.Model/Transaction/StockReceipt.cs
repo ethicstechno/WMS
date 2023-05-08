@@ -68,6 +68,7 @@ namespace WMS.Model.Tansaction
         public string ReferanceType { get; set; }
         public string Remarks { get; set; }
         public string BatchNo { get; set; }
+        public decimal DivisionMasterId { get; set; }
     }
   
 }

@@ -36,6 +36,7 @@ CREATE PROCEDURE [WMS_ItemConvertDetailsInsertUpdate]
 	@remarks  VARCHAR(250),
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -63,7 +64,8 @@ BEGIN
 		ParentItemConvertDetailsId,
 		Remarks,
 		DocumentDetailsId,
-		DocumentType
+		DocumentType,
+		DivisionMasterId
 		)
 		VALUES
 		(
@@ -80,7 +82,8 @@ BEGIN
 		0,
 		@remarks,
 		@documentDetailsId,
-		@documentType
+		@documentType,
+		@divisionMasterId
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -99,7 +102,8 @@ BEGIN
 		ParentItemConvertDetailsId,
 		Remarks,
 		DocumentDetailsId,
-		DocumentType
+		DocumentType,
+		DivisionMasterId
 		)
 		VALUES
 		(
@@ -115,7 +119,8 @@ BEGIN
 		@returnValue,
 		@remarks,
 		@documentDetailsId,
-		@documentType
+		@documentType,
+		@divisionMasterId
 		)
 
 
@@ -137,7 +142,8 @@ BEGIN
 			ReferanceType = @referanceType,
 			Remarks = @remarks,
 			DocumentDetailsId = @documentDetailsId,
-			DocumentType = @documentType
+			DocumentType = @documentType,
+			DivisionMasterId = @divisionMasterId
 			WHERE itemConvertDetailsId=@itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId		 	
 
 			set @returnValue = @itemConvertDetailsId

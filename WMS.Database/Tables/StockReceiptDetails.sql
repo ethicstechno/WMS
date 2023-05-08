@@ -1,4 +1,4 @@
-/****** Object:  Table [dbo].[StockReceiptDetails]    Script Date: 20-04-2023 15:02:44 ******/
+/****** Object: drop Table  [dbo].[StockReceiptDetails]    Script Date: 20-04-2023 15:02:44 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -16,6 +16,7 @@ CREATE TABLE [dbo].[StockReceiptDetails](
 	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
 	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL
  CONSTRAINT [PK_StockReceiptDetails_StockReceiptDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[StockReceiptDetailsId] ASC
@@ -48,4 +49,7 @@ ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_
 GO
 
 ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_ReferanceType]  DEFAULT (space((0))) FOR [ReferanceType]
+GO
+
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_DivisionMasterId]  DEFAULT ((0)) FOR [DivisionMasterId]
 GO

@@ -81,6 +81,7 @@ namespace WMS.Model.Tansaction
         public decimal SalesAdviceDetailsCalculationId { get; set;}
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }
+        public decimal DivisionMasterId { get; set; }
     }
   
 }

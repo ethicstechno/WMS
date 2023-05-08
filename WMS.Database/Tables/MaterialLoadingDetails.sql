@@ -1,7 +1,7 @@
 USE [WMS]
 GO
 
-/****** Object:  Table [dbo].[MaterialLoadingDetails]    Script Date: 21-04-2023 18:16:45 ******/
+/****** Object: drop  Table [dbo].[MaterialLoadingDetails]    Script Date: 21-04-2023 18:16:45 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -23,8 +23,8 @@ CREATE TABLE [dbo].[MaterialLoadingDetails](
 	[Remarks] [varchar](250) NOT NULL,
 	[DocumentDetailsId] Decimal(18,0),
 	[DocumentType] Varchar(100),
-	[SalesAdviceDetailsCalculationId] Decimal(18,0)
-
+	[SalesAdviceDetailsCalculationId] Decimal(18,0),
+	[DivisionMasterId] [numeric](18, 0) NOT NULL	
  CONSTRAINT [PK_MaterialLoadingDetails_MaterialLoadingDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[MaterialLoadingDetailsId] ASC
@@ -71,3 +71,5 @@ GO
 ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_SalesAdviceDetailsCalculationId]  DEFAULT ((0)) FOR [SalesAdviceDetailsCalculationId]
 GO
 
+ALTER TABLE [dbo].[MaterialLoadingDetails] ADD  CONSTRAINT [DF_MaterialLoadingDetails_DivisionMasterId]  DEFAULT ((0)) FOR [DivisionMasterId]
+GO

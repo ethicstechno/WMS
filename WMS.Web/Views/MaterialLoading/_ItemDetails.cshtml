@@ -33,7 +33,7 @@
                                 @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString(),@class="quantity"})
                                 @Html.HiddenFor(model=>Model[i].PalletMasterId,new {@id="hdnitemPalletMasterId_"+i.ToString(),@class="itemPalletMasterId"})
                                 @Html.HiddenFor(model=>Model[i].LocationMasterId,new {@id="hdnitemLocation_"+i.ToString(),@class="itemLocationMasterId"})
-               
+                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString()})
                             </td>
 
                             <td >

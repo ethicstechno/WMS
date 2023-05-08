@@ -434,7 +434,8 @@ wms.MaterialLoading = (function () {
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 PalletMasterId: wms.helper.GetString('hdnitemPalletMasterId_' + row),
-                LocationMasterId: wms.helper.GetString('hdnitemLocation_' + row)
+                LocationMasterId: wms.helper.GetString('hdnitemLocation_' + row),
+                DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
         })
 

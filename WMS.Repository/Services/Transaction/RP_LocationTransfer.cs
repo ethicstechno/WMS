@@ -195,6 +195,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@remarks", locationTransferDetails.Remarks);
                 parameter.AddParam("@documentDetailsId", locationTransferDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", locationTransferDetails.DocumentType);
+                parameter.AddParam("@divisionMasterId", locationTransferDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

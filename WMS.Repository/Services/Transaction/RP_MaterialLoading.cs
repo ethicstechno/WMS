@@ -199,6 +199,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDetailsId", materialLoadingDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", materialLoadingDetails.DocumentType);
                 parameter.AddParam("@salesAdviceDetailsCalculationId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
+                parameter.AddParam("@divisionMasterId", materialLoadingDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

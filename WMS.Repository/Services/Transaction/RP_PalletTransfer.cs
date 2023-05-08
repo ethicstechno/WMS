@@ -172,6 +172,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@remarks", palletTransferDetails.Remarks);
                 parameter.AddParam("@documentDetailsId", palletTransferDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", palletTransferDetails.DocumentType);
+                parameter.AddParam("@divisionMasterId", palletTransferDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

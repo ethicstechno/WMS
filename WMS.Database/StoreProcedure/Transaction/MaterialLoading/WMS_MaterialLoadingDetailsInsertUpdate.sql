@@ -38,6 +38,7 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
 	@salesAdviceDetailsCalculationId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -66,7 +67,8 @@ BEGIN
 		Remarks,
 		DocumentDetailsId,
 		DocumentType,
-		SalesAdviceDetailsCalculationId
+		SalesAdviceDetailsCalculationId,
+		DivisionMasterId
 		)
 		VALUES
 		(
@@ -83,7 +85,8 @@ BEGIN
 		@remarks,
 		@documentDetailsId,
 		@documentType,
-		@salesAdviceDetailsCalculationId
+		@salesAdviceDetailsCalculationId,
+		@divisionMasterId
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -107,7 +110,8 @@ BEGIN
 			Remarks = @remarks,
 			DocumentDetailsId = @documentDetailsId,
 			DocumentType = @documentType,
-			SalesAdviceDetailsCalculationId = @salesAdviceDetailsCalculationId
+			SalesAdviceDetailsCalculationId = @salesAdviceDetailsCalculationId,
+			DivisionMasterId = @divisionMasterId
 			WHERE materialLoadingDetailsId=@materialLoadingDetailsId 	 	
 
 			set @returnValue = @materialLoadingDetailsId

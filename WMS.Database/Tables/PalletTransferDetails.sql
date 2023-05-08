@@ -1,7 +1,7 @@
 USE [WMS]
 GO
 
-/****** Object:  Table [dbo].[PalletTransferDetails]    Script Date: 21-04-2023 18:16:45 ******/
+/****** Object: DROP Table [dbo].[PalletTransferDetails]    Script Date: 21-04-2023 18:16:45 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -20,7 +20,8 @@ CREATE TABLE [dbo].[PalletTransferDetails](
 	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
 	[DocumentDetailsId] Decimal(18,0),
-	[DocumentType] Varchar(100)
+	[DocumentType] Varchar(100),
+	[DivisionMasterId] [numeric](18, 0) NOT NULL
  CONSTRAINT [PK_PalletTransferDetails_PalletTransferDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[PalletTransferDetailsId] ASC
@@ -58,4 +59,5 @@ GO
 ALTER TABLE [dbo].[PalletTransferDetails] ADD  CONSTRAINT [DF_PalletTransferDetails_DocumentType]  DEFAULT (space((0))) FOR [DocumentType]
 GO
 
-
+ALTER TABLE [dbo].[PalletTransferDetails] ADD  CONSTRAINT [DF_PalletTransferDetails_DivisionMasterId]  DEFAULT ((0)) FOR [DivisionMasterId]
+GO

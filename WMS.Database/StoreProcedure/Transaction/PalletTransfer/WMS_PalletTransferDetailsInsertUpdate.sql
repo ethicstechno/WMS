@@ -35,6 +35,7 @@ CREATE PROCEDURE [WMS_PalletTransferDetailsInsertUpdate]
 	@remarks  VARCHAR(250),
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -60,7 +61,8 @@ BEGIN
 		ReferanceType,
 		Remarks,
 		DocumentDetailsId,
-		DocumentType
+		DocumentType,
+		DivisionMasterId
 		)
 		VALUES
 		(
@@ -74,7 +76,8 @@ BEGIN
 		@referanceType,
 		@remarks,
 		@documentDetailsId,
-		@documentType
+		@documentType,
+		@divisionMasterId
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -95,7 +98,8 @@ BEGIN
 			ReferanceType = @referanceType,
 			Remarks = @remarks,
 			DocumentDetailsId = @documentDetailsId,
-			DocumentType = @documentType
+			DocumentType = @documentType,
+			DivisionMasterId = @divisionMasterId
 			WHERE palletTransferDetailsId=@palletTransferDetailsId			
 
 			set @returnValue = @palletTransferDetailsId
