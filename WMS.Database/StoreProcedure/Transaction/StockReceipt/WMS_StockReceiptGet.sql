@@ -42,10 +42,11 @@ BEGIN
 		SELECT 
 		SR.StockReceiptId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName,PM.PalletName,IM.ItemName,SR1.UsedQuantity		
+		LM.LocationName,PM.PalletName,--IM.ItemName,
+		SR1.UsedQuantity		
 		FROM StockReceipt SR With (Nolock)
-		LEFT JOIN StockReceiptDetails SRD
-		ON SR.StockReceiptId = SRD.StockReceiptId
+		--LEFT JOIN StockReceiptDetails SRD
+		--ON SR.StockReceiptId = SRD.StockReceiptId
 		LEFT JOIN  ( 
 		SELECT  
 		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
@@ -58,8 +59,8 @@ BEGIN
 		ON SR.LocationMasterId = LM.LocationMasterId
 		LEFT JOIN PalletMaster PM
 		ON SR.PalletMasterId = PM.PalletMasterId
-		LEFT JOIN Munim002..ItemMaster IM
-		ON SRD.ItemMasterId = IM.ItemMasterId
+		--LEFT JOIN Munim002..ItemMaster IM
+		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
@@ -79,11 +80,11 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
 		END
-		IF @itemMasterId > 0
-		BEGIN
-		SET @sqlString = @sqlString + '
-		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
-		END
+		--IF @itemMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		--END
 		
 		PRINT @sqlString
 		EXEC (@sqlString)

@@ -34,6 +34,8 @@ namespace WMS.Model.Tansaction
         public decimal BranchGodownMasterId { get; set; }
         public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Godown")]
+        public decimal ItemMasterIdMain { get; set; }
+        public string ItemNameMain { get; set; } = string.Empty;
         public string GodownName { get; set; }
         public decimal GodownMasterId { get; set; }
         [DisplayName("Division")]
@@ -47,7 +49,7 @@ namespace WMS.Model.Tansaction
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-        public List<StockReceiptDetails> StockReceiptDetails { get; set; } = new List<StockReceiptDetails> { new StockReceiptDetails() };
+        public List<StockReceiptDetails> StockReceiptDetails { get; set; } //= new List<StockReceiptDetails> { new StockReceiptDetails() };
         public bool EditMode { get; set; } = false;  
 
     }

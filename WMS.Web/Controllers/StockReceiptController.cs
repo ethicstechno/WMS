@@ -7,6 +7,7 @@ using WMS.BLL.Transaction;
 using WMS.Helper;
 using WMS.Model;
 using WMS.Model.Global;
+using WMS.Model.Master;
 using WMS.Model.Tansaction;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 
@@ -38,6 +39,34 @@ namespace WMS.Web.Controllers
             #region Data Table Client Side Processing
             var model = bllStockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId);
             return Json(model.Data);
+            #endregion
+        }
+        [HttpGet]
+        public IActionResult GetStockReceiptItem(string itemname = "", int type = 0,string batchNo = "")
+        {
+            #region Data Table Client Side Processing
+            BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
+            List<StockReceiptDetails> list = new List<StockReceiptDetails>();
+            List<ItemMaster> list2 = new List<ItemMaster>();
+            var model = bLLCommonAttribute.GetItem(itemname, type);
+            //list.AddRange((IEnumerable<StockReceiptDetails>)model.Data);
+            list2 = model.Data as List<ItemMaster>;
+            foreach(var item in list2)
+            {
+                StockReceiptDetails stockReceiptDetails= new StockReceiptDetails();
+                stockReceiptDetails.ItemMasterId = item.ItemMasterId;
+                stockReceiptDetails.Unit = item.Unit;
+                stockReceiptDetails.ItemName = item.ItemName;
+                stockReceiptDetails.BatchNo = batchNo;
+                list.Add(stockReceiptDetails);
+            }
+            StockReceipt stockReceipt = new StockReceipt();
+            stockReceipt.StockReceiptDetails = list;
+            //list.Add(new LIST2(model));
+            //list.Where()
+            //ViewBag.PalletMasterId = palletMasterId;
+            //list.Select(c => { c.PalletMasterId = Convert.ToDecimal(palletMasterId); c.LocationMasterId = Convert.ToDecimal(locationMasterId); return c; }).ToList();
+            return PartialView("~/Views/StockReceipt/_ItemDetails.cshtml", list);
             #endregion
         }
         [Route("StockReceipt/Edit/{id}")]

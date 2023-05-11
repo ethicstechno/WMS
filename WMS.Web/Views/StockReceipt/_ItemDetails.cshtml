@@ -1,6 +1,6 @@
-﻿@model WMS.Model.Tansaction.StockReceipt;
+﻿@model List<WMS.Model.Tansaction.StockReceiptDetails>;
 
-<div class="row">
+@*<div class="row">
     <div class="col-xs-12 table-responsive">
         <table id="dtItemDetails" class="table">
             <thead>
@@ -13,56 +13,61 @@
                     <th>Action</th>
                 </tr>
             </thead>
-            <tbody id="tbody">
-                @for (var i = 0; i < Model.StockReceiptDetails.Count; i++)
-                {
-                    <tr>
-                        <td>
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
-                            @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch"})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model.StockReceiptDetails[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
-                        </td>
-                        
-                        <td>
-                            @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
-                        </td>
-                        <td>
-                            @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
-                        </td>
-                        <td>
-                            @Html.TextBoxFor(model=>Model.StockReceiptDetails[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control"})
-                        </td>                     
-                            
-                        <td>
-                                @Html.TextAreaFor(model=>Model.StockReceiptDetails[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
-                        </td>
-                        <td></td>
-                    </tr>
-                }
-            </tbody>
+            <tbody id="tbody">*@
+@if (Model != null)
+{
+    @for (var i = 0; i < Model.Count; i++)
+        {
+            <tr>
+                <td>
+                    @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
+                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true})
+                    @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
+                    @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
+                    @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
+                    @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
+                    @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
+                    @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
+                </td>
+
+                <td>
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                </td>
+                <td>
+                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                </td>
+                <td>
+                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                </td>                     
+
+                <td>
+                    @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                </td>
+                <td></td>
+            </tr>
+        }
+    }
+@*</tbody>
             <tfoot>
             </tfoot>
         </table>
     </div>
-</div>
+</div>*@
 
 <script>
    $(document).ready(function () {
         var allow = true;
+        var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:5, rowFunc: Init,addBtn: allow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         
     });
 
 
     function Init() {
         wms.StockReceipt.AutoComplete();
+        wms.StockReceipt.ChangeEvent();
         commonfunction();
         $("#tbody tr").each(function (row) {
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());

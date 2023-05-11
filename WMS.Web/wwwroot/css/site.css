@@ -14,5 +14,6 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+    font-size: 12px !important;
+    margin-bottom: 60px;
 }

@@ -11,7 +11,7 @@ END
 GO
 
 /*******************************************************************
-* PROCEDURE	: WMS_ItemGlobalGet 
+* PROCEDURE	: WMS_ItemGlobalGet 'HO00000509',1
 * PURPOSE	: For gets the Item records 
 * REMARKS	: 
 * CREATED ON: 17.04.2023
@@ -63,7 +63,7 @@ BEGIN
 	FROM Munim002..ItemMaster
 	WHERE ItemName like  '+ @Itemname +' OR
 	ItemCode like  '+ @Itemname +''
-	--print @sqlQuery
+	print @sqlQuery
 		EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
