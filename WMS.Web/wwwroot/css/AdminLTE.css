@@ -1720,7 +1720,7 @@ a:focus {
 .box-header {
     color: #444;
     display: block;
-    padding: 2px 10px;
+    padding: 5px 10px;
     position: relative;
 }
 .box-header.with-border {
