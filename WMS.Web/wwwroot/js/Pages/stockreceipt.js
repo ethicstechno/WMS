@@ -397,8 +397,8 @@ wms.StockReceipt = (function () {
     
     var deleteData = function (id) {
         swal({
-            title: "Are you sure?",
-            text: "Are you sure want to in Delete this StockReceipt?",
+            title: "Are you Sure?",
+            text: "You Want to Delete this StockReceipt item details?",
             type: "warning",
             showCancelButton: true,
             confirmButtonClass: "btn-danger",
