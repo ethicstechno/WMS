@@ -77,26 +77,41 @@ BEGIN
 			 ON LM.GodownMasterId = GM.GodownMasterId
 			 WHERE (LM.LocationName like  '+ @locationname +' OR
 			 LM.LocationCode like  '+ @locationname +'
-			 )AND PalletMasterId = ' + CONVERT(VARCHAR(18),@palletMasterId)
+			 ) AND PalletMasterId = ' + CONVERT(VARCHAR(18),@palletMasterId)
 		 END
-		 ELSE IF @godownMasterId > 0
-		 BEGIN
-			SET @sqlQuery=  'SELECT LM.*,GM.GodownName 
-			FROM  LocationMaster LM
-			LEFT JOIN Munim002..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
-			WHERE (LM.LocationName like  '+ @locationname +' OR
-			LM.LocationCode like  '+ @locationname +'
-			) AND LM.GodownMasterId = '+ CONVERT(VARCHAR(18),@godownMasterId)
-		 END
+		 --ELSE IF @godownMasterId > 0
+		 --BEGIN
+			--SET @sqlQuery=  'SELECT LM.*,GM.GodownName 
+			--FROM  LocationMaster LM
+			--LEFT JOIN Munim002..GodownMaster AS GM
+			--ON LM.GodownMasterId = GM.GodownMasterId
+			--WHERE (LM.LocationName like  '+ @locationname +' OR
+			--LM.LocationCode like  '+ @locationname +'
+			--) '+ @conditionQuery +' AND LM.GodownMasterId = '+ CONVERT(VARCHAR(18),@godownMasterId)
+		 --END
 		 ELSE
 		 BEGIN
 			SET @sqlQuery=  '
 			SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
 			LEFT JOIN Munim002..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
-			WHERE LM.LocationName like  '+ @locationname +' OR
-			LM.LocationCode like  '+ @locationname +''
+			WHERE (LM.LocationName like  '+ @locationname +' OR
+			LM.LocationCode like  '+ @locationname +')'
+			IF (@godownMasterId > 0)
+			BEGIN
+				SET @sqlQuery = @sqlQuery + ' AND LM.GodownMasterId = ' + CONVERT(VARCHAR(18),@godownMasterId)
+			END
+			ELSE --IF (@branchGodownMasterId > 0)
+			BEGIN
+				SET @sqlQuery = @sqlQuery + ' AND GM.BranchGodownMasterId = ' + CONVERT(VARCHAR(18),@branchGodownMasterId)
+			END
+
+			--SET @sqlQuery=  '
+			--SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
+			--LEFT JOIN Munim002..GodownMaster AS GM
+			--ON LM.GodownMasterId = GM.GodownMasterId
+			--WHERE (LM.LocationName like  '+ @locationname +' OR
+			--LM.LocationCode like  '+ @locationname +')'+ @conditionQuery 
 		 END
 
 
