@@ -31,11 +31,11 @@ wms.StockReceipt = (function () {
         $("#txtDocumentDate").on('change', function () {
             getDocumentNo();
         })
-        if (!editMode) {
-            wms.helper.SetValue('hdnGodownMasterId', GodownMasterId > 0 ? GodownMasterId : 0);
-            wms.helper.SetValue('txtGodownName', GodownName);
-        }
-        else {
+        if (editMode) {
+        //    wms.helper.SetValue('hdnGodownMasterId', GodownMasterId > 0 ? GodownMasterId : 0);
+        //    wms.helper.SetValue('txtGodownName', GodownName);
+        //}
+        //else {
             $("#ddlCategory").prop('disabled', true);
             $(".itemsearch").prop('disabled', true);
         }
