@@ -359,7 +359,10 @@ wms.StockReceipt = (function () {
             })
         })
 
-        
+        if (stockReceiptDetails.length == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
+            return;
+        }  
         var stockreceipt =
         {
             StockReceiptId: wms.helper.GetNumericValue('hdnStockReceiptId'),

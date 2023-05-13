@@ -74,8 +74,8 @@ BEGIN
 			ON SR.LocationMasterId = LM.LocationMasterId
 			LEFT JOIN Munim002..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
-			WHERE PM.PalletName like  '+ @palletName +' OR
-			PM.PalletCode like  '+ @palletName +''
+			WHERE (PM.PalletName like  '+ @palletName +' OR
+			PM.PalletCode like  '+ @palletName +') '
 	END
 	ELSE
 	BEGIN
@@ -140,7 +140,7 @@ BEGIN
 			'
 	END
 
-	PRINT @sqlQuery
+	PRINT @sqlQuery + @conditionQuery
 	EXEC (@sqlQuery  + @conditionQuery)
 
 
