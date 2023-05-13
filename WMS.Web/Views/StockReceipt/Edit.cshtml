@@ -216,12 +216,14 @@
             var itemBatch = itemName.substr(10, 40)
             var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
             wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                //debugger;
-                console.log(result);
-                $("#tbody").append(result);
-                wms.helper.SetValue('txtItemNameMain', '');
-                wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                if($(result).find('.itemsearch').val() != undefined)
+                {
+                    $("#tbody").append(result);
+                    wms.helper.SetValue('txtItemNameMain', '');
+                    wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                }
             })
         })
     })
+  
 </script>

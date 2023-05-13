@@ -70,6 +70,9 @@
         wms.StockReceipt.ChangeEvent();
         commonfunction();
         $("#tbody tr").each(function (row) {
+            var tr = $('#tbody tr').last()[0];
+            var tx = $(tr).find('input.quantity')[0];
+            setFocusToTextBox(tx.id);
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
@@ -83,6 +86,10 @@
                 }
             }
         });
+        function setFocusToTextBox(divId) {
+            if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
+                document.getElementById(divId).focus();
+        }
         if ($(this)[0].id === 'btnRemove')
         {
             var row = $(this)[0].closest('tr');
