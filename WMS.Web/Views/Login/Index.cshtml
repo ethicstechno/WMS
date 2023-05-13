@@ -1,4 +1,4 @@
-﻿@model WMS.Model.Master.UserMaster 
+﻿@model WMS.Model.Master.UserMaster
 @{
     Layout = "~/Views/Shared/_LoginLayout.cshtml";
 }
@@ -20,24 +20,22 @@
 
 @using (Html.BeginForm("SingIn", "Login", FormMethod.Post, new { autocomplete = "off" }))
 {
-    <div class="form-signin1 white text-center">
-        <div class="form-group">
-            <span class="logo-lg"><img src="~/img/glasmacLogo.png" height="35" /></span>
+    <div class="text-center">
+      <div class="form-group">
+            <span class="logo-lg"><img src="~/img/exxaro-white.png" height="35" /></span>
         </div>
-        <br />
-        <div class="form-group">
-            @Html.TextBoxFor(u => u.UserName, new { @id = "txtUsername", @placeholder = "Username", @class = "form-control",@style="margin-bottom:5px"})
+     <div class=" form-field">
+            @Html.TextBoxFor(u => u.UserName, new { @id = "txtUsername", @placeholder = "Username" })
             @Html.ValidationMessageFor(x => x.UserName)
         </div>
-        <div class="form-group">
-            @Html.PasswordFor(u => u.Password, new { @id = "Password", @placeholder = "Password", @class = "form-control",@style="margin-bottom:5px"})
+   <div class="form-field">
+            @Html.PasswordFor(u => u.Password, new { @id = "Password", @placeholder = "Password" })
             @Html.ValidationMessageFor(x => x.Password)
         </div>
-        <div class="form-group">
-            <button class="btn btn-lg btn-primary btn-block" type="submit" >Login</button>
+          <div class="form-group">
+            <button class="btn btn-primary btn-block" type="submit">Login</button>
             <span class="color_red" id="error" style="display:none;margin-top:10px">This is error</span>
         </div>
-
-    </div>
+  </div>
 }
 
