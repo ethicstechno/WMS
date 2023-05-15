@@ -44,7 +44,10 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 		DECLARE	@return_value NUMERIC(18,0)
-	
+		
+	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
+	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
+
 	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
 	BEGIN
 		INSERT INTO StockReceiptDetails 
@@ -92,6 +95,9 @@ BEGIN
 	ELSE
 	BEGIN
 
+		SET @previousQuantity =  (SELECT top 1 Quantity FROM stockReceiptDetails WHERE stockReceiptDetailsId=@stockReceiptDetailsId	)
+
+
 		UPDATE StockReceiptDetails
 		SET
 			StockReceiptId = @stockReceiptId,
@@ -108,11 +114,14 @@ BEGIN
 
 			set @returnValue = @stockReceiptDetailsId
 
+			SET @differenceQuantity = ( @quantity - @previousQuantity)
+
+
 			EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
 			@stockReceiptDetailsId = @stockReceiptDetailsId,
 			@stockReceiptId = @stockReceiptId,
 			@itemMasterId = @itemMasterId,
-			@quantity = @quantity,
+			@quantity = @differenceQuantity,
 			@unit = @unit,
 			@batchNo = @batchNo,	
 			@remarks = @remarks ,
