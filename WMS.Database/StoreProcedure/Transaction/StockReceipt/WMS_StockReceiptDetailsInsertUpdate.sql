@@ -43,7 +43,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-	
+		DECLARE	@return_value NUMERIC(18,0)
 	
 	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
 	BEGIN
@@ -75,6 +75,19 @@ BEGIN
 		)
 
 		SET @returnValue = @@IDENTITY
+
+		EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
+		@stockReceiptDetailsId = @stockReceiptDetailsId,
+		@stockReceiptId = @stockReceiptId,
+		@itemMasterId = @itemMasterId,
+		@quantity = @quantity,
+		@unit = @unit,
+		@batchNo = @batchNo,	
+		@remarks = @remarks ,
+		@ReturnValue = @return_value OUTPUT
+
+		UPDATE StockReceiptDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockReceipt'
+		WHERE StockReceiptDetailsId = @returnValue
 	END
 	ELSE
 	BEGIN
@@ -94,6 +107,16 @@ BEGIN
 			WHERE StockReceiptDetailsId=@stockReceiptDetailsId			
 
 			set @returnValue = @stockReceiptDetailsId
+
+			EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
+			@stockReceiptDetailsId = @stockReceiptDetailsId,
+			@stockReceiptId = @stockReceiptId,
+			@itemMasterId = @itemMasterId,
+			@quantity = @quantity,
+			@unit = @unit,
+			@batchNo = @batchNo,	
+			@remarks = @remarks ,
+			@ReturnValue = @return_value OUTPUT
 	END
 
 

@@ -1,0 +1,479 @@
+﻿USE [WMS]
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimStockReceiptInsertUpdate')
+BEGIN
+	DROP PROCEDURE WMS_MunimStockReceiptInsertUpdate
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MunimStockReceiptInsertUpdate 
+* PURPOSE	: For InsertUpdate the StockReceipt recordsin munim002 database
+* REMARKS	: 
+* CREATED ON: 15.05.2023
+* AUTHOR	:Nikunj
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_MunimStockReceiptInsertUpdate
+(
+	@stockReceiptDetailsId NUMERIC(18,0),
+	@stockReceiptId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),	
+	@remarks VARCHAR(250) ,
+	@ReturnValue NUMERIC(18,0) OUTPUT
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+		
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	-- declare local variable
+	DECLARE @companyMasterId NUMERIC(18, 0) = 0
+	DECLARE	@divisionMasterId NUMERIC(18, 0) = 0
+	DECLARE	@branchGodownMasterId NUMERIC(18, 0) = 0
+	DECLARE	@categoryMasterId NUMERIC(18, 0) = 0
+	DECLARE	@documentDate date = GETDATE()
+	DECLARE	@entryComputer VARCHAR(50) = ''
+	DECLARE	@godownMasterId NUMERIC(18, 0) = 0
+	DECLARE	@mStockReceiptId NUMERIC(18, 0) = 0
+	DECLARE	@addNewReceipt BIT = 0
+	DECLARE @documentNo NUMERIC(18, 0) = 0 
+	DECLARE @partyAccountMasterId NUMERIC(18, 0) = 1 
+	DECLARE @yearId NUMERIC(18, 0) = 0 
+	DECLARE @transactionCurrencySetupId NUMERIC(18, 0) = 0 
+	DECLARE @rateCalculationFormula VARCHAR(500) = ''
+	DECLARE @condition VARCHAR(2000) = ''
+	DECLARE @mStockReceiptDetailsId NUMERIC(18, 0)= 0
+	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @mStockReceiptBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mTotalDetailsQuantity NUMERIC(18, 3)= 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0
+	DECLARE @mSerialNo NUMERIC(18, 0) = 0
+	DECLARE @mConversionFactor NUMERIC(28, 15) = 0
+	DECLARE @mStockReceiptBatchDetailsStockId NUMERIC(18, 0) = 0
+
+	-- set value for current WMS database
+	SELECT @companyMasterId = CompanyMasterId,
+		@divisionMasterId =DivisionMasterId,
+		@branchGodownMasterId = BranchGodownMasterId,
+		@categoryMasterId = CategoryMasterId,
+		@documentDate = DocumentDate,		
+		@entryComputer = 'WMS'
+	FROM StockReceipt
+	WHERE StockReceiptId = @stockReceiptId
+
+	-- get transaction currency setup id
+	IF EXISTS ( SELECT TOP 1 1 FROM Munim002.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
+	BEGIN
+				
+		SET @transactionCurrencySetupId = (SELECT TOP 1 CurrencySetupId FROM Munim002.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId)
+			
+	END			
+	ELSE
+	BEGIN
+
+		SET @transactionCurrencySetupId = 1
+
+	END
+	
+	-- create table for get year id
+	CREATE TABLE #WMS_CompanyWiseYearId 
+	(
+		[Financial Period] VARCHAR(50),
+		OpeningDate VARCHAR(20),
+		ClosingDate VARCHAR(20),
+		CompanyMasterId NUMERIC(18, 0),
+		YearId NUMERIC(18, 0)
+	)
+
+	INSERT INTO #WMS_CompanyWiseYearId
+	EXEC Munim002..CMSP_GetCompanyWiseYearId
+	
+	SET @yearId = (SELECT TOP 1 YearId FROM #WMS_CompanyWiseYearId WHERE CompanyMasterId = @companyMasterId AND YearId IS NOT NULL)
+		
+	-- Start check for Stock Receipt Exists or not
+	IF EXISTS ( SELECT TOP 1 1 FROM Munim002.dbo.StockReceipt AS M2SR WHERE M2SR.CompanyMasterId = @companyMasterId 
+				AND M2SR.DivisionMasterId = @divisionMasterId AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
+				AND M2SR.CategoryMasterId = @categoryMasterId AND M2SR.DocumentDate = @documentDate 
+			)
+	BEGIN
+		
+		-- set stock receipt id
+		SET @mStockReceiptId = 
+				(	SELECT TOP 1 M2SR.StockReceiptId 
+					FROM Munim002.dbo.StockReceipt AS M2SR 
+					WHERE M2SR.CompanyMasterId = @companyMasterId 
+					AND M2SR.DivisionMasterId = @divisionMasterId 
+					AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
+					AND M2SR.CategoryMasterId = @categoryMasterId 
+					AND M2SR.DocumentDate = @documentDate 
+					AND M2SR.YearId = @yearId  
+					ORDER BY M2SR.StockReceiptId DESC
+				)
+			
+	END
+	ELSE
+	BEGIN
+		
+		-- set flag for add new record
+		SET @addNewReceipt = 1
+
+		-- Get maximum document no
+		CREATE TABLE #WMS_MaxDocumentNo 
+		(
+			DocumentNo int
+		)
+		
+		-- set condition for get maximum document number
+		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and DivisionMasterId = ''' + CONVERT(VARCHAR(18), @divisionMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''213'' ')
+		
+		INSERT INTO #WMS_MaxDocumentNo
+		EXEC Munim002..CMSP_GetMaxDocumentNo @maxNumberColumn = 'DocumentNo', @tableName = 'StockReceipt',@condition = @condition
+
+		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
+		
+		-- Add new record in Stock Receipt
+		INSERT INTO Munim002.dbo.StockReceipt 
+		(
+			CompanyMasterId,--
+			DivisionMasterId,--
+			BranchGodownMasterId,--
+			CategoryMasterId,--
+			PartyAccountMasterId,--
+			DocumentDate, --
+			DocumentNo, --
+			ReferenceDate, --
+			ReferenceNo, --
+			AuthorizationRequired, --
+			CompanyCurrencyRate,--
+			BranchCurrencyRate,--
+			YearId,--
+			AmendNo, --					
+			EntryDateTime, --
+			EntryComputer, --
+			EntryUserMasterId, -- ??
+			EntryDepartmentMasterId, --
+			EntryVersion, --
+			TransactionCurrencySetupId, --
+			RateCalculationFormula, -- ??
+			SourceFormId, --
+			AuditLevel1Status --
+		)
+		VALUES 
+		(
+			@companyMasterId,--
+			@divisionMasterId,--
+			@branchGodownMasterId,--
+			@categoryMasterId,--
+			@partyAccountMasterId, ---
+			@documentDate,--
+			@documentNo,--
+			@documentDate,--
+			'',--
+			0,--
+			1,--
+			1,--
+			@yearId, --
+			0,
+			GETDATE(),				
+			@entryComputer,
+			0,
+			0,
+			'1.0.0',
+			@transactionCurrencySetupId,
+			@rateCalculationFormula,
+			213,
+			1
+		)
+
+		-- set new id
+		SET @mStockReceiptId = @@IDENTITY
+		
+	END
+	
+	-- Start check for Stock Receipt Details Exists or not
+	IF (@addNewReceipt = 0)	
+	BEGIN
+		
+		IF EXISTS ( SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptDetails AS M2SRD 
+					INNER JOIN Munim002.dbo.StockReceiptBatchDetails AS M2SRBD
+					ON M2SRD.StockReceiptDetailsId = M2SRBD.StockReceiptDetailsId
+					AND M2SRD.StockReceiptId = @mStockReceiptId
+					AND M2SRD.ItemMasterId = @itemMasterId
+					AND M2SRBD.BatchNo = @batchNo
+				)
+		BEGIN
+
+			SET @addNewReceipt = 0
+
+		END
+		ELSE
+		BEGIN
+						
+			SET @addNewReceipt = 1
+			
+		END
+				
+	END
+
+	IF (@addNewReceipt = 1)
+	BEGIN
+		
+		-- set serialno
+		SET @mSerialNo = ( SELECT (ISNULL(MAX(SerialNo), 0) + 1) AS SerialNo FROM Munim002.dbo.StockReceiptDetails WHERE StockReceiptId = @mStockReceiptId)
+		
+		-- set conversionfactor as per itemmaster id wise
+		SET @mConversionFactor = (SELECT ConversionFactor FROM Munim002.dbo.ItemMaster WHERE ItemMasterId = @itemMasterId)
+		
+		-- Add new Details record
+		INSERT INTO  Munim002.dbo.StockReceiptDetails
+		(			
+			StockReceiptId,
+			ItemMasterId,
+			SerialNo,
+			Quantity,
+			Unit,
+			ConversionFactor,
+			UnitQuantity,
+			AlternateUnitQuantity,
+			Rate,
+			ItemAmount,
+			Remarks,
+			TransactionMode
+		)
+		VALUES
+		(			
+			@mStockReceiptId,
+			@itemMasterId,
+			@mSerialNo,
+			@quantity,
+			@unit,
+			@mConversionFactor,
+			@quantity,
+			(@mConversionFactor * @quantity),
+			0,
+			0,
+			@remarks,
+			'U'
+		)
+
+		-- set add ne Stock Receipt Details Id
+		SET @mStockReceiptDetailsId = @@IDENTITY
+		-- Add new Batch Details record
+		INSERT INTO  Munim002.dbo.StockReceiptBatchDetails
+		(			
+			StockReceiptDetailsId,
+			StockReceiptId,
+			GodownMasterId,
+			SerialNo,
+			Quantity,
+			ConversionFactor,
+			UnitQuantity,
+			AlternateUnitQuantity,
+			Rate,
+			ItemAmount,
+			BatchNo,
+			Unit,
+			QCRequired,
+			PassQuantity,
+			Remarks,
+			Purity
+
+		)
+		VALUES
+		(			
+			@mStockReceiptDetailsId,
+			@mStockReceiptId,
+			@godownMasterId,
+			1,
+			@quantity,
+			@mConversionFactor,
+			@quantity,
+			(@mConversionFactor * @quantity),
+			0,
+			0,
+			@batchNo,
+			@unit,
+			'N',
+			@quantity,
+			@remarks,
+			100
+		)
+
+		-- set add ne Stock Receipt Details Id
+		SET @mStockReceiptBatchDetailsId = @@IDENTITY
+		-- Add new Batch Details Stock record
+		INSERT INTO  Munim002.dbo.StockReceiptBatchDetailsStock
+		(
+			StockReceiptBatchDetailsId,
+			StockReceiptDetailsId,
+			StockReceiptId,
+			GodownMasterId,
+			StockAffectedDate,
+			ConversionFactor,
+			UnitQuantity,
+			AlternateUnitQuantity,
+			TransactionMode,
+			PassQuantity,
+			AvailableQuantity
+		)
+		VALUES
+		(			
+			@mStockReceiptBatchDetailsId,
+			@mStockReceiptDetailsId,
+			@mStockReceiptId,
+			@godownMasterId,
+			@documentDate,
+			@mConversionFactor,
+			@quantity,
+			(@mConversionFactor * @quantity),
+			'U',
+			@quantity,
+			@quantity
+		)
+		SET @mStockReceiptBatchDetailsStockId = @@IDENTITY
+		-- Add Udf row for Receipt  if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptUDF WHERE StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptUDF (StockReceiptId) VALUES (@mStockReceiptId)
+
+		END
+
+		-- Add Udf row for Details Receipt  if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptDetailsUDF (StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptDetailsId, @mStockReceiptId)
+
+		END
+
+		-- Add Udf row for batch details Stock Receipt if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptBatchDetailsUDF WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId AND StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId)
+
+		END
+
+		print 'successfully add new record'
+	END
+	ELSE
+	BEGIN
+
+		-- UPDATE DATA	
+		
+		-- set stock receipt details id
+		SET @mStockReceiptDetailsId = ( SELECT TOP 1 M2SRD.StockReceiptDetailsId 
+									FROM Munim002.dbo.StockReceiptDetails AS M2SRD 
+									INNER JOIN Munim002.dbo.StockReceiptBatchDetails AS M2SRBD
+									ON M2SRD.StockReceiptDetailsId = M2SRBD.StockReceiptDetailsId
+									AND M2SRD.StockReceiptId = @mStockReceiptId
+									AND M2SRD.ItemMasterId = @itemMasterId
+									AND M2SRBD.BatchNo = @batchNo )
+
+		-- set transaction mode
+		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+									FROM Munim002.dbo.StockReceiptDetails AS M2SRD
+									WHERE M2SRD.StockReceiptDetailsId = @mStockReceiptDetailsId )
+		
+		-- update stock receipt batch details record
+		UPDATE Munim002.dbo.StockReceiptBatchDetails 
+		SET Quantity = @quantity,
+			UnitQuantity = @quantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @quantity) ELSE ( @quantity / ConversionFactor) END),
+			ItemAmount = (@quantity * Rate)
+		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		AND BatchNo = @batchNo
+
+		-- set stock receipt batch details id
+		SET @mStockReceiptBatchDetailsId = (SELECT TOP 1 StockReceiptBatchDetailsId 
+											FROM Munim002.dbo.StockReceiptBatchDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+											AND BatchNo = @batchNo )
+		
+		-- update stock receipt batch details stock record
+		UPDATE Munim002.dbo.StockReceiptBatchDetailsStock 
+		SET PassQuantity = @quantity,
+			UnitQuantity = @quantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @quantity) ELSE ( @quantity / ConversionFactor) END)
+		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+			
+		-- set total batch quantity to receipt details
+		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
+											FROM Munim002.dbo.StockReceiptBatchDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+											AND BatchNo = @batchNo)
+
+		-- update Stock Receipt Details
+		UPDATE Munim002.dbo.StockReceiptDetails 
+		SET Quantity = @mTotalDetailsQuantity,
+			UnitQuantity = @mTotalDetailsQuantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+			ItemAmount = (@mTotalDetailsQuantity * Rate)
+		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+
+		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+											FROM Munim002.dbo.StockReceiptDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
+	
+		-- update Stock Receipt data
+		UPDATE Munim002.dbo.StockReceipt 
+		SET GrossAmount = @mTotalItemAmount
+		WHERE StockReceiptId = @mStockReceiptId
+
+		-- Add Udf row for Receipt  if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptUDF WHERE StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptUDF (StockReceiptId) VALUES (@mStockReceiptId)
+
+		END
+
+		-- Add Udf row for Details Receipt  if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptDetailsUDF (StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptDetailsId, @mStockReceiptId)
+
+		END
+
+		-- Add Udf row for batch details Stock Receipt if not exists
+		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim002.dbo.StockReceiptBatchDetailsUDF WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId AND StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
+		BEGIN
+
+			INSERT INTO Munim002.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId)
+
+		END
+
+		print 'successfully update'
+		
+	END
+	SET @ReturnValue = @mStockReceiptBatchDetailsStockId
+
+	RETURN ISNULL(@mStockReceiptBatchDetailsStockId,0)
+	IF OBJECT_ID(N'tempdb..#WMS_CompanyWiseYearId') IS NOT NULL
+	BEGIN
+
+		DROP TABLE #WMS_CompanyWiseYearId
+
+	END
+
+	IF OBJECT_ID(N'tempdb..#WMS_MaxDocumentNo') IS NOT NULL
+	BEGIN
+
+		DROP TABLE #WMS_MaxDocumentNo
+
+	END
+
+END
+GO

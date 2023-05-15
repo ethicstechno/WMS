@@ -95,6 +95,7 @@
     <None Include="StoreProcedure\Master\MenuMaster\WMS_MenuMasterGet.sql" />
     <None Include="Records\MenuScript.sql" />
     <None Include="AffectedFileList.sql" />
+    <None Include="StoreProcedure\Transaction\StockReceipt\WMS_MunimStockReceiptInsertUpdate.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />

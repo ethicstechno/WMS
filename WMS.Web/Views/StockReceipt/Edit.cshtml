@@ -20,7 +20,9 @@
 
     }
 }
-
+@*<script src="https://unpkg.com/html5-qrcode" type="text/javascript">
+</script>*@
+<script src="~/js/common/qrcode.js"></script>
 <style>
     .label
     {
@@ -126,7 +128,7 @@
               
             </div>
         </div>
-     @*   <div class="row">
+     @*   <div class="row"> ---------------------------------------------------------------------------------OLD CODE
             @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
             <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
             <div class="col-md-3">
@@ -189,7 +191,7 @@
                     @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
                     @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
                 </div>
-            </div>
+            </div>---------------------------------------------------------------------------------------END OLD Code
         </div>*@
        
        
@@ -198,8 +200,12 @@
 <div class="box box-default">
     <div class="box-header with-border">
         <h3 class="box-title">@ViewBag.Title Details</h3>
-        @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"})
+        @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
         @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
+     @*   <div>*@
+          @*  <label id="qrCode"></label>*@
+          @*  </div>*@
+        <div id="reader" width="600px"></div>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
         </div>
@@ -244,6 +250,59 @@
 
 
 <script>
+    
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // handle the scanned code as you like, for example:
+        $("#qrCode").text(decodedText)
+        $("#txtItemNameMain").val(decodedText)
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10);
+            var itemBatch = itemName.substr(10, 40);
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+                    if ($(result).find('.itemsearch').val() != undefined) {
+                        $("#tbody").append(result);
+                        wms.helper.SetValue('txtItemNameMain', '');
+                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                    }
+                })
+            }
+        console.log(`Code matched = ${decodedText}`, decodedResult);
+    }
+
+    function onScanFailure(error) {
+        // handle scan failure, usually better to ignore and keep scanning.
+        // for example:
+        console.warn(`Code scan error = ${error}`);
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+              /* verbose= */ false);
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    // This method will trigger user permissions
+    Html5Qrcode.getCameras().then(devices => {
+        /**
+         * devices would be an array of objects of type:
+         * { id: "id", label: "label" }
+         */
+        if (devices && devices.length) {
+            var cameraId = devices[0].id;
+            // .. use this to start scanning.
+        }
+    }).catch(err => {
+        // handle err
+    });
+    //html5QrCode.stop().then((ignore) => {
+    //    // QR Code scanning is stopped.
+    //}).catch((err) => {
+    //    // Stop failed, handle it.
+    //});
+
     $(document).ready(function () {
         $("#btnStockReceiptSubmit").on('click', function () {
             wms.StockReceipt.SaveDetails();
@@ -260,25 +319,22 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.StockReceipt.Init();
-        $("#txtItemNameMain").on('change', function () {
-
-            var itemName = $("#txtItemNameMain").val().trim();
-            itemName.trim().length
-            var itemCode = itemName.slice(0, 10);
-            var itemBatch = itemName.substr(10, 40);
-            if (itemCode.length == 10)
-            {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
-                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.itemsearch').val() != undefined) {
-                        $("#tbody").append(result);
-                        wms.helper.SetValue('txtItemNameMain', '');
-                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                    }
-                })
-            }
-          
-        })
+        
     })
-  
+    //function itemNameClick() {
+    //    var itemName = $("#txtItemNameMain").val().trim();
+    //    itemName.trim().length
+    //    var itemCode = itemName.slice(0, 10);
+    //    var itemBatch = itemName.substr(10, 40);
+    //    if (itemCode.length == 10) {
+    //        var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+    //        wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+    //            if ($(result).find('.itemsearch').val() != undefined) {
+    //                $("#tbody").append(result);
+    //                wms.helper.SetValue('txtItemNameMain', '');
+    //                wms.helper.SetValue('hdnItemMasterIdMain', '0');
+    //            }
+    //        })
+    //    }
+    //}
 </script>
