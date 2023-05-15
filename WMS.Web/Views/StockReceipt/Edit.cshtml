@@ -258,8 +258,8 @@
         $("#txtItemNameMain").val(decodedText)
             var itemName = $("#txtItemNameMain").val().trim();
             itemName.trim().length
-            var itemCode = itemName.slice(0, 10);
-            var itemBatch = itemName.substr(10, 40);
+        var itemCode = itemName.slice(0, 10).trim();
+        var itemBatch = itemName.substr(10, 40).trim();
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
@@ -319,6 +319,22 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.StockReceipt.Init();
+        $("#txtItemNameMain").on('change', function () {
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+                    if ($(result).find('.itemsearch').val() != undefined) {
+                        $("#tbody").append(result);
+                        wms.helper.SetValue('txtItemNameMain', '');
+                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                    }
+                })
+            }
+        })
         
     })
     //function itemNameClick() {
