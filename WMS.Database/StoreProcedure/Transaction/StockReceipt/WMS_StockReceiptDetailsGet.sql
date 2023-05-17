@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_StockReceiptDetailsGet 
+* PROCEDURE	: WMS_StockReceiptDetailsGet 79
 * PURPOSE	: For get the StockReceipt records 
 * REMARKS	: 
 * CREATED ON: 21.04.2023
@@ -44,11 +44,21 @@ BEGIN
 	WHERE SR.StockReceiptId = @stockReceiptId
 
 	
-	SELECT DISTINCT SOD.*,IM.ItemName,SOD.Quantity AS PreQuantity,
-	SOD.Quantity - SOD.PendingQuantity AS UsedQuantity
+	SELECT DISTINCT ISNULL(SOD.PendingQuantity,0) - ISNULL(MUsedQuantity,0) AS PendingQuantity,
+	SOD.*,IM.ItemName,SOD.Quantity AS PreQuantity,
+	CASE WHEN ISNULL(MUsedQuantity,0) > 0 THEN ISNULL(MUsedQuantity,0) ELSE 
+	SOD.Quantity - SOD.PendingQuantity END AS UsedQuantity
 	FROM StockReceiptDetails SOD
 	INNER JOIN	Munim002..ItemMaster IM 
 	ON SOD.ItemMasterId=IM.ItemMasterId	
+	LEFT JOIN (
+	SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
+	FROM Munim002..StockReceiptBatchDetails SRBD
+	INNER JOIN Munim002..StockReceiptBatchDetailsStock SRBDS
+	ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+	GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+	)TMP
+	ON TMP.StockReceiptBatchDetailsStockId = SOD.ReferanceBatchDetailsStockId 
 	WHERE StockReceiptId = @stockReceiptId 
 
 	

@@ -66,7 +66,7 @@ BEGIN
 	BEGIN
 			SET @sqlQuery=  '
 			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,GM.GodownName 
+			ISNULL(LM.LocationName,'''') AS LocationName,LM.GodownMasterId,GM.GodownName 
 			FROM PalletMaster AS PM
 			LEFT JOIN StockReceipt SR
 			ON PM.PalletMasterId = SR.PalletMasterId

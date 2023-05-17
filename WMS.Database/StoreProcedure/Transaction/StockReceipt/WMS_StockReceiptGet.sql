@@ -22,8 +22,8 @@ GO
 
 CREATE PROCEDURE [WMS_StockReceiptGet]
 (
-	@Fromdate date='2023-04-01',
-	@todate date='2023-04-30',
+	@Fromdate date='2023-05-01',
+	@todate date='2023-05-30',
 	@categorymasterId NUMERIC(18,0)=0,
 	@locationMasterId NUMERIC(18,0)=0,
 	@palletMasterId NUMERIC(18,0)=0,
@@ -43,16 +43,31 @@ BEGIN
 		SR.StockReceiptId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
 		LM.LocationName,PM.PalletName,--IM.ItemName,
-		SR1.UsedQuantity		
+		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity	 	
 		FROM StockReceipt SR With (Nolock)
 		--LEFT JOIN StockReceiptDetails SRD
 		--ON SR.StockReceiptId = SRD.StockReceiptId
 		LEFT JOIN  ( 
 		SELECT  
-		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
-		,StockReceiptId
-		FROM StockReceiptDetails 
-		GROUP BY StockReceiptId
+		case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
+		ISNULL(SUM(SRD.Quantity),0) - ISNULL(SUM(SRD.PendingQuantity),0) end 
+		AS UsedQuantity
+		,SRD.StockReceiptId
+		FROM StockReceiptDetails SRD
+		LEFT JOIN (
+		SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
+		FROM Munim002..StockReceiptBatchDetails SRBD
+		INNER JOIN Munim002..StockReceiptBatchDetailsStock SRBDS
+		ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+		GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+		)TMP
+		ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
+		GROUP BY StockReceiptId--,MUsedQuantity
+		--SELECT  
+		--ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		--,StockReceiptId
+		--FROM StockReceiptDetails 
+		--GROUP BY StockReceiptId
 		)SR1
 		ON SR1.StockReceiptId = SR.StockReceiptId
 		LEFT JOIN LocationMaster LM

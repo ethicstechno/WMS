@@ -7,7 +7,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_UserRoleDetailsDelete 
+* PROCEDURE	: WMS_StockReceiptDetailsDelete 73,0
 * PURPOSE	: For delete the user records 
 * REMARKS	: 
 * CREATED ON: 17.04.2023
@@ -30,9 +30,23 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @stockReceiptBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptDetailsId DECIMAL(18,0) = 0
+
+	SELECT @stockReceiptBatchDetailsStockId = 
+	ReferanceBatchDetailsStockId FROM StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	
+	SELECT @mStockReceiptDetailsId = StockReceiptDetailsId
+	FROM Munim002..StockReceiptBatchDetailsStock 
+	WHERE StockReceiptBatchDetailsStockId = @stockReceiptBatchDetailsStockId
 
 	IF EXISTS (SELECT 1 FROM StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@stockReceiptDetailsId)
 	BEGIN
+		DELETE FROM Munim002..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim002..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim002..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim002..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim002..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
 		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
 		SET @returnValue=1
 	END
