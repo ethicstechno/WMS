@@ -22,8 +22,8 @@ GO
 
 CREATE PROCEDURE [WMS_LocationTransferGet]
 (
-	@Fromdate DATE='2023-04-01',
-	@todate DATE='2023-04-30',
+	@Fromdate DATE='2023-05-01',
+	@todate DATE='2023-05-30',
 	@currentLocationMasterId NUMERIC(18,0)=0,
 	@tolocationMasterId NUMERIC(18,0)=0,
 	@palletMasterId NUMERIC(18,0)=0,
@@ -42,11 +42,11 @@ BEGIN
 		SELECT 
 		SR.LocationTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
-		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,IM.ItemName,
+		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,--IM.ItemName,
 		SR1.UsedQuantity
 		FROM LocationTransfer SR With (Nolock)
-		LEFT JOIN LocationTransferDetails SRD
-		ON SR.LocationTransferId = SRD.LocationTransferId
+		--LEFT JOIN LocationTransferDetails SRD
+		--ON SR.LocationTransferId = SRD.LocationTransferId
 		LEFT JOIN  ( 
 		SELECT  
 		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
@@ -61,8 +61,8 @@ BEGIN
 		ON SR.ToLocationMasterId = LM1.LocationMasterId
 		LEFT JOIN PalletMaster PM
 		ON SR.PalletMasterId = PM.PalletMasterId
-		LEFT JOIN Munim002..ItemMaster IM
-		ON SRD.ItemMasterId = IM.ItemMasterId
+		--LEFT JOIN Munim002..ItemMaster IM
+		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''

@@ -260,7 +260,7 @@ wms.PalletTransfer = (function () {
                 { "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
                 { "data": "fromLocationName", "name": "fromLocationName", "autoWidth": true },
                 { "data": "toLocationName", "name": "toLocationName", "autoWidth": true },
-                { "data": "itemName", "name": "itemName", "autoWidth": true },
+               /* { "data": "itemName", "name": "itemName", "autoWidth": true },*/
                 {
                     "className": "text-center",
                     "orderable": false,

@@ -197,8 +197,7 @@ wms.LocationTransfer = (function () {
                 wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
             },
             minLength: 1
-        })
-        
+        })        
     }
     var loadGrid = function () {
         setIds();
@@ -240,7 +239,7 @@ wms.LocationTransfer = (function () {
                 { "data": "fromLocationName", "name": "fromLocationName", "autoWidth": true },
                 { "data": "toLocationName", "name": "toLocationName", "autoWidth": true },
                 { "data": "palletName", "name": "palletName", "autoWidth": true },
-                { "data": "itemName", "name": "itemName", "autoWidth": true },                
+                /*{ "data": "itemName", "name": "itemName", "autoWidth": true },        */        
                 {
                     "className": "text-center",
                     "orderable": false,

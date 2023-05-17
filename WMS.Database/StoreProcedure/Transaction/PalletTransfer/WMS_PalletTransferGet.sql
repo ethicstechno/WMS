@@ -22,8 +22,8 @@ GO
 
 CREATE PROCEDURE [WMS_PalletTransferGet]
 (
-	@Fromdate date='2023-04-01',
-	@todate date='2023-04-30',
+	@Fromdate date='2023-05-01',
+	@todate date='2023-05-30',
 	@FromPalletMasterId NUMERIC(18,0)=0,
 	@toPalletMasterId NUMERIC(18,0)=0,
 	@FromlocationMasterId NUMERIC(18,0)=0,
@@ -44,11 +44,11 @@ BEGIN
 		SR.PalletTransferId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
-		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,IM.ItemName,
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,--IM.ItemName,
 		SR1.UsedQuantity
 		FROM PalletTransfer SR With (Nolock)
-		LEFT JOIN PalletTransferDetails SRD
-		ON SR.PalletTransferId = SRD.PalletTransferId
+		--LEFT JOIN PalletTransferDetails SRD
+		--ON SR.PalletTransferId = SRD.PalletTransferId
 		LEFT JOIN  ( 
 		SELECT  
 		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
@@ -65,8 +65,8 @@ BEGIN
 		ON SR.FromPalletMasterId = PM.PalletMasterId
 		LEFT JOIN PalletMaster PM1
 		ON SR.ToPalletMasterId = PM1.PalletMasterId
-		LEFT JOIN Munim002..ItemMaster IM
-		ON SRD.ItemMasterId = IM.ItemMasterId
+		--LEFT JOIN Munim002..ItemMaster IM
+		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
