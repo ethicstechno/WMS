@@ -1679,3 +1679,6 @@ a.tile {
 * html .ui-autocomplete {
     height: 100px !important;
 }
+.search {
+    margin: 25px 0px 0px 0px;
+}
