@@ -289,16 +289,17 @@
                         $("#tbody").append(result);
                         wms.helper.SetValue('txtItemNameMain', '');
                         wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                    $("#livestream_scanner").modal('hide');
                     }
                 })
             }
-        console.log(`Code matched = ${decodedText}`, decodedResult);
+        //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
 
     function onScanFailure(error) {
         // handle scan failure, usually better to ignore and keep scanning.
         // for example:
-        console.warn(`Code scan error = ${error}`);
+        //console.warn(`Code scan error = ${error}`);
     }
 
     let html5QrcodeScanner = new Html5QrcodeScanner(
@@ -330,9 +331,10 @@
      var intervalId = null;
         var deviceId = 0;
           const qrCodeSuccessCallback = (decodedText, decodeResult) => {
-            console.log(`Code matched = ${decodedText}`, decodeResult);
+           // console.log(`Code matched = ${decodedText}`, decodeResult);
             //add set qr code text 
             $("#"+setID).val(decodedText)
+        onScanSuccess(decodedText, decodeResult)
             qrCode.stop()
                 .then(ingnore => {
                    
@@ -352,6 +354,7 @@
           }
      }
     var setID = '';
+    var counter = 30;
     function QrcodeScanner(dynamicID)
     {
              if (qrCode.isScanning) {
@@ -361,7 +364,7 @@
                   Html5Qrcode.getCameras()
                 .then(devices => {
                     if (devices && devices.length) {
-                        console.log(devices.length)
+                       
                         if (deviceId == 0 && devices.length > 1) {
                             deviceId = devices.length - 1;
                         }
@@ -375,7 +378,7 @@
                                 QRStopCodeScanner();
                             }
                             else {
-                                console.log(`${counter} seconds left`);
+                                //console.log(`${counter} seconds left`);
                                 counter--;
                             }
                         }, 1000);

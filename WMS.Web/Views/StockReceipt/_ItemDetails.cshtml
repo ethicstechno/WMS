@@ -55,6 +55,8 @@
 </div>*@
 
 <script>
+    var id = "a";
+   
    $(document).ready(function () {
         var allow = true;
         var notallow = false;
@@ -72,7 +74,10 @@
         $("#tbody tr").each(function (row) {
             var tr = $('#tbody tr').last()[0];
             var tx = $(tr).find('input.quantity')[0];
+            id = tx.id;
+           
             setFocusToTextBox(tx.id);
+
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
@@ -90,6 +95,12 @@
             if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
                 document.getElementById(divId).focus();
         }
+        $("#"+id).on('change', function () {
+            $("#livestream_scanner").modal('show');
+            QrcodeScanner('txtItemNameMain');
+            setFocusToTextBox("txtItemNameMain")
+            //document.getElementById(divId).focus();
+        });
         if ($(this)[0].id === 'btnRemove')
         {
             var row = $(this)[0].closest('tr');
