@@ -199,17 +199,22 @@
 </div>
 <div class="box box-default">
     <div class="box-header with-border">
+           <div class="pull-left">
         <h3 class="box-title">@ViewBag.Title Details</h3>
         @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
         @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
+    <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
+
+        </div>
      @*   <div>*@
           @*  <label id="qrCode"></label>*@
           @*  </div>*@
 
-          <div id="reader" width="600px"></div>
+          @*<div id="reader" width="600px"></div>*@
+
 
    <div class="box-tools pull-right">
-            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            <button type="button" class="btn btn-box-tool" id="idb"><i class="fa fa-minus"></i></button>
         </div>
 
     </div>
@@ -250,7 +255,21 @@
     <button type="button" id="btnStockReceiptSubmit" class="btn btn-primary">Submit</button>
         <a href="/StockReceipt" class="btn btn-default cancel">Cancel</a>
     </div>
-
+    <div class="modal" id="livestream_scanner" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Barcode Scanner</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="QRStopCodeScanner();">
+                        <span aria-hidden="true">×</span>
+                    </button>
+            </div>
+            <div class="modal-body text-text-center">
+                <div id="reader" style="width:450px"></div>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
 
 <script>
     
@@ -306,11 +325,74 @@
     //    // Stop failed, handle it.
     //});
 
+
+    //addded by developer 2023-05-18
+     var intervalId = null;
+        var deviceId = 0;
+          const qrCodeSuccessCallback = (decodedText, decodeResult) => {
+            console.log(`Code matched = ${decodedText}`, decodeResult);
+            //add set qr code text 
+            $("#"+setID).val(decodedText)
+            qrCode.stop()
+                .then(ingnore => {
+                   
+                    clearInterval(intervalId);
+                })
+                .catch(err => {
+                });
+            
+        }
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    const qrCode = new Html5Qrcode(/* element id */ "reader");
+    function QRStopCodeScanner() {
+       if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+                 clearInterval(intervalId);
+              }).catch(err => console.log(err));
+          }
+     }
+    var setID = '';
+    function QrcodeScanner(dynamicID)
+    {
+             if (qrCode.isScanning) {
+                qrCode.stop().then(ingnore => {
+                }).catch(err => console.log(err));
+            }
+                  Html5Qrcode.getCameras()
+                .then(devices => {
+                    if (devices && devices.length) {
+                        console.log(devices.length)
+                        if (deviceId == 0 && devices.length > 1) {
+                            deviceId = devices.length - 1;
+                        }
+                        else {
+                            deviceId = 0;
+                        }
+                        setID = dynamicID ;
+                        qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
+                       intervalId = setInterval(() => {
+                            if (counter === 0) {
+                                QRStopCodeScanner();
+                            }
+                            else {
+                                console.log(`${counter} seconds left`);
+                                counter--;
+                            }
+                        }, 1000);
+                    }
+                })
+                .catch(err => {
+                });    
+    }
     $(document).ready(function () {
         $("#btnStockReceiptSubmit").on('click', function () {
             wms.StockReceipt.SaveDetails();
         });
 
+        $("#btnScan").off('click').on('click',function(){
+            $("#livestream_scanner").modal('show');
+            QrcodeScanner('txtItemNameMain');
+        })
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
