@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_PalletTransferDetailsGet 
+* PROCEDURE	: WMS_PalletTransferDetailsGet 23
 * PURPOSE	: For get the PalletTransfer records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -46,10 +46,25 @@ BEGIN
 
 	
 	SELECT DISTINCT PTD.*,IM.ItemName,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
-	,PTD.Quantity AS PreQuantity
+	,PTD.Quantity AS PreQuantity,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 	FROM PalletTransferDetails PTD
 	INNER JOIN	Munim002..ItemMaster IM 
-	ON PTD.ItemMasterId=IM.ItemMasterId	
+	ON PTD.ItemMasterId=IM.ItemMasterId
+	INNER JOIN 
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType 
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType   
+		FROM ItemConvertDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = PTD.DocumentDetailsId AND PreTable.DocumentType = PTD.DocumentType
 	WHERE PalletTransferId = @palletTransferId 
 
 

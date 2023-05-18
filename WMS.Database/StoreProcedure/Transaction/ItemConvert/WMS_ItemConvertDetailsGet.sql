@@ -48,14 +48,29 @@ BEGIN
 	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
 	ICD2.*--,IM.ItemName AS ItemName
 	,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity
-	,ICD2.Quantity AS PreQuantity
+	,ICD2.Quantity AS PreQuantity,ICD2.PreDocumentPendingQuantity
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
 			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
-			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 			FROM ItemConvertDetails ICD 
 			LEFT JOIN Munim002..ItemMaster IM
 			ON ICD.ItemMasterId = IM.ItemMasterId 
+			LEFT JOIN 
+			(
+				SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 
+				FROM StockReceiptDetails
+				UNION
+				SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+				FROM LocationTransferDetails
+				UNION
+				SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType 
+				FROM PalletTransferDetails
+				UNION
+				SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType   
+				FROM ItemConvertDetails
+			) AS PreTable
+			ON PreTable.DocumentDetailsId = ICD.DocumentDetailsId AND PreTable.DocumentType = ICD.DocumentType
 			WHERE ICD.ParentItemConvertDetailsId = 0
 		) AS ICD2
 		ON SR.ItemConvertId = ICD2.ItemConvertId 

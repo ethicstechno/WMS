@@ -47,7 +47,7 @@ BEGIN
 	SET @sqlQuery=  '
 	SELECT SRD.DivisionMasterId,SRD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--SRD.ItemMasterId,IM.ItemName,
-	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.Quantity
+	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.PendingQuantity AS Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
 	''StockReceipt'' AS DocumentType
 	FROM StockReceipt SR
@@ -62,7 +62,7 @@ BEGIN
 
 	SELECT LTD.DivisionMasterId,LTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--LTD.ItemMasterId,IM.ItemName,
-	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.Quantity
+	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.PendingQuantity AS Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
 	''LocationTransfer'' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
@@ -76,7 +76,7 @@ BEGIN
 
 	SELECT PTD.DivisionMasterId,PTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--PTD.ItemMasterId,IM.ItemName,
-	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.Quantity
+	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.PendingQuantity AS Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
 	''PalletTransfer'' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
@@ -91,7 +91,7 @@ BEGIN
 	SELECT ICD2.DivisionMasterId,ICD3.ItemMasterId,ICD3.ItemName,ICD2.ItemCode,
 	--ICD2.ItemMasterId AS ToItemMasterId,ICD2.ItemName AS ToItemName,
 	0 AS ToItemMasterId,'''' AS ToItemName,
-	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.Quantity
+	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.PendingQuantity AS Quantity
 	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
 	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
@@ -106,7 +106,7 @@ BEGIN
 	ON IC.ItemConvertId = ICD2.ItemConvertId 
 	INNER JOIN (
 	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
-	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.PendingQuantity AS Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails  ICD 
 	LEFT JOIN Munim002..ItemMaster IM

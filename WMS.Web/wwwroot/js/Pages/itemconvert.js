@@ -382,7 +382,14 @@ wms.ItemConvert = (function () {
                 return;
             }
             if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) == 0 &&
-                wms.helper.GetNumericValue('txtPendingQuantity_' + row) <= wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                wms.helper.GetNumericValue('txtPendingQuantity_' + row) < wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                isValidRow = false;
+                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) > 0 &&
+                (wms.helper.GetNumericValue('hdnPreQuantity_' + row) + wms.helper.GetNumericValue('hdnPreDocumentPendingQuantity_' + row)) < wms.helper.GetNumericValue('txtQuantity_' + row)
+            ) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
                 return;
