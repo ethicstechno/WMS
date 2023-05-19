@@ -40,7 +40,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-2 col-sm-2">
+           @* <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("FromItemName","From Item Name",new {@class="lable-control"})
                     @Html.TextBox("FromItemName","",new{@id="txtFromItemNameMain",@class="form-control fromitemsearchmain"})
@@ -53,10 +53,10 @@
                     @Html.TextBox("ToItemName","",new{@id="txtToItemNameMain",@class="form-control toitemsearchmain"})
                     @Html.Hidden("hdnToItemMasterIdMain")
                 </div>
-            </div>
+            </div>*@
             <div class="col-lg-1 col-sm-1">
                 <div class="form-group">
-                    <button type="button" id="btnSearch" class="btn btn-sm btn-default"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default search"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
                 </div>
             </div>
         </div>
@@ -72,8 +72,8 @@
                             <th>IC Date</th>
                             <th>From Pallet Name</th>
                             <th>To Pallet Name</th>
-                            <th>From Item Name</th>
-                            <th>To Item Name</th>
+                          @*  <th>From Item Name</th>
+                            <th>To Item Name</th>*@
                             <th><span class="">Edit</span></th>
                             <th><span class="">Delete</span></th>
                         </tr>
@@ -86,8 +86,8 @@
                             <th></th>
                             <th></th>
                             <th></th>
-                            <th></th>
-                            <th></th>
+                            @*<th></th>
+                            <th></th>*@
                         </tr>
                     </tfoot>
                 </table>

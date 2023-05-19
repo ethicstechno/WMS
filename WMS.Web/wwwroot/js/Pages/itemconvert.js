@@ -256,8 +256,8 @@ wms.ItemConvert = (function () {
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
                 { "data": "fromPalletName", "name": "fromPalletName", "autoWidth": true },
                 { "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
-                { "data": "fromItemName", "name": "fromItemName", "autoWidth": true },
-                { "data": "toItemName", "name": "toItemName", "autoWidth": true },
+                //{ "data": "fromItemName", "name": "fromItemName", "autoWidth": true },
+                //{ "data": "toItemName", "name": "toItemName", "autoWidth": true },
                 {
                     "className": "text-center",
                     "orderable": false,
@@ -376,6 +376,11 @@ wms.ItemConvert = (function () {
             //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
             //    return;
             //}
+            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please select Toitemname At th Row ' + (row + 1));
+                return;
+            }
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));

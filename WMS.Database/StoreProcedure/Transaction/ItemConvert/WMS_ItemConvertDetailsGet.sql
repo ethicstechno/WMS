@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_ItemConvertDetailsGet 
+* PROCEDURE	: WMS_ItemConvertDetailsGet 23
 * PURPOSE	: For get the ItemConvert records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -47,12 +47,14 @@ BEGIN
 	
 	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
 	ICD2.*--,IM.ItemName AS ItemName
-	,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity
-	,ICD2.Quantity AS PreQuantity,ICD2.PreDocumentPendingQuantity
+	,ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity
+	,ICD2.Quantity AS PreQuantity
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
-			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
-			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,PreTable.PendingQuantity AS PreDocumentPendingQuantity
+			SELECT IM.ItemMasterId,IM.ItemName,
+			ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
+			,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 			FROM ItemConvertDetails ICD 
 			LEFT JOIN Munim002..ItemMaster IM
 			ON ICD.ItemMasterId = IM.ItemMasterId 

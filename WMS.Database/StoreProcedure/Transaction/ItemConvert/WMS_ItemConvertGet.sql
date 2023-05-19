@@ -43,28 +43,29 @@ BEGIN
 		SR.ItemConvertId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
-		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,
+		--ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,
 		SR1.UsedQuantity
 		FROM ItemConvert SR With (Nolock)
-		LEFT JOIN (
-			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
-			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
-			FROM ItemConvertDetails ICD 
-			LEFT JOIN Munim002..ItemMaster IM
-			ON ICD.ItemMasterId = IM.ItemMasterId 
-			WHERE ICD.ParentItemConvertDetailsId = 0
-		) AS ICD2
-		ON SR.ItemConvertId = ICD2.ItemConvertId 
-		LEFT JOIN (
-			SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
-			ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
-			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
-			FROM ItemConvertDetails  ICD 
-			LEFT JOIN Munim002..ItemMaster IM
-			ON ICD.ItemMasterId = IM.ItemMasterId 
-			WHERE ParentItemConvertDetailsId > 0
-		) AS ICD3
-		ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId
+		--LEFT JOIN (
+		--	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+		--	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+		--	FROM ItemConvertDetails ICD 
+		--	LEFT JOIN Munim002..ItemMaster IM
+		--	ON ICD.ItemMasterId = IM.ItemMasterId 
+		--	WHERE ICD.ParentItemConvertDetailsId = 0
+		--) AS ICD2
+		--ON SR.ItemConvertId = ICD2.ItemConvertId 
+		--LEFT JOIN (
+		--	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
+		--	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+		--	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+		--	FROM ItemConvertDetails  ICD 
+		--	LEFT JOIN Munim002..ItemMaster IM
+		--	ON ICD.ItemMasterId = IM.ItemMasterId 
+		--	WHERE ParentItemConvertDetailsId > 0
+		--) AS ICD3
+		--ON ICD3.ParentItemConvertDetailsId = ICD2.ItemConvertDetailsId
 		LEFT JOIN  ( 
 		SELECT  
 		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
