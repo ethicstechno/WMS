@@ -20,5 +20,9 @@ namespace WMS.Web.Controllers
             var userID = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             return View();
         }
+        public IActionResult UnAuthorizeAccess()
+        {
+            return View("~/Views/Shared/UnAuthorized.cshtml");
+        }
     }
 }
