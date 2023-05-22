@@ -26,8 +26,7 @@ CREATE PROCEDURE WMS_MunimStockReceiptInsertUpdate
 	@quantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),	
-	@remarks VARCHAR(250) ,
-	@ReturnValue NUMERIC(18,0) OUTPUT
+	@remarks VARCHAR(250)
 )
 
 WITH ENCRYPTION
@@ -462,9 +461,9 @@ BEGIN
 		print 'successfully update'
 		
 	END
-	SET @ReturnValue = @mStockReceiptBatchDetailsStockId
-
+	
 	RETURN ISNULL(@mStockReceiptBatchDetailsStockId,0)
+
 	IF OBJECT_ID(N'tempdb..#WMS_CompanyWiseYearId') IS NOT NULL
 	BEGIN
 

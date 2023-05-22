@@ -198,4 +198,7 @@
   <ItemGroup>
     <None Include="Tables\MaterialLoadingDetails.sql" />
   </ItemGroup>
+  <ItemGroup>
+    <Build Include="StoreProcedure\Transaction\ItemConvert\WMS_MunimStockTransferInsertUpdate.sql" />
+  </ItemGroup>
 </Project>

@@ -46,7 +46,8 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-	
+	DECLARE	@return_value NUMERIC(18,0)
+	DECLARE @InwardId NUMERIC(18,0) = 0
 	
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertDetails WITH(NOLOCK) WHERE ItemConvertDetailsId = @itemConvertDetailsId)
 	BEGIN
@@ -71,7 +72,6 @@ BEGIN
 		(
 		@itemConvertId,
 		@itemMasterId,
-		--@toItemMasterId,
 		@quantity,
 		@quantity,
 		@unit,
@@ -122,8 +122,19 @@ BEGIN
 		@documentType,
 		@divisionMasterId
 		)
+		SET @InwardId = @@IDENTITY
 
+		EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+		@itemConvertDetailsId = @itemConvertDetailsId,
+		@itemConvertId = @itemConvertId,
+		@itemMasterId = @itemMasterId,
+		@quantity = @quantity,
+		@unit = @unit,
+		@batchNo = @batchNo,	
+		@remarks = @remarks
 
+		UPDATE ItemConvertDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockTransaction'
+		WHERE ItemConvertDetailsId = @InwardId AND TransactionType = 'I'
 	
 	END
 	ELSE
@@ -147,6 +158,16 @@ BEGIN
 			WHERE itemConvertDetailsId=@itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId		 	
 
 			set @returnValue = @itemConvertDetailsId
+
+			EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+			@itemConvertDetailsId = @itemConvertDetailsId,
+			@itemConvertId = @itemConvertId,
+			@itemMasterId = @itemMasterId,
+			@quantity = @quantity,
+			@unit = @unit,
+			@batchNo = @batchNo,	
+			@remarks = @remarks
+
 	END
 	
 		IF @returnValue > 0

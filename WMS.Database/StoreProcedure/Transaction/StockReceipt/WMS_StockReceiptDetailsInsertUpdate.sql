@@ -43,7 +43,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-		DECLARE	@return_value NUMERIC(18,0)
+		DECLARE	@return_value NUMERIC(18,0) = 0
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
@@ -86,8 +86,7 @@ BEGIN
 		@quantity = @quantity,
 		@unit = @unit,
 		@batchNo = @batchNo,	
-		@remarks = @remarks ,
-		@ReturnValue = @return_value OUTPUT
+		@remarks = @remarks
 
 		UPDATE StockReceiptDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockReceipt'
 		WHERE StockReceiptDetailsId = @returnValue
@@ -124,8 +123,7 @@ BEGIN
 			@quantity = @differenceQuantity,
 			@unit = @unit,
 			@batchNo = @batchNo,	
-			@remarks = @remarks ,
-			@ReturnValue = @return_value OUTPUT
+			@remarks = @remarks
 	END
 
 
