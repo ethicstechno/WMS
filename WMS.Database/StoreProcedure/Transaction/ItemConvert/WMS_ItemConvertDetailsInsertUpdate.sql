@@ -48,9 +48,25 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE	@return_value NUMERIC(18,0)
 	DECLARE @InwardId NUMERIC(18,0) = 0
-	
+	DECLARE @itemConvertDetailsId1  NUMERIC(18,0) = 0
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertDetails WITH(NOLOCK) WHERE ItemConvertDetailsId = @itemConvertDetailsId)
 	BEGIN
+
+	
+		
+		--EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+		--@itemConvertDetailsId = @InwardId,
+		--@itemConvertId = @itemConvertId,
+		--@itemMasterId = @itemMasterId,
+		--@quantity = @quantity,
+		--@unit = @unit,
+		--@batchNo = @batchNo,	
+		--@remarks = @remarks
+
+		--UPDATE ItemConvertDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockTransaction'
+		--WHERE ItemConvertDetailsId = @InwardId AND TransactionType = 'I'
+
+
 		INSERT INTO ItemConvertDetails 
 		(
 		ItemConvertId,
@@ -88,6 +104,7 @@ BEGIN
 
 		SET @returnValue = @@IDENTITY
 
+
 		INSERT INTO ItemConvertDetails 
 		(
 		ItemConvertId,
@@ -123,18 +140,17 @@ BEGIN
 		@divisionMasterId
 		)
 		SET @InwardId = @@IDENTITY
+		--EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+		--@itemConvertDetailsId = @returnValue,
+		--@itemConvertId = @itemConvertId,
+		--@itemMasterId = @itemMasterId,
+		--@quantity = @quantity,
+		--@unit = @unit,
+		--@batchNo = @batchNo,	
+		--@remarks = @remarks
 
-		EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
-		@itemConvertDetailsId = @itemConvertDetailsId,
-		@itemConvertId = @itemConvertId,
-		@itemMasterId = @itemMasterId,
-		@quantity = @quantity,
-		@unit = @unit,
-		@batchNo = @batchNo,	
-		@remarks = @remarks
 
-		UPDATE ItemConvertDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockTransaction'
-		WHERE ItemConvertDetailsId = @InwardId AND TransactionType = 'I'
+		
 	
 	END
 	ELSE
@@ -159,14 +175,27 @@ BEGIN
 
 			set @returnValue = @itemConvertDetailsId
 
-			EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
-			@itemConvertDetailsId = @itemConvertDetailsId,
-			@itemConvertId = @itemConvertId,
-			@itemMasterId = @itemMasterId,
-			@quantity = @quantity,
-			@unit = @unit,
-			@batchNo = @batchNo,	
-			@remarks = @remarks
+			--EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+			--@itemConvertDetailsId = @itemConvertDetailsId,
+			--@itemConvertId = @itemConvertId,
+			--@itemMasterId = @itemMasterId,
+			--@quantity = @quantity,
+			--@unit = @unit,
+			--@batchNo = @batchNo,	
+			--@remarks = @remarks
+
+			--SELECT @itemConvertDetailsId1  = itemConvertDetailsId 
+			--FROM ItemConvertDetails
+			--WHERE ParentItemConvertDetailsId = @itemConvertDetailsId
+			
+			--EXEC	@return_value = [WMS_MunimStockTransferInsertUpdate]
+			--@itemConvertDetailsId = @itemConvertDetailsId1,
+			--@itemConvertId = @itemConvertId,
+			--@itemMasterId = @itemMasterId,
+			--@quantity = @quantity,
+			--@unit = @unit,
+			--@batchNo = @batchNo,	
+			--@remarks = @remarks
 
 	END
 	

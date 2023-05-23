@@ -75,8 +75,8 @@ BEGIN
 	FROM ItemConvert
 	WHERE ItemConvertId = @itemConvertId
 
-	SET @transactionType = 'U' --(SELECT TOP 1 TransactionType FROM ItemConvertDetails WHERE ItemConvertDetailsId = @itemConvertDetailsId )
-	SET @referanceType = 'StockReceipt' --(SELECT TOP 1 ReferanceType FROM ItemConvertDetails WHERE ItemConvertDetailsId = @itemConvertDetailsId )
+	SET @transactionType = (SELECT TOP 1 TransactionType FROM ItemConvertDetails WHERE ItemConvertDetailsId = @itemConvertDetailsId )
+	SET @referanceType = (SELECT TOP 1 ReferanceType FROM ItemConvertDetails WHERE ItemConvertDetailsId = @itemConvertDetailsId )
 	
 	SET @manufacturingDate = @documentDate
 	SET	@expiryDate = @documentDate

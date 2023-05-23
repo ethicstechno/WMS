@@ -12,8 +12,8 @@ namespace WMS.Repository.ServiceContracts.Transaction
     public interface IRP_ItemConvert
     {
         List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string connectionString);
-        decimal InsertUpdateItemConvert(ItemConvert itemConvert, string connetionString);
-        decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, string connetionString);
+        decimal InsertUpdateItemConvert(ItemConvert itemConvert, int TransID, string connetionString);
+        decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, int TransID, string connetionString);
         DataSet GetItemConvertDetails(decimal itemConvertId, string connecionString);
         bool DeleteItemConvert(decimal itemConvertId, string connectionString);
         bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString);

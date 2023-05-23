@@ -37,18 +37,21 @@ namespace WMS.BLL.Transaction
 		}
 		public StatusCode InsertUpdate(ItemConvert itemConvert)
 		{
-			SqlDbConnection context = new SqlDbConnection();
+            int TransID;
+            TransID = 0;
+            SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,connectionString);
+                //context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
+                itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in itemConvert.ItemTransferDetails)
                     {
 						item.ItemConvertId = itemConvert.ItemConvertId;
-						item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item,connectionString);
+						item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
                         if(item.Quantity<=0)
                         {
 							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
@@ -56,26 +59,35 @@ namespace WMS.BLL.Transaction
 					}
                 }
 				if (itemConvert.ItemConvertId>0)
-				{ 
-					context.CommitTransaction();
-					statusCode.Code = (int)HttpStatusCode.OK;
+				{
+                    //context.CommitTransaction();
+                    context.CommitTransaction(ref TransID);
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
 				else
                 {
-					context.RollbackTransaction();
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    //context.RollbackTransaction();
+                    context.RollbackTransaction(ref TransID);
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.RecordNotSave;
 				}
-			}
+                return statusCode;
+            }
 			catch (Exception e)
 			{
-				context.RollbackTransaction();
-				ExceptionLog.WriteErrorLog(e);
+                //context.RollbackTransaction();
+                context.RollbackTransaction(ref TransID);
+                ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
+                throw;
             }
-            return statusCode;
+            finally
+            {
+                context.Disconnect();
+            }
+            
         }
 		public StatusCode GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId)
 

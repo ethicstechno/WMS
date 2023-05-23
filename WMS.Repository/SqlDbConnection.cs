@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,6 +17,9 @@ namespace WMS.Repository
         SqlCommand oSqlCommand;
         SqlDataAdapter oSqlDataAdapter;
         SqlTransaction oSqlTransaction;
+        private SqlTransaction sqltranCorporateMunim;
+        private SqlConnection sqlconCorporateMunim;
+        private SqlCommand sqlCmd = new SqlCommand();
         #endregion
 
         #region Enums
@@ -447,6 +451,89 @@ namespace WMS.Repository
                 {
                     Disconnect(oSqlConnection);
                 }
+            }
+        }
+        #endregion
+
+        #region Begin/Commit Method With Argument
+        public void BeginTransaction(string connectionString, ref int transID, IsolationLevel oIsolationLevel)
+        {
+            try
+            {
+                if (oSqlTransaction == null && transID == 0)
+                {
+                    CreateConnection(connectionString);
+                    oSqlTransaction = oSqlConnection.BeginTransaction(oIsolationLevel); //Begins Transaction.
+                    oSqlCommand.Transaction = oSqlTransaction; //Assigning Sql Transaction.
+                }
+                transID = transID + 1;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        public void CommitTransaction(ref int transID)
+        {
+            try
+            {
+                if (transID == 1)
+                {
+                    oSqlTransaction.Commit(); // commits Sql Transaction.
+                }
+                transID = transID - 1;
+                if (transID < 0)
+                {
+                    transID = 1; //HACK: todo temporaty handle
+                    throw new Exception("TransactionId cannot be less then 0 or in negative.");
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public void RollbackTransaction(ref int transID)
+        {
+            try
+            {
+                if (transID == 1)
+                {
+                    oSqlTransaction.Rollback(); //Rollback Sql Transaciton.
+                }
+                transID = transID - 1;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        public void Disconnect()
+        {
+            try
+            {
+                if (oSqlConnection != null && oSqlConnection.State == System.Data.ConnectionState.Open)
+                {
+                    oSqlConnection.Close();
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            finally
+            {
+                //Disposing objects.
+                if (oSqlConnection != null)
+                {
+                    oSqlConnection.Dispose();
+                }
+                if (oSqlTransaction != null) //If Transaction is exist.
+                {
+                    oSqlTransaction.Dispose();
+                }
+                SqlConnection.ClearAllPools();
             }
         }
         #endregion
