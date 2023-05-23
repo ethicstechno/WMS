@@ -425,7 +425,10 @@ wms.PalletTransfer = (function () {
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
         })
-
+        if (palletTransferDetails.length == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
+            return;
+        }  
 
         var palletTransfer =
         {

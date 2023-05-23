@@ -341,22 +341,22 @@ wms.ItemConvert = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
         }
-        if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
-            return;
-        }
-        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
-            return;
-        }
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
             return;
         }
         if (wms.helper.GetNumericValue('hdnToPalletMasterId') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter To Pallet");
             return;
         }
+        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
+            return;
+        }       
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == wms.helper.GetNumericValue('hdnToPalletMasterId')) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Pallet");
             return;
@@ -378,7 +378,7 @@ wms.ItemConvert = (function () {
             //}
             if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) == 0) {
                 isValidRow = false;
-                rowMessage.push('Please select Toitemname At th Row ' + (row + 1));
+                rowMessage.push('Please select To Item Name At th Row ' + (row + 1));
                 return;
             }
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
@@ -436,7 +436,10 @@ wms.ItemConvert = (function () {
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
         })
-
+        if (itemConvertDetails.length == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
+            return;
+        }  
 
         var itemConvert =
         {
