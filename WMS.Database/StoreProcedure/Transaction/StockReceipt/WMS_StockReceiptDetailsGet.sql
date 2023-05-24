@@ -38,7 +38,7 @@ BEGIN
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(PM.PalletName,'') PalletName
 	FROM StockReceipt SR
-	LEFT JOIN  Munim002..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
+	LEFT JOIN  Munim003..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN PalletMaster PM ON SR.PalletMasterId = PM.PalletMasterId
 	WHERE SR.StockReceiptId = @stockReceiptId
@@ -49,12 +49,12 @@ BEGIN
 	CASE WHEN ISNULL(MUsedQuantity,0) > 0 THEN ISNULL(MUsedQuantity,0) ELSE 
 	SOD.Quantity - SOD.PendingQuantity END AS UsedQuantity
 	FROM StockReceiptDetails SOD
-	INNER JOIN	Munim002..ItemMaster IM 
+	INNER JOIN	Munim003..ItemMaster IM 
 	ON SOD.ItemMasterId=IM.ItemMasterId	
 	LEFT JOIN (
 	SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
-	FROM Munim002..StockReceiptBatchDetails SRBD
-	INNER JOIN Munim002..StockReceiptBatchDetailsStock SRBDS
+	FROM Munim003..StockReceiptBatchDetails SRBD
+	INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
 	ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
 	GROUP BY SRBDS.StockReceiptBatchDetailsStockId
 	)TMP

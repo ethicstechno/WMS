@@ -73,7 +73,7 @@ BEGIN
 			 FROM StockReceipt SR
 			 LEFT JOIN LocationMaster LM
 			 ON SR.LocationMasterId = LM.LocationMasterId
-			 LEFT JOIN Munim002..GodownMaster AS GM
+			 LEFT JOIN Munim003..GodownMaster AS GM
 			 ON LM.GodownMasterId = GM.GodownMasterId
 			 WHERE (LM.LocationName like  '+ @locationname +' OR
 			 LM.LocationCode like  '+ @locationname +'
@@ -83,7 +83,7 @@ BEGIN
 		 --BEGIN
 			--SET @sqlQuery=  'SELECT LM.*,GM.GodownName 
 			--FROM  LocationMaster LM
-			--LEFT JOIN Munim002..GodownMaster AS GM
+			--LEFT JOIN Munim003..GodownMaster AS GM
 			--ON LM.GodownMasterId = GM.GodownMasterId
 			--WHERE (LM.LocationName like  '+ @locationname +' OR
 			--LM.LocationCode like  '+ @locationname +'
@@ -93,7 +93,7 @@ BEGIN
 		 BEGIN
 			SET @sqlQuery=  '
 			SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 			WHERE (LM.LocationName like  '+ @locationname +' OR
 			LM.LocationCode like  '+ @locationname +')'
@@ -108,7 +108,7 @@ BEGIN
 
 			--SET @sqlQuery=  '
 			--SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
-			--LEFT JOIN Munim002..GodownMaster AS GM
+			--LEFT JOIN Munim003..GodownMaster AS GM
 			--ON LM.GodownMasterId = GM.GodownMasterId
 			--WHERE (LM.LocationName like  '+ @locationname +' OR
 			--LM.LocationCode like  '+ @locationname +')'+ @conditionQuery 
@@ -117,7 +117,7 @@ BEGIN
 
 	--SET @sqlQuery=  '
 	--SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
-	--LEFT JOIN Munim002..GodownMaster AS GM
+	--LEFT JOIN Munim003..GodownMaster AS GM
 	--ON LM.GodownMasterId = GM.GodownMasterId
 	--WHERE LM.LocationName like  '+ @locationname +' OR
 	--LM.LocationCode like  '+ @locationname +''

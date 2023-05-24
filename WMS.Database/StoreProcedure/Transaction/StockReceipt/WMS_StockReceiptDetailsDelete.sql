@@ -37,16 +37,16 @@ BEGIN
 	ReferanceBatchDetailsStockId FROM StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
 	
 	SELECT @mStockReceiptDetailsId = StockReceiptDetailsId
-	FROM Munim002..StockReceiptBatchDetailsStock 
+	FROM Munim003..StockReceiptBatchDetailsStock 
 	WHERE StockReceiptBatchDetailsStockId = @stockReceiptBatchDetailsStockId
 
 	IF EXISTS (SELECT 1 FROM StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@stockReceiptDetailsId)
 	BEGIN
-		DELETE FROM Munim002..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim002..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim002..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim002..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim002..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim003..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim003..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim003..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
 		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
 		SET @returnValue=1
 	END

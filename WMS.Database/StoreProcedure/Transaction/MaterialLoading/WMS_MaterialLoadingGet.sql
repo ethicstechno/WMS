@@ -57,9 +57,9 @@ BEGIN
 		ON SR.LocationMasterId = LM.LocationMasterId		
 		LEFT JOIN PalletMaster PM
 		ON SR.PalletMasterId = PM.PalletMasterId
-		LEFT JOIN Munim002..ItemMaster IM
+		LEFT JOIN Munim003..ItemMaster IM
 		ON SRD.ItemMasterId = IM.ItemMasterId
-		LEFT JOIN Munim002..AccountMaster AM
+		LEFT JOIN Munim003..AccountMaster AM
 		ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE  
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND

@@ -60,7 +60,7 @@ BEGIN
 
 	SET @sqlQuery=  '
 	SELECT TOP 100 *
-	FROM Munim002..ItemMaster
+	FROM Munim003..ItemMaster
 	WHERE ItemName like  '+ @Itemname +' OR
 	ItemCode like  '+ @Itemname +''
 	print @sqlQuery

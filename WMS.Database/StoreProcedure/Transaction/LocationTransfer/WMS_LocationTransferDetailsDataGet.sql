@@ -54,7 +54,7 @@ BEGIN
 	INNER JOIN StockReceiptDetails SRD
 	ON SRD.StockReceiptId = SR.StockReceiptId 
 	AND PalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + ' AND SRD.PendingQuantity > 0
-	INNER JOIN Munim002..ItemMaster IM
+	INNER JOIN Munim003..ItemMaster IM
 	ON SRD.ItemMasterId = IM.ItemMasterId
 	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
@@ -68,7 +68,7 @@ BEGIN
 	INNER JOIN LocationTransferDetails LTD
 	ON LT.LocationTransferId = LTD.LocationTransferId 
 	AND PalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + '  AND LTD.PendingQuantity > 0
-	INNER JOIN Munim002..ItemMaster IM
+	INNER JOIN Munim003..ItemMaster IM
 	ON LTD.ItemMasterId = IM.ItemMasterId
 	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
@@ -82,7 +82,7 @@ BEGIN
 	INNER JOIN PalletTransferDetails PTD
 	ON PTD.PalletTransferId = PT.PalletTransferId 
 	AND ToPalletMasterId = ' + CONVERT(VARCHAR(100),@palletMasterId) + '  AND PTD.PendingQuantity > 0
-	INNER JOIN Munim002..ItemMaster IM
+	INNER JOIN Munim003..ItemMaster IM
 	ON PTD.ItemMasterId = IM.ItemMasterId
 	WHERE (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 
@@ -99,7 +99,7 @@ BEGIN
 	SELECT ICD.DivisionMasterId,IM.ItemMasterId,IM.ItemName,IM.ItemCode,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails ICD 
-	LEFT JOIN Munim002..ItemMaster IM
+	LEFT JOIN Munim003..ItemMaster IM
 	ON ICD.ItemMasterId = IM.ItemMasterId 
 	WHERE ICD.ParentItemConvertDetailsId = 0
 	) AS ICD2
@@ -109,7 +109,7 @@ BEGIN
 	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.PendingQuantity AS Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails  ICD 
-	LEFT JOIN Munim002..ItemMaster IM
+	LEFT JOIN Munim003..ItemMaster IM
 	ON ICD.ItemMasterId = IM.ItemMasterId 
 	WHERE ParentItemConvertDetailsId > 0
 	AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')

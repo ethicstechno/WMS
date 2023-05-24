@@ -44,14 +44,14 @@ BEGIN
 	CASE WHEN SD.PendingQuantity > @pendingQuantity THEN @pendingQuantity ELSE SD.PendingQuantity END AS PendingQuantity
 	,SD.Unit,SDC.BatchNo
 	,SDC.SalesAdviceDetailsCalculationId,TEMP.DocumentType,TEMP.DocumentDetailsId
-	FROM Munim002..SalesAdvice S
-	INNER JOIN  Munim002..SalesAdviceDetails SD
+	FROM Munim003..SalesAdvice S
+	INNER JOIN  Munim003..SalesAdviceDetails SD
 	ON S.SalesAdviceId = SD.SalesAdviceId AND  SD.PendingQuantity > 0
 	AND PartyAccountMasterId = @accountMasterId
 	AND ItemMasterId = @itemMasterId
-	INNER JOIN  Munim002..ItemMaster IM
+	INNER JOIN  Munim003..ItemMaster IM
 	ON IM.ItemMasterId = SD.ItemMasterId
-	INNER JOIN Munim002..SalesAdviceDetailsCalculation SDC
+	INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 	ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
 	AND SDC.BatchNo = @BatchNo
 	INNER JOIN

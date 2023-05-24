@@ -65,7 +65,7 @@ BEGIN
 		ON SR.FromPalletMasterId = PM.PalletMasterId
 		LEFT JOIN PalletMaster PM1
 		ON SR.ToPalletMasterId = PM1.PalletMasterId
-		--LEFT JOIN Munim002..ItemMaster IM
+		--LEFT JOIN Munim003..ItemMaster IM
 		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND

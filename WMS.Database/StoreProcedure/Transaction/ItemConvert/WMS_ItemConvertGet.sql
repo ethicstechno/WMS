@@ -51,7 +51,7 @@ BEGIN
 		--	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 		--	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 		--	FROM ItemConvertDetails ICD 
-		--	LEFT JOIN Munim002..ItemMaster IM
+		--	LEFT JOIN Munim003..ItemMaster IM
 		--	ON ICD.ItemMasterId = IM.ItemMasterId 
 		--	WHERE ICD.ParentItemConvertDetailsId = 0
 		--) AS ICD2
@@ -61,7 +61,7 @@ BEGIN
 		--	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 		--	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 		--	FROM ItemConvertDetails  ICD 
-		--	LEFT JOIN Munim002..ItemMaster IM
+		--	LEFT JOIN Munim003..ItemMaster IM
 		--	ON ICD.ItemMasterId = IM.ItemMasterId 
 		--	WHERE ParentItemConvertDetailsId > 0
 		--) AS ICD3
@@ -82,9 +82,9 @@ BEGIN
 		ON SR.FromPalletMasterId = PM.PalletMasterId
 		LEFT JOIN PalletMaster PM1
 		ON SR.ToPalletMasterId = PM1.PalletMasterId
-		--LEFT JOIN Munim002..ItemMaster IM
+		--LEFT JOIN Munim003..ItemMaster IM
 		--ON SRD.FromItemMasterId = IM.ItemMasterId
-		--LEFT JOIN Munim002..ItemMaster IM1
+		--LEFT JOIN Munim003..ItemMaster IM1
 		--ON SRD.ToItemMasterId = IM1.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND

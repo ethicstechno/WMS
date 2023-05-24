@@ -11,7 +11,7 @@ END
 GO
 
 /*******************************************************************
-* PROCEDURE	: WMS_PalletGlobalGet 
+* PROCEDURE	: WMS_PalletGlobalGet '',1,0
 * PURPOSE	: For gets the Pallet records 
 * REMARKS	: 
 * CREATED ON: 17.04.2023
@@ -72,7 +72,7 @@ BEGIN
 			ON PM.PalletMasterId = SR.PalletMasterId
 			LEFT JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 			WHERE (PM.PalletName like  '+ @palletName +' OR
 			PM.PalletCode like  '+ @palletName +') '
@@ -90,7 +90,7 @@ BEGIN
 			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 	
 			UNION
@@ -105,7 +105,7 @@ BEGIN
 			ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON LT.ToLocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 
 			UNION 
@@ -120,7 +120,7 @@ BEGIN
 			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON PT.ToLocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 			
 			UNION 
@@ -135,7 +135,7 @@ BEGIN
 			ON ICD.ItemConvertId = IC.ItemConvertId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON IC.ToLocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim002..GodownMaster AS GM
+			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 			'
 	END

@@ -41,14 +41,14 @@ BEGIN
 	FROM MaterialLoading ML
 	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN PalletMaster PM ON ML.PalletMasterId = PM.PalletMasterId
-	LEFT JOIN Munim002..AccountMaster AM ON ML.PartyAccountMasterId = AM.AccountMasterId
+	LEFT JOIN Munim003..AccountMaster AM ON ML.PartyAccountMasterId = AM.AccountMasterId
 	WHERE ML.MaterialLoadingId = @materialLoadingId
 
 	
 	SELECT DISTINCT MLD.*,IM.ItemName ,MLD.Quantity - MLD.PendingQuantity AS UsedQuantity
 	,MLD.Quantity AS PreQuantity
 	FROM MaterialLoadingDetails MLD
-	INNER JOIN	Munim002..ItemMaster IM 
+	INNER JOIN	Munim003..ItemMaster IM 
 	ON MLD.ItemMasterId=IM.ItemMasterId	
 	WHERE MLD.MaterialLoadingId = @materialLoadingId 
 

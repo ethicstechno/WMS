@@ -56,7 +56,7 @@ BEGIN
 			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
 			,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 			FROM ItemConvertDetails ICD 
-			LEFT JOIN Munim002..ItemMaster IM
+			LEFT JOIN Munim003..ItemMaster IM
 			ON ICD.ItemMasterId = IM.ItemMasterId 
 			LEFT JOIN 
 			(
@@ -81,7 +81,7 @@ BEGIN
 			ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 			,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 			FROM ItemConvertDetails  ICD 
-			LEFT JOIN Munim002..ItemMaster IM
+			LEFT JOIN Munim003..ItemMaster IM
 			ON ICD.ItemMasterId = IM.ItemMasterId 
 			WHERE ParentItemConvertDetailsId > 0
 		) AS ICD3

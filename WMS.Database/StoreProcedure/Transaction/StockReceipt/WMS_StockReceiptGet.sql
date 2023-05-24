@@ -56,8 +56,8 @@ BEGIN
 		FROM StockReceiptDetails SRD
 		LEFT JOIN (
 		SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
-		FROM Munim002..StockReceiptBatchDetails SRBD
-		INNER JOIN Munim002..StockReceiptBatchDetailsStock SRBDS
+		FROM Munim003..StockReceiptBatchDetails SRBD
+		INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
 		ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
 		GROUP BY SRBDS.StockReceiptBatchDetailsStockId
 		)TMP
@@ -74,7 +74,7 @@ BEGIN
 		ON SR.LocationMasterId = LM.LocationMasterId
 		LEFT JOIN PalletMaster PM
 		ON SR.PalletMasterId = PM.PalletMasterId
-		--LEFT JOIN Munim002..ItemMaster IM
+		--LEFT JOIN Munim003..ItemMaster IM
 		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND

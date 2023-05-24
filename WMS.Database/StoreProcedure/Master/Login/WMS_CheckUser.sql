@@ -39,11 +39,11 @@ BEGIN
 		,ISNULL(BM.GodownName,'') AS BranchGodownName
 		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
-		LEFT JOIN Munim002..GodownMaster GM
+		LEFT JOIN Munim003..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
-		LEFT JOIN Munim002..CompanyMaster CM
+		LEFT JOIN Munim003..CompanyMaster CM
 		ON UM.CompanyMasterId = CM.CompanyMasterId
-		LEFT JOIN Munim002..GodownMaster BM
+		LEFT JOIN Munim003..GodownMaster BM
 		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.UserName = @userName AND UM.Password = @passWord
 	END
@@ -53,11 +53,11 @@ BEGIN
 		,ISNULL(BM.GodownName,'') AS BranchGodownName
 		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
-		LEFT JOIN Munim002..GodownMaster GM
+		LEFT JOIN Munim003..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
-		LEFT JOIN Munim002..CompanyMaster CM
+		LEFT JOIN Munim003..CompanyMaster CM
 		ON UM.CompanyMasterId = CM.CompanyMasterId
-		LEFT JOIN Munim002..GodownMaster BM
+		LEFT JOIN Munim003..GodownMaster BM
 		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.UserName = @userName
 	END
@@ -67,11 +67,11 @@ BEGIN
 		,ISNULL(BM.GodownName,'') AS BranchGodownName
 		,ISNULL(CM.CompanyName,'') AS CompanyName
 		FROM UserMaster UM
-		LEFT JOIN Munim002..GodownMaster GM
+		LEFT JOIN Munim003..GodownMaster GM
 		ON UM.GodownMasterId = GM.GodownMasterId
-		LEFT JOIN Munim002..CompanyMaster CM
+		LEFT JOIN Munim003..CompanyMaster CM
 		ON UM.CompanyMasterId = CM.CompanyMasterId
-		LEFT JOIN Munim002..GodownMaster BM
+		LEFT JOIN Munim003..GodownMaster BM
 		ON UM.BranchGodownMasterId = BM.GodownMasterId
 		WHERE UM.Password = @passWord
 	END

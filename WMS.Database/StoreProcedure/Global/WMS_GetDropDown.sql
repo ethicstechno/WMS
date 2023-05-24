@@ -40,7 +40,7 @@ BEGIN
 	BEGIN
 			SET @sqlString = '
 			SELECT GodownMasterId AS Id,GodownName AS Name 
-			FROM Munim002..GodownMaster
+			FROM Munim003..GodownMaster
 			WHERE Type = ''G'' And GodownLevel = 1 '+@searchcretiria+'  ORDER BY GodownName'
 			PRINT (@sqlString)
 			EXEC (@sqlString)
@@ -48,36 +48,36 @@ BEGIN
 	ELSE IF @type = 'BranchGodownMaster'
 	BEGIN
 			SELECT GodownMasterID AS Id,GodownName AS Name 
-			FROM Munim002..GodownMaster
+			FROM Munim003..GodownMaster
 			WHERE Type = 'B' And GodownLevel = 1
 			ORDER BY GodownName
 	END 
 	ELSE IF @type = 'AccountMaster'
 	BEGIN
 			SELECT  AM.AccountName AS Name,AM.AccountMasterId AS Id
-			FROM Munim002..AccountMaster AM 
-			INNER JOIN Munim002..UserMaster UM 
+			FROM Munim003..AccountMaster AM 
+			INNER JOIN Munim003..UserMaster UM 
 			ON UM.AccountMasterId=AM.AccountMasterId AND AM.AccountIdentification = 'E'  AND UM.DeActiveted = 0 
-			INNER JOIN Munim002..AccountMasterEmployeeDetails AME  
+			INNER JOIN Munim003..AccountMasterEmployeeDetails AME  
 			ON AME.AccountMasterId=AM.AccountMasterId AND AME.LeavingDate IS  NULL 
 			ORDER BY AccountName
 	END
 	ELSE IF @type = 'CompanyMaster'
 	BEGIN
 			SELECT  CompanyName AS Name,CompanyMasterId AS Id
-			FROM Munim002..CompanyMaster
+			FROM Munim003..CompanyMaster
 			ORDER BY CompanyName
 	END
 	ELSE IF @type = 'CategoryMaster'
 	BEGIN
 			SELECT CategoryName AS Name,CategoryMasterId AS Id 
-			FROM Munim002..CategoryMaster WHERE ApplicableFormId = 213
+			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213
 			ORDER BY CategoryName
 	END
 	ELSE IF @type = 'DivisionMaster'
 	BEGIN
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 
-			FROM Munim002..DivisionMaster 
+			FROM Munim003..DivisionMaster 
 			ORDER BY DivisionName
 	END
 

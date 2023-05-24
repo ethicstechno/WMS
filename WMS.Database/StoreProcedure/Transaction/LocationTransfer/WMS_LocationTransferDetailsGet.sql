@@ -39,7 +39,7 @@ BEGIN
 	ISNULL(LM.LocationName,'') CurrentLocationName,
 	ISNULL(PM.PalletName,'') PalletName
 	FROM LocationTransfer LT
-	LEFT JOIN  Munim002..GodownMaster GM ON LT.GodownMasterId=GM.GodownMasterId
+	LEFT JOIN  Munim003..GodownMaster GM ON LT.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON LT.CurrentLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON LT.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON LT.PalletMasterId = PM.PalletMasterId
@@ -49,7 +49,7 @@ BEGIN
 	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
 	LTD.Quantity AS PreQuantity
 	FROM LocationTransferDetails LTD
-	INNER JOIN	Munim002..ItemMaster IM 
+	INNER JOIN	Munim003..ItemMaster IM 
 	ON LTD.ItemMasterId=IM.ItemMasterId	
 	WHERE LocationTransferId = @locationTransferId 
 

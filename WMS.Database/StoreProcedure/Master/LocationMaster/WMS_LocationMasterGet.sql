@@ -35,7 +35,7 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	SELECT LM.*,GM.GodownName FROM LocationMaster AS LM
-	LEFT JOIN Munim002..GodownMaster AS GM
+	LEFT JOIN Munim003..GodownMaster AS GM
 	ON LM.GodownMasterId = GM.GodownMasterId
 	
 

@@ -48,7 +48,7 @@ BEGIN
 	SELECT DISTINCT PTD.*,IM.ItemName,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
 	,PTD.Quantity AS PreQuantity,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 	FROM PalletTransferDetails PTD
-	INNER JOIN	Munim002..ItemMaster IM 
+	INNER JOIN	Munim003..ItemMaster IM 
 	ON PTD.ItemMasterId=IM.ItemMasterId
 	INNER JOIN 
 	(
