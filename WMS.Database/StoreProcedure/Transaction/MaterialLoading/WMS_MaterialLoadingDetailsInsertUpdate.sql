@@ -100,7 +100,7 @@ BEGIN
 			MaterialLoadingId = @materialLoadingId,
 			ItemMasterId = @itemMasterId,
 			Quantity = @quantity,
-			PendingQuantity = @pendingQuantity + (@quantity - @preQuantity),
+			PendingQuantity = @quantity - (quantity - PendingQuantity),
 			Unit= @unit,
 			BatchNo = @batchNo,
 			PalletMasterId = @palletMasterId,

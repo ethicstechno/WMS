@@ -47,12 +47,15 @@ BEGIN
 	
 	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
 	ICD2.*--,IM.ItemName AS ItemName
-	,ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity
+	,ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.ActualPendingQuantity AS UsedQuantity
 	,ICD2.Quantity AS PreQuantity
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
 			SELECT IM.ItemMasterId,IM.ItemName,
-			ICD.ItemConvertId,(PreTable.PendingQuantity + ICD.PendingQuantity) AS PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+			ICD.ItemConvertId,
+			ICD.PendingQuantity AS ActualPendingQuantity,
+			(PreTable.PendingQuantity + ICD.Quantity) AS PendingQuantity --ICD.PENDINGQUANTITY
+			,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
 			,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 			FROM ItemConvertDetails ICD 

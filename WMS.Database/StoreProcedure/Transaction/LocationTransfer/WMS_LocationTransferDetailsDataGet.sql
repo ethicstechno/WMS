@@ -88,11 +88,11 @@ BEGIN
 
 	UNION
 
-	SELECT ICD2.DivisionMasterId,ICD3.ItemMasterId,ICD3.ItemName,ICD2.ItemCode,
+	SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,ICD3.ItemName,ICD3.ItemCode,
 	--ICD2.ItemMasterId AS ToItemMasterId,ICD2.ItemName AS ToItemName,
 	0 AS ToItemMasterId,'''' AS ToItemName,
-	ICD2.PendingQuantity,ICD2.Unit,ICD2.BatchNo,ICD2.PendingQuantity AS Quantity
-	,ICD2.ItemConvertDetailsId AS DocumentDetailsId,ICD2.ReferanceBatchDetailsStockId,ICD2.ReferanceType,
+	ICD3.PendingQuantity,ICD3.Unit,ICD3.BatchNo,ICD3.PendingQuantity AS Quantity
+	,ICD3.ItemConvertDetailsId AS DocumentDetailsId,ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType,
 	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
 	INNER JOIN (
@@ -105,7 +105,7 @@ BEGIN
 	) AS ICD2
 	ON IC.ItemConvertId = ICD2.ItemConvertId 
 	INNER JOIN (
-	SELECT IM.ItemMasterId,IM.ItemName,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
+	SELECT ICD.DivisionMasterId,IM.ItemMasterId,IM.ItemName,IM.ItemCode,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
 	ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.PendingQuantity AS Quantity,ICD.ItemConvertDetailsId
 	,ICD.ItemConvertDetailsId AS DocumentDetailsId,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
 	FROM ItemConvertDetails  ICD 

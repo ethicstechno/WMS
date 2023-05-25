@@ -46,11 +46,27 @@ BEGIN
 	WHERE LT.LocationTransferId = @locationTransferId
 
 	
-	SELECT DISTINCT LTD.*,IM.ItemName ,LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
+	SELECT DISTINCT (PreTable.PendingQuantity + LTD.Quantity) AS PendingQuantity,LTD.*,IM.ItemName ,
+	LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
 	LTD.Quantity AS PreQuantity
 	FROM LocationTransferDetails LTD
 	INNER JOIN	Munim003..ItemMaster IM 
 	ON LTD.ItemMasterId=IM.ItemMasterId	
+	LEFT JOIN 
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType 
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType   
+		FROM ItemConvertDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = LTD.DocumentDetailsId AND PreTable.DocumentType = LTD.DocumentType
 	WHERE LocationTransferId = @locationTransferId 
 
 

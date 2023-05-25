@@ -185,7 +185,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@locationTransferDetailsId", locationTransferDetails.LocationTransferDetailsId, DbType.Decimal);
                 parameter.AddParam("@locationTransferId", locationTransferDetails.LocationTransferId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", locationTransferDetails.ItemMasterId,DbType.Decimal);             
-                parameter.AddParam("@quantity", locationTransferDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@quantity", locationTransferDetails.PendingQuantity,DbType.Decimal);
                 parameter.AddParam("@preQuantity", locationTransferDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@pendingQuantity", locationTransferDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", locationTransferDetails.Unit);
