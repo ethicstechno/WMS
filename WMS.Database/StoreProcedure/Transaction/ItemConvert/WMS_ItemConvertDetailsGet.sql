@@ -52,7 +52,7 @@ BEGIN
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
 			SELECT IM.ItemMasterId,IM.ItemName,
-			ICD.ItemConvertId,ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
+			ICD.ItemConvertId,(PreTable.PendingQuantity + ICD.PendingQuantity) AS PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
 			,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 			FROM ItemConvertDetails ICD 

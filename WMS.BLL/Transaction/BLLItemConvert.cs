@@ -1,6 +1,7 @@
 ﻿using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -50,13 +51,17 @@ namespace WMS.BLL.Transaction
                 {
                     foreach (var item in itemConvert.ItemTransferDetails)
                     {
-						item.ItemConvertId = itemConvert.ItemConvertId;
-						item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
-                        if(item.Quantity<=0)
-                        {
-							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
-						}
-					}
+                        ArrayList arrayList = new ArrayList();
+                        item.ItemConvertId = itemConvert.ItemConvertId;
+                        item.IreferanceBatchDetailsStockId = rp_ItemConvert.InsertUpdateItemConvertDetailsMunimDb(item, TransID, connectionString);
+                        if (item.IreferanceBatchDetailsStockId > 0) {
+							item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
+							if (item.Quantity<=0)
+							{
+								rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
+							}
+                        }
+                    }
                 }
 				if (itemConvert.ItemConvertId>0)
 				{

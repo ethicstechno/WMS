@@ -37,6 +37,7 @@ CREATE PROCEDURE [WMS_ItemConvertDetailsInsertUpdate]
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
 	@divisionMasterId NUMERIC(18,0),
+	@iReferanceBatchDetailsStockId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -130,8 +131,8 @@ BEGIN
 		@quantity,
 		@unit,
 		@batchNo,
-		@referanceBatchDetailsStockId,
-		@referanceType,
+		@iReferanceBatchDetailsStockId,
+		'StockTransaction',
 		'I',
 		@returnValue,
 		@remarks,

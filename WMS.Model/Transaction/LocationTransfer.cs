@@ -83,6 +83,7 @@ namespace WMS.Model.Tansaction
         public decimal LocationMasterId { get; set; }
         public decimal DivisionMasterId { get; set; }
         public decimal PreDocumentPendingQuantity { get; set; }
+        public decimal IreferanceBatchDetailsStockId { get; set; }
     }
   
 }

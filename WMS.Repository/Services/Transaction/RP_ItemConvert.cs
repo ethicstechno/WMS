@@ -182,6 +182,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDetailsId", itemConvertDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", itemConvertDetails.DocumentType);
                 parameter.AddParam("@divisionMasterId", itemConvertDetails.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -203,5 +204,47 @@ namespace WMS.Repository.Services.Transaction
             }
             //return itemConvertDetails.ItemConvertDetailsId;
         }
-   }
+
+        public decimal InsertUpdateItemConvertDetailsMunimDb(ItemTransferDetails itemConvertDetails, int TransID, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                context.BeginTransaction(connectionString, ref TransID, IsolationLevel.ReadUncommitted);
+                parameter.CommandText = "WMS_MunimStockTransferInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+               // parameter.AddParam("@itemConvertDetailsId", itemConvertDetails.ItemConvertDetailsId, DbType.Decimal);
+                parameter.AddParam("@itemConvertId", itemConvertDetails.ItemConvertId, DbType.Decimal);
+                parameter.AddParam("@itemMasterIdOutaward", itemConvertDetails.ItemMasterId, DbType.Decimal);
+                parameter.AddParam("@itemMasterIdInward", itemConvertDetails.ToItemMasterId, DbType.Decimal);
+                parameter.AddParam("@quantity", itemConvertDetails.Quantity, DbType.Decimal);
+                parameter.AddParam("@previousQuantity ", itemConvertDetails.PreQuantity, DbType.Decimal);
+                parameter.AddParam("@unit", itemConvertDetails.Unit);
+                parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
+                parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
+                parameter.AddParam("@remarks", itemConvertDetails.Remarks);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    context.CommitTransaction(ref TransID);
+                    itemConvertDetails.IreferanceBatchDetailsStockId = Convert.ToDecimal(arrayList[0]);
+                }
+                return itemConvertDetails.IreferanceBatchDetailsStockId;
+                //return itemConvertDetails.ItemConvertDetailsId;
+            }
+            catch (Exception ex)
+            {
+                context.RollbackTransaction(ref TransID);
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            finally
+            {
+                context.Disconnect();
+            }
+            //return itemConvertDetails.ItemConvertDetailsId;
+        }
+
+    }
 }
