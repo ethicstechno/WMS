@@ -33,8 +33,8 @@
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
-                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal usedQuantity"})
+                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="form-control numericdecimal prequantity"})
                                 @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity_"+i.ToString()})
                             </td>
@@ -82,12 +82,13 @@
         commonfunction();
         $("#tbody tr").each(function (row) {
             $(this).find('#btnAdd').hide();
+            $(this).find('#btnRemove').show();
             if (parseFloat($(this).find('.pallettransferdetailsid').val()) > 0) {
                 $(this).find('#btnRemove').show();
             }
-            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var pendingquantity = parseFloat($(this).find('.actualpending').val());
             var quantity = parseFloat($(this).find('.quantity').val());
-            if (pendingquantity == quantity) {
+            if (parseFloat($(this).find('.usedQuantity').val()) == 0) {
                 $(this).find('#btnRemove').removeAttr('disabled');
             }
             else {

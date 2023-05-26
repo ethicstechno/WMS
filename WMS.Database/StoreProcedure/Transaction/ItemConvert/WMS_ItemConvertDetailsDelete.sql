@@ -54,7 +54,7 @@ BEGIN
 			PRINT @sqlString
 			EXEC (@sqlString)
 		
-		DELETE FROM ItemConvertDetails where ItemConvertDetailsId=@itemConvertDetailsId
+		DELETE FROM ItemConvertDetails where ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId
 		SET @returnValue=1
 	END
 	RETURN @returnValue

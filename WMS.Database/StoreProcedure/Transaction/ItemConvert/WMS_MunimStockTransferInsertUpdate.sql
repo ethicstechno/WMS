@@ -766,6 +766,37 @@ BEGIN
 		-- set add ne Stock Transfer Details Id
 		SET @mStockTransferDetailsId = @@IDENTITY
 
+		SET @referanceType = @referanceType + 'BatchDetails'
+		SET @referenceId = 0
+
+		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetails SRBD
+					INNER JOIN Munim003.dbo.StockReceiptDetails SRD
+					ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
+					AND SRD.ItemMasterId = @itemMasterIdOutaward
+					AND SRBD.BatchNo = @batchNo
+					INNER JOIN Munim003.dbo.StockReceipt SR
+					ON SRD.StockReceiptId = SR.StockReceiptId
+					AND SR.CompanyMasterId	= @companyMasterId 					
+					AND SR.BranchGodownMasterId = @branchGodownMasterId
+					INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
+					ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId)
+		BEGIN
+
+			SET @referenceId = ( SELECT TOP 1 SRBDS.StockReceiptBatchDetailsStockId 
+								FROM Munim003.dbo.StockReceiptBatchDetails SRBD
+								INNER JOIN Munim003.dbo.StockReceiptDetails SRD
+								ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
+								AND SRD.ItemMasterId = @itemMasterIdOutaward
+								AND SRBD.BatchNo = @batchNo
+								INNER JOIN Munim003.dbo.StockReceipt SR
+								ON SRD.StockReceiptId = SR.StockReceiptId
+								AND SR.CompanyMasterId	= @companyMasterId 
+								AND SR.BranchGodownMasterId = @branchGodownMasterId
+								INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
+								ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId )
+
+		END
+
 		-- Add new Batch Details record
 		INSERT INTO  Munim003.dbo.StockTransferBatchDetails
 		(			
@@ -858,6 +889,15 @@ BEGIN
 
 		-- set add ne Stock Transfer Details Id
 		SET @mStockTransferBatchDetailsId = @@IDENTITY
+
+		IF (@mStockTransferBatchDetailsId > 0 AND @referenceId > 0)
+		BEGIN
+
+			UPDATE Munim003.dbo.StockReceiptBatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity - @quantity)
+			WHERE StockReceiptBatchDetailsStockId = @referenceId
+
+		END
 
 		-- Add new Batch Details Stock record
 		INSERT INTO  Munim003.dbo.StockTransferBatchDetailsStock
@@ -990,6 +1030,47 @@ BEGIN
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId
 											AND BatchNo = @batchNo )
 		
+		SET @referanceType = @referanceType + 'BatchDetails'
+		SET @referenceId = 0
+
+		
+		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetails SRBD
+					INNER JOIN Munim003.dbo.StockReceiptDetails SRD
+					ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
+					AND SRD.ItemMasterId = @itemMasterIdOutaward
+					AND SRBD.BatchNo = @batchNo
+					INNER JOIN Munim003.dbo.StockReceipt SR
+					ON SRD.StockReceiptId = SR.StockReceiptId
+					AND SR.CompanyMasterId	= @companyMasterId 					
+					AND SR.BranchGodownMasterId = @branchGodownMasterId
+					INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
+					ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId)
+		BEGIN
+
+			SET @referenceId = ( SELECT TOP 1 SRBDS.StockReceiptBatchDetailsStockId 
+								FROM Munim003.dbo.StockReceiptBatchDetails SRBD
+								INNER JOIN Munim003.dbo.StockReceiptDetails SRD
+								ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
+								AND SRD.ItemMasterId = @itemMasterIdOutaward
+								AND SRBD.BatchNo = @batchNo
+								INNER JOIN Munim003.dbo.StockReceipt SR
+								ON SRD.StockReceiptId = SR.StockReceiptId
+								AND SR.CompanyMasterId	= @companyMasterId 								
+								AND SR.BranchGodownMasterId = @branchGodownMasterId
+								INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
+								ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId )
+
+		END
+
+		IF (@mStockTransferBatchDetailsId > 0 AND @referenceId > 0)
+		BEGIN
+
+			UPDATE Munim003.dbo.StockReceiptBatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity - ( @quantity - @previousQuantity))
+			WHERE StockReceiptBatchDetailsStockId = @referenceId
+
+		END
+
 		-- update stock Transfer batch details stock record
 		UPDATE Munim003.dbo.StockTransferBatchDetailsStock 
 		SET PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
