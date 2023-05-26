@@ -1,56 +1,23 @@
-﻿
+﻿<style>
+    .small-box:hover {
+        text-decoration: none;
+        color: #f9f9f9!important;
+        background: #fff !important;
+    }
 
-<html lang="en">
+    .small-box-footer{
+        background: rgb(0 0 0 / 58%) !important;
+    }
+</style>
 
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>HTML5 QR Code with Vue js</title>
-</head>
-
-<body>
-    <div><label id="qrCode"></label></div>
-    <div id="reader" width="600px"></div>
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript">     
-    </script>
-    <script>
-        function onScanSuccess(decodedText, decodedResult) {
-            // handle the scanned code as you like, for example:
-            $("#qrCode").text(decodedText)
-            console.log(`Code matched = ${decodedText}`, decodedResult);
-        }
-
-        function onScanFailure(error) {
-            // handle scan failure, usually better to ignore and keep scanning.
-            // for example:
-            console.warn(`Code scan error = ${error}`);
-        }
-
-        let html5QrcodeScanner = new Html5QrcodeScanner(
-            "reader",
-            { fps: 10, qrbox: { width: 250, height: 250 } },
-          /* verbose= */ false);
-        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
-        // This method will trigger user permissions
-        Html5Qrcode.getCameras().then(devices => {
-            /**
-             * devices would be an array of objects of type:
-             * { id: "id", label: "label" }
-             */
-            if (devices && devices.length) {
-                var cameraId = devices[0].id;
-                // .. use this to start scanning.
-            }
-        }).catch(err => {
-            // handle err
-        });
-        //html5QrCode.stop().then((ignore) => {
-        //    // QR Code scanning is stopped.
-        //}).catch((err) => {
-        //    // Stop failed, handle it.
-        //});
-    </script>
-</body>
-
-</html>
+<div class="row">
+  @*  <div class="col-lg-2 col-3">
+        <div class="small-box box text-center">
+            <div class="inner">
+                <h3><a href="/User"><span><i class="fa fa-user-secret"></i></span></a></h3>
+            </div>
+            <a href="/User" class="small-box-footer">UserMaster</a>
+        </div>
+    </div>*@
+    @Html.Raw(ViewBag.DashBoard)
+</div>
