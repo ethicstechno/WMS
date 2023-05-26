@@ -30,7 +30,7 @@
                             @Html.HiddenFor(model=>Model[i].Quantity,new {@id="hdnQuantity_"+i.ToString(),@class="quantity"})
                             @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
                             @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                            @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal usedQuantity"})
                             @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
                             @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString()})
                         </td>
@@ -77,7 +77,7 @@
         $("#tbody tr").each(function (row) {           
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
-            if (pendingquantity == quantity) {
+            if (parseFloat($(this).find('.usedQuantity').val()) == 0) {
                 $(this).find('#btnRemove').removeAttr('disabled');
             }
             else {
