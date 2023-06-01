@@ -276,6 +276,8 @@
 
     function onScanSuccess(decodedText, decodedResult) {
         // handle the scanned code as you like, for example:
+        $("#livestream_scanner").modal('hide');
+
         $("#qrCode").text(decodedText)
         $("#txtItemNameMain").val(decodedText)
             var itemName = $("#txtItemNameMain").val().trim();
@@ -381,7 +383,7 @@
                                 //console.log(`${counter} seconds left`);
                                 counter--;
                             }
-                        }, 1000);
+                        }, 8000);
                     }
                 })
                 .catch(err => {
