@@ -259,7 +259,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Barcode Scanner</h5>
+                <h5 class="modal-title">QR Code Scanner</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="QRStopCodeScanner();">
                         <span aria-hidden="true">×</span>
                     </button>
@@ -280,8 +280,8 @@
 
         $("#qrCode").text(decodedText)
         $("#txtItemNameMain").val(decodedText)
-            var itemName = $("#txtItemNameMain").val().trim();
-            itemName.trim().length
+        var itemName = $("#txtItemNameMain").val().trim();
+        itemName.trim().length;
         var itemCode = itemName.slice(0, 10).trim();
         var itemBatch = itemName.substr(10, 40).trim();
             if (itemCode.length == 10) {
