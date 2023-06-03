@@ -99,6 +99,9 @@
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
                     @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
@@ -111,6 +114,9 @@
             <div class="col-md-3">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
+                    <button type="button" id="btnScanLocation" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control locationsearch" })
                     @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
                 </div>
@@ -203,16 +209,9 @@
         <h3 class="box-title">@ViewBag.Title Details</h3>
         @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
         @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
-    <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
-
-        </div>
-     @*   <div>*@
-          @*  <label id="qrCode"></label>*@
-          @*  </div>*@
-
-          @*<div id="reader" width="600px"></div>*@
-
-
+        <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
+    </div>
+    
    <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" id="idb"><i class="fa fa-minus"></i></button>
         </div>
@@ -255,6 +254,7 @@
     <button type="button" id="btnStockReceiptSubmit" class="btn btn-primary">Submit</button>
         <a href="/StockReceipt" class="btn btn-default cancel">Cancel</a>
     </div>
+
     <div class="modal" id="livestream_scanner" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -271,19 +271,21 @@
     </div><!-- /.modal-dialog -->
 </div>
 
+
 <script>
     
 
     function onScanSuccess(decodedText, decodedResult) {
         // handle the scanned code as you like, for example:
         $("#livestream_scanner").modal('hide');
-
-        $("#qrCode").text(decodedText)
-        $("#txtItemNameMain").val(decodedText)
-        var itemName = $("#txtItemNameMain").val().trim();
-        itemName.trim().length;
-        var itemCode = itemName.slice(0, 10).trim();
-        var itemBatch = itemName.substr(10, 40).trim();
+        if(bindevent==='item')
+        {
+            $("#qrCode").text(decodedText)
+            $("#txtItemNameMain").val(decodedText)
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length;
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
@@ -291,10 +293,63 @@
                         $("#tbody").append(result);
                         wms.helper.SetValue('txtItemNameMain', '');
                         wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                    $("#livestream_scanner").modal('hide');
+                        $("#livestream_scanner").modal('hide');
                     }
                 })
             }
+
+        }
+        else if (bindevent === 'pallet')
+        {
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+            wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
+                if (result.length > 0)
+                {
+                    wms.helper.SetValue('txtPalletName', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
+                    wms.helper.SetValue('txtLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
+                    wms.helper.SetValue('txtGodownName', result[0].godownName);
+                    if (result[0].locationMasterId > 0) {
+                        $("#txtLocationName").prop('disabled', true);
+                    }
+                    else {
+                        $("#txtLocationName").prop('disabled', false);
+                    }
+                }
+                else
+                {
+                    wms.helper.SetValue('txtPalletName', '');
+                    wms.helper.SetValue('hdnPalletMasterId', 0);
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                    wms.helper.SetValue('hdnGodownMasterId', 0);
+                    wms.helper.SetValue('txtGodownName', '');
+                }
+            }, function (error) { })
+        }
+        else if (bindevent === 'location')
+        {
+            var param = $.param({ 'locationName': decodedText, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
+            wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                wms.helper.SetValue('txtLocationName', result[0].locationName);
+                wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
+                wms.helper.SetValue('txtGodownName', result[0].godownName);
+                }
+                else
+                {
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                    wms.helper.SetValue('hdnGodownMasterId', 0);
+                    wms.helper.SetValue('txtGodownName', '');
+                }
+               
+            }, function (error) { })
+        }
+       
         //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
 
@@ -308,23 +363,23 @@
 
     //addded by developer 2023-05-18
      var intervalId = null;
-        var deviceId = 0;
-          const qrCodeSuccessCallback = (decodedText, decodeResult) => {
-           // console.log(`Code matched = ${decodedText}`, decodeResult);
-            //add set qr code text 
-            $("#"+setID).val(decodedText)
-        QRStopCodeScanner();
-        onScanSuccess(decodedText, decodeResult)
-         /*   qrCode.stop()
-                .then(ingnore => {
+     var deviceId = 0;
+    const qrCodeSuccessCallback = (decodedText, decodeResult) => {
+    //add set qr code text 
+    $("#"+setID).val(decodedText)
+    QRStopCodeScanner();
+
+    onScanSuccess(decodedText, decodeResult)
+    /*   qrCode.stop()
+    .then(ingnore => {
                    
-                    clearInterval(intervalId);
-                })
-                .catch(err => {
-                });
-            */
-        }
-        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+        clearInterval(intervalId);
+    })
+    .catch(err => {
+    });
+    */
+    }
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
     const qrCode = new Html5Qrcode(/* element id */ "reader");
     function QRStopCodeScanner() {
        if (qrCode.isScanning) {
@@ -333,10 +388,11 @@
               }).catch(err => console.log(err));
           }
      }
+    
     var setID = '';
+    var bindevent = '';
     var counter = 30;
-    function QrcodeScanner(dynamicID)
-    {
+    function QrcodeScanner(dynamicID, bind) {
         deviceId = 0;
              if (qrCode.isScanning) {
                 qrCode.stop().then(ingnore => {
@@ -353,6 +409,7 @@
                             deviceId = 0;
                         }
                         setID = dynamicID ;
+                        bindevent=bind;
                         qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
                        intervalId = setInterval(() => {
                             if (counter === 0) {
@@ -368,6 +425,7 @@
                 .catch(err => {
                 });    
     }
+
     $(document).ready(function () {
         $("#btnStockReceiptSubmit").on('click', function () {
             wms.StockReceipt.SaveDetails();
@@ -375,7 +433,15 @@
 
         $("#btnScan").off('click').on('click',function(){
             $("#livestream_scanner").modal('show');
-            QrcodeScanner('txtItemNameMain');
+            QrcodeScanner('txtItemNameMain','item');
+        })
+        $("#btnScanPallet").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            QrcodeScanner('txtPalletName', 'pallet');
+        })
+        $("#btnScanLocation").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            QrcodeScanner('txtLocationName', 'location');
         })
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
