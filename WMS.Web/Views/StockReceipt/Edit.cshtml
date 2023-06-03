@@ -337,6 +337,7 @@
     var counter = 30;
     function QrcodeScanner(dynamicID)
     {
+        deviceId = 0;
              if (qrCode.isScanning) {
                 qrCode.stop().then(ingnore => {
                 }).catch(err => console.log(err));
