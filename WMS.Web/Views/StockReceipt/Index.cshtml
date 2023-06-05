@@ -1,6 +1,7 @@
 ﻿@{
     ViewBag.Title = "Stock Receipt";
 }
+<script src="~/js/common/qrcode.js"></script>
 <style>
     .label {
         font-size: 13.5px;
@@ -63,6 +64,7 @@
 
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
+                    <div id="reader" style="width:450px"></div>
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
                 </div>
             </div>

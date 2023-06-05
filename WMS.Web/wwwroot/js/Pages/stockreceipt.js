@@ -12,6 +12,13 @@ var GodownMasterId = 0;
 var CompanyName = '';
 var BranchGodownName = '';
 var GodownName = '';
+const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+const qrCode = new Html5Qrcode(/* element id */ "reader");
+var setID = '';
+var bindevent = '';
+var counter = 30;
+var intervalId = null;
+var deviceId = 0;
 
 var wms = wms || {}
 wms.StockReceipt = (function () {
@@ -38,6 +45,7 @@ wms.StockReceipt = (function () {
         //else {
             $("#ddlCategory").prop('disabled', true);
             $(".itemsearch").prop('disabled', true);
+            $("#btnScan").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
@@ -48,9 +56,24 @@ wms.StockReceipt = (function () {
         $("#ddlCompany").prop('disabled', true);
         $("#ddlBranchGodown").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
-
+        $("#btnStockReceiptSubmit").on('click', function () {
+            wms.StockReceipt.SaveDetails();
+        });
+        $("#btnScan").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
+        })
+        $("#btnScanPallet").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet');
+        })
+        $("#btnScanLocation").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+        })
        
     }
+   
 
    var getDocumentNo = function () {
        var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -200,8 +223,137 @@ wms.StockReceipt = (function () {
     }
    
     var changeEvent = function () {
-       
     }
+
+    var qrStopCodeScanner = function () {
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+                clearInterval(intervalId);
+            }).catch(err => console.log(err));
+        }
+    }
+    var qrcodeScanner = function (dynamicID, bind) {
+        deviceId = 0;
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+            }).catch(err => console.log(err));
+        }
+        Html5Qrcode.getCameras()
+            .then(devices => {
+                if (devices && devices.length) {
+
+                    if (deviceId == 0 && devices.length > 1) {
+                        deviceId = devices.length - 1;
+                    }
+                    else {
+                        deviceId = 0;
+                    }
+                    setID = dynamicID;
+                    bindevent = bind;
+                    qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
+                    intervalId = setInterval(() => {
+                        if (counter === 0) {
+                            wms.StockReceipt.QRStopCodeScanner();
+                        }
+                        else {
+                            //console.log(`${counter} seconds left`);
+                            counter--;
+                        }
+                    }, 8000);
+                }
+            })
+            .catch(err => {
+            });
+    }
+    var onScanSuccess = function (decodedText, decodedResult) {
+        // handle the scanned code as you like, for example:
+        $("#livestream_scanner").modal('hide');
+        if (bindevent === 'item') {
+            $("#qrCode").text(decodedText)
+            $("#txtItemNameMain").val(decodedText)
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length;
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+                    if ($(result).find('.itemsearch').val() != undefined) {
+                        $("#tbody").append(result);
+                        wms.helper.SetValue('txtItemNameMain', '');
+                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                        $("#livestream_scanner").modal('hide');
+                    }
+                })
+            }
+
+        }
+        else if (bindevent === 'pallet') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+            wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletName', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
+                    wms.helper.SetValue('txtLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
+                    wms.helper.SetValue('txtGodownName', result[0].godownName);
+                    if (result[0].locationMasterId > 0) {
+                        $("#txtLocationName").prop('disabled', true);
+                        $("#btnScanLocation").prop('disabled', true);
+                    }
+                    else {
+                        $("#txtLocationName").prop('disabled', false);
+                        $("#btnScanLocation").prop('disabled', false);
+                    }
+                }
+                else {
+                    wms.helper.SetValue('txtPalletName', '');
+                    wms.helper.SetValue('hdnPalletMasterId', 0);
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                    wms.helper.SetValue('hdnGodownMasterId', 0);
+                    wms.helper.SetValue('txtGodownName', '');
+                }
+            }, function (error) { })
+        }
+        else if (bindevent === 'location') {
+            var param = $.param({ 'locationName': decodedText, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
+            wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
+                    wms.helper.SetValue('txtGodownName', result[0].godownName);
+                }
+                else {
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                    wms.helper.SetValue('hdnGodownMasterId', 0);
+                    wms.helper.SetValue('txtGodownName', '');
+                }
+
+            }, function (error) { })
+        }
+
+        //console.log(`Code matched = ${decodedText}`, decodedResult);
+    }
+    const qrCodeSuccessCallback = (decodedText, decodeResult) => {
+        //add set qr code text 
+        $("#" + setID).val(decodedText)
+        wms.StockReceipt.QRStopCodeScanner();
+
+        onScanSuccess(decodedText, decodeResult)
+        /*   qrCode.stop()
+        .then(ingnore => {
+                       
+            clearInterval(intervalId);
+        })
+        .catch(err => {
+        });
+        */
+    }
+
     var loadGrid = function () {
         setIds();
         var param = $.param({
@@ -426,13 +578,17 @@ wms.StockReceipt = (function () {
                 })
             });
     }
-   
+
+
+
     return {
         Init: init,
         DeleteData: deleteData,
         AutoComplete: autoComplete,
         ChangeEvent: changeEvent,
-        SaveDetails: saveDetails
+        SaveDetails: saveDetails,
+        QrcodeScanner: qrcodeScanner,
+        QRStopCodeScanner: qrStopCodeScanner,
     }
 
 }())

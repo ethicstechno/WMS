@@ -97,7 +97,7 @@
         }
         $("#"+id).on('change', function () {
             $("#livestream_scanner").modal('show');
-            QrcodeScanner('txtItemNameMain');
+            wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
             setFocusToTextBox("txtItemNameMain")
             //document.getElementById(divId).focus();
         });
