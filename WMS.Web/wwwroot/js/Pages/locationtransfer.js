@@ -44,6 +44,14 @@ wms.LocationTransfer = (function () {
         if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
         }
+        $("#btnScanPallet").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.LocationTransfer.QrcodeScanner('txtPalletName', 'pallet');
+        })
+        $("#btnScanLocation").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.LocationTransfer.QrcodeScanner('txtLocationName', 'location');
+        })
     }
    var getDocumentNo = function () {
        var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -304,6 +312,105 @@ wms.LocationTransfer = (function () {
         }
         
     }
+    ////////////////////////////////// Scanner code start
+    var qrStopCodeScanner = function () {
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+                clearInterval(intervalId);
+            }).catch(err => console.log(err));
+        }
+    }
+    var qrcodeScanner = function (dynamicID, bind) {
+        deviceId = 0;
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+            }).catch(err => console.log(err));
+        }
+        Html5Qrcode.getCameras()
+            .then(devices => {
+                if (devices && devices.length) {
+
+                    if (deviceId == 0 && devices.length > 1) {
+                        deviceId = devices.length - 1;
+                    }
+                    else {
+                        deviceId = 0;
+                    }
+                    setID = dynamicID;
+                    bindevent = bind;
+                    qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
+                    intervalId = setInterval(() => {
+                        if (counter === 0) {
+                            wms.LocationTransfer.QRStopCodeScanner();
+                        }
+                        else {
+                            //console.log(`${counter} seconds left`);
+                            counter--;
+                        }
+                    }, 8000);
+                }
+            })
+            .catch(err => {
+            });
+    }
+    var onScanSuccess = function (decodedText, decodedResult) {
+        // handle the scanned code as you like, for example:
+        $("#livestream_scanner").modal('hide');
+         if (bindevent === 'pallet') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+            wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletName', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
+                    wms.helper.SetValue('hdnCurrentLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetValue('txtCurrentLocationName', result[0].locationName);
+                    $("#divDetails").empty();
+                }
+                else {
+                    wms.helper.SetValue('txtPalletName', '');
+                    wms.helper.SetValue('hdnPalletMasterId', 0);
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                }
+            }, function (error) { })
+        }
+        else if (bindevent === 'location') {
+            var param = $.param({ 'locationName': decodedText, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
+            wms.ajax.jsonGet(LocationTransferLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtToLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
+                    wms.helper.SetValue('txtGodownName', result[0].godownName);
+                }
+                else {
+                    wms.helper.SetValue('txtToLocationName', '');
+                    wms.helper.SetValue('hdnToLocationMasterId', 0);
+                    wms.helper.SetValue('hdnGodownMasterId', 0);
+                    wms.helper.SetValue('txtGodownName', '');
+                }
+
+            }, function (error) { })
+        }
+
+        //console.log(`Code matched = ${decodedText}`, decodedResult);
+    }
+    const qrCodeSuccessCallback = (decodedText, decodeResult) => {
+        //add set qr code text 
+        $("#" + setID).val(decodedText)
+        wms.LocationTransfer.QRStopCodeScanner();
+
+        onScanSuccess(decodedText, decodeResult)
+        /*   qrCode.stop()
+        .then(ingnore => {
+                       
+            clearInterval(intervalId);
+        })
+        .catch(err => {
+        });
+        */
+    }
+     ////////////////////////////////// Scanner code end
 
     var saveDetails = function () {
         setIds();
@@ -425,7 +532,9 @@ wms.LocationTransfer = (function () {
         Init: init,
         DeleteData: deleteData,
         AutoComplete: autoComplete,
-        SaveDetails: saveDetails
+        SaveDetails: saveDetails,
+        QrcodeScanner: qrcodeScanner,
+        QRStopCodeScanner: qrStopCodeScanner,
     }
 
 }())

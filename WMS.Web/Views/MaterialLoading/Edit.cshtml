@@ -19,7 +19,7 @@
 
     }
 }
-
+<script src="~/js/common/qrcode.js"></script>
 
 <div class="box box-default">
     <div class="box-header with-border">
@@ -47,6 +47,9 @@
            <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
                     @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
@@ -61,6 +64,9 @@
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPartyAccountName" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBoxFor(model => model.PartyAccountName, new {@id="txtPartyAccountName" ,@class = "form-control partysearch" })
                     @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
                 </div>
@@ -68,6 +74,7 @@
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
+                    <button type="button" id="btnScan" class="btn btn-primary" style="padding: 0px 4px;"><i class="fa fa-qrcode"></i></button>
                     @Html.TextBoxFor(model => model.ItemName, new {@id="txtItemName" ,@class = "form-control itemsearch" })
                     @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
                 </div>
@@ -121,7 +128,7 @@
         <a href="/MaterialLoading" class="btn btn-default cancel">Cancel</a>
     </div>
 
-
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function () {
         $("#btnMaterialLoadingSubmit").on('click', function () {
@@ -137,7 +144,7 @@
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
         BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
-        GodownName = @SessionUtility.GodownName.ToString()
+        GodownName = '@SessionUtility.GodownName.ToString()';
         wms.MaterialLoading.Init();
     
     })

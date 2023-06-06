@@ -12,13 +12,6 @@ var GodownMasterId = 0;
 var CompanyName = '';
 var BranchGodownName = '';
 var GodownName = '';
-const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-const qrCode = new Html5Qrcode(/* element id */ "reader");
-var setID = '';
-var bindevent = '';
-var counter = 30;
-var intervalId = null;
-var deviceId = 0;
 
 var wms = wms || {}
 wms.StockReceipt = (function () {
@@ -70,6 +63,14 @@ wms.StockReceipt = (function () {
         $("#btnScanLocation").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+        })
+        $("#btnScanPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.StockReceipt.QrcodeScanner('txtPalletNameMain', 'palletMain');
+        })
+        $("#btnScanLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.StockReceipt.QrcodeScanner('txtLocationNameMain', 'locationMain');
         })
        
     }
@@ -224,7 +225,7 @@ wms.StockReceipt = (function () {
    
     var changeEvent = function () {
     }
-
+    ////////////////////////////////// Scanner code start
     var qrStopCodeScanner = function () {
         if (qrCode.isScanning) {
             qrCode.stop().then(ingnore => {
@@ -335,6 +336,34 @@ wms.StockReceipt = (function () {
 
             }, function (error) { })
         }
+        else if (bindevent === 'palletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+            wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtPalletNameMain', '');
+                    wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'locationMain') {
+            var param = $.param({ 'locationName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtLocationNameMain', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterIdMain', result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtLocationNameMain', '');
+                    wms.helper.SetValue('hdnLocationMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
 
         //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
@@ -353,7 +382,7 @@ wms.StockReceipt = (function () {
         });
         */
     }
-
+     ////////////////////////////////// Scanner code end
     var loadGrid = function () {
         setIds();
         var param = $.param({

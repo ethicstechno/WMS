@@ -1,0 +1,25 @@
+﻿<div class="modal" id="livestream_scanner" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">QR Code Scanner</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="wms.StockReceipt.QRStopCodeScanner();">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body text-text-center">
+                <div id="reader" style="width:450px"></div>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
+<script src="~/js/common/qrcode.js"></script>
+<script>
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    const qrCode = new Html5Qrcode(/* element id */ "reader");
+    var setID = '';
+    var bindevent = '';
+    var counter = 30;
+    var intervalId = null;
+    var deviceId = 0;
+</script>

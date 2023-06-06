@@ -41,6 +41,30 @@ wms.MaterialLoading = (function () {
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtLocationName").prop('disabled', true);
+        $("#btnScanPallet").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');
+        })
+        $("#btnScanPartyAccountName").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
+        })
+        $("#btnScan").off('click').on('click', function () {
+            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+                return;
+            }
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtItemName', 'item');
+        })
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -468,7 +492,133 @@ wms.MaterialLoading = (function () {
 
             })
     }
+    ////////////////////////////////// Scanner code start
+    var qrStopCodeScanner = function () {
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+                clearInterval(intervalId);
+            }).catch(err => console.log(err));
+        }
+    }
+    var qrcodeScanner = function (dynamicID, bind) {
+        deviceId = 0;
+        if (qrCode.isScanning) {
+            qrCode.stop().then(ingnore => {
+            }).catch(err => console.log(err));
+        }
+        Html5Qrcode.getCameras()
+            .then(devices => {
+                if (devices && devices.length) {
 
+                    if (deviceId == 0 && devices.length > 1) {
+                        deviceId = devices.length - 1;
+                    }
+                    else {
+                        deviceId = 0;
+                    }
+                    setID = dynamicID;
+                    bindevent = bind;
+                    qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
+                    intervalId = setInterval(() => {
+                        if (counter === 0) {
+                            wms.MaterialLoading.QRStopCodeScanner();
+                        }
+                        else {
+                            //console.log(`${counter} seconds left`);
+                            counter--;
+                        }
+                    }, 8000);
+                }
+            })
+            .catch(err => {
+            });
+    }
+    var onScanSuccess = function (decodedText, decodedResult) {
+        // handle the scanned code as you like, for example:
+        $("#livestream_scanner").modal('hide');
+        if (bindevent === 'item') {
+            $("#qrCode").text(decodedText)
+            $("#txtItemNameMain").val(decodedText)
+            var itemName = $("#txtItemNameMain").val().trim();
+           
+            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+                return;
+            }
+            var param = $.param({
+                "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
+                'itemName': decodedText
+            })
+            wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtItemName', result[0].txtItemName);
+                    wms.helper.SetValue('hdnItemMasterId', result[0].hdnItemMasterId);
+                    $("#livestream_scanner").modal('hide');
+                    loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), result[0].itemMasterId, result[0].itemName, result[0].itemCode, result[0].pendingQuantity, result[0].batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
+                    }
+                })
+            
+
+        }
+        else if (bindevent === 'pallet') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(MaterialLoadingPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletName', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
+                    wms.helper.SetValue('txtLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                    
+                }
+                else {
+                    wms.helper.SetValue('txtPalletName', '');
+                    wms.helper.SetValue('hdnPalletMasterId', 0);
+                    wms.helper.SetValue('txtLocationName', '');
+                    wms.helper.SetValue('hdnLocationMasterId', 0);
+                }
+            }, function (error) { })
+        }
+        else if (bindevent === 'partyAccountName') {
+            var param = $.param({ 'itemname': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(MaterialLoadingPartyAccountURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPartyAccountName', result[0].accountName);
+                    wms.helper.SetValue('hdnPartyAccountMasterId', result[0].accountMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtPartyAccountName', '');
+                    wms.helper.SetValue('hdnPartyAccountMasterId', 0);
+                }
+
+            }, function (error) { })
+        }
+        
+        //console.log(`Code matched = ${decodedText}`, decodedResult);
+    }
+    const qrCodeSuccessCallback = (decodedText, decodeResult) => {
+        //add set qr code text 
+        $("#" + setID).val(decodedText)
+        wms.MaterialLoading.QRStopCodeScanner();
+
+        onScanSuccess(decodedText, decodeResult)
+        /*   qrCode.stop()
+        .then(ingnore => {
+                       
+            clearInterval(intervalId);
+        })
+        .catch(err => {
+        });
+        */
+    }
+     ////////////////////////////////// Scanner code end
     var deleteData = function (id) {
         swal({
             title: "Are you sure?",
@@ -505,7 +655,9 @@ wms.MaterialLoading = (function () {
         Init: init,
         DeleteData: deleteData,
         AutoComplete: autoComplete,
-        SaveDetails: saveDetails
+        SaveDetails: saveDetails,
+        QrcodeScanner: qrcodeScanner,
+        QRStopCodeScanner: qrStopCodeScanner,
     }
 
 }())

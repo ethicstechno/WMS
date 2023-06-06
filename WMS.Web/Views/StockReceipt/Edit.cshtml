@@ -20,9 +20,8 @@
 
     }
 }
-@*<script src="https://unpkg.com/html5-qrcode" type="text/javascript">
-</script>*@
-<script src="~/js/common/qrcode.js"></script>
+
+
 <style>
     .label
     {
@@ -254,22 +253,7 @@
     <button type="button" id="btnStockReceiptSubmit" class="btn btn-primary">Submit</button>
         <a href="/StockReceipt" class="btn btn-default cancel">Cancel</a>
     </div>
-
-    <div class="modal" id="livestream_scanner" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">QR Code Scanner</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="wms.StockReceipt.QRStopCodeScanner();">
-                        <span aria-hidden="true">×</span>
-                    </button>
-            </div>
-            <div class="modal-body text-text-center">
-                <div id="reader" style="width:450px"></div>
-            </div>
-        </div><!-- /.modal-content -->
-    </div><!-- /.modal-dialog -->
-</div>
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 
 
 <script>
@@ -438,8 +422,7 @@
         BranchGodownName  = '@SessionUtility.BranchGodownName.ToString()';
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
-        wms.StockReceipt.Init();
-       
+        wms.StockReceipt.Init();       
         $("#txtItemNameMain").on('change', function () {
             var itemName = $("#txtItemNameMain").val().trim();
             itemName.trim().length
