@@ -26,6 +26,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("Pallet","Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
                     @Html.Hidden("hdnPalletMasterIdMain")
                 </div>
@@ -33,6 +36,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("Location","Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("LocationName","",new{@id="txtLocationNameMain",@class="form-control locationsearchmain"})
                     @Html.Hidden("hdnLocationMasterIdMain")
                 </div>
@@ -40,13 +46,16 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("PartyAccountMasterName","Account Name",new {@class="lable-control"})
+                    <button type="button" id="btnScanPartyAccountNameMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("PartyAccountMasterName","",new{@id="txtPartyAccountMasterNameMain",@class="form-control partysearchmain"})
                     @Html.Hidden("hdnPartyAccountMasterIdMain")
                 </div>
             </div>
             <div class="col-lg-1 col-sm-1">
                 <div class="form-group">
-                    <button type="button" id="btnSearch" class="btn btn-sm btn-default"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default search"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
                 </div>
             </div>
         </div>
@@ -84,7 +93,7 @@
         </div>
     </div>
 </div>
-
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function() {
         MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';

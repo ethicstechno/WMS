@@ -49,6 +49,22 @@ wms.PalletTransfer = (function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtToPalletName', 'topallet');
         })
+        $("#btnScanFromPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtFromPalletNameMain', 'fromPalletMain');
+        })
+        $("#btnScanToPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtToPalletNameMain', 'toPalletMain');
+        })
+        $("#btnScanFromLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtFromLocationNameMain', 'fromLocationMain');
+        })
+        $("#btnScanToLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtToLocationNameMain', 'toLocationMain');
+        })
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -153,7 +169,6 @@ wms.PalletTransfer = (function () {
             },
             minLength: 1
         })
-
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -200,8 +215,7 @@ wms.PalletTransfer = (function () {
                 wms.helper.SetValue('txtToLocationName', i.item.locationName);
             },
             minLength: 1
-        })
-        
+        })        
         $(".itemsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -544,6 +558,62 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnToLocationMasterId', 0);
                     wms.helper.SetValue('hdnToPalletMasterId', 0);
                     wms.helper.SetValue('txtToPalletName', '');
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'fromPalletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtFromPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnFromPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtFromPalletNameMain', '');
+                    wms.helper.SetValue('hdnFromPalletMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'toPalletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtToPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnToPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtToPalletNameMain', '');
+                    wms.helper.SetValue('hdnToPalletMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'fromLocationMain') {
+            var param = $.param({ 'locationName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(PalletTransferLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtFromLocationNameMain', result[0].locationName);
+                    wms.helper.SetValue('hdnFromLocationMasterIdMain', result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtFromLocationNameMain', '');
+                    wms.helper.SetValue('hdnFromLocationMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'toLocationMain') {
+            var param = $.param({ 'locationName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(PalletTransferLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtToLocationNameMain', result[0].locationName);
+                    wms.helper.SetValue('hdnToLocationMasterIdMain', result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtToLocationNameMain', '');
+                    wms.helper.SetValue('hdnToLocationMasterIdMain', 0);
                 }
 
             }, function (error) { })

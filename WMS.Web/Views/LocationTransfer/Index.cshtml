@@ -24,10 +24,22 @@
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
-           
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
-                    @Html.Label("CurrentLocation","Current Location",new {@class="lable-control"})
+                    @Html.Label("Pallet","Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
+                    @Html.Hidden("hdnPalletMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("CurrentLocation","Curr. Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanCurrentLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("CurrentLocationName","", new {@id="txtCurrentLocationNameMain" ,@class = "form-control currentlocationsearchmain" })
                     @Html.Hidden("hdnCurrentLocationMasterIdMain")
                 </div>
@@ -35,17 +47,14 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("ToLocation","To Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanToLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("ToLocationName","", new {@id="txtToLocationNameMain" ,@class = "form-control tolocationsearchmain" })
                     @Html.Hidden("hdnToLocationMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
-                <div class="form-group">
-                    @Html.Label("Pallet","Pallet",new {@class="lable-control"})
-                    @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
-                    @Html.Hidden("hdnPalletMasterIdMain")
-                </div>
-            </div>
+            
             @*<div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("ItemName","Item Name",new {@class="lable-control"})
@@ -94,6 +103,7 @@
         </div>
     </div>
 </div>
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function() {
         LocationTransferLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';

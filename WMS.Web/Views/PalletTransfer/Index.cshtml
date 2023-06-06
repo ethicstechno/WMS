@@ -28,6 +28,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("FromPallet","From Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanFromPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("FromPalletName","", new {@id="txtFromPalletNameMain" ,@class = "form-control frompalletsearchmain" })
                     @Html.Hidden("hdnFromPalletMasterIdMain")
                 </div>
@@ -35,6 +38,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("ToPallet","To Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanToPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("ToPalletName","", new {@id="txtToPalletNameMain" ,@class = "form-control topalletsearchmain" })
                     @Html.Hidden("hdnToPalletMasterIdMain")
                 </div>
@@ -42,6 +48,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("FromLocation","From Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanFromLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("FromLocationName","", new {@id="txtFromLocationNameMain" ,@class = "form-control fromlocationsearchmain" })
                     @Html.Hidden("hdnFromLocationMasterIdMain")
                 </div>
@@ -49,6 +58,9 @@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("ToLocation","To Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanToLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
                     @Html.TextBox("ToLocationName","", new {@id="txtToLocationNameMain" ,@class = "form-control tolocationsearchmain" })
                     @Html.Hidden("hdnToLocationMasterIdMain")
                 </div>
@@ -103,7 +115,7 @@
         </div>
     </div>
 </div>
-
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function() {
         PalletTransferLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';

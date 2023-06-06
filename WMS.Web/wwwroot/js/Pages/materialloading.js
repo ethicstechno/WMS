@@ -49,6 +49,18 @@ wms.MaterialLoading = (function () {
             $("#livestream_scanner").modal('show');
             wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
         })
+        $("#btnScanPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPalletNameMain', 'palletMain');
+        })
+        $("#btnScanLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtLocationNameMain', 'locationMain');
+        })
+        $("#btnScanPartyAccountNameMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPartyAccountMasterNameMain', 'partyAccountNameMain');
+        })
         $("#btnScan").off('click').on('click', function () {
             if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
@@ -114,7 +126,7 @@ wms.MaterialLoading = (function () {
         $(".partysearchmain").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                var param = $.param({ 'partyAccountName': request.term, 'type': 1 })
                 wms.ajax.jsonGet(MaterialLoadingPartyAccountURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -196,7 +208,7 @@ wms.MaterialLoading = (function () {
         $(".partysearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                var param = $.param({ 'partyAccountName': request.term, 'type': 1 })
                 wms.ajax.jsonGet(MaterialLoadingPartyAccountURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -587,7 +599,7 @@ wms.MaterialLoading = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'partyAccountName') {
-            var param = $.param({ 'itemname': decodedText, 'type': 1 })
+            var param = $.param({ 'partyAccountName': decodedText, 'type': 1 })
             wms.ajax.jsonGet(MaterialLoadingPartyAccountURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtPartyAccountName', result[0].accountName);
@@ -600,7 +612,49 @@ wms.MaterialLoading = (function () {
 
             }, function (error) { })
         }
-        
+        else if (bindevent === 'palletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(MaterialLoadingPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtPalletNameMain', '');
+                    wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'locationMain') {
+            var param = $.param({ 'locationName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(MaterialLoadingLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtLocationNameMain', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterIdMain', result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtLocationNameMain', '');
+                    wms.helper.SetValue('hdnLocationMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'partyAccountNameMain') {
+            var param = $.param({ 'partyAccountName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(MaterialLoadingPartyAccountURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPartyAccountMasterNameMain', result[0].accountName);
+                    wms.helper.SetValue('hdnPartyAccountMasterIdMain', result[0].accountMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtPartyAccountMasterNameMain', '');
+                    wms.helper.SetValue('hdnPartyAccountMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+
         //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
     const qrCodeSuccessCallback = (decodedText, decodeResult) => {

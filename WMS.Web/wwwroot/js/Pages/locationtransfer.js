@@ -52,6 +52,18 @@ wms.LocationTransfer = (function () {
             $("#livestream_scanner").modal('show');
             wms.LocationTransfer.QrcodeScanner('txtLocationName', 'location');
         })
+        $("#btnScanPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.LocationTransfer.QrcodeScanner('txtPalletNameMain', 'palletMain');
+        })
+        $("#btnScanCurrentLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.LocationTransfer.QrcodeScanner('txtCurrentLocationNameMain', 'currentLocationMain');
+        })
+        $("#btnScanToLocationMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.LocationTransfer.QrcodeScanner('txtToLocationNameMain', 'toLocationMain');
+        })
     }
    var getDocumentNo = function () {
        var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -392,6 +404,48 @@ wms.LocationTransfer = (function () {
 
             }, function (error) { })
         }
+         else if (bindevent === 'palletMain') {
+             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+             wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
+                 if (result.length > 0) {
+                     wms.helper.SetValue('txtPalletNameMain', result[0].palletName);
+                     wms.helper.SetValue('hdnPalletMasterIdMain', result[0].palletMasterId);
+                 }
+                 else {
+                     wms.helper.SetValue('txtPalletNameMain', '');
+                     wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+                 }
+
+             }, function (error) { })
+        }
+         else if (bindevent === 'currentLocationMain') {
+             var param = $.param({ 'locationName': decodedText, 'type': 1 })
+             wms.ajax.jsonGet(LocationTransferLocationURL + "?" + param, function (result) {
+                 if (result.length > 0) {
+                     wms.helper.SetValue('txtCurrentLocationNameMain', result[0].locationName);
+                     wms.helper.SetValue('hdnCurrentLocationMasterIdMain', result[0].locationMasterId);
+                 }
+                 else {
+                     wms.helper.SetValue('txtCurrentLocationNameMain', '');
+                     wms.helper.SetValue('hdnCurrentLocationMasterIdMain', 0);
+                 }
+
+             }, function (error) { })
+        }
+         else if (bindevent === 'toLocationMain') {
+             var param = $.param({ 'locationName': decodedText, 'type': 1 })
+             wms.ajax.jsonGet(LocationTransferLocationURL + "?" + param, function (result) {
+                 if (result.length > 0) {
+                     wms.helper.SetValue('txtToLocationNameMain', result[0].locationName);
+                     wms.helper.SetValue('hdnToLocationMasterIdMain', result[0].locationMasterId);
+                 }
+                 else {
+                     wms.helper.SetValue('txtToLocationNameMain', '');
+                     wms.helper.SetValue('hdnToLocationMasterIdMain', 0);
+                 }
+
+             }, function (error) { })
+         }
 
         //console.log(`Code matched = ${decodedText}`, decodedResult);
     }

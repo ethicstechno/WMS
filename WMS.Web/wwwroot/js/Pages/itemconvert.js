@@ -47,6 +47,14 @@ wms.ItemConvert = (function () {
             $("#livestream_scanner").modal('show');
             wms.ItemConvert.QrcodeScanner('txtToPalletName', 'topallet');
         })
+        $("#btnScanFromPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.ItemConvert.QrcodeScanner('txtFromPalletNameMain', 'fromPalletMain');
+        })
+        $("#btnScanToPalletMain").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.ItemConvert.QrcodeScanner('txtToPalletNameMain', 'toPalletMain');
+        })
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -554,6 +562,34 @@ wms.ItemConvert = (function () {
                     wms.helper.SetValue('hdnToLocationMasterId', 0);
                     wms.helper.SetValue('hdnToPalletMasterId', 0);
                     wms.helper.SetValue('txtToPalletName', '');
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'fromPalletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtFromPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnFromPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtFromPalletNameMain', '');
+                    wms.helper.SetValue('hdnFromPalletMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'toPalletMain') {
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtToPalletNameMain', result[0].palletName);
+                    wms.helper.SetValue('hdnToPalletMasterIdMain', result[0].palletMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtToPalletNameMain', '');
+                    wms.helper.SetValue('hdnToPalletMasterIdMain', 0);
                 }
 
             }, function (error) { })
