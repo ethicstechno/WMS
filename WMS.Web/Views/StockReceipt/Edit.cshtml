@@ -23,25 +23,37 @@
 
 
 <style>
-    .itemsearch{
-        width:220px;
+    @@media screen and (max-width: 75em)
+    {
+        .itemsearch{
+            width:220px;
+        }
+
+        .unit {
+            width:40px;
+        }
+
+        .quantity {
+            width:50px;
+        }
+
+        .batchNo {
+            width: 80px;
+        }
+        .scrollit {
+            margin: 0px 20px;
+            overflow-x: scroll;
+            overflow-y: hidden;
+        }
+        .remark{
+            width: 220px;
+        }
     }
 
-    .unit {
-        width:40px;
-    }
-
-    .quantity {
-        width:50px;
-    }
-
-    .batchNo {
-        width: 80px;
-    }
-    .scrollit {
-        margin: 0px 20px;
-        overflow-x: scroll;
-        overflow-y: hidden;
+    @@media screen and (min-width: 75em) {
+        .scrollit{
+            margin: 0px 10px;
+        }        
     }
     .label
     {
@@ -242,7 +254,7 @@
                 <!-- Custom Tabs -->
                 <div class="nav-tabs-custom">    
                     <div class="row">
-                        <div class="scrollit">
+                        <div class="scrollit ">
                             <table id="dtItemDetails" class="table">
                                 <thead>
                                     <tr style="font-size:13px">
