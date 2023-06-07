@@ -1,5 +1,6 @@
 ﻿@model List<WMS.Model.Tansaction.StockReceiptDetails>;
 
+
 @*<div class="row">
     <div class="col-xs-12 table-responsive">
         <table id="dtItemDetails" class="table">
@@ -30,13 +31,13 @@
                     @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
                 </td>
                 <td>
-                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
                 </td>
                 <td>
                     @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
                 </td>
                 <td>
-                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
                 </td>
                                    
 
