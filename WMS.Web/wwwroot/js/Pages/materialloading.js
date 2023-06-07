@@ -41,6 +41,10 @@ wms.MaterialLoading = (function () {
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtLocationName").prop('disabled', true);
+
+        $("#btnMaterialLoadingSubmit").off('click').on('click', function () {
+            wms.MaterialLoading.SaveDetails();
+        });
         $("#btnScanPallet").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');

@@ -49,7 +49,7 @@ wms.StockReceipt = (function () {
         $("#ddlCompany").prop('disabled', true);
         $("#ddlBranchGodown").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
-        $("#btnStockReceiptSubmit").on('click', function () {
+        $("#btnStockReceiptSubmit").off('click').on('click', function () {
             wms.StockReceipt.SaveDetails();
         });
         $("#btnScan").off('click').on('click', function () {
@@ -462,7 +462,8 @@ wms.StockReceipt = (function () {
             wms.helper.SetValue('hdnItemMasterIdMain', 0);
         }            
     }
-    var saveDetails = function () {
+    var saveDetails = function () { 
+        console.log("CALL SAVE METHOD");
         var stockReceiptDetails = [];
         setIds();
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
@@ -559,6 +560,7 @@ wms.StockReceipt = (function () {
             StockReceiptDetails: stockReceiptDetails,
            
         };
+        console.log(stockReceiptDetails.length);
         wms.ajax.jsonPost(StockReceiptSaveURL, { 'model': stockreceipt },
             function (response) {
                 if (response.code == 200) {

@@ -443,7 +443,9 @@
     //}
 
     $(document).ready(function () {
-       
+        //$("#btnStockReceiptSubmit").on('click', function () {
+        //    wms.StockReceipt.SaveDetails();
+        //});
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';

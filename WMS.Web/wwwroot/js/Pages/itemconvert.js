@@ -39,6 +39,9 @@ wms.ItemConvert = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
+        $("#btnItemConvertSubmit").off('click').on('click', function () {
+            wms.ItemConvert.SaveDetails();
+        });
         $("#btnScanPallet").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.ItemConvert.QrcodeScanner('txtFromPalletName', 'frompallet');

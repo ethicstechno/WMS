@@ -44,6 +44,9 @@ wms.LocationTransfer = (function () {
         if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
         }
+        $("#btnLocationTransferSubmit").off('click').on('click', function () {
+            wms.LocationTransfer.SaveDetails();
+        });
         $("#btnScanPallet").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.LocationTransfer.QrcodeScanner('txtPalletName', 'pallet');

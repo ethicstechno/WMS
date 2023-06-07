@@ -131,9 +131,6 @@
 @await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function () {
-        $("#btnMaterialLoadingSubmit").on('click', function () {
-            wms.MaterialLoading.SaveDetails();
-        });
         MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';

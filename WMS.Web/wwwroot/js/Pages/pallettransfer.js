@@ -41,6 +41,9 @@ wms.PalletTransfer = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
+        $("#btnPalletTransferSubmit").off('click').on('click', function () {
+            wms.PalletTransfer.SaveDetails();
+        });
         $("#btnScanPallet").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtFromPalletName', 'frompallet');

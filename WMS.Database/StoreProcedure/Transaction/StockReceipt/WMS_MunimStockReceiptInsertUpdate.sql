@@ -409,7 +409,11 @@ BEGIN
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
 			AvailableQuantity = ( PassQuantity + @quantity )
 		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
-			
+		
+		SELECT @mStockReceiptBatchDetailsStockId = StockReceiptBatchDetailsStockId
+		FROM Munim003.dbo.StockReceiptBatchDetailsStock
+		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+	
 		-- set total batch quantity to receipt details
 		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
 											FROM Munim003.dbo.StockReceiptBatchDetails  

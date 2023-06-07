@@ -117,10 +117,6 @@
 
 <script>
     $(document).ready(function () {
-        $("#btnLocationTransferSubmit").on('click', function () {
-            wms.LocationTransfer.SaveDetails();
-        });
-
         LocationTransferLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         LocationTransferPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         LocationTransferSaveURL = '@Url.Action("Save", "LocationTransfer", new { area = "" })';
@@ -130,7 +126,6 @@
         BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
-        wms.LocationTransfer.Init();
-       
+        wms.LocationTransfer.Init();       
     })
 </script>

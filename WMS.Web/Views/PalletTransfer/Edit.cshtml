@@ -116,17 +116,12 @@
 
 <script>
     $(document).ready(function () {
-        $("#btnPalletTransferSubmit").on('click', function () {
-            wms.PalletTransfer.SaveDetails();
-        });
         PalletTransferDetailsDataURL = '@Url.Action("GetPalletTransferDetails", "PalletTransfer", new { area = "" })';
         PalletTransferLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         PalletTransferPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         PalletTransferSaveURL = '@Url.Action("Save", "PalletTransfer", new { area = "" })';
         PalletTransferItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
-        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
-      
-        wms.PalletTransfer.Init();
-       
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();      
+        wms.PalletTransfer.Init();       
     })
 </script>
