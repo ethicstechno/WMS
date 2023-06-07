@@ -152,6 +152,15 @@ namespace WMS.BLL.Common
                 if (result != null)
                 {
                     var category = result as List<Dropdown>;
+                    if(result.Count > 1)
+                    {
+                        dropDownKeyValue.Add(new DropDownKeyValue
+                        {
+                            DisplayName = "Please Select",
+                            DisplayName1 = "",
+                            Value = "0",
+                        });
+                    }
                     dropDownKeyValue.AddRange(category.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
                 }
 
