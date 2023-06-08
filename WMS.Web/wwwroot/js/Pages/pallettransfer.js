@@ -199,7 +199,7 @@ wms.PalletTransfer = (function () {
         $(".topalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 1 })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -547,7 +547,7 @@ wms.PalletTransfer = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'topallet') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 1 })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
 

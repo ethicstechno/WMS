@@ -150,7 +150,7 @@ wms.MaterialLoading = (function () {
         $(".palletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 1 })
                 wms.ajax.jsonGet(MaterialLoadingPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -585,7 +585,7 @@ wms.MaterialLoading = (function () {
 
         }
         else if (bindevent === 'pallet') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 1 })
             wms.ajax.jsonGet(MaterialLoadingPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtPalletName', result[0].palletName);

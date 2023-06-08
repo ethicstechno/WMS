@@ -372,7 +372,7 @@ wms.LocationTransfer = (function () {
         // handle the scanned code as you like, for example:
         $("#livestream_scanner").modal('hide');
          if (bindevent === 'pallet') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 1 })
             wms.ajax.jsonGet(LocationTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtPalletName', result[0].palletName);
