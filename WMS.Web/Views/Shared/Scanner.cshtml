@@ -2,12 +2,16 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">QR Code Scanner</h5>
+                <h5 class="modal-title" id="scannertitlename">QR Code Scanner</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="wms.StockReceipt.QRStopCodeScanner();">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
-            <div class="modal-body text-text-center">
+            <div class="modal-body text-text-center" id="scannerbody">
+                <label class="palletsearch" id="scanpalletname"></label>
+                <label class="palletsearchid" id="scanpalletid" hidden></label>
+                <label class="locationsearch" id="scanlocationname"></label>
+                <label class="locationsearchid" id="scanlocationid" hidden></label>
                 <div id="reader" style="width:450px"></div>
             </div>
         </div><!-- /.modal-content -->

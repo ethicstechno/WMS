@@ -45,6 +45,12 @@ wms.helper = (function () {
 	var setValue = function (id, value) {
 		$('#' + id).val(value);
 	}
+	var setClassText = function (id, value) {
+		$('.' + id).text(value);
+	}
+	var setClassValue = function (id, value) {
+		$('.' + id).val(value);
+	}
 	var setAttribute = function (id, attribute, value) {
 		$('#' + id).attr(attribute, value);
 	}
@@ -267,6 +273,8 @@ wms.helper = (function () {
 		SetValue: setValue,
 		SetAttribute: setAttribute,
 		SetText: setText,
+		SetClassText: setClassText,
+		SetClassValue: setClassValue,
 		FindIndex: findIndex,
 		FindObject: findObject,
 		GetStringText: convertText,

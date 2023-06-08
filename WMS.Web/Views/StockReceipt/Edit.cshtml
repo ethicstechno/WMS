@@ -95,202 +95,296 @@
     }
 
 </style>
-<div class="box box-default">
-    <div class="box-header with-border">
-        <h3 class="box-title">@ViewBag.Title</h3>
-        <div class="box-tools pull-right">
-            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
-        </div>
-    </div>
-    <div class="box-body">
-        <div class="row">
-            @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
-            <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
-                    <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
-                    @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
-                </div>
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
-                    <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
-                    @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
+<div id="mainScreen">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title">@ViewBag.Title</h3>
+                <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control" })
-                </div>
-                <div class="form-group">
-                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
-                        <i class="fa fa-qrcode"></i>
-                    </button>
-                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
-                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
-                </div>
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2"})
-                </div>
-            </div>
+            <div class="box-body">
+                <div class="row">
+                    @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
+                    <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
+                            <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
+                            @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
+                            <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
+                            @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
+                            @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control" })
+                        </div>
+                        <div class="form-group">
+                            @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                            <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                                <i class="fa fa-qrcode"></i>
+                            </button>
+                            @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
+                            @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" ,@class="palletsearchid"})
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                        @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
+                        </div>
+                    </div>
          
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    <button type="button" id="btnScanLocation" class="btn btn-primary" style="padding: 0px 4px;">
-                        <i class="fa fa-qrcode"></i>
-                    </button>
-                    @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control locationsearch" })
-                    @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
-                </div>
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.GodownName,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.GodownName, new {@id="txtGodownName" ,@class = "form-control" })
-                    @Html.HiddenFor(model => model.GodownMasterId, new {@id="hdnGodownMasterId" })
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
-                </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
+                            <button type="button" id="btnScanLocation" class="btn btn-primary" style="padding: 0px 4px;">
+                                <i class="fa fa-qrcode"></i>
+                            </button>
+                            @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control locationsearch" })
+                        @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" ,@class="locationsearchid"})
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.GodownName,new {@class="lable-control"})
+                            @Html.TextBoxFor(model => model.GodownName, new {@id="txtGodownName" ,@class = "form-control" })
+                            @Html.HiddenFor(model => model.GodownMasterId, new {@id="hdnGodownMasterId" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                            @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
+                        </div>
               
-            </div>
-        </div>
-     @*   <div class="row"> ---------------------------------------------------------------------------------OLD CODE
-            @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
-            <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
-                    <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
-                    @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
-            </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control" })
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
-                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
-                </div>
-            </div>
-          
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control locationsearch" })
-                    @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
-                    <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
-                   @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
-                  </div>
-            </div>           
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+        <div class="box box-default">
+            <div class="box-header with-border">
+               <div class="pull-left">
+                    <h3 class="box-title">@ViewBag.Title Details</h3>
+                    @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
+                    @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
+                    <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
+                </div>    
+                <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-box-tool" id="idb"><i class="fa fa-minus"></i></button>
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2"})
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.GodownName,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.GodownName, new {@id="txtGodownName" ,@class = "form-control" })
-                    @Html.HiddenFor(model => model.GodownMasterId, new {@id="hdnGodownMasterId" })
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
-                    @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
-                </div>
-            </div>---------------------------------------------------------------------------------------END OLD Code
-        </div>*@
-       
-       
-    </div>
-</div>
-<div class="box box-default">
-    <div class="box-header with-border">
-           <div class="pull-left">
-        <h3 class="box-title">@ViewBag.Title Details</h3>
-        @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
-        @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
-        <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
-    </div>
-    
-   <div class="box-tools pull-right">
-            <button type="button" class="btn btn-box-tool" id="idb"><i class="fa fa-minus"></i></button>
-        </div>
-
-    </div>
-    <div class="box-body">
-        <div class="row">
-            <div class="col-lg-12">
-                <!-- Custom Tabs -->
-                <div class="nav-tabs-custom">    
-                    <div class="row">
-                        <div class="scrollit ">
-                            <table id="dtItemDetails" class="table">
-                                <thead>
-                                    <tr style="font-size:13px">
-                                        <th width="30%">Item Name</th>
-                                        <th>BatchNo</th>
-                                        <th>Qty</th>
-                                        <th>Unit</th>                                        
-                                        <th>Remarks</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody">
-                                    @await Html.PartialAsync("_ItemDetails",Model.StockReceiptDetails)
-                                </tbody>
-                                <tfoot>
-                                </tfoot>
-                            </table>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <!-- Custom Tabs -->
+                        <div class="nav-tabs-custom">    
+                            <div class="row">
+                                <div class="scrollit ">
+                                    <table id="dtItemDetails" class="table">
+                                        <thead>
+                                            <tr style="font-size:13px">
+                                                <th width="30%">Item Name</th>
+                                                <th>BatchNo</th>
+                                                <th>Qty</th>
+                                                <th>Unit</th>                                        
+                                                <th>Remarks</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbody">
+                                            @await Html.PartialAsync("_ItemDetails",Model.StockReceiptDetails)
+                                        </tbody>
+                                        <tfoot>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+        <div class="box-footer">
+            <button type="button" id="btnStockReceiptSubmit" class="btn btn-primary">Submit</button>
+            <a href="/StockReceipt" class="btn btn-default cancel">Cancel</a>
+        </div>
+</div>
+<div id="scannerscreen">
+    @await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 </div>
 
+<div class="modal" id="modelcategory" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scannertitlename">Select Category</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body text-text-center" id="scannerbody">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategoryModel", @class = "form-control basic-select2"})
+                </div>
+                <button type="button" id="btncategoryselected" class="btn btn-primary" style="margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;"> Next</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
+<div class="modal" id="modeldivision" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scannertitlename">Select Division</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body text-text-center" id="scannerbody">
+             
+                    <div class="form-group">
+                        @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                        @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivisionModel", @class = "form-control basic-select2"})
+                    </div>
 
-    <div class="box-footer">
-    <button type="button" id="btnStockReceiptSubmit" class="btn btn-primary">Submit</button>
-        <a href="/StockReceipt" class="btn btn-default cancel">Cancel</a>
-    </div>
-@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
-
-
+                
+                <button type="button" id="btndivisionselected" class="btn btn-primary" style="margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;"> Next</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
 <script>
-    
 
+    $(document).ready(function () {
+        //$("#btnStockReceiptSubmit").on('click', function () {
+        //    wms.StockReceipt.SaveDetails();
+        //});
+        StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
+        StockReceiptItemURL = '@Url.Action("GetStockReceiptItem", "StockReceipt", new { area = "" })';
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        CompanyName = '@SessionUtility.CompanyName.ToString()';
+        BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        BranchGodownName = '@SessionUtility.BranchGodownName.ToString()';
+        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
+        GodownName = '@SessionUtility.GodownName.ToString()';
+        wms.StockReceipt.Init();
+        //$("#mainScreen").hide();
+        if ($('#hdnStockReceiptId').val() == 0) {
+            //$("#btnScanPallet").off('click').on('click', function () {
+             $("#mainScreen").hide();
+            
+            $("#livestream_scanner").modal('show');
+            
+              $("#scannertitlename").html('Scan QR Code for Pallet');
+              $("#scannerbody").append("<button type='button' id='btnpalletselected' class='btn btn-primary'   style='margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;'>Next</button>");
+              $("#scanlocationname").hide();
+              wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet');
+              changebuttons();
+            //})
+        }
+        else {
+            $("#mainScreen").show();
+        }
+
+     
+
+
+
+
+
+
+
+
+        //$("#btnScanLocation").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+        //})
+        $("#txtItemNameMain").on('change', function () {
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+                    if ($(result).find('.itemsearch').val() != undefined) {
+                        $("#tbody").append(result);
+                        wms.helper.SetValue('txtItemNameMain', '');
+                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                    }
+                })
+            }
+        })
+
+    });
+    function changebuttons() {
+    $("#btnpalletselected").off('click').on('click', function () {
+        $("#scannertitlename").html('Scan QR Code for Location');
+        $("#scanpalletname").hide();
+        $("#btnpalletselected").remove();
+        $("#scanlocationname").show();
+        $("#scannerbody").append("<button type='button' id='btnlocationselected' class='btn btn-primary'   style='margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;'>Next</button>");
+        if ($('#scanlocationname').text() === '') {
+            wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+        }
+            changebuttons();
+    });
+    $("#btnlocationselected").off('click').on('click', function () {
+            $("#livestream_scanner").modal('hide');
+            $("#modelcategory").modal('show');
+            changebuttons();
+    });
+        $("#btncategoryselected").off('click').on('click', function () {
+            $("#modelcategory").modal('hide');
+            $("#modeldivision").modal('show');
+            changebuttons();
+        });
+        $("#btndivisionselected").off('click').on('click', function () {
+            //$("#livestream_scanner").modal('hide');
+            $("#modeldivision").modal('hide');
+            $("#btnpalletselected").remove();
+            $("#btnlocationselected").remove();
+           
+            $("#scannertitlename").html('QR Code Scanner');
+            $("#mainScreen").show();
+        });
+        $('#ddlCategoryModel').on('change', function () {
+            var val_ = $('#ddlCategoryModel option:selected').val();
+            $('#ddlCategory option').each(function () {
+                if ($(this).val() === val_) {
+                    $(this).prop('selected', true);
+                    $('#select2-ddlCategory-container').text($(this).text())
+                }
+                else
+                {
+                    $(this).removeAttr("selected", "selected");
+                }
+            });
+        });
+        $('#ddlDivisionModel').on('change', function () {
+            var val_ = $('#ddlDivisionModel option:selected').val();
+            $('#ddlDivision option').each(function () {
+                if ($(this).val() === val_) {
+                    $(this).prop('selected', true);
+                    $('#select2-ddlDivision-container').text($(this).text())
+                }
+                else {
+                    $(this).removeAttr("selected", "selected");
+                }
+            });
+        });
+
+}
     //function onScanSuccess(decodedText, decodedResult) {
     //    // handle the scanned code as you like, for example:
     //    $("#livestream_scanner").modal('hide');
@@ -442,38 +536,6 @@
     //            });    
     //}
 
-    $(document).ready(function () {
-        //$("#btnStockReceiptSubmit").on('click', function () {
-        //    wms.StockReceipt.SaveDetails();
-        //});
-        StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
-        StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
-        StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
-        StockReceiptItemURL = '@Url.Action("GetStockReceiptItem", "StockReceipt", new { area = "" })';
-        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
-        CompanyName = '@SessionUtility.CompanyName.ToString()';
-        BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
-        BranchGodownName  = '@SessionUtility.BranchGodownName.ToString()';
-        GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
-        GodownName = '@SessionUtility.GodownName.ToString()';
-        wms.StockReceipt.Init();       
-        $("#txtItemNameMain").on('change', function () {
-            var itemName = $("#txtItemNameMain").val().trim();
-            itemName.trim().length
-            var itemCode = itemName.slice(0, 10).trim();
-            var itemBatch = itemName.substr(10, 40).trim();
-            if (itemCode.length == 10) {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
-                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.itemsearch').val() != undefined) {
-                        $("#tbody").append(result);
-                        wms.helper.SetValue('txtItemNameMain', '');
-                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                    }
-                })
-            }
-        })
-        
-    })
+  
     
 </script>

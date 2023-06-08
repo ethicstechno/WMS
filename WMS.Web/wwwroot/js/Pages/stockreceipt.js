@@ -53,14 +53,26 @@ wms.StockReceipt = (function () {
             wms.StockReceipt.SaveDetails();
         });
         $("#btnScan").off('click').on('click', function () {
+            wms.helper.SetClassText('palletsearch', '');
+            wms.helper.SetClassText('palletsearchid', '');
+            wms.helper.SetClassText('locationsearch', '');
+            wms.helper.SetClassText('locationsearchid', '');
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
         })
         $("#btnScanPallet").off('click').on('click', function () {
+            wms.helper.SetClassText('palletsearch', '');
+            wms.helper.SetClassText('palletsearchid', '');
+            wms.helper.SetClassText('locationsearch', '');
+            wms.helper.SetClassText('locationsearchid', '');
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet');
         })
         $("#btnScanLocation").off('click').on('click', function () {
+            wms.helper.SetClassText('palletsearch', '');
+            wms.helper.SetClassText('palletsearchid', '');
+            wms.helper.SetClassText('locationsearch', '');
+            wms.helper.SetClassText('locationsearchid', '');
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
         })
@@ -268,8 +280,9 @@ wms.StockReceipt = (function () {
     }
     var onScanSuccess = function (decodedText, decodedResult) {
         // handle the scanned code as you like, for example:
-        $("#livestream_scanner").modal('hide');
+        //$("#livestream_scanner").modal('hide');
         if (bindevent === 'item') {
+            $("#livestream_scanner").modal('hide');
             $("#qrCode").text(decodedText)
             $("#txtItemNameMain").val(decodedText)
             var itemName = $("#txtItemNameMain").val().trim();
@@ -293,6 +306,11 @@ wms.StockReceipt = (function () {
             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
             wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
+                    wms.helper.SetClassText('palletsearch', result[0].palletName);
+                    wms.helper.SetClassText('palletsearchid', result[0].palletMasterId);
+                    wms.helper.SetClassText('locationsearch', result[0].locationName);
+                    wms.helper.SetClassText('locationsearchid', result[0].locationMasterId);
+
                     wms.helper.SetValue('txtPalletName', result[0].palletName);
                     wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
                     wms.helper.SetValue('txtLocationName', result[0].locationName);
@@ -309,6 +327,10 @@ wms.StockReceipt = (function () {
                     }
                 }
                 else {
+                    wms.helper.SetClassText('palletsearch', '');
+                    wms.helper.SetClassText('palletsearchid', '');
+                    wms.helper.SetClassText('locationsearch', '');
+                    wms.helper.SetClassText('locationsearchid', '');
                     wms.helper.SetValue('txtPalletName', '');
                     wms.helper.SetValue('hdnPalletMasterId', 0);
                     wms.helper.SetValue('txtLocationName', '');
@@ -322,12 +344,18 @@ wms.StockReceipt = (function () {
             var param = $.param({ 'locationName': decodedText, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
             wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
                 if (result.length > 0) {
+                    wms.helper.SetClassText('locationsearch', result[0].locationName);
+                    wms.helper.SetClassText('locationsearchid', result[0].locationMasterId);
+
                     wms.helper.SetValue('txtLocationName', result[0].locationName);
                     wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
                     wms.helper.SetValue('hdnGodownMasterId', result[0].godownMasterId);
                     wms.helper.SetValue('txtGodownName', result[0].godownName);
                 }
                 else {
+                    wms.helper.SetClassText('locationsearch', '');
+                    wms.helper.SetClassText('locationsearchid', '');
+
                     wms.helper.SetValue('txtLocationName', '');
                     wms.helper.SetValue('hdnLocationMasterId', 0);
                     wms.helper.SetValue('hdnGodownMasterId', 0);
@@ -337,6 +365,7 @@ wms.StockReceipt = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'palletMain') {
+            $("#livestream_scanner").modal('hide');
             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
             wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
@@ -351,6 +380,7 @@ wms.StockReceipt = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'locationMain') {
+            $("#livestream_scanner").modal('hide');
             var param = $.param({ 'locationName': decodedText, 'type': 1 })
             wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
                 if (result.length > 0) {
