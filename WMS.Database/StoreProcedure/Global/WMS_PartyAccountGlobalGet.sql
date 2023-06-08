@@ -61,7 +61,7 @@ BEGIN
 	SET @sqlQuery=  '
 	SELECT TOP 100 *
 	FROM Munim003..AccountMaster
-	WHERE AccountIdentification = ''C'' AND
+	WHERE AccountIdentification = ''D'' AND
 	(AccountName like  '+ @partyAccountName +' OR
 	AccountCode like  '+ @partyAccountName +')'
 	print @sqlQuery

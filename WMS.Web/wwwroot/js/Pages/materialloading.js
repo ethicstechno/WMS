@@ -170,44 +170,50 @@ wms.MaterialLoading = (function () {
             },
             minLength: 1
         })
-        $(".itemsearch").autocomplete({
-            maxShowItems: 10,
-            source: function (request, response) {
-                if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-                    return;
-                }
-                if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-                    return;
-                }
-                if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
-                    return;
-                }
-                var param = $.param({
-                    "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                    'itemName': request.term
-                })
-                wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
-                    response($.map(result, function (item) {
-                        return {
-                            label: item.itemName,
-                            val: item.itemMasterId,
-                            code: item.itemCode,
-                            pendingQuantity: item.pendingQuantity,
-                            batchNo: item.batchNo,
-                        };
-                    }))
-                }, function (error) { })
-            },
-            select: function (e, i) {
-                wms.helper.SetValue('txtItemName', i.item.label);
-                wms.helper.SetValue('hdnItemMasterId', i.item.val);
-                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
-            },
-            minLength: 1
-        }) 
+        itemSearchAuto();
+        //$(".itemsearch").;autocomplete({
+        //    maxShowItems: 10,
+        //    source: function (request, response) {
+        //        if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+        //            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+        //            return;
+        //        }
+        //        if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+        //            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+        //            return;
+        //        }
+        //        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+        //            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+        //            return;
+        //        }
+        //        var itemName = request.term;
+        //        itemName = itemName.trim();
+        //        itemName.trim().length;
+        //        var itemCode = itemName.slice(0, 10).trim();
+        //        var itemBatch = itemName.substr(10, 40).trim();
+        //        var param = $.param({
+        //            "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
+        //            'itemName': itemCode
+        //        })
+        //        wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
+        //            response($.map(result, function (item) {
+        //                return {
+        //                    label: item.itemName,
+        //                    val: item.itemMasterId,
+        //                    code: item.itemCode,
+        //                    pendingQuantity: item.pendingQuantity,
+        //                    batchNo: item.batchNo,
+        //                };
+        //            }))
+        //        }, function (error) { })
+        //    },
+        //    select: function (e, i) {
+        //        wms.helper.SetValue('txtItemName', i.item.label);
+        //        wms.helper.SetValue('hdnItemMasterId', i.item.val);
+        //        loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
+        //    },
+        //    minLength: 1
+        //}) 
             
         $(".partysearch").autocomplete({
             maxShowItems: 10,
@@ -254,9 +260,14 @@ wms.MaterialLoading = (function () {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
                     return;
                 }
+                var itemName = request.term;
+                itemName = itemName.trim();
+                itemName.trim().length;
+                var itemCode = itemName.slice(0, 10).trim();
+                var itemBatch = itemName.substr(10, 40).trim();
                 var param = $.param({
                     "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                    'itemName': request.term
+                    'itemName': itemCode 
                 })
                 wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
@@ -265,15 +276,32 @@ wms.MaterialLoading = (function () {
                             val: item.itemMasterId,
                             code: item.itemCode,
                             pendingQuantity: item.pendingQuantity,
-                            batchNo: item.batchNo,
+                            batchNo: itemBatch,
                         };
                     }))
                 }, function (error) { })
             },
             select: function (e, i) {
-                wms.helper.SetValue('txtItemName', i.item.label);
-                wms.helper.SetValue('hdnItemMasterId', i.item.val);
-                loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'),wms.helper.GetNumericValue('hdnLocationMasterId'));
+                
+                //////////////////////////////////////////////////////////// validation add for same item
+                var isexist = false;
+                if ($('#dtItemDetails tr').length > 1) { 
+                $('#dtItemDetails tr').each(function (row) {
+                    if ($(this).find(".batchno").val() == i.item.batchNo && $(this).find(".itemmasterid").val() == i.item.val)
+                        isexist = true;
+                });
+                }
+                if (isexist) {
+                    wms.dialog.ShowToaster(DialogType.Error, "This Item Already Exist,Please Select Diff. Item");
+                    return;
+                }
+                else
+                {
+                    console.log("else");
+                    wms.helper.SetValue('txtItemName', i.item.label);
+                    wms.helper.SetValue('hdnItemMasterId', i.item.val);
+                    loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
+                }
             },
             minLength: 1
         }) 
@@ -475,7 +503,8 @@ wms.MaterialLoading = (function () {
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 PalletMasterId: wms.helper.GetString('hdnitemPalletMasterId_' + row),
                 LocationMasterId: wms.helper.GetString('hdnitemLocation_' + row),
-                DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
+                DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row),
+                SalesAdviceDetailsCalculationId: wms.helper.GetString('hdnSalesAdviceDetailsCalculationId_' + row),
             })
         })
 

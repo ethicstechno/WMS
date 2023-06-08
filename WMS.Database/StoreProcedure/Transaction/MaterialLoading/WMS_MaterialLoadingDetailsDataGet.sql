@@ -73,7 +73,10 @@ BEGIN
 		where pendingquantity > 0 AND ItemMasterId = @itemMasterId
 	) TEMP
 	ON   SDC.BatchNo = TEMP.BatchNo AND TEMP.ItemMasterId = SD.itemMasterId
-
+	WHERE SDC.SalesAdviceDetailsCalculationId NOT IN ( 
+		SELECT SalesAdviceDetailsCalculationId FROM MaterialLoadingDetails 
+	)
+	
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
