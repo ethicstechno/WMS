@@ -264,9 +264,6 @@
 <script>
 
     $(document).ready(function () {
-        //$("#btnStockReceiptSubmit").on('click', function () {
-        //    wms.StockReceipt.SaveDetails();
-        //});
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
@@ -278,37 +275,19 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.StockReceipt.Init();
-        //$("#mainScreen").hide();
         if ($('#hdnStockReceiptId').val() == 0) {
-            //$("#btnScanPallet").off('click').on('click', function () {
-             $("#mainScreen").hide();
-            
-            $("#livestream_scanner").modal('show');
-            
+             $("#mainScreen").hide();            
+             $("#livestream_scanner").modal('show');            
               $("#scannertitlename").html('Scan QR Code for Pallet');
               $("#scannerbody").append("<button type='button' id='btnpalletselected' class='btn btn-primary'   style='margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;'>Next</button>");
               $("#scanlocationname").hide();
               wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet');
               changebuttons();
-            //})
         }
         else {
             $("#mainScreen").show();
         }
 
-     
-
-
-
-
-
-
-
-
-        //$("#btnScanLocation").off('click').on('click', function () {
-        //    $("#livestream_scanner").modal('show');
-        //    wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
-        //})
         $("#txtItemNameMain").on('change', function () {
             var itemName = $("#txtItemNameMain").val().trim();
             itemName.trim().length
@@ -327,34 +306,34 @@
         })
 
     });
-    function changebuttons() {
-    $("#btnpalletselected").off('click').on('click', function () {
-        $("#scannertitlename").html('Scan QR Code for Location');
-        $("#scanpalletname").hide();
-        $("#btnpalletselected").remove();
-        $("#scanlocationname").show();
-        $("#scannerbody").append("<button type='button' id='btnlocationselected' class='btn btn-primary'   style='margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;'>Next</button>");
-        if ($('#scanlocationname').text() === '') {
-            wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
-        }
+    function changebuttons() 
+    {
+
+        $("#btnpalletselected").off('click').on('click', function () {
+            $("#scannertitlename").html('Scan QR Code for Location');
+            $("#scanpalletname").hide();
+            $("#btnpalletselected").remove();
+            $("#scanlocationname").show();
+            $("#scannerbody").append("<button type='button' id='btnlocationselected' class='btn btn-primary'   style='margin-top: 5px;display: block;margin-left: auto;margin-right: 0px;'>Next</button>");
+            if ($('#scanlocationname').text() === '') {
+                wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+            }
             changebuttons();
-    });
-    $("#btnlocationselected").off('click').on('click', function () {
+        });
+        $("#btnlocationselected").off('click').on('click', function () {
             $("#livestream_scanner").modal('hide');
             $("#modelcategory").modal('show');
             changebuttons();
-    });
+        });
         $("#btncategoryselected").off('click').on('click', function () {
             $("#modelcategory").modal('hide');
             $("#modeldivision").modal('show');
             changebuttons();
         });
         $("#btndivisionselected").off('click').on('click', function () {
-            //$("#livestream_scanner").modal('hide');
             $("#modeldivision").modal('hide');
             $("#btnpalletselected").remove();
             $("#btnlocationselected").remove();
-           
             $("#scannertitlename").html('QR Code Scanner');
             $("#mainScreen").show();
         });
@@ -384,7 +363,7 @@
             });
         });
 
-}
+    }
     //function onScanSuccess(decodedText, decodedResult) {
     //    // handle the scanned code as you like, for example:
     //    $("#livestream_scanner").modal('hide');
