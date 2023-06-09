@@ -121,22 +121,22 @@ BEGIN
 		BEGIN  
 			IF @documentType = 'StockReceipt'
 			BEGIN
-				UPDATE StockReceiptDetails SET pendingQuantity = pendingQuantity - @quantity
+				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 				WHERE StockReceiptDetailsId = @documentDetailsId
 			END
 			ELSE IF @documentType = 'LocationTransfer'
 			BEGIN
-				UPDATE LocationTransferDetails SET pendingQuantity = pendingQuantity - @quantity
+				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 				WHERE LocationTransferDetailsId = @documentDetailsId
 			END
 			ELSE IF  @documentType = 'PalletTransfer'
 			BEGIN
-				UPDATE PalletTransferDetails SET pendingQuantity = pendingQuantity - @quantity
+				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 				WHERE PalletTransferDetailsId = @documentDetailsId
 			END
 			ELSE IF  @documentType = 'ItemConvert'
 			BEGIN
-				UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
 			END
 		END

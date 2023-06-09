@@ -181,7 +181,7 @@ wms.StockReceipt = (function () {
         $(".palletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
                 wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -303,7 +303,7 @@ wms.StockReceipt = (function () {
 
         }
         else if (bindevent === 'pallet') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 1 })
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
             wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetClassText('palletsearch', result[0].palletName);

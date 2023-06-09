@@ -42,35 +42,37 @@ BEGIN
 	SELECT IM.ItemMasterId,IM.ItemName,
 	CASE WHEN SD.PendingQuantity > @pendingQuantity THEN @pendingQuantity ELSE SD.PendingQuantity END AS Quantity,
 	CASE WHEN SD.PendingQuantity > @pendingQuantity THEN @pendingQuantity ELSE SD.PendingQuantity END AS PendingQuantity
-	,SD.Unit,SDC.BatchNo
-	,SDC.SalesAdviceDetailsCalculationId,TEMP.DocumentType,TEMP.DocumentDetailsId
+	,SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,TEMP.DocumentType,TEMP.DocumentDetailsId
+	,TEMP.DivisionMasterId,TEMP.ReferanceBatchDetailsStockId,TEMP.ReferanceType
 	FROM Munim003..SalesAdvice S
 	INNER JOIN  Munim003..SalesAdviceDetails SD
 	ON S.SalesAdviceId = SD.SalesAdviceId AND  SD.PendingQuantity > 0
-	AND PartyAccountMasterId = @accountMasterId
-	AND ItemMasterId = @itemMasterId
+	AND PartyAccountMasterId = @accountMasterId AND ItemMasterId = @itemMasterId
 	INNER JOIN  Munim003..ItemMaster IM
 	ON IM.ItemMasterId = SD.ItemMasterId
 	INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-	ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
-	AND SDC.BatchNo = @BatchNo
+	ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.BatchNo = @BatchNo
 	INNER JOIN
 	(
-		select StockReceiptDetailsId AS DocumentDetailsId,'StockReceipt' AS DocumentType,ItemMasterId,BatchNo 
-		from StockReceiptDetails
-		where pendingquantity > 0 AND ItemMasterId = @itemMasterId
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,'StockReceipt' AS DocumentType,ItemMasterId,BatchNo
+		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
+		FROM StockReceiptDetails
+		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
 		UNION
-		select LocationTransferDetailsId AS DocumentDetailsId,'LocationTransfer',ItemMasterId,BatchNo 
-		from LocationTransferDetails
-		where pendingquantity > 0 AND ItemMasterId = @itemMasterId
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,'LocationTransfer',ItemMasterId,BatchNo
+		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
+		FROM LocationTransferDetails
+		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
 		UNION
-		select PalletTransferDetailsId AS DocumentDetailsId,'PalletTransfer',ItemMasterId,BatchNo 
-		from PalletTransferDetails
-		where pendingquantity > 0 AND ItemMasterId = @itemMasterId
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,'PalletTransfer',ItemMasterId,BatchNo
+		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
+		FROM PalletTransferDetails
+		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
 		UNION
-		select ItemConvertDetailsId AS DocumentDetailsId,'ItemConvert',ItemMasterId,BatchNo 
-		from ItemConvertDetails
-		where pendingquantity > 0 AND ItemMasterId = @itemMasterId
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,'ItemConvert',ItemMasterId,BatchNo
+		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
+		FROM ItemConvertDetails
+		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
 	) TEMP
 	ON   SDC.BatchNo = TEMP.BatchNo AND TEMP.ItemMasterId = SD.itemMasterId
 	WHERE SDC.SalesAdviceDetailsCalculationId NOT IN ( 
