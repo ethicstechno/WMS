@@ -65,8 +65,8 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandText = "WMS_PalletMasterInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletMasterId", palletMaster.PalletMasterId, DbType.Decimal);
-                parameter.AddParam("@palletName", palletMaster.PalletName);
-                parameter.AddParam("@palletCode", palletMaster.PalletCode);
+                parameter.AddParam("@palletName", palletMaster.PalletName.ToUpper());
+                parameter.AddParam("@palletCode", palletMaster.PalletCode.ToUpper());
                 parameter.AddParam("@entryPalletMasterId", palletMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", palletMaster.EntryVersion);
                 parameter.AddParam("@deActivated", palletMaster.DeActivated);

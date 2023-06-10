@@ -65,8 +65,8 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandText = "WMS_LocationMasterInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@locationMasterId", locationMaster.LocationMasterId, DbType.Decimal);
-                parameter.AddParam("@locationName", locationMaster.LocationName);
-                parameter.AddParam("@locationCode", locationMaster.LocationCode);
+                parameter.AddParam("@locationName", locationMaster.LocationName.ToUpper());
+                parameter.AddParam("@locationCode", locationMaster.LocationCode.ToUpper());
                 parameter.AddParam("@godownMasterId", locationMaster.GodownMasterId);
                 parameter.AddParam("@entryLocationMasterId", locationMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", locationMaster.EntryVersion);

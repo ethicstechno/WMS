@@ -186,8 +186,14 @@ wms.ItemConvert = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtToPalletName', i.item.label);
                 wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
-                wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                if (i.item.locationMasterId == 0) {
+                    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                }
+                else {
+                    wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                    wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                }
             },
             minLength: 1
         })
@@ -554,11 +560,16 @@ wms.ItemConvert = (function () {
             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
             wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
-
-                    wms.helper.SetValue('txtToLocationName', result[0].locationName);
-                    wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
                     wms.helper.SetValue('hdnToPalletMasterId', result[0].palletMasterId);
                     wms.helper.SetValue('txtToPalletName', result[0].palletName);
+                    if (result[0].locationMasterId == 0) {
+                        wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                        wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                    }
+                    else {
+                        wms.helper.SetValue('txtToLocationName', result[0].locationName);
+                        wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
+                    }
                 }
                 else {
                     wms.helper.SetValue('txtToLocationName', '');

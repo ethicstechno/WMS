@@ -293,10 +293,32 @@ wms.StockReceipt = (function () {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
                     if ($(result).find('.itemsearch').val() != undefined) {
-                        $("#tbody").append(result);
-                        wms.helper.SetValue('txtItemNameMain', '');
-                        wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                        $("#livestream_scanner").modal('hide');
+                        var isexist = false;
+                        if ($('#dtItemDetails tr').length > 1) {
+                            $('#dtItemDetails tr').each(function (row) {
+                                console.log($(this).find(".batchNo").val() + " table")
+                                console.log($(this).find(".itemmasterid").val() + " table")
+                                if ($(this).find(".batchNo").val() == itemBatch && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {
+                                    isexist = true;
+                                }
+
+                            });
+                        }
+
+                        if (isexist) {
+                            wms.dialog.ShowToaster(DialogType.Error, "This Item Already Exist,Please Select Diff. Item");
+                            wms.helper.SetValue('txtItemNameMain', '');
+                            wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                            $("#livestream_scanner").modal('hide');
+                            return;
+                        }
+                        else {
+                            $("#tbody").append(result);
+                            wms.helper.SetValue('txtItemNameMain', '');
+                            wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                            $("#livestream_scanner").modal('hide');
+                        }
+                        
                     }
                 })
             }

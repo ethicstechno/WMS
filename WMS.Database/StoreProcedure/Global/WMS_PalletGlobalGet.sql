@@ -68,7 +68,27 @@ BEGIN
 			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
 			ISNULL(LM.LocationName,'''') AS LocationName,LM.GodownMasterId,GM.GodownName 
 			FROM PalletMaster AS PM
-			LEFT JOIN StockReceipt SR
+			LEFT JOIN 
+			(	
+			SELECT PalletMasterId,LocationMasterId FROM StockReceipt SR
+			INNER JOIN StockReceiptDetails SRD
+			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
+			UNION
+			SELECT PalletMasterId,ToLocationMasterId AS LocationMasterId FROM LocationTransfer LT
+			INNER JOIN LocationTransferDetails LTD
+			ON LT.LocationTransferId = LTD.LocationTransferId
+			UNION
+			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
+			FROM PalletTransfer PT
+			INNER JOIN PalletTransferDetails PTD
+			ON PT.PalletTransferId = PTD.PalletTransferId
+			UNION
+			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
+			FROM ItemConvert IC
+			INNER JOIN ItemConvertDetails ICD
+			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I''
+			)
+			 SR
 			ON PM.PalletMasterId = SR.PalletMasterId
 			LEFT JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
