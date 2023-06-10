@@ -18,6 +18,13 @@ namespace WMS.Web.Controllers
             GenerateDashboard();
             return View("~/Views/Home/Index1.cshtml");
 		}
+        public IActionResult QRCodeGenerator()
+        {
+            var userID = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            //GenerateDashboard();
+            return View("~/Views/Home/Index2.cshtml");
+        }
+        
         public IActionResult Index1()
         {
             var userID = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -44,7 +51,7 @@ namespace WMS.Web.Controllers
                 pnlMenu += $"</div>";
             }
             ViewBag.DashBoard = pnlMenu;
-            
+
         }
     }
 }

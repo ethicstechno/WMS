@@ -275,7 +275,7 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.StockReceipt.Init();
-        if ($('#hdnStockReceiptId').val() == -1) {
+        if ($('#hdnStockReceiptId').val() == 0) {
              $("#mainScreen").hide();            
              $("#livestream_scanner").modal('show');            
               $("#scannertitlename").html('Scan QR Code for Pallet');
