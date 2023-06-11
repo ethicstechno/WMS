@@ -24,3 +24,9 @@
 ---------------------------------------------------------------------------------END 20/04/2023
 
 
+-- WMS_LocationMasterInsertUpdate.sql
+-- WMS_PalletMasterInsertUpdate.sql
+-- ALTER TABLE LocationMaster ADD QRCodeUrl varchar(1000)
+-- ALTER TABLE PalletMaster ADD QRCodeUrl varchar(1000)
+
+
