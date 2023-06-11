@@ -31,6 +31,7 @@ CREATE PROCEDURE WMS_LocationMasterInsertUpdate
 	@godownMasterId NUMERIC(18,0),
 	@entryLocationMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
+	@qrCodeURL VARCHAR(1000),
 	@deActivated BIT,
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -53,6 +54,7 @@ BEGIN
 			,EntryDateTime
 			,EntryVersion
 			,DeActivated
+			,QRCodeUrl
 		) VALUES
 		(
 			@locationCode
@@ -62,6 +64,7 @@ BEGIN
 			,GETDATE()
 			,@entryVersion
 			,@deActivated
+			,@qrCodeURL
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -77,6 +80,7 @@ BEGIN
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion
 			,DeActivated = @deActivated
+			,QRCodeUrl = @qrCodeURL
 		WHERE LocationMasterId = @LocationMasterId
 
 		SET @returnValue = @LocationMasterId

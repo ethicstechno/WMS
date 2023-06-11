@@ -31,6 +31,7 @@ CREATE PROCEDURE WMS_PalletMasterInsertUpdate
 	@entryPalletMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@deActivated BIT,
+	@qrCodeURL VARCHAR(1000),
 	@returnValue NUMERIC(18,0) OUT
 )
 
@@ -51,6 +52,7 @@ BEGIN
 			,EntryDateTime
 			,EntryVersion
 			,DeActivated
+			,QRCodeUrl
 		) VALUES
 		(
 			@palletCode
@@ -59,6 +61,7 @@ BEGIN
 			,GETDATE()
 			,@entryVersion
 			,@deActivated
+			,@qrCodeURL
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -73,6 +76,7 @@ BEGIN
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion
 			,DeActivated = @deActivated
+			,QRCodeUrl = @qrCodeURL
 		WHERE PalletMasterId = @palletMasterId
 
 		SET @returnValue = @palletMasterId

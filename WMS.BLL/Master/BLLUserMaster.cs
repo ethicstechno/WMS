@@ -233,7 +233,7 @@ namespace WMS.BLL.Master
                 string profilePic = "";
                 if (!string.IsNullOrEmpty(attachmentData) && !string.IsNullOrEmpty(attachmentFileName))
                 {
-                    profilePic = Helpers.UploadAttachment(attachmentData, attachmentFileName, FloderName.ProfilePic.ToString(), false, "");
+                    profilePic = Helpers.UploadAttachment(attachmentData, attachmentFileName, FloderName.ProfilePic.ToString(),string.Empty, false, "");
                 }
                 bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString);
                 if (response)

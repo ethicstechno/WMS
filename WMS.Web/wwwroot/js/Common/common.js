@@ -800,3 +800,10 @@ function disableDiv() {
     $('.disableDiv').find('a').attr('OnClick', '');
     $('.disableDiv tr').prop('disabled', true);
 }
+
+function printImage(imageLink) {
+    var printWindow = window.open(imageLink.href, "_blank");
+    printWindow.onload = function () {
+        printWindow.print();
+    };
+}

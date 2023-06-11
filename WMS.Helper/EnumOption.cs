@@ -12,7 +12,9 @@ namespace WMS.Helper
     }
     public enum FloderName
     {
-        ProfilePic
+        ProfilePic,
+        PalletMaster,
+        LocationMaster
     }
     public enum ErrorType
     {

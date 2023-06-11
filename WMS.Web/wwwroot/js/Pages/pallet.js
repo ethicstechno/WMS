@@ -69,7 +69,17 @@ wms.PalletMaster = (function () {
                 commonfunction();
             },
             "columns": [
-
+                {
+                    "className": "text-center",
+                    "orderable": false,
+                    "autoWidth":"70px",
+                    "render": function (data, type, full, meta) {
+                        if (full.qrCodeUrl) {
+                            return '<a  href="' + full.qrCodeUrl + '" onclick="printImage(this); return false;"><img src="' + full.qrCodeUrl + '" style="max-width: 33px;"></img></a>';
+                        }
+                        return '';
+                    }
+                },
                 { "data": "palletCode", "name": "palletCode", "autoWidth": true },
                 { "data": "palletName", "name": "palletName", "autoWidth": true },
                 {

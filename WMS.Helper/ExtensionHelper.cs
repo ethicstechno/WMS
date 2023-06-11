@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -195,5 +196,6 @@ namespace WMS.Helper
         {
             return (T)Enum.Parse(typeof(T), value, true);
         }
+       
     }
 }

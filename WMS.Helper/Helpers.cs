@@ -3,10 +3,13 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Drawing.Imaging;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using QRCoder;
 
 namespace WMS.Helper
 {
@@ -60,7 +63,7 @@ namespace WMS.Helper
             Random random = new Random();
             return random.Next(min, max).ToString();
         }
-        public static string UploadAttachment(string logoBase64, string fileName, string folderName,
+        public static string UploadAttachment(string logoBase64, string fileName, string folderName,string subFolderName,
                                             bool isTemp, string additionalName, bool IsUrlPath = false)
         {
             if (string.IsNullOrEmpty(fileName)) return string.Empty;
@@ -129,8 +132,11 @@ namespace WMS.Helper
             }
             else
             {
-
                 filePath = String.Format("~/Attachment/files/{0}", folderName);
+                if (!string.IsNullOrEmpty(subFolderName))
+                {
+                    filePath = String.Format("~/Attachment/files/{0}/{1}", folderName,subFolderName);
+                }
                 //var dirPath = HttpContext.Current.Server.MapPath(filePath);
                 string dirPath = Path.Combine(hostingEnvironment.WebRootPath, filePath).Replace("~/", "/");
                 if (!Directory.Exists(dirPath))
@@ -156,6 +162,52 @@ namespace WMS.Helper
             return filePath;
         }
 
+        #endregion
+
+        #region QRCode
+        public static string QRCodeGenerate(string value,string name = "", string fileName = "", string folderName = "",string subFolderName = "",
+                                            bool isTemp = false, string additionalName = "", bool IsUrlPath = false)
+        {
+            using var qrGenerator = new QRCoder.QRCodeGenerator();
+            using var qrCode = qrGenerator.CreateQrCode(value, QRCoder.QRCodeGenerator.ECCLevel.Q);
+            using var qrCodeImage = new QRCode(qrCode);
+            Bitmap QrBitmap = qrCodeImage.GetGraphic(20);
+            using var graphics = Graphics.FromImage(QrBitmap);
+
+            var textLines = new List<string>
+    {
+        folderName.Replace("Master",""),
+        string.Format("{0} - {1}","Name",name),
+        string.Format("{0} - {1}","Code",value)
+    };
+            // Add text at the bottom of the QR code
+            var font = new Font(FontFamily.GenericSansSerif, 12, FontStyle.Regular);
+            var brush = new SolidBrush(Color.Black);
+            var format = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Far
+            };
+            var lineHeight = font.GetHeight(graphics);
+            var textRect = new Rectangle(0, QrBitmap.Height - 60, QrBitmap.Width, 20);
+            foreach (var line in textLines)
+            {
+                graphics.DrawString(line, font, brush, textRect, format);
+                textRect.Offset(0, (int)lineHeight);
+            }
+
+            byte[] BitmapArray = BitmapToByteArray(QrBitmap);
+            string QrUri = string.Format("data:image/png;base64,{0}", Convert.ToBase64String(BitmapArray));
+            return UploadAttachment(QrUri, fileName, folderName,subFolderName, isTemp, additionalName, IsUrlPath); 
+        }
+        private static byte[] BitmapToByteArray(Bitmap img)
+        {
+            using (MemoryStream stream = new MemoryStream())
+            {
+                img.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                return stream.ToArray();
+            }
+        }
         #endregion
 
         public static string GetModelErrorList(ModelStateDictionary ModelState, string objectName)

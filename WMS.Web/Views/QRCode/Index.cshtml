@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.Title = "QR Code Generate";
+}
+<div class="box boc-default">
+    <div class="box-header with-border">
+        <div class="row">
+            <div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("QR Code","QR Code",new {@class="control-label"})
+
+                    @Html.TextBox("PalletName","", new {@id="dataInput" ,@class = "form-control" })
+                </div>
+            </div>
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    <button type="button" id="btnGenerateCode" class="btn btn-sm btn-default search">Generate QR Code</button>
+                </div>
+            </div>
+        </div>
+      </div>
+ </div>
+<script>
+    $(document).ready(function(){
+        $("#btnGenerateCode").off('click').on('click',function(){
+            var data = $("#dataInput").val();
+            var modal = {
+                'data':data
+            };
+            wms.ajax.jsonPost("@Url.Action("GenerateQRCode")",modal,function(response){
+                if (response.code == 200) {
+                    var imageSrc = response.data;
+                    var printWindow = window.open("", "_self");
+                    printWindow.document.write("<img src='" + imageSrc + "' style='max-width: 50%;'>");
+                    printWindow.document.close();
+                    printWindow.onload = function () {
+                        printWindow.print();
+                        location.reload();
+                        printWindow.onafterprint = function () {
+                            printWindow.close();
+                        }
+                    }
+                }
+            },function(error){
+
+            });
+        })
+    })
+</script>

@@ -68,7 +68,16 @@ wms.LocationMaster = (function () {
                 commonfunction();
             },
             "columns": [
-
+                {
+                    "className": "text-center",
+                    "orderable": false,
+                    "render": function (data, type, full, meta) {
+                        if (full.qrCodeUrl) {
+                            return '<a  href="' + full.qrCodeUrl + '" onclick="printImage(this); return false;"><img src="' + full.qrCodeUrl + '" style="max-width: 33px;"></img></a>';
+                        }
+                        return '';
+                    }
+                },
                 { "data": "locationCode", "name": "locationCode", "autoWidth": true },
                 { "data": "locationName", "name": "locationName", "autoWidth": true },
                 { "data": "godownName", "name": "godownName", "autoWidth": true },

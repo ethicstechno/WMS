@@ -120,6 +120,10 @@ namespace WMS.BLL.Master
                 }
                 irp_PalletMaster = new RP_PalletMaster(dbConnection);
                 dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                if (!string.IsNullOrEmpty(palletMaster.PalletCode))
+                {
+                    palletMaster.QRCodeUrl = Helpers.QRCodeGenerate(palletMaster.PalletCode, palletMaster.PalletName, "QRCode.png", FloderName.PalletMaster.ToString(), palletMaster.PalletCode, false);
+                }
                 palletMaster.PalletMasterId = irp_PalletMaster.InsertUpdate(palletMaster, connectionString);
                 if (palletMaster.PalletMasterId > 0)
                 {

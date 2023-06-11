@@ -124,7 +124,11 @@ namespace WMS.BLL.Master
 
                 irp_LocationMaster = new RP_LocationMaster(dbConnection);
                 dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
-
+                string qrCode = string.Empty;
+                if(!string.IsNullOrEmpty(locationMaster.LocationCode))
+                {
+                    locationMaster.QRCodeUrl = Helpers.QRCodeGenerate(locationMaster.LocationCode,locationMaster.LocationName,"QRCode.png", FloderName.LocationMaster.ToString(), locationMaster.LocationCode, false);
+                }
                 locationMaster.LocationMasterId = irp_LocationMaster.InsertUpdate(locationMaster, connectionString);
                 if(locationMaster.LocationMasterId > 0)
                 {

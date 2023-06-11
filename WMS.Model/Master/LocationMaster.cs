@@ -25,6 +25,7 @@ namespace WMS.Model.Master
         public int Type { get; set; } = 0;
         public decimal BranchGodownMasterId { get; set; } = 0;
         public decimal PalletMasterId { get; set; } = 0;
+        public string? QRCodeUrl { get; set; } 
     }
     public class LocationMasters
     {

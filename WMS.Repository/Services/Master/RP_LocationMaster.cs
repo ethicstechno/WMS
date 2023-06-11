@@ -71,6 +71,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@entryLocationMasterId", locationMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", locationMaster.EntryVersion);
                 parameter.AddParam("@deActivated", locationMaster.DeActivated);
+                parameter.AddParam("@qrCodeURL", locationMaster.QRCodeUrl);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

@@ -70,6 +70,8 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@entryPalletMasterId", palletMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", palletMaster.EntryVersion);
                 parameter.AddParam("@deActivated", palletMaster.DeActivated);
+                parameter.AddParam("@qrCodeURL", palletMaster.QRCodeUrl);
+
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
