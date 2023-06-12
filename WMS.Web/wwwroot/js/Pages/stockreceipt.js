@@ -72,7 +72,12 @@ wms.StockReceipt = (function () {
             wms.helper.SetClassText('locationsearch', '');
             wms.helper.SetClassText('locationsearchid', '');
             $("#livestream_scanner").modal('show');
-            wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet');
+            wms.StockReceipt.QrcodeScanner('txtPalletName', 'pallet',1);
+            //if (wms.helper.GetNumericValue('hdnPalletMasterId') > 0) {
+            //    $("#livestream_scanner").modal('hide');
+            //}
+            
+           
         })
         $("#btnScanLocation").off('click').on('click', function () {
             wms.helper.SetClassText('palletsearch', '');
@@ -80,7 +85,7 @@ wms.StockReceipt = (function () {
             wms.helper.SetClassText('locationsearch', '');
             wms.helper.SetClassText('locationsearchid', '');
             $("#livestream_scanner").modal('show');
-            wms.StockReceipt.QrcodeScanner('txtLocationName', 'location');
+            wms.StockReceipt.QrcodeScanner('txtLocationName', 'location',1);
         })
         $("#btnScanPalletMain").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
@@ -251,7 +256,7 @@ wms.StockReceipt = (function () {
             }).catch(err => console.log(err));
         }
     }
-    var qrcodeScanner = function (dynamicID, bind) {
+    var qrcodeScanner = function (dynamicID, bind,flag) {
         deviceId = 0;
         if (qrCode.isScanning) {
             qrCode.stop().then(ingnore => {
@@ -269,6 +274,7 @@ wms.StockReceipt = (function () {
                     }
                     setID = dynamicID;
                     bindevent = bind;
+                    flagmodel = flag;
                     qrCode.start({ deviceId: { exact: devices[deviceId].id } }, config, qrCodeSuccessCallback);
                     intervalId = setInterval(() => {
                         if (counter === 0) {
@@ -353,6 +359,7 @@ wms.StockReceipt = (function () {
                         $("#txtLocationName").prop('disabled', false);
                         $("#btnScanLocation").prop('disabled', false);
                     }
+                    
                 }
                 else {
                     wms.helper.SetClassText('palletsearch', '');
@@ -365,7 +372,10 @@ wms.StockReceipt = (function () {
                     wms.helper.SetValue('hdnLocationMasterId', 0);
                     wms.helper.SetValue('hdnGodownMasterId', 0);
                     wms.helper.SetValue('txtGodownName', '');
+                    $("#txtLocationName").prop('disabled', false);
+                    $("#btnScanLocation").prop('disabled', false);
                 }
+                if (flagmodel == 1) { $("#livestream_scanner").modal('hide'); }
             }, function (error) { })
         }
         else if (bindevent === 'location') {
@@ -389,7 +399,7 @@ wms.StockReceipt = (function () {
                     wms.helper.SetValue('hdnGodownMasterId', 0);
                     wms.helper.SetValue('txtGodownName', '');
                 }
-
+                if (flagmodel == 1) { $("#livestream_scanner").modal('hide'); }
             }, function (error) { })
         }
         else if (bindevent === 'palletMain') {
