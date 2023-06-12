@@ -16,6 +16,9 @@ wms.PalletTransfer = (function () {
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
         if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
+            $("#txtFromPalletName").prop('disabled', true);
+            $("#txtToPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {
@@ -67,6 +70,31 @@ wms.PalletTransfer = (function () {
         $("#btnScanToLocationMain").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtToLocationNameMain', 'toLocationMain');
+        })
+        $("#btnScan").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtItemNameMain', 'item');
+        })
+        $("#txtItemNameMain").on('change', function () {
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
+                    $('#tbody tr').each(function (row) {
+
+                        if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == result[0].itemMasterId &&
+                            wms.helper.GetString('txtBatchNo_' + row) == itemBatch
+                        ) {
+                            $('#chkSelect_' + row).prop("checked", true);
+                            console.log("match");
+                        }
+                    });
+
+                })
+            }
         })
     }
     var getDocumentNo = function () {
@@ -439,6 +467,7 @@ wms.PalletTransfer = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
+            if($('#chkSelect_' + row).is(":checked")){ 
             palletTransferDetails.push({
                 PalletTransferDetailsId: wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row),
                 PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId_' + row),
@@ -456,9 +485,10 @@ wms.PalletTransfer = (function () {
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
+            }
         })
         if (palletTransferDetails.length == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
             return;
         }  
 
@@ -634,7 +664,30 @@ wms.PalletTransfer = (function () {
 
             }, function (error) { })
         }
+        else if (bindevent === 'item') {
+          
+            var itemName = $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
+                    $('#tbody tr').each(function (row) {
 
+                        if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == result[0].itemMasterId &&
+                            wms.helper.GetString('txtBatchNo_' + row) == itemBatch
+                        ) {
+                            $('#chkSelect_' + row).prop("checked", true);
+                            console.log("match");
+                        }
+                    });
+
+                })
+            }
+        }
+
+        
         //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
     const qrCodeSuccessCallback = (decodedText, decodeResult) => {

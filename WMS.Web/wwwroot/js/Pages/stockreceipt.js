@@ -38,6 +38,12 @@ wms.StockReceipt = (function () {
         //else {
             $("#ddlCategory").prop('disabled', true);
             $(".itemsearch").prop('disabled', true);
+            $("#txtPalletName").prop('disabled', true);
+            $("#txtLocationName").prop('disabled', true);
+            $("#ddlDivision").prop('disabled', true);
+            $("#txtDocumentDate").prop('disabled', true);
+
+
             $("#btnScan").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);

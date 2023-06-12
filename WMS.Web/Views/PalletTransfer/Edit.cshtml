@@ -94,7 +94,11 @@
     <div class="box-header with-border">
         <div class="pull-left">
             <h3 class="box-title">@ViewBag.Title Details</h3>
+          
             <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
+            @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
+            @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
+            <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
         </div>
         <div class="box-tools pull-right">
 
@@ -122,6 +126,7 @@
         PalletTransferSaveURL = '@Url.Action("Save", "PalletTransfer", new { area = "" })';
         PalletTransferItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();      
-        wms.PalletTransfer.Init();       
+        wms.PalletTransfer.Init();
+       
     })
 </script>

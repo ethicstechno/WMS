@@ -42,6 +42,9 @@ wms.LocationTransfer = (function () {
         $("#txtCurrentLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
         if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
+            $("#txtPalletName").prop('disabled', true);
+            $("#txtToLocationName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
         }
         $("#btnLocationTransferSubmit").off('click').on('click', function () {

@@ -5,6 +5,7 @@
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
+                    <th>Select</th>
                     <th width="35%">Item Name</th>
                     <th>
                         Available Quantity
@@ -25,6 +26,19 @@
                     {
 
                         <tr>
+                            <td>
+                                @if (Model[i].PalletTransferDetailsId > 0)
+                                {
+                                    <input type="checkbox" name="chkSelect" value="" id="chkSelect_@i" checked="checked" readonly="readonly" disabled="disabled">
+                                   //@Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
+                                }else
+                                {
+
+                                    <input type="checkbox" name="chkSelect" value="" id="chkSelect_@i">
+                                    //@Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
+                                }
+                                
+                            </td>
                             <td>
                                 @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId_"+i.ToString(),@class="pallettransferdetailsid"})
                                 @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
@@ -72,7 +86,7 @@
         var notallow = false;
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';
         wms.PalletTransfer.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:6, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:7, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
        
     });
 

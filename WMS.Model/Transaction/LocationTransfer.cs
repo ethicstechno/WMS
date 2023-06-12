@@ -53,6 +53,7 @@ namespace WMS.Model.Tansaction
 
     public class ItemTransferDetails
     {
+        public bool Select { get; set; }
         public decimal LocationTransferDetailsId { get; set; }
         public decimal LocationTransferId { get; set; }
         public decimal PalletTransferDetailsId { get; set; }

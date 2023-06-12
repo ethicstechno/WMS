@@ -14,6 +14,9 @@ wms.ItemConvert = (function () {
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
         if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
+            $("#txtFromPalletName").prop('disabled', true);
+            $("#txtToPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {

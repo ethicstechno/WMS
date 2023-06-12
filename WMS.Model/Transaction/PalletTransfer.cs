@@ -54,7 +54,10 @@ namespace WMS.Model.Tansaction
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
        // public List<PalletTransferDetails> PalletTransferDetails { get; set; } = new List<PalletTransferDetails> { new PalletTransferDetails() };
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
-        public bool EditMode { get; set; } = false;   
+        public bool EditMode { get; set; } = false;
+        [DisplayName("Item")]
+        public string ItemNameMain { get; set; }
+        public decimal ItemMasterIdMain { get; set; }
 
     }
 
