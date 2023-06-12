@@ -76,17 +76,17 @@ BEGIN
 			UNION
 			SELECT PalletMasterId,ToLocationMasterId AS LocationMasterId FROM LocationTransfer LT
 			INNER JOIN LocationTransferDetails LTD
-			ON LT.LocationTransferId = LTD.LocationTransferId
+			ON LT.LocationTransferId = LTD.LocationTransferId AND PendingQuantity > 0
 			UNION
 			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
 			FROM PalletTransfer PT
 			INNER JOIN PalletTransferDetails PTD
-			ON PT.PalletTransferId = PTD.PalletTransferId
+			ON PT.PalletTransferId = PTD.PalletTransferId AND PendingQuantity > 0
 			UNION
 			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
 			FROM ItemConvert IC
 			INNER JOIN ItemConvertDetails ICD
-			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I''
+			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I'' AND PendingQuantity > 0
 			)
 			 SR
 			ON PM.PalletMasterId = SR.PalletMasterId
