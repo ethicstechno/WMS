@@ -26,7 +26,8 @@ CREATE PROCEDURE WMS_MunimStockReceiptInsertUpdate
 	@quantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),	
-	@remarks VARCHAR(250)
+	@remarks VARCHAR(250),
+	@godownMasterId NUMERIC(18,0)
 )
 
 WITH ENCRYPTION
@@ -42,7 +43,7 @@ BEGIN
 	DECLARE	@categoryMasterId NUMERIC(18, 0) = 0
 	DECLARE	@documentDate date = GETDATE()
 	DECLARE	@entryComputer VARCHAR(50) = ''
-	DECLARE	@godownMasterId NUMERIC(18, 0) = 0
+	--DECLARE	@godownMasterId NUMERIC(18, 0) = 0
 	DECLARE	@mStockReceiptId NUMERIC(18, 0) = 0
 	DECLARE	@addNewReceipt BIT = 0
 	DECLARE @documentNo NUMERIC(18, 0) = 0 

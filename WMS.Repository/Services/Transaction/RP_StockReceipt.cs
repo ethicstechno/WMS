@@ -171,6 +171,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@referanceType", stockReceiptDetails.ReferanceType);
                 parameter.AddParam("@remarks", stockReceiptDetails.Remarks);
                 parameter.AddParam("@divisionMasterId", stockReceiptDetails.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@godownMasterId", stockReceiptDetails.GodownMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

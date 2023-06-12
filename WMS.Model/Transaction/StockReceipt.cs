@@ -71,6 +71,7 @@ namespace WMS.Model.Tansaction
         public string Remarks { get; set; }
         public string BatchNo { get; set; }
         public decimal DivisionMasterId { get; set; }
+        public decimal GodownMasterId { get; set; }
     }
   
 }

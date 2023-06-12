@@ -34,6 +34,7 @@ CREATE PROCEDURE [WMS_StockReceiptDetailsInsertUpdate]
 	@referanceType VARCHAR(100),
 	@remarks  VARCHAR(250),
 	@divisionMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -86,8 +87,8 @@ BEGIN
 		@quantity = @quantity,
 		@unit = @unit,
 		@batchNo = @batchNo,	
-		@remarks = @remarks
-
+		@remarks = @remarks,
+		@godownMasterId = @godownMasterId
 		UPDATE StockReceiptDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockReceipt'
 		WHERE StockReceiptDetailsId = @returnValue
 	END
@@ -123,7 +124,8 @@ BEGIN
 			@quantity = @differenceQuantity,
 			@unit = @unit,
 			@batchNo = @batchNo,	
-			@remarks = @remarks
+			@remarks = @remarks,
+			@godownMasterId = @godownMasterId
 	END
 
 

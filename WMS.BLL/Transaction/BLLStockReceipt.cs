@@ -48,7 +48,8 @@ namespace WMS.BLL.Transaction
                     foreach (var item in stockReceipt.StockReceiptDetails)
                     {
 						item.StockReceiptId = stockReceipt.StockReceiptId;
-						item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString);
+						item.GodownMasterId = stockReceipt.GodownMasterId;
+                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString);
                         if(item.Quantity<=0)
                         {
 							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString);
