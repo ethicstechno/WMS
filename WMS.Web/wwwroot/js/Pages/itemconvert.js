@@ -395,9 +395,11 @@ wms.ItemConvert = (function () {
         }
         var isValidRow = true;
         var rowMessage = [];
-
+        var count = 0
         $('#tbody tr').each(function (row) {
-          
+            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) > 0) {
+                count = count + 1
+            }
             if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
@@ -408,11 +410,7 @@ wms.ItemConvert = (function () {
             //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
             //    return;
             //}
-            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) == 0) {
-                isValidRow = false;
-                rowMessage.push('Please select To Item Name At th Row ' + (row + 1));
-                return;
-            }
+            
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
@@ -448,6 +446,7 @@ wms.ItemConvert = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
+            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) > 0) {
             itemConvertDetails.push({
                 ItemConvertDetailsId: wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row),
                 ItemConvertId: wms.helper.GetNumericValue('hdnItemConvertId_' + row),
@@ -467,12 +466,16 @@ wms.ItemConvert = (function () {
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
+            }
         })
         if (itemConvertDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
             return;
         }  
-
+        if (count == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
+            return;
+        }  
         var itemConvert =
         {
             ItemConvertId: wms.helper.GetNumericValue('hdnItemConvertId'),
@@ -614,6 +617,28 @@ wms.ItemConvert = (function () {
                 }
 
             }, function (error) { })
+        }
+        else if (bindevent === 'itemDetail') {
+            var id = setID.replace("txtToItemname_", "");
+            console.log(id);
+            var itemName = $("#" + setID).val().trim();//  $("#txtItemNameMain").val().trim();
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                wms.ajax.htmlGet(ItemConvertItemURL + "?" + param, function (result) {
+                    if (result.length > 0) {
+                        wms.helper.SetValue('txtToItemname_'+id, result[0].itemName);
+                        wms.helper.SetValue('hdnToItemMasterId_'+id, result[0].itemMasterId);
+                    } else {
+                        wms.helper.SetValue('txtToItemname_' + id,'');
+                        wms.helper.SetValue('hdnToItemMasterId_' + id,0);
+                    }
+                    $("#livestream_scanner").modal('hide');
+
+                })
+            }
         }
     }
     const qrCodeSuccessCallback = (decodedText, decodeResult) => {

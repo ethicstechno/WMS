@@ -1,7 +1,7 @@
 ﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
 
 <div class="row">
-    <div class="col-xs-12 table-responsive">
+    <div class="scrollit">
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
@@ -39,22 +39,25 @@
                             <td >
                                 @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
-                            <td >
-                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch" })
+                            <td>
+                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 6px 0px;width: 21%;margin-right: 3%">
+                                    <i class="fa fa-qrcode"></i>
+                                </button>
+                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 75%;" })
                                 @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString()})
                             </td>
                             <td >
                                 @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity" })
                             </td>
                             <td >
-                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
                             </td>
                             <td >
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo"})
                             </td>
 
                             <td >
-                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
                             </td>
                             <td></td>
                         </tr>
@@ -74,7 +77,11 @@
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:7, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
-       
+        $(".btnScan").off('click').on('click', function () {
+            var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
+            $("#livestream_scanner").modal('show');
+            wms.ItemConvert.QrcodeScanner(fieldName, 'itemDetail');
+        })
     });
 
 
