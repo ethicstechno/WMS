@@ -36,11 +36,20 @@ BEGIN
 	
 	SELECT SR.*,ISNULL(GM.GodownName,'') GodownName,
 	ISNULL(LM.LocationName,'') LocationName,
-	ISNULL(PM.PalletName,'') PalletName
+	ISNULL(PM.PalletName,'') PalletName,UsedQuantity
 	FROM StockReceipt SR
 	LEFT JOIN  Munim003..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN PalletMaster PM ON SR.PalletMasterId = PM.PalletMasterId
+	LEFT JOIN
+	(
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,StockReceiptId
+		FROM StockReceiptDetails 
+		GROUP BY StockReceiptId
+	) SR1
+	ON SR1.StockReceiptId = SR.StockReceiptId
 	WHERE SR.StockReceiptId = @stockReceiptId
 
 	

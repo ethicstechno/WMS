@@ -13,10 +13,14 @@ wms.ItemConvert = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-        if (editMode) {
+        if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#txtFromPalletName").prop('disabled', true);
             $("#txtToPalletName").prop('disabled', true);
+            $("#btnSearchDetail").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScanToPallet").prop('disabled', true);
+        } else if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {

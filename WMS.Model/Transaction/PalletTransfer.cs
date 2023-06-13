@@ -58,7 +58,7 @@ namespace WMS.Model.Tansaction
         [DisplayName("Item")]
         public string ItemNameMain { get; set; }
         public decimal ItemMasterIdMain { get; set; }
-
+        public decimal UsedQuantity { get; set; }
     }
 
     

@@ -15,10 +15,14 @@ wms.PalletTransfer = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-        if (editMode) {
+        if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#txtFromPalletName").prop('disabled', true);
             $("#txtToPalletName").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScanToPallet").prop('disabled', true);
+            $("#btnSearchDetail").prop('disabled', true);
+        } else if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {
@@ -429,9 +433,11 @@ wms.PalletTransfer = (function () {
         }
         var isValidRow = true;
         var rowMessage = [];
-
+        var count = 0
         $('#tbody tr').each(function (row) {
-           
+            if ($('#chkSelect_' + row).is(":checked")) {
+                count = count  + 1
+            }
             if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
@@ -492,7 +498,10 @@ wms.PalletTransfer = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
             return;
         }  
-
+        if (count == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
+            return;
+        }  
         var palletTransfer =
         {
             PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId'),

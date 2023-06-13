@@ -33,6 +33,7 @@
     </div>
     <div class="box-body">
         <div class="row">
+            @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
             @Html.HiddenFor(model=>model.LocationTransferId ,new {@id="hdnLocationTransferId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
 

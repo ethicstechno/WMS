@@ -31,19 +31,21 @@ wms.StockReceipt = (function () {
         $("#txtDocumentDate").on('change', function () {
             getDocumentNo();
         })
-        if (editMode) {
-        //    wms.helper.SetValue('hdnGodownMasterId', GodownMasterId > 0 ? GodownMasterId : 0);
-        //    wms.helper.SetValue('txtGodownName', GodownName);
-        //}
-        //else {
+        if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
+            $("#txtItemNameMain").prop('disabled', true);
             $("#ddlCategory").prop('disabled', true);
             $(".itemsearch").prop('disabled', true);
             $("#txtPalletName").prop('disabled', true);
             $("#txtLocationName").prop('disabled', true);
             $("#ddlDivision").prop('disabled', true);
             $("#txtDocumentDate").prop('disabled', true);
-
-
+            $("#btnScan").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScanLocation").prop('disabled', true);
+        }
+        else if (editMode) {
+            $("#ddlCategory").prop('disabled', true);
+            $("#ddlDivision").prop('disabled', true);
             $("#btnScan").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);

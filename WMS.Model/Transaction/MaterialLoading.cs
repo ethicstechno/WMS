@@ -48,7 +48,7 @@ namespace WMS.Model.Tansaction
        // public List<ItemConvertDetails> ItemConvertDetails { get; set; } = new List<ItemConvertDetails> { new ItemConvertDetails() };
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;
-
+        public decimal UsedQuantity { get; set; }
     }
 
     

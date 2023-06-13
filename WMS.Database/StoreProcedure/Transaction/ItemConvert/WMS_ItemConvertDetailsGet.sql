@@ -36,12 +36,20 @@ BEGIN
 	
 	SELECT IC.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FromPalletName,
-	ISNULL(PM1.PalletName,'') ToPalletName
+	ISNULL(PM1.PalletName,'') ToPalletName,IC1.UsedQuantity
 	FROM ItemConvert IC
 	LEFT JOIN LocationMaster LM ON IC.FromLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON IC.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON IC.FROMPalletMasterId = PM.PalletMasterId
 	LEFT JOIN PalletMaster PM1 ON IC.ToPalletMasterId = PM1.PalletMasterId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,ItemConvertId
+		FROM ItemConvertDetails WHERE TransactionType = 'I'
+		GROUP BY ItemConvertId
+		)IC1
+		ON IC1.ItemConvertId = IC.ItemConvertId
 	WHERE IC.ItemConvertId = @itemConvertId
 
 	

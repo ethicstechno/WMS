@@ -36,12 +36,20 @@ BEGIN
 	
 	SELECT PT.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FROMPalletName,
-	ISNULL(PM1.PalletName,'') ToPalletName
+	ISNULL(PM1.PalletName,'') ToPalletName,PT1.UsedQuantity
 	FROM PalletTransfer PT
 	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId
 	LEFT JOIN PalletMaster PM1 ON PT.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,PalletTransferId
+		FROM PalletTransferDetails 
+		GROUP BY PalletTransferId
+	)PT1
+	ON PT1.PalletTransferId = PT.PalletTransferId
 	WHERE PT.PalletTransferId = @palletTransferId
 
 	

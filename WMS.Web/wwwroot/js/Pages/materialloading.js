@@ -18,13 +18,12 @@ wms.MaterialLoading = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-        if (editMode) {
+        if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#txtPalletName").prop('disabled', true);
             $("#txtPartyAccountName").prop('disabled', true);
             $("#txtItemName").prop('disabled', true);
-            $("#btnSearchDetail").prop('disabled', true);
-        }
+        } 
         $("#btnSearch").on('click', function () {
             loadGrid();
         })

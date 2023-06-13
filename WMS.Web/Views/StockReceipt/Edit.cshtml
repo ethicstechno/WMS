@@ -24,7 +24,7 @@
 
 <style>
     .select2{
-        min-width: 63px;
+        min-width: 80px;
     }
     @@media screen and (max-width: 75em)
     {
@@ -108,6 +108,7 @@
             </div>
             <div class="box-body">
                 <div class="row">
+                    @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
                     @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
                     <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
                     <div class="col-md-3">

@@ -17,7 +17,16 @@ wms.LocationTransfer = (function () {
 
     var init = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
-     
+        if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
+            $("#txtDocumentDate").prop('disabled', true);
+            $("#txtPalletName").prop('disabled', true);
+            $("#txtToLocationName").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScanLocation").prop('disabled', true);
+            $("#btnSearchDetail").prop('disabled', true);
+        } else if (editMode) {
+            $("#btnSearchDetail").prop('disabled', true);
+        }
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -41,12 +50,7 @@ wms.LocationTransfer = (function () {
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtCurrentLocationName").prop('disabled', true);
         $("#txtGodownName").prop('disabled', true);
-        if (editMode) {
-            $("#txtDocumentDate").prop('disabled', true);
-            $("#txtPalletName").prop('disabled', true);
-            $("#txtToLocationName").prop('disabled', true);
-            $("#btnSearchDetail").prop('disabled', true);
-        }
+       
         $("#btnLocationTransferSubmit").off('click').on('click', function () {
             wms.LocationTransfer.SaveDetails();
         });
