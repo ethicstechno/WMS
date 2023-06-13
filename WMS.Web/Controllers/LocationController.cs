@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using WMS.BLL.Common;
@@ -44,6 +45,11 @@ namespace WMS.Web.Controllers
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 model = result.Data as LocationMaster;
+                var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("LocationMaster", "LocationMaster", Id);
+                if (checkDeleteValidation.Code == (int)HttpStatusCode.OK && checkDeleteValidation.Data.ToBool())
+                {
+                    model.AllowDelete = Convert.ToBoolean(checkDeleteValidation.Data);
+                }
             }
             if(Id == 0)
             {

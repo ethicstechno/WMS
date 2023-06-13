@@ -37,7 +37,14 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         @Html.LabelFor(Model => Model.GodownMasterId,new {@class="control-label"}) <label class="color_red"> *</label>
-                        @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId"})
+                        @if(Model.AllowDelete)
+                        {
+                            @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId",@disabled="true"})
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(model=>model.GodownMasterId,new SelectList(ViewBag.GodownMaster,"Value","DisplayName",Model.GodownMasterId),new {@class = "form-control basic-select2", @id = "ddlGodownMasterId"})
+                        }
                     </div>
                 </div>
                 <div class="col-md-3">

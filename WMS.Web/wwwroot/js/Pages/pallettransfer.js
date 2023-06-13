@@ -467,8 +467,9 @@ wms.PalletTransfer = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            if($('#chkSelect_' + row).is(":checked")){ 
+           // if($('#chkSelect_' + row).is(":checked")){ 
             palletTransferDetails.push({
+                Select: $('#chkSelect_' + row).is(":checked"),
                 PalletTransferDetailsId: wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row),
                 PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId_' + row),
                 DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
@@ -478,14 +479,14 @@ wms.PalletTransfer = (function () {
                 ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
-                Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                Quantity: $('#chkSelect_' + row).is(":checked") == true? wms.helper.GetNumericValue('txtQuantity_' + row) : 0,
                 PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
-            }
+           // }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");

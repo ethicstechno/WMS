@@ -84,6 +84,7 @@
             var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
             if (salesorderdetailsid > 0)
             {
+                $(this).find('.quantity').attr('disabled', true);
                 if (pendingquantity == quantity ) {
                     $(this).find('#btnRemove').removeAttr('disabled');
                 }
