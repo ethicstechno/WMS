@@ -34,7 +34,12 @@
                     @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
                 </td>
                 <td>
+                @if(Model[i].StockReceiptDetailsId == 0)
                     @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                else
+                {
+                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity",@readonly=true})
+                }
                 </td>
                 <td>
                     @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
@@ -84,8 +89,7 @@
             var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
             if (salesorderdetailsid > 0)
             {
-                $(this).find('.quantity').attr('disabled', true);
-                if (pendingquantity == quantity ) {
+               if (pendingquantity == quantity ) {
                     $(this).find('#btnRemove').removeAttr('disabled');
                 }
                 else {
