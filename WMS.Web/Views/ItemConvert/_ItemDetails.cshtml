@@ -5,9 +5,9 @@
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
-                    <th width="20%">From Item Name</th>
+                    <th style="min-width: 220px;">From Item Name</th>
                     <th>Available Quantity </th>
-                    <th width="20%">To Item Name</th>
+                    <th style="min-width: 220px;">To Item Name</th>
                     <th> Quantity</th>
                     <th>Unit</th>
                     <th>BatchNo</th>
@@ -40,10 +40,10 @@
                                 @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
                             <td>
-                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 6px 0px;width: 21%;margin-right: 3%">
+                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 3%">
                                     <i class="fa fa-qrcode"></i>
                                 </button>
-                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 75%;" })
+                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 85%;" })
                                 @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString()})
                             </td>
                             <td >

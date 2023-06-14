@@ -72,6 +72,8 @@ namespace WMS.Web.Controllers
             {
                 model.YearId = this.GetFinancialYearDatewise(model.DocumentDate);// this.YearId;
                 model.EntryUserMasterId = this.UserMasterID;
+                model.CompanyMasterId = this.CompanyMasterId;
+                model.BranchGodownMasterId = this.BranchGodownMasterId;
                 statusCode = bllPalletTransfer.InsertUpdate(model);
             }
             catch (Exception ex)
