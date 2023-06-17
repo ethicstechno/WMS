@@ -463,6 +463,7 @@ wms.ItemConvert = (function () {
                 PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
+                InwardBatchNo: wms.helper.GetString('txtInwardBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })

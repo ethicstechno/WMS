@@ -176,6 +176,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@pendingQuantity", itemConvertDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", itemConvertDetails.Unit);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
+                parameter.AddParam("@inwardBatchNo", itemConvertDetails.InwardBatchNo);
                 parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
                 parameter.AddParam("@remarks", itemConvertDetails.Remarks);
@@ -220,6 +221,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@quantity", itemConvertDetails.Quantity, DbType.Decimal);
                 parameter.AddParam("@previousQuantity ", itemConvertDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", itemConvertDetails.Unit);
+                parameter.AddParam("@inwardBatchNo", itemConvertDetails.InwardBatchNo);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
                 parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
                 parameter.AddParam("@remarks", itemConvertDetails.Remarks);

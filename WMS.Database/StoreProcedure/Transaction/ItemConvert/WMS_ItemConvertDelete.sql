@@ -35,9 +35,34 @@ BEGIN
 	DECLARE @documentDetailsId NUMERIC(18,0);
 	DECLARE @preQuantity NUMERIC(18,0)
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @stockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @mstockTransferId DECIMAL(18,0) = 0
 
 	IF EXISTS (SELECT 1 FROM ItemConvert  WITH(NOLOCK) WHERE ItemConvertId=@itemConvertId)
 	BEGIN
+	
+
+		SELECT @stockTransferBatchDetailsStockId = 
+		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
+		WHERE itemConvertId=@itemConvertId AND TransactionType = 'I'
+	
+		SELECT @mstockTransferId = StockTransferId
+		FROM Munim003..StockTransferBatchDetailsStock 
+		WHERE StockTransferBatchDetailsStockId = @stockTransferBatchDetailsStockId
+
+		SELECT @mstockTransferId
+
+		IF @stockTransferBatchDetailsStockId > 0
+		BEGIN
+			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId = @mstockTransferId
+			DELETE FROM Munim003..StockTransfer WHERE StockTransferId = @mstockTransferId
+		END
+
 
 		SELECT @documentType = DocumentType,@documentDetailsId = DocumentDetailsId,@preQuantity = Quantity
 		FROM ItemConvertDetails

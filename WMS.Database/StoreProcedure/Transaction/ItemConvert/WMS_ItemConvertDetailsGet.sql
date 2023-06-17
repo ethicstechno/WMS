@@ -56,7 +56,7 @@ BEGIN
 	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
 	ICD2.*--,IM.ItemName AS ItemName
 	,ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,ICD2.Quantity - ICD2.ActualPendingQuantity AS UsedQuantity
-	,ICD2.Quantity AS PreQuantity
+	,ICD2.Quantity AS PreQuantity,ICD3.BatchNo AS InwardBatchNo
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
 			SELECT IM.ItemMasterId,IM.ItemName,
@@ -65,7 +65,7 @@ BEGIN
 			(PreTable.PendingQuantity + ICD.Quantity) AS PendingQuantity --ICD.PENDINGQUANTITY
 			,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
 			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
-			,PreTable.PendingQuantity AS PreDocumentPendingQuantity
+			,PreTable.PendingQuantity AS PreDocumentPendingQuantity,ICD.Remarks
 			FROM ItemConvertDetails ICD 
 			LEFT JOIN Munim003..ItemMaster IM
 			ON ICD.ItemMasterId = IM.ItemMasterId 

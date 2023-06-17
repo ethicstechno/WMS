@@ -11,6 +11,7 @@
                     <th> Quantity</th>
                     <th>Unit</th>
                     <th>BatchNo</th>
+                    <th>Inward BatchNo</th>
                     <th>Remarks</th>
                     <th>Action</th>
                 </tr>
@@ -53,9 +54,11 @@
                                 @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
                             </td>
                             <td >
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo"})
+                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
                             </td>
-
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control inwardBatchNo"})
+                            </td>
                             <td >
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
                             </td>
@@ -76,7 +79,7 @@
         var notallow = false;
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:7, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex:8, rowFunc: Init,addBtn: notallow, deleteBtn: allow })
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
             $("#livestream_scanner").modal('show');
@@ -91,6 +94,7 @@
         $("#tbody tr").each(function (row) {
             if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
                 $(this).find('#txtToItemname_' + row).attr('disabled', true);
+                $(this).find('#btnScan').attr('disabled', true);
             }
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());

@@ -22,7 +22,8 @@ CREATE PROCEDURE WMS_MunimStockTransferInsertUpdate
 	@quantity NUMERIC(18,3),
 	@previousQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
-	@batchNo VARCHAR(10),	
+	@batchNo VARCHAR(10),
+	@inwardBatchNo VARCHAR(10),
 	@remarks VARCHAR(250),
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -244,7 +245,7 @@ BEGIN
 					ON M2SRD.StockTransferDetailsId = M2SRBD.StockTransferDetailsId
 					AND M2SRD.StockTransferId = @mStockTransferId
 					AND M2SRD.ItemMasterId = @itemMasterIdInward
-					AND M2SRBD.BatchNo = @batchNo
+					AND M2SRBD.BatchNo = @inwardBatchNo
 				)
 		BEGIN
 
@@ -362,7 +363,7 @@ BEGIN
 			0,
 			0,
 			'I',			
-			@referanceBatchDetailsStockId,
+			0,--@referanceBatchDetailsStockId,
 			0,
 			0,
 			0,
@@ -445,7 +446,7 @@ BEGIN
 			0,
 			0,
 			0,
-			@batchNo,
+			@inwardBatchNo,
 			'',
 			@manufacturingDate,
 			@expiryDate,
@@ -460,7 +461,7 @@ BEGIN
 			@quantity,
 			0,
 			0,
-			@referanceType,
+			'',--@referanceType,
 			'U',
 			@unit,
 			0,
@@ -583,7 +584,7 @@ BEGIN
 									ON M2SRD.StockTransferDetailsId = M2SRBD.StockTransferDetailsId
 									AND M2SRD.StockTransferId = @mStockTransferId
 									AND M2SRD.ItemMasterId = @itemMasterIdInward
-									AND M2SRBD.BatchNo = @batchNo )
+									AND M2SRBD.BatchNo = @inwardBatchNo )
 
 		-- set transaction mode
 		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
@@ -597,15 +598,16 @@ BEGIN
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity + ( @quantity - @previousQuantity))) ELSE ( ( Quantity + ( @quantity - @previousQuantity)) / ConversionFactor) END),
 			ItemAmount = (( Quantity + ( @quantity - @previousQuantity)) * Rate),
 			PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
-			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity))
+			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity)),
+			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
-		AND BatchNo = @batchNo
+		AND BatchNo = @inwardBatchNo
 
 		-- set stock Transfer batch details id
 		SET @mStockTransferBatchDetailsId = (SELECT TOP 1 StockTransferBatchDetailsId 
 											FROM Munim003.dbo.StockTransferBatchDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId
-											AND BatchNo = @batchNo )
+											AND BatchNo = @inwardBatchNo )
 		
 		-- update stock Transfer batch details stock record
 		UPDATE Munim003.dbo.StockTransferBatchDetailsStock 
@@ -623,14 +625,15 @@ BEGIN
 		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
 											FROM Munim003.dbo.StockTransferBatchDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId
-											AND BatchNo = @batchNo)
+											AND BatchNo = @inwardBatchNo)
 
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.StockTransferDetails 
 		SET Quantity = @mTotalDetailsQuantity,
 			UnitQuantity = @mTotalDetailsQuantity,
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
-			ItemAmount = (@mTotalDetailsQuantity * Rate)
+			ItemAmount = (@mTotalDetailsQuantity * Rate),
+			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 
 		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
@@ -1020,7 +1023,8 @@ BEGIN
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity + ( @quantity - @previousQuantity))) ELSE ( ( Quantity + ( @quantity - @previousQuantity)) / ConversionFactor) END),
 			ItemAmount = (( Quantity + ( @quantity - @previousQuantity)) * Rate),
 			PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
-			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity))
+			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity)),
+			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 		AND BatchNo = @batchNo
 
@@ -1094,7 +1098,8 @@ BEGIN
 		SET Quantity = @mTotalDetailsQuantity,
 			UnitQuantity = @mTotalDetailsQuantity,
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
-			ItemAmount = (@mTotalDetailsQuantity * Rate)
+			ItemAmount = (@mTotalDetailsQuantity * Rate),
+			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 
 		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 

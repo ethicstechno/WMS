@@ -77,6 +77,7 @@ namespace WMS.Model.Tansaction
         public string ReferanceType { get; set; }
         public string Remarks { get; set; }
         public string BatchNo { get; set; }
+        public string InwardBatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set;}
