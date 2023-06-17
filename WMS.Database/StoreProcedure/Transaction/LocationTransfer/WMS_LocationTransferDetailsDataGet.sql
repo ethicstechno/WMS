@@ -47,7 +47,7 @@ BEGIN
 	SET @sqlQuery=  '
 	SELECT SRD.DivisionMasterId,SRD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--SRD.ItemMasterId,IM.ItemName,
-	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.PendingQuantity AS Quantity
+	SRD.PendingQuantity,SRD.Unit,SRD.BatchNo,SRD.BatchNo AS InwardBatchNo,SRD.PendingQuantity AS Quantity
 	,SRD.StockReceiptDetailsId AS DocumentDetailsId,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,
 	''StockReceipt'' AS DocumentType
 	FROM StockReceipt SR
@@ -62,7 +62,7 @@ BEGIN
 
 	SELECT LTD.DivisionMasterId,LTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--LTD.ItemMasterId,IM.ItemName,
-	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.PendingQuantity AS Quantity
+	LTD.PendingQuantity,LTD.Unit,LTD.BatchNo,LTD.BatchNo AS InwardBatchNo,LTD.PendingQuantity AS Quantity
 	,LTD.LocationTransferDetailsId AS DocumentDetailsId,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,
 	''LocationTransfer'' AS DocumentType FROM LocationTransfer LT
 	INNER JOIN LocationTransferDetails LTD
@@ -76,7 +76,7 @@ BEGIN
 
 	SELECT PTD.DivisionMasterId,PTD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--PTD.ItemMasterId,IM.ItemName,
-	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.PendingQuantity AS Quantity
+	PTD.PendingQuantity,PTD.Unit,PTD.BatchNo,PTD.BatchNo AS InwardBatchNo,PTD.PendingQuantity AS Quantity
 	,PTD.PalletTransferDetailsId AS DocumentDetailsId,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,
 	''PalletTransfer'' AS DocumentType FROM PalletTransfer PT
 	INNER JOIN PalletTransferDetails PTD
@@ -91,7 +91,7 @@ BEGIN
 	SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,ICD3.ItemName,ICD3.ItemCode,
 	--ICD2.ItemMasterId AS ToItemMasterId,ICD2.ItemName AS ToItemName,
 	0 AS ToItemMasterId,'''' AS ToItemName,
-	ICD3.PendingQuantity,ICD3.Unit,ICD3.BatchNo,ICD3.PendingQuantity AS Quantity
+	ICD3.PendingQuantity,ICD3.Unit,ICD3.BatchNo,ICD3.BatchNo AS InwardBatchNo,ICD3.PendingQuantity AS Quantity
 	,ICD3.ItemConvertDetailsId AS DocumentDetailsId,ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType,
 	''ItemConvert'' AS DocumentType  
 	FROM ItemConvert IC
