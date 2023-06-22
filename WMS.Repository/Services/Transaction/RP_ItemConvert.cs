@@ -224,6 +224,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@inwardBatchNo", itemConvertDetails.InwardBatchNo);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
                 parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
+                parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@remarks", itemConvertDetails.Remarks);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
