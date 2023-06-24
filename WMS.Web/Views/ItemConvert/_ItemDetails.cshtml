@@ -95,13 +95,17 @@
             if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
                 $(this).find('#txtToItemname_' + row).attr('disabled', true);
                 $(this).find('#btnScan').attr('disabled', true);
+
+               
             }
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             if (parseFloat($(this).find('.usedQuantity').val()) == 0) {
+                $(this).find('#txtQuantity_' + row).attr('disabled', false);
                 $(this).find('#btnRemove').removeAttr('disabled');
             }
             else {
+                $(this).find('#txtQuantity_' + row).attr('disabled', true);
                 $(this).find('#btnRemove').attr('disabled', true);
             }
         });
