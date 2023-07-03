@@ -176,7 +176,7 @@
             <div class="box-header with-border">
                <div class="pull-left">
                     <h3 class="box-title">@ViewBag.Title Details</h3>
-                    @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
+                @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control itemsearch",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
                     @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
                     <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
                 </div>    
@@ -272,6 +272,7 @@
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
         StockReceiptItemURL = '@Url.Action("GetStockReceiptItem", "StockReceipt", new { area = "" })';
+        StockReceiptSearchItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
         CompanyName = '@SessionUtility.CompanyName.ToString()';
         BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
@@ -292,43 +293,43 @@
             $("#mainScreen").show();
         }
 
-        $("#txtItemNameMain").on('change', function () {
-            var itemName = $("#txtItemNameMain").val().trim();
-            itemName.trim().length
-            var itemCode = itemName.slice(0, 10).trim();
-            var itemBatch = itemName.substr(10, 40).trim();
-            if (itemCode.length == 10) {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
-                wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.itemsearch').val() != undefined) {
-                        var isexist = false;
-                          if ($('#dtItemDetails tr').length > 1) { 
-                            $('#dtItemDetails tr').each(function (row) {  
-                                console.log($(this).find(".batchNo").val() + " table")
-                                console.log($(this).find(".itemmasterid").val() + " table")                               
-                                if ($(this).find(".batchNo").val() == itemBatch && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {
-                                    isexist = true;
-                                }
+        //$("#txtItemNameMain").on('change', function () {
+        //    var itemName = $("#txtItemNameMain").val().trim();
+        //    itemName.trim().length
+        //    var itemCode = itemName.slice(0, 10).trim();
+        //    var itemBatch = itemName.substr(10, 40).trim();
+        //    if (itemCode.length == 10) {
+        //        var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+        //        wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
+        //            if ($(result).find('.itemsearch').val() != undefined) {
+        //                var isexist = false;
+        //                  if ($('#dtItemDetails tr').length > 1) { 
+        //                    $('#dtItemDetails tr').each(function (row) {  
+        //                        console.log($(this).find(".batchNo").val() + " table")
+        //                        console.log($(this).find(".itemmasterid").val() + " table")                               
+        //                        if ($(this).find(".batchNo").val() == itemBatch && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {
+        //                            isexist = true;
+        //                        }
                                    
-                            });
-                            }
+        //                    });
+        //                    }
 
-                        if (isexist) {
-                            wms.helper.SetValue('txtItemNameMain', '');
-                            wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                            wms.dialog.ShowToaster(DialogType.Error, "This Item Already Exist,Please Select Diff. Item");
-                            return;
-                        }
-                        else {
-                            $("#tbody").append(result);
-                            wms.helper.SetValue('txtItemNameMain', '');
-                            wms.helper.SetValue('hdnItemMasterIdMain', '0');
-                        }
+        //                if (isexist) {
+        //                    wms.helper.SetValue('txtItemNameMain', '');
+        //                    wms.helper.SetValue('hdnItemMasterIdMain', '0');
+        //                    wms.dialog.ShowToaster(DialogType.Error, "This Item Already Exist,Please Select Diff. Item");
+        //                    return;
+        //                }
+        //                else {
+        //                    $("#tbody").append(result);
+        //                    wms.helper.SetValue('txtItemNameMain', '');
+        //                    wms.helper.SetValue('hdnItemMasterIdMain', '0');
+        //                }
                        
-                    }
-                })
-            }
-        })
+        //            }
+        //        })
+        //    }
+        //})
 
     });
     function changebuttons() 

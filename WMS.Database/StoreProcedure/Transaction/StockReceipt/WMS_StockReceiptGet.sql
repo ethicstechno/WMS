@@ -41,12 +41,12 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.StockReceiptId,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
+		CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		DM.DivisionName,
 		LM.LocationName,PM.PalletName,--IM.ItemName,
 		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity	 	
 		FROM StockReceipt SR With (Nolock)
-		--LEFT JOIN StockReceiptDetails SRD
-		--ON SR.StockReceiptId = SRD.StockReceiptId
 		LEFT JOIN  ( 
 		SELECT  
 		case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
@@ -62,20 +62,17 @@ BEGIN
 		GROUP BY SRBDS.StockReceiptBatchDetailsStockId
 		)TMP
 		ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
-		GROUP BY StockReceiptId--,MUsedQuantity
-		--SELECT  
-		--ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
-		--,StockReceiptId
-		--FROM StockReceiptDetails 
-		--GROUP BY StockReceiptId
+		GROUP BY StockReceiptId
 		)SR1
 		ON SR1.StockReceiptId = SR.StockReceiptId
 		LEFT JOIN LocationMaster LM
 		ON SR.LocationMasterId = LM.LocationMasterId
 		LEFT JOIN PalletMaster PM
 		ON SR.PalletMasterId = PM.PalletMasterId
-		--LEFT JOIN Munim003..ItemMaster IM
-		--ON SRD.ItemMasterId = IM.ItemMasterId
+		LEFT JOIN Munim003..CategoryMaster CM
+		ON SR.CategoryMasterId = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM
+		ON SR.DivisionMasterId = DM.DivisionMasterId
 		WHERE 
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''

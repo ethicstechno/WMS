@@ -31,6 +31,9 @@
                     @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
                 </td>
                 <td>
+                @if (Model[i].StockReceiptDetailsId == 0)
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo"})
+                else
                     @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
                 </td>
                 <td>
