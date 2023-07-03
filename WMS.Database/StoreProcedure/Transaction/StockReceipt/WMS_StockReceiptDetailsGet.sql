@@ -36,11 +36,15 @@ BEGIN
 	
 	SELECT SR.*,ISNULL(GM.GodownName,'') GodownName,
 	ISNULL(LM.LocationName,'') LocationName,
-	ISNULL(PM.PalletName,'') PalletName,UsedQuantity
+	ISNULL(PM.PalletName,'') PalletName,UsedQuantity,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName
 	FROM StockReceipt SR
 	LEFT JOIN  Munim003..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN PalletMaster PM ON SR.PalletMasterId = PM.PalletMasterId
+	LEFT JOIN  Munim003..GodownMaster GM1  ON GM1.GodownMasterID = SR.BranchGodownMasterID
+	LEFT JOIN  Munim003..CompanyMaster CM ON CM.CompanyMasterId = SR.CompanyMasterId
 	LEFT JOIN
 	(
 		SELECT  
