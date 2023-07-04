@@ -112,60 +112,60 @@
             }
         });
 
-        if ($(this)[0].id === 'btnRemove')
-        {
+        if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
             if ($('#dtItemDetails tr:last').attr('data-row-id') == 0) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
+                return false;
             }
-            else 
-            {
-            var PalletTransferDetailsId = $(row).find('#hdnPalletTransferDetailsId_' + rowIndex).val() ?? 0;
-            if (PalletTransferDetailsId > 0)
-            {
-                swal({
-            title: "Are you sure?",
-            text: "Are you sure want to in Delete this PalletTransfer Item Details?",
-            type: "warning",
-            showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Yes, Delete it!",
-            closeOnConfirm: false
-        },
-            function ()
-            {
-                wms.ajax.jsonGet(DeletePalletTransferItemDetails + "?id=" + PalletTransferDetailsId,
-                function (response) {
-                    if (response.code == "200")
-                    {
-                        swal({
-                            title: "Completed!",
-                            text: response.message,
-                            type: "success"
-                        },
-                        function ()
-                        {
-                                wms.dialog.ShowToaster(DialogType.Success, response.message);
-                                return true;
-                        });
-                    }
-                    else
-                    {
-                        wms.dialog.ShowToaster(DialogType.Error, response.message);
-                    }
-                    return false;
-
-                },
-                function (error)
+            else {
+                var PalletTransferDetailsId = $(row).find('#hdnPalletTransferDetailsId_' + rowIndex).val() ?? 0;
+                if (PalletTransferDetailsId > 0)
                 {
-                    wms.dialog.ShowToaster(DialogType.Error, error);
-                    return false;
-                })
-            });
+                    swal({
+                        title: "Are you sure?",
+                        text: "Are you sure want to in Delete this PalletTransfer Item Details?",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonClass: "btn-danger",
+                        confirmButtonText: "Yes, Delete it!",
+                        closeOnConfirm: false
+                    },
+                        function () {
+                            wms.ajax.jsonGet(DeletePalletTransferItemDetails + "?id=" + PalletTransferDetailsId,
+                                function (response) {
+                                    if (response.code == "200") {
+                                        row.remove();
+                                        swal({
+                                            title: "Completed!",
+                                            text: response.message,
+                                            type: "success"
+                                        },
+                                            function () {
+                                                wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                                return true;
+                                            });
+                                    }
+                                    else {
+                                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                                        return false;
+                                    }
+
+                                },
+                                function (error) {
+                                    wms.dialog.ShowToaster(DialogType.Error, error);
+                                    return false;
+                                })
+                        });
+                }
+                else
+                {
+                    return true;
+                }
+                return false;
             }
-            }
-                return true;
+            // return true;
         }
     }
     function CheckAll() {

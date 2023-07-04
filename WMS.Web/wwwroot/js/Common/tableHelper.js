@@ -299,7 +299,7 @@ function RemoveTableRow(object, allowDeleteAll, fnInitTable) {
         InitTable();
     else
         deletedRecord = fnInitTable.call(object, table.Id);
-
+    console.log("msg1 " +deletedRecord);
     if (deletedRecord) {
         if (rowCount == 1) {
             if (allowDeleteAll) {
