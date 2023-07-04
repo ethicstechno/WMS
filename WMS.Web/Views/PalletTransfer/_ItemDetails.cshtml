@@ -5,7 +5,7 @@
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
-                    <th>Select</th>
+                    <th>Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
                     <th width="35%">Item Name</th>
                     <th>
                         Available Quantity
@@ -29,19 +29,19 @@
                             <td>
                                 @if (Model[i].PalletTransferDetailsId > 0)
                                 {
-                                    <input type="checkbox" name="chkSelect" value="" id="chkSelect_@i" checked="checked" readonly="readonly" disabled="disabled">
+                                    <input type="checkbox" class="clsSelect" name="chkSelect" value="" id="chkSelect_@i" checked="checked" readonly="readonly" disabled="disabled">
                                    //@Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
                                 }else
                                 {
 
-                                    <input type="checkbox" name="chkSelect" value="" id="chkSelect_@i">
+                                    <input type="checkbox" class="clsSelect" name="chkSelect" value="" id="chkSelect_@i">
                                     //@Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
                                 }
                                 
                             </td>
-                            <td>
+                            <td width="35%">
                                 @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId_"+i.ToString(),@class="pallettransferdetailsid"})
-                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
+                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true ,@style="width:100%;"})
                                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
@@ -54,10 +54,11 @@
                             </td>
 
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                                @Html.TextBoxFor(model=>Model[i].Quantity,"0",new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                                @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
                             </td>
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
@@ -94,6 +95,7 @@
     function Init() {
         wms.PalletTransfer.AutoComplete();
         commonfunction();
+        CheckAll();
         $("#tbody tr").each(function (row) {
             $(this).find('#btnAdd').hide();
             $(this).find('#btnRemove').show();
@@ -166,4 +168,34 @@
                 return true;
         }
     }
+    function CheckAll() {
+        var selected = $("#selectAll").prop("checked");
+        var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+
+
+        if (selected) {
+            $(params).each(function (index, val) {
+                $(this).find('.clsSelect').first().prop("checked", true);
+                $(this).find('.quantity').val($(this).find('.hdnQuantity').val());
+
+            });
+        } else {
+            $(params).each(function (index, val) {
+                $(this).find('.clsSelect').first().prop("checked", false);
+                $(this).find('.quantity').val(0);
+            });
+        }
+    }
+    $(".clsSelect").change(function () {
+        console.log("nisa");
+        var tr = $(this).closest('tr')[0];
+        console.log(tr);
+        var chk = $(tr).find('td').find('.clsSelect').is(":checked");
+        if (chk) {
+            $(tr).find('.quantity').val($(tr).find('.hdnQuantity').val());
+        }
+        else {
+            $(tr).find('.quantity').val(0);
+        }
+    });
 </script>

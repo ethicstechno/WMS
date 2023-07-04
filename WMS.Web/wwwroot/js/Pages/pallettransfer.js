@@ -365,6 +365,7 @@ wms.PalletTransfer = (function () {
 
 
     }
+   
     var setIds = function () {
 
         if (wms.helper.GetString('txtFromPalletNameMain') == '') {
