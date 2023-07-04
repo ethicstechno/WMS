@@ -29,9 +29,9 @@ wms.PalletTransfer = (function () {
             loadGrid();
         })
 
-        $("#btnSearchDetail").off('click').on('click', function () {
-            loadDetailsGrid();
-        })
+        //$("#btnSearchDetail").off('click').on('click', function () {
+        //    loadDetailsGrid();
+        //})
         loadGrid();
         autoComplete();
         $("#ddlCategory").on('change', function () {
@@ -225,6 +225,7 @@ wms.PalletTransfer = (function () {
                 wms.helper.SetValue('hdnFromLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtFromLocationName', i.item.locationName);
                 $("#divDetails").empty();
+                loadDetailsGrid();
             },
             minLength: 1
         })
@@ -365,7 +366,6 @@ wms.PalletTransfer = (function () {
 
 
     }
-   
     var setIds = function () {
 
         if (wms.helper.GetString('txtFromPalletNameMain') == '') {
@@ -585,12 +585,14 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnFromLocationMasterId', result[0].locationMasterId);
                     wms.helper.SetValue('txtFromLocationName', result[0].locationName);
                     $("#divDetails").empty();
+                    loadDetailsGrid();
                 }
                 else {
                     wms.helper.SetValue('txtFromPalletName', '');
                     wms.helper.SetValue('hdnFromPalletMasterId', 0);
                     wms.helper.SetValue('txtFromLocationName', '');
                     wms.helper.SetValue('hdnFromLocationMasterId', 0);
+                    $("#divDetails").empty();
                 }
             }, function (error) { })
         }

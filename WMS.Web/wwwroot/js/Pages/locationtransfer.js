@@ -31,9 +31,9 @@ wms.LocationTransfer = (function () {
             loadGrid();
         })
      
-        $("#btnSearchDetail").off('click').on('click', function () {
-            loadDetailsGrid();
-        })
+        //$("#btnSearchDetail").off('click').on('click', function () {
+        //    loadDetailsGrid();
+        //})
         loadGrid();
         autoComplete();
         $("#ddlCategory").on('change', function () {
@@ -203,6 +203,7 @@ wms.LocationTransfer = (function () {
                 wms.helper.SetValue('hdnCurrentLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtCurrentLocationName', i.item.locationName);
                 $("#divDetails").empty();
+                loadDetailsGrid();
             },
             minLength: 1
         })
@@ -387,6 +388,7 @@ wms.LocationTransfer = (function () {
                     wms.helper.SetValue('hdnCurrentLocationMasterId', result[0].locationMasterId);
                     wms.helper.SetValue('txtCurrentLocationName', result[0].locationName);
                     $("#divDetails").empty();
+                    loadDetailsGrid();
                 }
                 else {
                     wms.helper.SetValue('txtPalletName', '');
