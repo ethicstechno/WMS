@@ -133,6 +133,7 @@
                     @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
                     @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="hdnFromLocationMasterId" })
+                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
                 </div>
             </div>
             <div class="col-md-2">
@@ -162,7 +163,7 @@
     <div class="box-header with-border">
         <div class="pull-left">
             <h3 class="box-title">@ViewBag.Title Details</h3>
-            <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
+          @*  <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>*@
         </div>
         <div class="box-tools pull-right">
 

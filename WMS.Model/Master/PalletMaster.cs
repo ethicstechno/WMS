@@ -22,6 +22,7 @@ namespace WMS.Model.Master
         public decimal GodownMasterId { get; set; } = 0;
         public string GodownName { get; set; } = string.Empty;
         public string? QRCodeUrl { get; set; }
+        public string PrevLocationName { get; set; } = string.Empty;
     }
     public class PalletMasters
     {

@@ -33,6 +33,8 @@ namespace WMS.Model.Tansaction
         [DisplayName("Pallet")]
         public string PalletName { get; set; }
         public decimal PalletMasterId { get; set; }
+        [DisplayName("")]
+        public string PrevLocationName { get; set; } = string.Empty;
         [DisplayName("Account")]
         public string PartyAccountName { get; set; }
         public decimal PartyAccountMasterId { get; set; }

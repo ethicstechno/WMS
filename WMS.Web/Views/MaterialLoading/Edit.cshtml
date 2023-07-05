@@ -60,6 +60,7 @@
                     @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control" })
                     @Html.HiddenFor(model => model.LocationMasterId, new {@id="hdnLocationMasterId" })
+                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
                 </div>
             </div>
             <div class="col-md-2">

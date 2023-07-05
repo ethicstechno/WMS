@@ -163,6 +163,7 @@ wms.MaterialLoading = (function () {
                             val: item.palletMasterId,
                             locationMasterId: item.locationMasterId,
                             locationName: item.locationName,
+                            prevLocationName: item.prevLocationName,
                         };
                     }))
                 }, function (error) { })
@@ -172,6 +173,7 @@ wms.MaterialLoading = (function () {
                 wms.helper.SetValue('hdnPalletMasterId', i.item.val);
                 wms.helper.SetValue('hdnLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtLocationName', i.item.locationName);
+                wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + i.item.prevLocationName);
             },
             minLength: 1
         })
@@ -302,7 +304,6 @@ wms.MaterialLoading = (function () {
                 }
                 else
                 {
-                    console.log("else");
                     wms.helper.SetValue('txtItemName', i.item.label);
                     wms.helper.SetValue('hdnItemMasterId', i.item.val);
                     loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
@@ -574,7 +575,6 @@ wms.MaterialLoading = (function () {
                             wms.MaterialLoading.QRStopCodeScanner();
                         }
                         else {
-                            //console.log(`${counter} seconds left`);
                             counter--;
                         }
                     }, 8000);
@@ -626,6 +626,7 @@ wms.MaterialLoading = (function () {
                     wms.helper.SetValue('hdnPalletMasterId', result[0].palletMasterId);
                     wms.helper.SetValue('txtLocationName', result[0].locationName);
                     wms.helper.SetValue('hdnLocationMasterId', result[0].locationMasterId);
+                    wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + result[0].prevLocationName);
                     
                 }
                 else {
@@ -633,6 +634,7 @@ wms.MaterialLoading = (function () {
                     wms.helper.SetValue('hdnPalletMasterId', 0);
                     wms.helper.SetValue('txtLocationName', '');
                     wms.helper.SetValue('hdnLocationMasterId', 0);
+                    wms.helper.SetText('lblPrevLocationName', '');
                 }
             }, function (error) { })
         }
@@ -693,7 +695,6 @@ wms.MaterialLoading = (function () {
             }, function (error) { })
         }
 
-        //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
     const qrCodeSuccessCallback = (decodedText, decodeResult) => {
         //add set qr code text 

@@ -9,7 +9,7 @@
                     <th width="30%">Item Name</th>
                     <th>Qty</th>
                     <th>Unit</th>
-                    <th>BatchNo</th>                  
+                    <th>BatchNo</th>
                     <th>Remarks</th>
                     <th>Action</th>
                 </tr>
@@ -18,44 +18,45 @@
 @if (Model != null)
 {
     @for (var i = 0; i < Model.Count; i++)
-        {
-            <tr>
-                <td>
-                    @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
-                    @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true})
-                    @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="itemmasterid"})
-                    @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
-                    @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
-                    @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
-                    @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                    @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
-                </td>
-                <td>
+    {
+        <tr>
+            <td>
+                @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
+                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true})
+                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="itemmasterid"})
+                @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
+                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
+                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
+                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
+                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
+            </td>
+            <td>
                 @if (Model[i].StockReceiptDetailsId == 0)
                     @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo"})
                 else
                     @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
+
                 </td>
                 <td>
-                @if(Model[i].StockReceiptDetailsId == 0)
+                    @if (Model[i].StockReceiptDetailsId == 0)
                     @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
                 else
                 {
-                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity",@readonly=true})
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity",@readonly=true})
                 }
-                </td>
-                <td>
-                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
-                </td>
-                                   
+            </td>
+            <td>
+                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
+            </td>
 
-                <td>
-                    @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
-                </td>
-                <td></td>
-            </tr>
-        }
+
+            <td>
+                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
+            </td>
+            <td></td>
+        </tr>
     }
+}
 @*</tbody>
             <tfoot>
             </tfoot>
@@ -65,14 +66,14 @@
 
 <script>
     var id = "a";
-   
-   $(document).ready(function () {
+
+    $(document).ready(function () {
         var allow = true;
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
-        
+
     });
 
 
@@ -84,15 +85,14 @@
             var tr = $('#tbody tr').last()[0];
             var tx = $(tr).find('input.quantity')[0];
             id = tx.id;
-           
+
             setFocusToTextBox(tx.id);
 
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
-            if (salesorderdetailsid > 0)
-            {
-               if (pendingquantity == quantity ) {
+            if (salesorderdetailsid > 0) {
+                if (pendingquantity == quantity) {
                     $(this).find('#btnRemove').removeAttr('disabled');
                 }
                 else {
@@ -104,65 +104,61 @@
             if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
                 document.getElementById(divId).focus();
         }
-        $("#"+id).on('change', function () {
+        $("#" + id).on('change', function () {
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
             setFocusToTextBox("txtItemNameMain")
             //document.getElementById(divId).focus();
         });
-        if ($(this)[0].id === 'btnRemove')
-        {
+        if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
             if ($('#dtItemDetails tr:last').attr('data-row-id') == 0) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
             }
             else {
-            var stockReceiptDetailsId = $(row).find('#hdnStockReceiptDetailsId_' + rowIndex).val() ?? 0;
-            if (stockReceiptDetailsId > 0)
-            {
-                swal({
-            title: "Are you sure?",
-            text: "Are you sure want to in Delete this StockReceipt Item Details?",
-            type: "warning",
-            showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Yes, Delete it!",
-            closeOnConfirm: false
-        },
-            function ()
-            {
-                wms.ajax.jsonGet(DeleteStockReceiptItemDetails + "?id=" + stockReceiptDetailsId,
-                function (response) {
-                    if (response.code == "200")
-                    {
-                        swal({
-                            title: "Completed!",
-                            text: response.message,
-                            type: "success"
-                        },
-                        function ()
-                        {
-                                wms.dialog.ShowToaster(DialogType.Success, response.message);
-                                return true;
+                var stockReceiptDetailsId = $(row).find('#hdnStockReceiptDetailsId_' + rowIndex).val() ?? 0;
+                if (stockReceiptDetailsId > 0) {
+                    swal({
+                        title: "Are you sure?",
+                        text: "Are you sure want to in Delete this StockReceipt Item Details?",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonClass: "btn-danger",
+                        confirmButtonText: "Yes, Delete it!",
+                        closeOnConfirm: false
+                    },
+                        function () {
+                            wms.ajax.jsonGet(DeleteStockReceiptItemDetails + "?id=" + stockReceiptDetailsId,
+                                function (response) {
+                                    if (response.code == "200") {
+                                        row.remove();
+                                        swal({
+                                            title: "Completed!",
+                                            text: response.message,
+                                            type: "success"
+                                        },
+                                            function () {
+                                                wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                                return true;
+                                            });
+                                    }
+                                    else {
+                                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                                        return false;
+                                    }
+                                },
+                                function (error) {
+                                    wms.dialog.ShowToaster(DialogType.Error, error);
+                                    return false;
+                                })
                         });
-                    }
-                    else
-                    {
-                        wms.dialog.ShowToaster(DialogType.Error, response.message);
-                    }
-                    return false;
-
-                },
-                function (error)
-                {
-                    wms.dialog.ShowToaster(DialogType.Error, error);
-                    return false;
-                })
-            });
+                } else {
+                    return true;
+                }
+                return false;
             }
-            }
-                return true;
+            //return true;
         }
-      }
+    }
 </script>

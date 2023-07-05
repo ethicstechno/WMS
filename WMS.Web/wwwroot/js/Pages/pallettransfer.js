@@ -28,7 +28,6 @@ wms.PalletTransfer = (function () {
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
-
         //$("#btnSearchDetail").off('click').on('click', function () {
         //    loadDetailsGrid();
         //})
@@ -43,7 +42,6 @@ wms.PalletTransfer = (function () {
         $("#ddlCompany").on('change', function () {
             getDocumentNo();
         })
-
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
@@ -93,7 +91,6 @@ wms.PalletTransfer = (function () {
                             wms.helper.GetString('txtBatchNo_' + row) == itemBatch
                         ) {
                             $('#chkSelect_' + row).prop("checked", true);
-                            console.log("match");
                         }
                     });
 
@@ -207,7 +204,7 @@ wms.PalletTransfer = (function () {
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1,'dataFlag': 1 })
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -215,6 +212,7 @@ wms.PalletTransfer = (function () {
                             val: item.palletMasterId,
                             locationMasterId: item.locationMasterId,
                             locationName: item.locationName,
+                            prevLocationName: item.prevLocationName,
                         };
                     }))
                 }, function (error) { })
@@ -224,6 +222,7 @@ wms.PalletTransfer = (function () {
                 wms.helper.SetValue('hdnFromPalletMasterId', i.item.val);
                 wms.helper.SetValue('hdnFromLocationMasterId', i.item.locationMasterId);
                 wms.helper.SetValue('txtFromLocationName', i.item.locationName);
+                wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + i.item.prevLocationName);
                 $("#divDetails").empty();
                 loadDetailsGrid();
             },
@@ -255,10 +254,10 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
                     wms.helper.SetValue('txtToLocationName', i.item.locationName);
                 }
-                
+
             },
             minLength: 1
-        })        
+        })
         $(".itemsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -325,7 +324,7 @@ wms.PalletTransfer = (function () {
                 { "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
                 { "data": "fromLocationName", "name": "fromLocationName", "autoWidth": true },
                 { "data": "toLocationName", "name": "toLocationName", "autoWidth": true },
-               /* { "data": "itemName", "name": "itemName", "autoWidth": true },*/
+                /* { "data": "itemName", "name": "itemName", "autoWidth": true },*/
                 {
                     "className": "text-center",
                     "orderable": false,
@@ -345,7 +344,7 @@ wms.PalletTransfer = (function () {
             ]
         });
     }
-    
+
     var loadDetailsGrid = function () {
         setIds();
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
@@ -426,8 +425,8 @@ wms.PalletTransfer = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
             return;
         }
-       
-      
+
+
         if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == wms.helper.GetNumericValue('hdnToPalletMasterId')) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Pallet");
             return;
@@ -437,7 +436,7 @@ wms.PalletTransfer = (function () {
         var count = 0
         $('#tbody tr').each(function (row) {
             if ($('#chkSelect_' + row).is(":checked")) {
-                count = count  + 1
+                count = count + 1
             }
             if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
                 isValidRow = false;
@@ -470,11 +469,11 @@ wms.PalletTransfer = (function () {
         if (!isValidRow) {
             wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
             return;
-        } 
+        }
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-           // if($('#chkSelect_' + row).is(":checked")){ 
+            // if($('#chkSelect_' + row).is(":checked")){ 
             palletTransferDetails.push({
                 Select: $('#chkSelect_' + row).is(":checked"),
                 PalletTransferDetailsId: wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row),
@@ -486,23 +485,23 @@ wms.PalletTransfer = (function () {
                 ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
                 ItemName: wms.helper.GetString('txtItemname_' + row),
                 ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
-                Quantity: $('#chkSelect_' + row).is(":checked") == true? wms.helper.GetNumericValue('txtQuantity_' + row) : 0,
+                Quantity: $('#chkSelect_' + row).is(":checked") == true ? wms.helper.GetNumericValue('txtQuantity_' + row) : 0,
                 PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
-           // }
+            // }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
             return;
-        }  
+        }
         if (count == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
             return;
-        }  
+        }
         var palletTransfer =
         {
             PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId'),
@@ -564,7 +563,6 @@ wms.PalletTransfer = (function () {
                             wms.PalletTransfer.QRStopCodeScanner();
                         }
                         else {
-                            //console.log(`${counter} seconds left`);
                             counter--;
                         }
                     }, 8000);
@@ -584,6 +582,7 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnFromPalletMasterId', result[0].palletMasterId);
                     wms.helper.SetValue('hdnFromLocationMasterId', result[0].locationMasterId);
                     wms.helper.SetValue('txtFromLocationName', result[0].locationName);
+                    wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + result[0].prevLocationName);
                     $("#divDetails").empty();
                     loadDetailsGrid();
                 }
@@ -592,6 +591,7 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnFromPalletMasterId', 0);
                     wms.helper.SetValue('txtFromLocationName', '');
                     wms.helper.SetValue('hdnFromLocationMasterId', 0);
+                    wms.helper.SetText('lblPrevLocationName', '');
                     $("#divDetails").empty();
                 }
             }, function (error) { })
@@ -610,7 +610,7 @@ wms.PalletTransfer = (function () {
                         wms.helper.SetValue('txtToLocationName', result[0].locationName);
                         wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
                     }
-                   
+
                 }
                 else {
                     wms.helper.SetValue('txtToLocationName', '');
@@ -678,7 +678,7 @@ wms.PalletTransfer = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'item') {
-          
+
             var itemName = $("#txtItemNameMain").val().trim();
             itemName.trim().length
             var itemCode = itemName.slice(0, 10).trim();
@@ -692,16 +692,12 @@ wms.PalletTransfer = (function () {
                             wms.helper.GetString('txtBatchNo_' + row) == itemBatch
                         ) {
                             $('#chkSelect_' + row).prop("checked", true);
-                            console.log("match");
                         }
                     });
 
                 })
             }
         }
-
-        
-        //console.log(`Code matched = ${decodedText}`, decodedResult);
     }
     const qrCodeSuccessCallback = (decodedText, decodeResult) => {
         //add set qr code text 
@@ -718,7 +714,7 @@ wms.PalletTransfer = (function () {
         });
         */
     }
-     ////////////////////////////////// Scanner code end
+    ////////////////////////////////// Scanner code end
     var deleteData = function (id) {
         swal({
             title: "Are you sure?",

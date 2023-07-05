@@ -2,7 +2,7 @@
 @{
 
     ViewBag.Title = "Pallet Transfer";
-   
+
     DateTime minDate = new DateTime(1900, 1, 1);
     DateTime maxDate = DateTime.Now;
     var mode = Model.EditMode;
@@ -50,7 +50,7 @@
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
             </div>
-           
+
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.FromPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
@@ -66,6 +66,7 @@
                     @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
                     @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="hdnFromLocationMasterId" })
+                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
                 </div>
             </div>
             <div class="col-md-2">
@@ -86,7 +87,7 @@
                     @Html.HiddenFor(model => model.ToLocationMasterId, new {@id="hdnToLocationMasterId" })
                 </div>
             </div>
-            
+
         </div>
 
     </div>
@@ -95,14 +96,12 @@
     <div class="box-header with-border">
         <div class="pull-left">
             <h3 class="box-title">@ViewBag.Title Details</h3>
-          
-           @* <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>*@
+            @* <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>*@
             @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
             @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
             <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
         </div>
         <div class="box-tools pull-right">
-
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
         </div>
     </div>
@@ -111,12 +110,10 @@
         @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
     </div>
 </div>
-
-
-   <div class="box-footer">
+<div class="box-footer">
     <button type="button" id="btnPalletTransferSubmit" class="btn btn-primary">Submit</button>
-        <a href="/PalletTransfer" class="btn btn-default cancel">Cancel</a>
-    </div>
+    <a href="/PalletTransfer" class="btn btn-default cancel">Cancel</a>
+</div>
 @await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 
 <script>
@@ -126,7 +123,7 @@
         PalletTransferPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         PalletTransferSaveURL = '@Url.Action("Save", "PalletTransfer", new { area = "" })';
         PalletTransferItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
-        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();      
-        wms.PalletTransfer.Init();       
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        wms.PalletTransfer.Init();
     })
 </script>

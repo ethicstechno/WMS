@@ -13,7 +13,7 @@ wms.UserMaster = (function () {
         })
     }
     var getGodownMaster = function (id) {
-        var param = $.param({ 'type': 'GodownMaster', 'searchcretiria': 'And BranchGodownMasterId ='+id })
+        var param = $.param({ 'type': 'GodownMaster', 'searchcretiria': 'And BranchGodownMasterId =' + id })
         wms.ajax.htmlGet(UserMasterGodownMasterURL + "?" + param,
             function (response) {
                 if (response.code === 200) {
