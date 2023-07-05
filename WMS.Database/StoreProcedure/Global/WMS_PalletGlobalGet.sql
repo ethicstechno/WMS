@@ -102,7 +102,7 @@ BEGIN
 	BEGIN
 		SET @sqlQuery=  '
 			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,'''' AS PrevLocationName,
+			ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
 			GM.GodownName,GM.GodownMasterId 
 			FROM PalletMaster AS PM
 			INNER JOIN StockReceipt SR
@@ -112,6 +112,30 @@ BEGIN
 			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
 			INNER JOIN LocationMaster LM
 			ON SR.LocationMasterId = LM.LocationMasterId
+			LEFT JOIN 
+			(	
+			SELECT PalletMasterId,LocationMasterId FROM StockReceipt SR
+			INNER JOIN StockReceiptDetails SRD
+			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
+			UNION
+			SELECT PalletMasterId,ToLocationMasterId AS LocationMasterId FROM LocationTransfer LT
+			INNER JOIN LocationTransferDetails LTD
+			ON LT.LocationTransferId = LTD.LocationTransferId AND PendingQuantity > 0
+			UNION
+			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
+			FROM PalletTransfer PT
+			INNER JOIN PalletTransferDetails PTD
+			ON PT.PalletTransferId = PTD.PalletTransferId AND PendingQuantity > 0
+			UNION
+			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
+			FROM ItemConvert IC
+			INNER JOIN ItemConvertDetails ICD
+			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I'' AND PendingQuantity > 0
+			)
+			 SR1
+			ON PM.PalletMasterId = SR1.PalletMasterId
+			LEFT JOIN LocationMaster LM1
+			ON SR1.LocationMasterId = LM1.LocationMasterId
 			LEFT JOIN Munim003..GodownMaster AS GM
 			ON LM.GodownMasterId = GM.GodownMasterId
 	
