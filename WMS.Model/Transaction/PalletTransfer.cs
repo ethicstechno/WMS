@@ -45,7 +45,7 @@ namespace WMS.Model.Tansaction
         [DisplayName("From Location")]
         public string FromLocationName { get; set; }
         public decimal FromLocationMasterId { get; set; }
-        [DisplayName("")]
+        [DisplayName(" ")]
         public string PrevLocationName { get; set; }
         [DisplayName("To Location")]
         public string ToLocationName { get; set; }

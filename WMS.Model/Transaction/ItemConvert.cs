@@ -42,8 +42,8 @@ namespace WMS.Model.Tansaction
         [DisplayName("To Pallet")]
         public string ToPalletName { get; set; }
         public decimal ToPalletMasterId { get; set; }
-        [DisplayName("")]
-        public string PrevLocationName { get; set; } = string.Empty;
+        [DisplayName(" ")]
+        public string PrevLocationName { get; set; } 
 
         [DisplayName("From Location")]
         public string FromLocationName { get; set; }
