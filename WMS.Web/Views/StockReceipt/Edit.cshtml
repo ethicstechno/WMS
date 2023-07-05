@@ -142,7 +142,7 @@
                             @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" ,@class="palletsearchid"})
                         </div>
                         <div class="form-group">
-                            @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                            @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label><br />
                         @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
                         </div>
                     </div>
@@ -164,7 +164,7 @@
                     </div>
                     <div class="col-md-2">
                         <div class="form-group">
-                            @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label>
+                            @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label> <br />
                             @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
                         </div>
               

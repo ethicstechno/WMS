@@ -58,8 +58,14 @@
                                 @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
                             <td>
+                                @if (Model[i].PalletTransferDetailsId > 0)
+                                {
+                                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                                    @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
+                                }else{
                                 @Html.TextBoxFor(model=>Model[i].Quantity,"0",new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
                                 @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
+                                }
                             </td>
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
