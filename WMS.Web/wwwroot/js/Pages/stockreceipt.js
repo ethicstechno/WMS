@@ -46,9 +46,7 @@ wms.StockReceipt = (function () {
         }
         else if (editMode) {
             $("#ddlCategory").prop('disabled', true);
-            $("#ddlDivision").prop('disabled', true);
-            $("#btnScan").prop('disabled', true);
-            $(".itemsearch").prop('disabled', true);
+            $("#ddlDivision").prop('disabled', true);            
         }
         else {
             wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
@@ -609,7 +607,9 @@ wms.StockReceipt = (function () {
                 rowMessage.push('Please enter Item Name At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetString('txtBatchNo_' + row) == "") {
+
+            
+            if (wms.helper.GetString('txtBatchNo_' + row).replace(/\s+/g, '').length <= 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a batch no At th Row ' + (row + 1));
                 return;

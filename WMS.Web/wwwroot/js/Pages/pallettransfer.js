@@ -437,7 +437,7 @@ wms.PalletTransfer = (function () {
         $('#tbody tr').each(function (row) {
             if ($('#chkSelect_' + row).is(":checked")) {
                 count = count + 1
-            }
+            
             if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
@@ -461,10 +461,12 @@ wms.PalletTransfer = (function () {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
                 return;
+                }
             }
             if (!isValidRow) {
                 return;
-            }
+                }
+            
         });
         if (!isValidRow) {
             wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
@@ -473,7 +475,7 @@ wms.PalletTransfer = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            // if($('#chkSelect_' + row).is(":checked")){ 
+             if($('#chkSelect_' + row).is(":checked")){ 
             palletTransferDetails.push({
                 Select: $('#chkSelect_' + row).is(":checked"),
                 PalletTransferDetailsId: wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row),
@@ -492,7 +494,7 @@ wms.PalletTransfer = (function () {
                 Remarks: wms.helper.GetString('txtRemarks_' + row),
                 DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
             })
-            // }
+          }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
