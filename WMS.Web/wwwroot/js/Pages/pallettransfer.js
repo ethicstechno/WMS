@@ -85,12 +85,13 @@ wms.PalletTransfer = (function () {
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
-                    $('#tbody tr').each(function (row) {
+                    var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+                    $(params).each(function (index, val) {
 
-                        if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == result[0].itemMasterId &&
-                            wms.helper.GetString('txtBatchNo_' + row) == itemBatch
+                        if ($('td #hdnItemMasterId', this).val() == result[0].itemMasterId &&
+                            $('td #txtBatchNo', this).val() == itemBatch
                         ) {
-                            $('#chkSelect_' + row).prop("checked", true);
+                            $('td #chkSelect', this).prop("checked", true);
                         }
                     });
 
@@ -258,28 +259,28 @@ wms.PalletTransfer = (function () {
             },
             minLength: 1
         })
-        $(".itemsearch").autocomplete({
-            maxShowItems: 10,
-            source: function (request, response) {
-                var param = $.param({ 'itemname': request.term, 'type': 1 })
-                wms.ajax.jsonGet(PalletTransferItemURL + "?" + param, function (result) {
-                    response($.map(result, function (item) {
-                        return {
-                            label: item.itemName,
-                            val: item.itemMasterId,
-                            unit: item.unit
-                        };
-                    }))
-                }, function (error) { })
-            },
-            select: function (e, i) {
-                var selectedId = this.id.split('_')[1];
-                wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
-                wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
-                wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
-            },
-            minLength: 1
-        })
+        //$(".itemsearch").autocomplete({
+        //    maxShowItems: 10,
+        //    source: function (request, response) {
+        //        var param = $.param({ 'itemname': request.term, 'type': 1 })
+        //        wms.ajax.jsonGet(PalletTransferItemURL + "?" + param, function (result) {
+        //            response($.map(result, function (item) {
+        //                return {
+        //                    label: item.itemName,
+        //                    val: item.itemMasterId,
+        //                    unit: item.unit
+        //                };
+        //            }))
+        //        }, function (error) { })
+        //    },
+        //    select: function (e, i) {
+        //        var selectedId = this.id.split('_')[1];
+        //        wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
+        //        wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
+        //        wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
+        //    },
+        //    minLength: 1
+        //})
 
     }
     var loadGrid = function () {
@@ -434,67 +435,69 @@ wms.PalletTransfer = (function () {
         var isValidRow = true;
         var rowMessage = [];
         var count = 0
-        $('#tbody tr').each(function (row) {
-            if ($('#chkSelect_' + row).is(":checked")) {
+        var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+        $(params).each(function (index, val) {
+            if ($('td #chkSelect', this).is(":checked")) {
                 count = count + 1
-            
-            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) == 0 &&
-                wms.helper.GetNumericValue('txtPendingQuantity_' + row) < wms.helper.GetNumericValue('txtQuantity_' + row)) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) > 0 &&
-                (wms.helper.GetNumericValue('hdnPreQuantity_' + row) + wms.helper.GetNumericValue('hdnPreDocumentPendingQuantity_' + row)) < wms.helper.GetNumericValue('txtQuantity_' + row)
-            ) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row) > 0 &&
-                wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
-                return;
+
+                if (parseFloat($('td #txtQuantity', this).val()) == 0 && parseFloat($('td #hdnPalletTransferDetailsId', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (($(val).attr('id'), this) + 1));
+                    return;
+                }
+                if ($('td #hdnPalletTransferDetailsId', this).val() == 0 &&
+                    (parseFloat($('td #txtPendingQuantity', this).val()) < parseFloat($('td #txtQuantity', this).val()))) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (($(val).attr('id'), this) + 1));
+                    return;
+                }
+                if (parseFloat($('td #hdnPalletTransferDetailsId', this).val()) > 0 &&
+                    (parseFloat($('td #hdnPreQuantity', this).val()) + parseFloat($('td #hdnPreDocumentPendingQuantity', this).val())) < parseFloat($('td #txtQuantity', this).val())
+                ) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + ($(val).attr('id'), this));
+                    return;
+                }
+                if (parseFloat($('td #hdnPalletTransferDetailsId', this).val()) > 0 &&
+                    parseFloat($('td #hdnUsedQuantity', this).val()) > parseFloat($('td #txtQuantity', this).val())) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (($(val).attr('id'), this) + 1));
+                    return;
                 }
             }
             if (!isValidRow) {
                 return;
-                }
-            
+            }
+
         });
         if (!isValidRow) {
             wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
             return;
         }
 
-        $('#tbody tr').each(function (row) {
+        var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+        $(params).each(function (index, val) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-             if($('#chkSelect_' + row).is(":checked")){ 
-            palletTransferDetails.push({
-                Select: $('#chkSelect_' + row).is(":checked"),
-                PalletTransferDetailsId: wms.helper.GetNumericValue('hdnPalletTransferDetailsId_' + row),
-                PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId_' + row),
-                DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
-                DocumentType: wms.helper.GetString('hdnDocumentType_' + row),
-                PendingQuantity: wms.helper.GetNumericValue('txtPendingQuantity_' + row),
-                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
-                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
-                ItemName: wms.helper.GetString('txtItemname_' + row),
-                ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
-                Quantity: $('#chkSelect_' + row).is(":checked") == true ? wms.helper.GetNumericValue('txtQuantity_' + row) : 0,
-                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
-                Unit: wms.helper.GetString('txtUnit_' + row),
-                BatchNo: wms.helper.GetString('txtBatchNo_' + row),
-                Remarks: wms.helper.GetString('txtRemarks_' + row),
-                DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
-            })
-          }
+            if ($('td #chkSelect', this).is(":checked")) {
+                palletTransferDetails.push({
+                    Select: $('td #chkSelect', this).is(":checked"),
+                    PalletTransferDetailsId: $('td #hdnPalletTransferDetailsId', this).val(),
+                    PalletTransferId: wms.helper.GetNumericValue('hdnPalletTransferId'),
+                    DocumentDetailsId: $('td #hdnDocumentDetailsId', this).val(),
+                    DocumentType: $('td #hdnDocumentType', this).val(),
+                    PendingQuantity: $('td #txtPendingQuantity', this).val(),
+                    ReferanceBatchDetailsStockId: $('td #hdnReferanceBatchDetailsStockId', this).val(),
+                    ReferanceType: $('td #hdnReferanceType', this).val(),
+                    ItemName: $('td #txtItemname', this).val(),
+                    ItemMasterId: $('td #hdnItemMasterId', this).val(),
+                    Quantity: $('#chkSelect', this).is(":checked") == true ? $('td #txtQuantity', this).val() : 0,
+                    PreQuantity: $('td #hdnPreQuantity', this).val(),
+                    Unit: $('td #txtUnit', this).val(),
+                    BatchNo: $('td #txtBatchNo', this).val(),
+                    Remarks: $('td #txtRemarks', this).val(),
+                    DivisionMasterId: $('td #hdnDivisionMasterId', this).val()
+                })
+            }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
@@ -517,6 +520,8 @@ wms.PalletTransfer = (function () {
             ItemTransferDetails: palletTransferDetails,
 
         };
+        console.log(palletTransfer);
+        return;
         wms.ajax.jsonPost(PalletTransferSaveURL, { 'model': palletTransfer },
             function (response) {
                 if (response.code == 200) {
@@ -575,9 +580,9 @@ wms.PalletTransfer = (function () {
     }
     var onScanSuccess = function (decodedText, decodedResult) {
         // handle the scanned code as you like, for example:
-        $("#livestream_scanner").modal('hide');
+        $("#livestreamscanner").modal('hide');
         if (bindevent === 'frompallet') {
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1 })
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);
@@ -624,7 +629,7 @@ wms.PalletTransfer = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'fromPalletMain') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1, 'Unallocated': 1 })
+            var param = $.param({ 'palletName': decodedText, 'type': 1 })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletNameMain', result[0].palletName);
@@ -688,12 +693,13 @@ wms.PalletTransfer = (function () {
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
-                    $('#tbody tr').each(function (row) {
+                    var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+                    $(params).each(function (index, val) {
 
-                        if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == result[0].itemMasterId &&
-                            wms.helper.GetString('txtBatchNo_' + row) == itemBatch
+                        if ($('td #hdnItemMasterId', this).val() == result[0].itemMasterId &&
+                            $('td #txtBatchNo', this).val() == itemBatch
                         ) {
-                            $('#chkSelect_' + row).prop("checked", true);
+                            $('td #chkSelect', this).prop("checked", true);
                         }
                     });
 

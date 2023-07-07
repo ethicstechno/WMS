@@ -16,7 +16,7 @@
                     <th>Unit</th>
                     <th>BatchNo</th>
                     <th>Remarks</th>
-                    <th>Action</th>
+                    @*<th>Action</th>*@
                 </tr>
             </thead>
             <tbody id="tbody">
@@ -28,58 +28,58 @@
                         <tr id=@i.ToString()>
                             <td>
                                 <div class="checkbox icheck">
-                                    @Html.CheckBoxFor(model => model[i].Select,new{@id="chkSelect_"+i.ToString(),@class="clsSelect"})
+                                    @Html.CheckBoxFor(model => model[i].Select,new{@id="chkSelect",@class="clsSelect"})
                                 </div>
-                              @* // @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})*@
+                              @* // @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})*@
                                 @*@if (Model[i].PalletTransferDetailsId > 0)
                                 {
-                                   // <input type="checkbox" class="clsSelect" name="chkSelect" id="chkSelect_@i" checked="checked">
-                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
+                                   // <input type="checkbox" class="clsSelect" name="chkSelect" id="chkSelect@i" checked="checked">
+                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})
                                 }
                                 else
                                 {
 
-                                    //<input type="checkbox" class="clsSelect" name="chkSelect"  id="chkSelect_@i">
-                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect_"+i.ToString()})
+                                    //<input type="checkbox" class="clsSelect" name="chkSelect"  id="chkSelect@i">
+                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})
                                 }
 *@
                             </td>
                             <td width="35%">
-                                @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId_"+i.ToString(),@class="pallettransferdetailsid"})
-                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true ,@style="width:100%;"})
-                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal usedQuantity"})
-                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="form-control numericdecimal prequantity"})
-                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId",@class="pallettransferdetailsid"})
+                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control itemsearch",@readonly=true ,@style="width:100%;"})
+                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId"})
+                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId"})
+                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType"})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity",@class="form-control numericdecimal usedQuantity"})
+                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity",@class="form-control numericdecimal prequantity"})
+                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId"})
+                                @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity"})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity",@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
                             <td>
                                @* @if (Model[i].PalletTransferDetailsId > 0)
                                 {*@
-                                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
                                     @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
                               @*  }else{
-                                @Html.TextBoxFor(model=>Model[i].Quantity,"0",new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                                @Html.TextBoxFor(model=>Model[i].Quantity,"0",new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
                                 @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
                                 }*@
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit",@class="form-control",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo",@class="form-control clsbatchno",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control"})
                             </td>
-                            <td></td>
+                          @*  <td></td>*@
                         </tr>
                     }
                 }
@@ -98,7 +98,7 @@
         CheckAll();
         wms.PalletTransfer.Init();
        
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
        
     });
 
@@ -132,7 +132,7 @@
                 return false;
             }
             else {
-                var PalletTransferDetailsId = $(row).find('#hdnPalletTransferDetailsId_' + rowIndex).val() ?? 0;
+                var PalletTransferDetailsId = $(row).find('#hdnPalletTransferDetailsId' + rowIndex).val() ?? 0;
                 if (PalletTransferDetailsId > 0) {
                     swal({
                         title: "Are you sure?",
