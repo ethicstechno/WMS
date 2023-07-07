@@ -25,7 +25,7 @@
                     @for (var i = 0; i < Model.Count; i++)
                     {
 
-                        <tr>
+                        <tr id=@i.ToString()>
                             <td>
                                 <div class="checkbox icheck">
                                     @Html.CheckBoxFor(model => model[i].Select,new{@id="chkSelect_"+i.ToString(),@class="clsSelect"})
@@ -180,8 +180,6 @@
     function CheckAll() {
         var selected = $("#selectAll").prop("checked");
         var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
-
-
         if (selected) {
             $(params).each(function (index, val) {
                 $(this).find('.clsSelect').first().prop("checked", true);

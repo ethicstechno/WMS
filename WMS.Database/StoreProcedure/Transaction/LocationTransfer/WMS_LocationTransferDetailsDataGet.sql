@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_LocationTransferDetailsDataGet  24,'ARH'
+* PROCEDURE	: WMS_LocationTransferDetailsDataGet  36,'ARH'
 * PURPOSE	: For get the LocationTransfer records 
 * REMARKS	: 
 * CREATED ON: 25.04.2023
@@ -44,6 +44,36 @@ BEGIN
 		set @itemName='''%'''
 	END
 	
+
+	IF(@palletMasterId = -1)
+	BEGIN
+
+		SELECT
+		ItemMasterId,
+		ItemName,
+		ItemCode,
+		0 AS ToItemMasterId,
+		'' AS ToItemName,
+		AllowableQuantity AS PendingQuantity,
+		Unit,
+		BatchNo,
+		BatchNo AS InwardBatchNo,
+		AllowableQuantity AS Quantity,
+		UniqueBatchDetailsStockId as ReferanceBatchDetailsStockId,
+		REPLACE(TableName,'BatchDetails','') AS ReferanceType,
+		0 AS DocumentDetailsId,
+		'' AS DocumentType 
+		from Munim003..CMView_StockInwardBatchDetails 
+		where AllowableQuantity > 0 
+		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM StockReceiptDetails)
+		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM PalletTransferDetails)
+		AND  REPLACE(TableName,'BatchDetails','')  IN (SELECT ReferanceType FROM PalletTransferDetails)
+
+	END
+	ELSE
+	BEGIN
+	
+
 	SET @sqlQuery=  '
 	SELECT SRD.DivisionMasterId,SRD.ItemMasterId,IM.ItemName,IM.ItemCode,0 AS ToItemMasterId,'''' AS ToItemName,
 	--SRD.ItemMasterId,IM.ItemName,
@@ -119,6 +149,8 @@ BEGIN
 
 	PRINT @sqlQuery
 	EXEC (@sqlQuery  + @conditionQuery)
+
+	END
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

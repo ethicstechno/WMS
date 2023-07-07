@@ -235,13 +235,24 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }
-        public StatusCode GetPallet(string palletName, int type, int dataFlag)
+        public StatusCode GetPallet(string palletName, int type, int dataFlag,int Unallocated)
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
                 var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, connectionString);
+                if(Unallocated == 1)
+                {
+                    PalletMaster oPalletMaster = new PalletMaster();
+                    oPalletMaster.PalletMasterId = -1;
+                    oPalletMaster.PalletName = "Unalloted";
+                    oPalletMaster.LocationName = "Unalloted";
+                    oPalletMaster.LocationMasterId = -1;
+                    oPalletMaster.PrevLocationName = "";
+                    palletList.Add(oPalletMaster);
+                }         
+
                 if (palletList?.Count > 0)
                 {
                     statusCode.Data = palletList;

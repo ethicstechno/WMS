@@ -108,7 +108,7 @@ wms.PalletTransfer = (function () {
         $(".frompalletsearchmain").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'type': 1 })
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'Unallocated': 1 })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -204,7 +204,7 @@ wms.PalletTransfer = (function () {
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1 })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -577,7 +577,7 @@ wms.PalletTransfer = (function () {
         // handle the scanned code as you like, for example:
         $("#livestream_scanner").modal('hide');
         if (bindevent === 'frompallet') {
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1 })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);
@@ -624,7 +624,7 @@ wms.PalletTransfer = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'fromPalletMain') {
-            var param = $.param({ 'palletName': decodedText, 'type': 1 })
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'Unallocated': 1 })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletNameMain', result[0].palletName);
