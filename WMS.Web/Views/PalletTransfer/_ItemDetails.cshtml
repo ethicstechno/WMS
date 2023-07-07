@@ -97,9 +97,7 @@
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';
         CheckAll();
         wms.PalletTransfer.Init();
-       
-        //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
-       
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
     });
 
 
