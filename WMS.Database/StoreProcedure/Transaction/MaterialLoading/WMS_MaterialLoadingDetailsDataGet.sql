@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  0
+* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  5973,' ','2023-05-01','2023-05-30'
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -23,11 +23,9 @@ GO
 CREATE PROCEDURE [WMS_MaterialLoadingDetailsDataGet]
 (
 	@accountMasterId NUMERIC(18,0),
-	@itemMasterId NUMERIC(18,0),
-	@itemName VARCHAR(100),
-	@itemCode VARCHAR(10),
-	@BatchNo VARCHAR(30),
-	@pendingQuantity NUMERIC(18,0)
+	@docNo VARCHAR(100),
+	@fromDate date='2023-04-01',
+	@toDate date='2023-04-30'
 )
 WITH ENCRYPTION
 AS
@@ -38,47 +36,46 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
+	DECLARE @sqlString NVARCHAR(max) =''
+
+		SET @sqlString = 
+		'SELECT 
+		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
+		CONVERT(VARCHAR,DocumentDate, 34) AS DocumentDate,
+		DivisionName,
+		S.DivisionMasterId,
+		SD.ItemMasterId,
+		I.ItemCode + '' - '' + I.ItemName AS ItemName,
+		SDC.BatchNo,
+		SD.Unit,
+		SD.PendingQuantity,
+		0 AS UnAllocatedQty,
+		0 AS BreakageQty,
+		0 AS PalletMasterId,
+		'''' AS PalletName
+		FROM Munim003..SalesAdvice S
+		INNER JOIN  Munim003..SalesAdviceDetails SD
+		ON S.SalesAdviceId = SD.SalesAdviceId 
+		AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId ) 
+		IF LEN(@docNo) > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND DocumentNo = ''' + @docNo + ''''
+		END
+
+		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
+		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
+		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+		LEFT JOIN Munim003..CategoryMaster C
+		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster D
+		ON S.DivisionMasterId = D.DivisionMasterId
+		LEFT JOIN Munim003..ItemMaster I
+		ON SD.ItemMasterId = I.ItemMasterId'
 	
-	SELECT IM.ItemMasterId,IM.ItemName,
-	CASE WHEN SD.PendingQuantity > @pendingQuantity THEN @pendingQuantity ELSE SD.PendingQuantity END AS Quantity,
-	CASE WHEN SD.PendingQuantity > @pendingQuantity THEN @pendingQuantity ELSE SD.PendingQuantity END AS PendingQuantity
-	,SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,TEMP.DocumentType,TEMP.DocumentDetailsId
-	,TEMP.DivisionMasterId,TEMP.ReferanceBatchDetailsStockId,TEMP.ReferanceType
-	FROM Munim003..SalesAdvice S
-	INNER JOIN  Munim003..SalesAdviceDetails SD
-	ON S.SalesAdviceId = SD.SalesAdviceId AND  SD.PendingQuantity > 0
-	AND PartyAccountMasterId = @accountMasterId AND ItemMasterId = @itemMasterId
-	INNER JOIN  Munim003..ItemMaster IM
-	ON IM.ItemMasterId = SD.ItemMasterId
-	INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-	ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.BatchNo = @BatchNo
-	INNER JOIN
-	(
-		SELECT StockReceiptDetailsId AS DocumentDetailsId,'StockReceipt' AS DocumentType,ItemMasterId,BatchNo
-		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
-		FROM StockReceiptDetails
-		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
-		UNION
-		SELECT LocationTransferDetailsId AS DocumentDetailsId,'LocationTransfer',ItemMasterId,BatchNo
-		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
-		FROM LocationTransferDetails
-		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
-		UNION
-		SELECT PalletTransferDetailsId AS DocumentDetailsId,'PalletTransfer',ItemMasterId,BatchNo
-		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
-		FROM PalletTransferDetails
-		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
-		UNION
-		SELECT ItemConvertDetailsId AS DocumentDetailsId,'ItemConvert',ItemMasterId,BatchNo
-		,DivisionMasterId,ReferanceBatchDetailsStockId,ReferanceType
-		FROM ItemConvertDetails
-		WHERE pendingquantity > 0 AND ItemMasterId = @itemMasterId
-	) TEMP
-	ON   SDC.BatchNo = TEMP.BatchNo AND TEMP.ItemMasterId = SD.itemMasterId
-	WHERE SDC.SalesAdviceDetailsCalculationId NOT IN ( 
-		SELECT SalesAdviceDetailsCalculationId FROM MaterialLoadingDetails 
-	)
-	
+		PRINT @sqlString
+		EXEC (@sqlString)
+
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

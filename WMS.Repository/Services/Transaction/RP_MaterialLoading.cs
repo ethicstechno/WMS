@@ -97,7 +97,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialLoadingList>();
         }
-        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string itemMasterId, string itemName, string itemCode, string pendingQuantity ,string batchNo, string connectionString)
+        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate, string connectionString)
         {
 
             try
@@ -107,11 +107,9 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_MaterialLoadingDetailsDataGet";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@accountMasterId", accountMasterId, DbType.Decimal);
-                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
-                parameter.AddParam("@itemName", itemName);
-                parameter.AddParam("@itemCode", itemCode); 
-                parameter.AddParam("@batchNo", batchNo);                
-                parameter.AddParam("@pendingQuantity", pendingQuantity, DbType.Decimal);
+                parameter.AddParam("@docNo", docNo);
+                parameter.AddParam("@fromDate", Helpers.GetDate(fromDate).ToString("yyyy-MM-dd"), DbType.Date); 
+                parameter.AddParam("@toDate", Helpers.GetDate(toDate).ToString("yyyy-MM-dd"), DbType.Date);         
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
             }

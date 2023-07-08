@@ -34,18 +34,65 @@
             @Html.HiddenFor(model=>model.MaterialLoadingId ,new {@id="hdnMaterialLoadingId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
 
-            <div class="col-md-2">
+            <div class="col-md-2" hidden>
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-2" hidden>
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
             </div>
-           <div class="col-md-2">
+          
+           
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate = Helpers.GetDate(Model.FromDate)})
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = Helpers.GetDate(Model.ToDate)})
+                </div>
+            </div>
+         
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.DocNo,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.DocNo, new {@id="txtDocNo" ,@class = "form-control" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPartyAccountName" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.PartyAccountName, new {@id="txtPartyAccountName" ,@class = "form-control partysearch" })
+                    @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.PalletName, new {@id="txtPalletName" ,@class = "form-control palletsearch" })
+                    @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
+                    <button type="button" id="btnScan" class="btn btn-primary" style="padding: 0px 4px;"><i class="fa fa-qrcode"></i></button>
+                    @Html.TextBoxFor(model => model.ItemName, new {@id="txtItemName" ,@class = "form-control itemsearch" })
+                    @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
+                </div>
+            </div>
+           @*<div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
@@ -63,16 +110,7 @@
                     @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
                 </div>
             </div>
-            <div class="col-md-2">
-                <div class="form-group">
-                    @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    <button type="button" id="btnScanPartyAccountName" class="btn btn-primary" style="padding: 0px 4px;">
-                        <i class="fa fa-qrcode"></i>
-                    </button>
-                    @Html.TextBoxFor(model => model.PartyAccountName, new {@id="txtPartyAccountName" ,@class = "form-control partysearch" })
-                    @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
-                </div>
-            </div>
+            
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
@@ -81,7 +119,7 @@
                     @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
                 </div>
             </div>
-           
+            *@
         </div>
 
     </div>
@@ -89,38 +127,16 @@
 <div class="box box-default">
     <div class="box-header with-border">
         <h3 class="box-title">@ViewBag.Title Details</h3>
-       @* <div class="pull-left">
+       
             <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>
-        </div>*@
+       
         <div class="box-tools pull-right">
 
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
         </div>
     </div>
     <div class="box-body" id="divDetails">
-        <div class="row">
-            <div class="col-xs-12 table-responsive">
-                <table id="dtItemDetails" class="table">
-                    <thead>
-                        <tr>
-                            <th width="20%"> Item Name</th>
-                            <th>Available Quantity </th>
-                            <th>Unit</th>
-                            <th>BatchNo</th>
-                            <th>Remarks</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody">
-                        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
-                    </tbody>
-                    <tfoot>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-
-     
+        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
     </div>
 </div>
 
@@ -129,7 +145,51 @@
     <button type="button" id="btnMaterialLoadingSubmit" class="btn btn-primary">Submit</button>
         <a href="/MaterialLoading" class="btn btn-default cancel">Cancel</a>
     </div>
-
+<div class="modal fade" id="modalUnAllocated" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Advice List</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+           
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-xs-12 table-responsive">
+                        <table id="dtAdviseItemDetails" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Advice No</th>
+                                    <th width="35%">Item Name</th>
+                                    <th>Batch No</th>
+                                    <th>Advice Qty</th>
+                                    <th>Loading Qty</th>
+                                    <th>Breakage Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+                <input type="hidden" id="hdnUserMasterId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSave" onclick="Save()" data-dismiss="modal">OK</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 @await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function () {

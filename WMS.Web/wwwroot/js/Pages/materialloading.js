@@ -28,64 +28,64 @@ wms.MaterialLoading = (function () {
             loadGrid();
         })
 
-        //$("#btnSearchDetail").off('click').on('click', function () {
-        //    loadDetailsGrid();
-        //})
+        $("#btnSearchDetail").off('click').on('click', function () {
+            loadDetailsGrid();
+        })
         loadGrid();
         autoComplete();
-        $("#ddlCategory").on('change', function () {
-            getDocumentNo();
-        })
-        $("#txtDocumentDate").on('change', function () {
-            getDocumentNo();
-        })
-        $("#ddlCompany").on('change', function () {
-            getDocumentNo();
-        })
+        //$("#ddlCategory").on('change', function () {
+        //    getDocumentNo();
+        //})
+        //$("#txtDocumentDate").on('change', function () {
+        //    getDocumentNo();
+        //})
+        //$("#ddlCompany").on('change', function () {
+        //    getDocumentNo();
+        //})
 
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtLocationName").prop('disabled', true);
 
-        $("#btnMaterialLoadingSubmit").off('click').on('click', function () {
-            wms.MaterialLoading.SaveDetails();
-        });
-        $("#btnScanPallet").off('click').on('click', function () {
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');
-        })
-        $("#btnScanPartyAccountName").off('click').on('click', function () {
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
-        })
-        $("#btnScanPalletMain").off('click').on('click', function () {
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtPalletNameMain', 'palletMain');
-        })
-        $("#btnScanLocationMain").off('click').on('click', function () {
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtLocationNameMain', 'locationMain');
-        })
-        $("#btnScanPartyAccountNameMain").off('click').on('click', function () {
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtPartyAccountMasterNameMain', 'partyAccountNameMain');
-        })
-        $("#btnScan").off('click').on('click', function () {
-            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
-                return;
-            }
-            $("#livestream_scanner").modal('show');
-            wms.MaterialLoading.QrcodeScanner('txtItemName', 'item');
-        })
+        //$("#btnMaterialLoadingSubmit").off('click').on('click', function () {
+        //    wms.MaterialLoading.SaveDetails();
+        //});
+        //$("#btnScanPallet").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');
+        //})
+        //$("#btnScanPartyAccountName").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
+        //})
+        //$("#btnScanPalletMain").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtPalletNameMain', 'palletMain');
+        //})
+        //$("#btnScanLocationMain").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtLocationNameMain', 'locationMain');
+        //})
+        //$("#btnScanPartyAccountNameMain").off('click').on('click', function () {
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtPartyAccountMasterNameMain', 'partyAccountNameMain');
+        //})
+        //$("#btnScan").off('click').on('click', function () {
+        //    if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+        //        return;
+        //    }
+        //    if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+        //        return;
+        //    }
+        //    if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+        //        return;
+        //    }
+        //    $("#livestream_scanner").modal('show');
+        //    wms.MaterialLoading.QrcodeScanner('txtItemName', 'item');
+        //})
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -255,16 +255,25 @@ wms.MaterialLoading = (function () {
                 //        };
                 //    }))
                 //}, function (error) { })
+             
+                if (wms.helper.GetString('txtFromDate').trim() == "") {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select From Date");
+                    return;
+                }
+                if (wms.helper.GetString('txtToDate').trim() == "") {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
+                    return;
+                }
+                if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
+                    return;
+                }
                 if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                     return;
                 }
-                if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-                    return;
-                }
-                if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+                if ($('#dtItemDetails tr').length <= 1) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Load Detail Data");
                     return;
                 }
                 var itemName = request.term;
@@ -292,21 +301,23 @@ wms.MaterialLoading = (function () {
                 
                 //////////////////////////////////////////////////////////// validation add for same item
                 var isexist = false;
-                if ($('#dtItemDetails tr').length > 1) { 
-                $('#dtItemDetails tr').each(function (row) {
-                    if ($(this).find(".batchno").val() == i.item.batchNo && $(this).find(".itemmasterid").val() == i.item.val)
+                if ($('#dtItemDetails').length > 1) { 
+                    var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+                    $(params).each(function (index, val) {
+                    if ($("td .batchno",this).val() == i.item.batchNo && $("td .itemmasterid",this).val() == i.item.val)
                         isexist = true;
                 });
                 }
                 if (isexist) {
-                    wms.dialog.ShowToaster(DialogType.Error, "This Item Already Exist,Please Select Diff. Item");
+                    wms.dialog.ShowToaster(DialogType.Error, "Item not matched with Advice Item Details,Please Select Diff. Item");
                     return;
                 }
                 else
                 {
-                    wms.helper.SetValue('txtItemName', i.item.label);
-                    wms.helper.SetValue('hdnItemMasterId', i.item.val);
-                    loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
+                    $('#modalUnAllocated').modal('show');
+                    //wms.helper.SetValue('txtItemName', i.item.label);
+                    //wms.helper.SetValue('hdnItemMasterId', i.item.val);
+                    //loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
                 }
             },
             minLength: 1
@@ -372,23 +383,35 @@ wms.MaterialLoading = (function () {
         });
     }
   
-    var loadDetailsGrid = function (accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo, palletMasterId, locationMasterId) {
-      
+    var loadDetailsGrid = function (/*accountMasterId, itemMasterId, itemName, itemCode, pendingQuantity, batchNo, palletMasterId, locationMasterId*/
+    ) {
+        if (wms.helper.GetString('txtFromDate').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select From Date");
+            return;
+        } 
+        if (wms.helper.GetString('txtToDate').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
+            return;
+        } 
+        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
+            return;
+        }
+        
         var param = $.param({
-            "accountMasterId": accountMasterId,
-            "itemMasterId": itemMasterId,
-            "itemName": itemName,
-            "itemCode": itemCode,
-            "pendingQuantity": pendingQuantity,
-            "batchNo": batchNo,
-            "palletMasterId": palletMasterId,
-            "locationMasterId": locationMasterId
+            "accountMasterId": wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
+            "docNo": wms.helper.GetString('txtDocNo').trim(),
+            "fromDate": wms.helper.GetString('txtFromDate').trim(),
+            "toDate": wms.helper.GetString('txtToDate').trim()
         })
+       
         wms.ajax.htmlGet(MaterialLoadingDetailsDataURL + "?" + param, function (response) {
-            $("#tbody").append(response);
-            wms.helper.SetValue('txtItemName','');
-            wms.helper.SetValue('hdnItemMasterId', '0');
-            itemSearchAuto();
+            //$("#tbody").append(response);
+            //wms.helper.SetValue('txtItemName','');
+            //wms.helper.SetValue('hdnItemMasterId', '0');
+            //itemSearchAuto();
+            $("#divDetails").empty();
+            $("#divDetails").append(response);
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })

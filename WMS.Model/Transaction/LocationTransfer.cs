@@ -88,6 +88,13 @@ namespace WMS.Model.Tansaction
         public decimal DivisionMasterId { get; set; }
         public decimal PreDocumentPendingQuantity { get; set; }
         public decimal IreferanceBatchDetailsStockId { get; set; }
+        public string DocNo { get; set; }
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public string DivisionName { get; set; } 
+        public string PalletName { get; set; } 
+        public decimal BreakageQty { get; set; } = 0;
+        public decimal UnAllocatedQty { get; set; } = 0;
+
     }
   
 }

@@ -24,6 +24,10 @@ wms.PalletTransfer = (function () {
             $("#btnSearchDetail").prop('disabled', true);
         } else if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
+            $("#selectAll").prop('disabled', true)
+            $(".clsSelect").prop('disabled', true)
+            $("#selectAll").iCheck('check');
+            $(".clsSelect").iCheck('check');
         }
         $("#btnSearch").on('click', function () {
             loadGrid();
@@ -359,7 +363,36 @@ wms.PalletTransfer = (function () {
 
             $("#divDetails").empty();
             $("#divDetails").append(response);
+            $('#dtItemDetails').find('input[type="checkbox"], input[type="radio"]').iCheck({
+                checkboxClass: "icheckbox_minimal-blue",
+                radioClass: "iradio_minimal-blue"
+            });
+            $(".clsSelect").on('ifChanged', function (event) {
+                var tr = $(this).closest('tr')[0];
+                var chk = $(tr).find('td').find('.clsSelect').is(":checked");
+                if (chk) {
+                    $(tr).find('.quantity').val($(tr).find('.hdnQuantity').val());
+                }
+                else {
+                    $(tr).find('.quantity').val(0);
+                }
+            });
+            $("#selectAll").on('ifChanged', function (event) {
+                var selected = $("#selectAll").prop("checked");
+                var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+                if (selected) {
+                    $(params).each(function (index, val) {
+                        $('td #chkSelect', this).iCheck('check');
+                        $(this).find('.quantity').val($(this).find('.hdnQuantity').val());
 
+                    });
+                } else {
+                    $(params).each(function (index, val) {
+                        $('td #chkSelect', this).iCheck('uncheck');
+                        $(this).find('.quantity').val(0);
+                    });
+                }
+            });
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })
@@ -478,7 +511,7 @@ wms.PalletTransfer = (function () {
         var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
         $(params).each(function (index, val) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            if ($('td #chkSelect', this).is(":checked")) {
+           // if ($('td #chkSelect', this).is(":checked")) {
                 palletTransferDetails.push({
                     Select: $('td #chkSelect', this).is(":checked"),
                     PalletTransferDetailsId: $('td #hdnPalletTransferDetailsId', this).val(),
@@ -497,7 +530,7 @@ wms.PalletTransfer = (function () {
                     Remarks: $('td #txtRemarks', this).val(),
                     DivisionMasterId: $('td #hdnDivisionMasterId', this).val()
                 })
-            }
+           // }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");

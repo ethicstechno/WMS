@@ -35,11 +35,15 @@ namespace WMS.Model.Tansaction
         public decimal PalletMasterId { get; set; }
         [DisplayName(" ")]
         public string PrevLocationName { get; set; } 
-        [DisplayName("Account")]
+        [DisplayName("Party")]
         public string PartyAccountName { get; set; }
         public decimal PartyAccountMasterId { get; set; }
         [DisplayName("Location")]
         public string LocationName { get; set; }
+        [DisplayName("Doc No")]
+        public string DocNo { get; set; }
+        public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public decimal LocationMasterId { get; set; }
         [DisplayName("Item")]
         public string ItemName { get; set; }
