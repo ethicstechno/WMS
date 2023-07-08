@@ -553,8 +553,7 @@ wms.PalletTransfer = (function () {
             ItemTransferDetails: palletTransferDetails,
 
         };
-        console.log(palletTransfer);
-        return;
+       
         wms.ajax.jsonPost(PalletTransferSaveURL, { 'model': palletTransfer },
             function (response) {
                 if (response.code == 200) {
