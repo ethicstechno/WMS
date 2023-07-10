@@ -362,7 +362,12 @@ wms.PalletTransfer = (function () {
         wms.ajax.htmlGet(PalletTransferDetailsDataURL + "?" + param, function (response) {
 
             $("#divDetails").empty();
+            
             $("#divDetails").append(response);
+            //$('#dtItemDetails').dataTable({ "sPaginationType": "full_numbers" });
+            $('#selectAll').iCheck('check');
+            $('#selectAll').iCheck('uncheck');
+           
             $('#dtItemDetails').find('input[type="checkbox"], input[type="radio"]').iCheck({
                 checkboxClass: "icheckbox_minimal-blue",
                 radioClass: "iradio_minimal-blue"
@@ -510,7 +515,6 @@ wms.PalletTransfer = (function () {
 
         var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
         $(params).each(function (index, val) {
-            var uniqueId = parseInt($(this).attr('data-row-id'));
            // if ($('td #chkSelect', this).is(":checked")) {
                 palletTransferDetails.push({
                     Select: $('td #chkSelect', this).is(":checked"),
@@ -553,7 +557,6 @@ wms.PalletTransfer = (function () {
             ItemTransferDetails: palletTransferDetails,
 
         };
-       
         wms.ajax.jsonPost(PalletTransferSaveURL, { 'model': palletTransfer },
             function (response) {
                 if (response.code == 200) {
