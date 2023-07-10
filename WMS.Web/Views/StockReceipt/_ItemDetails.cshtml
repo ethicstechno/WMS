@@ -50,7 +50,9 @@
             <td>
                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
             </td>
-            <td></td>
+            <td>
+                <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,StockReceiptInit)" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+            </td>
         </tr>
     }
 }
@@ -60,11 +62,19 @@
         </table>
     </div>
 </div>*@
-
 <script>
-    var id = "a";
+   $(document).ready(function(){
+        var allow = true;
+        var notallow = false;
+        DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
+        wms.StockReceipt.Init();
+   })
+   function Init()
+   {
 
-    $(document).ready(function () {
+   }
+   </script>
+  @*  $(document).ready(function () {
         var allow = true;
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
@@ -72,8 +82,10 @@
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });
-
-
+    function setFocusToTextBox(divId) {
+        if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
+            document.getElementById(divId).focus();
+    }
     function Init() {
         wms.StockReceipt.AutoComplete();
         wms.StockReceipt.ChangeEvent();
@@ -81,7 +93,7 @@
         $("#tbody tr").each(function (row) {
             var tr = $('#tbody tr').last()[0];
             var tx = $(tr).find('input.quantity')[0];
-            id = tx.id;
+            @*id = tx.id;
 
             setFocusToTextBox(tx.id);
 
@@ -97,10 +109,7 @@
                 }
             }
         });
-        function setFocusToTextBox(divId) {
-            if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
-                document.getElementById(divId).focus();
-        }
+       
         $("#" + id).on('change', function () {
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
@@ -157,5 +166,4 @@
             }
             //return true;
         }
-    }
-</script>
+    }*@

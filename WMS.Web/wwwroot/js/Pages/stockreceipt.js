@@ -13,11 +13,14 @@ var GodownMasterId = 0;
 var CompanyName = '';
 var BranchGodownName = '';
 var GodownName = '';
-
+var table = null;
 var wms = wms || {}
 wms.StockReceipt = (function () {
-
+    table = $('#dtItemDetails').DataTable({
+        "pageLength": 5,
+    });
     var init = function () {
+        
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
 
         $("#btnSearch").on('click', function () {
@@ -99,8 +102,9 @@ wms.StockReceipt = (function () {
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtLocationNameMain', 'locationMain');
         })
-
+        
     }
+
 
 
     var getDocumentNo = function () {
@@ -268,7 +272,10 @@ wms.StockReceipt = (function () {
                             return;
                         }
                         else {
-                            $("#tbody").append(result);
+                           // $("#tbody").append(result);
+                           
+                            table.row.add($(result)[0]).draw();
+                            //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: StockReceiptInit, addBtn: false, deleteBtn: false })
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             //$("#livestream_scanner").modal('hide');
@@ -723,7 +730,27 @@ wms.StockReceipt = (function () {
             });
     }
 
+    //var dataTable = function() {
+      
+    //    table = $('#dtItemDetails').DataTable({
+    //        "pageLength": 5,
 
+    //        //initComplete: function () {
+    //        //    // Apply the search
+    //        //    this.api().columns().every(function () {
+    //        //        var that = this;
+
+    //        //        $('input', this.footer()).on('keyup change clear', function () {
+    //        //            if (that.search() !== this.value) {
+    //        //                that
+    //        //                    .search(this.value, true, false)
+    //        //                    .draw();
+    //        //            }
+    //        //        });
+    //        //    });
+    //        //}
+    //    });
+    //}
 
     return {
         Init: init,
