@@ -155,8 +155,8 @@
                 </button>
             </div>
            
-            <div class="modal-body">
-                <div class="row">
+            <div class="modal-body" id="divAdviceDetails">
+                @*<div class="row">
                     <div class="col-xs-12 table-responsive">
                         <table id="dtAdviseItemDetails" class="table">
                             <thead>
@@ -180,8 +180,8 @@
                         </tbody>
                     </table>
                     </div>
-                </div>
-                <input type="hidden" id="hdnUserMasterId" />
+                </div>*@
+                
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="btnSave" onclick="Save()" data-dismiss="modal">OK</button>
@@ -196,6 +196,7 @@
         MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
+        MaterialLoadingAdviceDetailsDataURL = '@Url.Action("GetMaterialLoadingAdviceDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         MaterialLoadingPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         MaterialLoadingSaveURL = '@Url.Action("Save", "MaterialLoading", new { area = "" })';

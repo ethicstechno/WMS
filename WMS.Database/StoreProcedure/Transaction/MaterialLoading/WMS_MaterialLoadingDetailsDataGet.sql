@@ -65,7 +65,7 @@ BEGIN
 		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D

@@ -121,6 +121,33 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId, string connectionString)
+        {
+
+            try
+            {
+                DataTable dtLocationTransfer = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingAdviceDetailsDataGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@accountMasterId", accountMasterId, DbType.Decimal);
+                parameter.AddParam("@docNo", docNo);
+                parameter.AddParam("@fromDate", Helpers.GetDate(fromDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@toDate", Helpers.GetDate(toDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                parameter.AddParam("@batchno", batchno);
+                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                context.FillDataTable(connectionString, dtLocationTransfer, parameter);
+                return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<MaterialAdviceLoadingList>();
+        }
 
         public DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connectionString)
         {

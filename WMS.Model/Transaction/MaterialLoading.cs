@@ -57,5 +57,24 @@ namespace WMS.Model.Tansaction
         public decimal UsedQuantity { get; set; }
     }
 
-    
+    public class MaterialAdviceLoadingList
+    {
+        public bool Select { get; set; }
+        public string AdviceNo { get; set; }
+        public string AdviceDate { get; set; }
+        public string ItemName { get; set; }
+        public decimal ItemMasterId { get; set; }
+        public string BatchNo { get; set; }
+        public decimal BreakageQty { get; set; } = 0;
+        public decimal AllocationQty { get; set; } // already allow done
+        public decimal PendingQty { get; set; }// wms pending
+        public decimal LodingQty { get; set; } // compare wms and munim
+        public decimal AdviceQty { get; set; } // munim pending
+        public string PalletName { get; set; }
+        public string LocationName { get; set; }
+        public decimal ReferanceBatchDetailsStockId { get; set; }
+        public string ReferanceType { get; set; }
+
+
+    }
 }

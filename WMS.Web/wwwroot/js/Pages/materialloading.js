@@ -8,6 +8,7 @@ var MaterialLoadingItemURL = '';
 var MaterialLoadingSaveURL = '';
 var MaterialLoadingItemDataURL = '';
 var MaterialLoadingDetailsDataURL = '';
+var MaterialLoadingAdviceDetailsDataURL = '';
 var CompanyMasterId = 0;
 var BranchGodownMasterId = 0;
 var GodownMasterId = 0;
@@ -30,6 +31,16 @@ wms.MaterialLoading = (function () {
 
         $("#btnSearchDetail").off('click').on('click', function () {
             loadDetailsGrid();
+
+            if ($('#dtMaterialItemDetails tr').length - 1 > 0)
+            {
+                $("#txtFromDate").prop('disabled', true);
+                $("#txtToDate").prop('disabled', true);
+                $("#txtDocNo").prop('disabled', true);
+                $("#txtPartyAccountName").prop('disabled', true);
+                $("#btnScanPartyAccountName").prop('disabled', true);
+                $("#btnSearchDetail").prop('disabled', true);
+            }
         })
         loadGrid();
         autoComplete();
@@ -44,8 +55,8 @@ wms.MaterialLoading = (function () {
         //})
 
         getDocumentNo();
-        $("#txtDocumentNo").prop('disabled', true);
-        $("#txtLocationName").prop('disabled', true);
+        //$("#txtDocumentNo").prop('disabled', true);
+        //$("#txtLocationName").prop('disabled', true);
 
         //$("#btnMaterialLoadingSubmit").off('click').on('click', function () {
         //    wms.MaterialLoading.SaveDetails();
@@ -272,7 +283,7 @@ wms.MaterialLoading = (function () {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                     return;
                 }
-                if ($('#dtItemDetails tr').length <= 1) {
+                if ($('#dtMaterialItemDetails tr').length <= 1) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Load Detail Data");
                     return;
                 }
@@ -298,23 +309,31 @@ wms.MaterialLoading = (function () {
                 }, function (error) { })
             },
             select: function (e, i) {
-                
+                var batchno = "";
+                var itemMasterId = 0;
+                var referancetype = "";
+                var referancebatchedetailsstockid = 0
                 //////////////////////////////////////////////////////////// validation add for same item
                 var isexist = false;
-                if ($('#dtItemDetails').length > 1) { 
-                    var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+                if ($('#dtMaterialItemDetails tr').length > 1) { 
+                    var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
                     $(params).each(function (index, val) {
-                    if ($("td .batchno",this).val() == i.item.batchNo && $("td .itemmasterid",this).val() == i.item.val)
+                        if ($("td .batchno", this).val() == i.item.batchNo && $("td .itemmasterid", this).val() == i.item.val)
+                            batchno = $("td .batchno", this).val();
+                        itemMasterId = $("td .itemmasterid", this).val();
+                        //referancetype = $("td .clsreferancebatchdetailsstockid", this).val();
+                        //referancebatchedetailsstockid = $("td .clsreferancetype", this).val();
                         isexist = true;
-                });
+                    });
                 }
-                if (isexist) {
+                if (!isexist) {
                     wms.dialog.ShowToaster(DialogType.Error, "Item not matched with Advice Item Details,Please Select Diff. Item");
                     return;
                 }
                 else
                 {
-                    $('#modalUnAllocated').modal('show');
+                   // 
+                    loadDetailAllocationGrid(batchno, itemMasterId);
                     //wms.helper.SetValue('txtItemName', i.item.label);
                     //wms.helper.SetValue('hdnItemMasterId', i.item.val);
                     //loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
@@ -418,6 +437,57 @@ wms.MaterialLoading = (function () {
 
 
     }
+    var loadDetailAllocationGrid = function (batchno, itemMasterId) {
+       
+        if (wms.helper.GetString('txtFromDate').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select From Date");
+            return;
+        }
+        if (wms.helper.GetString('txtToDate').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
+            return;
+        }
+        if (wms.helper.GetString('hdnPalletMasterId').trim() == "") {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Pallet");
+            return;
+        }
+        
+        if (itemMasterId == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Item");
+            return;
+        }
+
+        var param = $.param({
+            "accountMasterId": wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
+            "docNo": wms.helper.GetString('txtDocNo').trim(),
+            "fromDate": wms.helper.GetString('txtFromDate').trim(),
+            "toDate": wms.helper.GetString('txtToDate').trim(),
+            "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
+            "batchno": batchno,
+            "itemMasterId": itemMasterId
+        })
+
+        wms.ajax.htmlGet(MaterialLoadingAdviceDetailsDataURL + "?" + param, function (response) {
+            //$("#tbody").append(response);
+            //wms.helper.SetValue('txtItemName','');
+            //wms.helper.SetValue('hdnItemMasterId', '0');
+            //itemSearchAuto();
+            if (response.data != null) {
+                $('#modalUnAllocated').modal('show');
+                $('#divAdviceDetails').append(response.data)
+
+            }
+            
+        }, function (error) {
+            wms.dialog.ShowToaster(DialogType.Error, error);
+        })
+
+
+    }
     var setIds = function () {
 
         if (wms.helper.GetString('txtLocationNameMain') == '') {
@@ -481,9 +551,9 @@ wms.MaterialLoading = (function () {
         var isValidRow = true;
         var rowMessage = [];
 
-        $('#dtItemDetails tr').each(function (row) {
+        $('#dtMaterialItemDetails tr').each(function (row) {
           //  -------------------------------------------------------------------- item pallet and batch wise not save validation pending
-                //$("#dtItemDetails tr").each(function (row1) {
+                //$("#dtMaterialItemDetails tr").each(function (row1) {
                 //    if ($(this).find("td:eq(row)").find(".itemmasterid").val() == $(this).find("td:eq(row1)").find(".itemmasterid").val()
                 //        && $(this).find("td:eq(row)").find(".batchno").val() == $(this).find("td:eq(row1)").find(".batchno").val())
                 //    {

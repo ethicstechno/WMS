@@ -191,7 +191,7 @@
                         <div class="nav-tabs-custom">    
                             <div class="row">
                                 <div class="scrollit ">
-                                    <table id="dtItemDetails" class="table">
+                                    <table id="dtStockItemDetails" class="table">
                                         <thead>
                                             <tr style="font-size:13px">
                                                 <th width="30%">Item Name</th>
@@ -268,7 +268,9 @@
 <script>
     var id;
     $(document).ready(function () {
-       
+        table = $('#dtStockItemDetails').DataTable({
+            "pageLength": 5,
+        });
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';
@@ -293,8 +295,8 @@
         else {
             $("#mainScreen").show();
         }
-        $("#dtItemDetails_filter").hide();//------------------------------------------------------------------ TEM DO THIS
-        //$("#dtItemDetails_filter>label>input").keyup(function () {
+        $("#dtStockItemDetails_filter").hide();//------------------------------------------------------------------ TEM DO THIS
+        //$("#dtStockItemDetails_filter>label>input").keyup(function () {
         //    var indexDataTable = searchControl.index(this);
         //    alert(this.value + ', ' + indexDataTable);
         //    table.column(indexDataTable).search(searchControl.val()).draw();
@@ -321,8 +323,8 @@
         //        wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
         //            if ($(result).find('.itemsearch').val() != undefined) {
         //                var isexist = false;
-        //                  if ($('#dtItemDetails tr').length > 1) { 
-        //                    $('#dtItemDetails tr').each(function (row) {  
+        //                  if ($('#dtStockItemDetails tr').length > 1) { 
+        //                    $('#dtStockItemDetails tr').each(function (row) {  
         //                        console.log($(this).find(".batchNo").val() + " table")
         //                        console.log($(this).find(".itemmasterid").val() + " table")                               
         //                        if ($(this).find(".batchNo").val() == itemBatch && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {

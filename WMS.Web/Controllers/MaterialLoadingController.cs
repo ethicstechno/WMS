@@ -78,6 +78,15 @@ namespace WMS.Web.Controllers
             return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", model.Data);
             #endregion
         }
+        [HttpGet]
+        public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId)
+        {
+            #region Data Table Client Side Processing
+            List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId);
+            return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", model.Data);
+            #endregion
+        }
         [HttpPost]
         public IActionResult Save(MaterialLoading model)
         {
