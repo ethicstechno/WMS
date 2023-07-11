@@ -2,7 +2,7 @@
 
 <div class="row">
     <div class="col-xs-12 table-responsive">
-        <table id="dtItemDetails" class="table">
+        <table id="dtPalletItemDetails" class="table">
             <thead>
                 <tr>
                     <th>Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
@@ -98,7 +98,7 @@
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';
         //CheckAll();
         wms.PalletTransfer.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+        //wms.helper.GridHelper.init({ id: 'dtPalletItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
         
     });
 
@@ -106,7 +106,8 @@
     function Init() {
         wms.PalletTransfer.AutoComplete();
         commonfunction();
-        $("#tbody tr").each(function (row) {
+        var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+        $(params).each(function (index, val) {
 
             $(this).find('#btnAdd').hide();
             $(this).find('#btnRemove').show();
@@ -121,19 +122,19 @@
             }
             else {
                 $(this).find('#btnRemove').attr('disabled', true);
-                $(this).find('.clsSelect').prop('checked', true);
+               // $(this).find('.clsSelect').prop('checked', true);
             }
         });
         
         if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
-            if ($('#dtItemDetails tr').length - 1 <= 1) {
+            if ($('#dtPalletItemDetails tr').length - 1 <= 1) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
                 return false;
             }
             else {
-                var PalletTransferDetailsId = $(row).find('#hdnPalletTransferDetailsId' + rowIndex).val() ?? 0;
+                var PalletTransferDetailsId = $(val).find('#hdnPalletTransferDetailsId' ,this).val() ?? 0;
                 if (PalletTransferDetailsId > 0) {
                     swal({
                         title: "Are you sure?",
@@ -180,7 +181,7 @@
     }
     //function CheckAll() {
     //    var selected = $("#selectAll").prop("checked");
-    //    var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+    //    var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
     //    if (selected) {
     //        $(params).each(function (index, val) {
     //            $(this).find('.clsSelect').first().prop("checked", true);
@@ -196,7 +197,7 @@
     //}
     $("#selectAll").on('ifChanged', function (event) {
             var selected = $("#selectAll").prop("checked");
-            var params = $('#dtItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+            var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
             if (selected) {
                 $(params).each(function (index, val) {
                 $('td #chkSelect', this).iCheck('check');

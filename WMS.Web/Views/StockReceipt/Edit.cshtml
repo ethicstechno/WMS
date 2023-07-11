@@ -293,6 +293,23 @@
         else {
             $("#mainScreen").show();
         }
+        $("#dtItemDetails_filter").hide();//------------------------------------------------------------------ TEM DO THIS
+        //$("#dtItemDetails_filter>label>input").keyup(function () {
+        //    var indexDataTable = searchControl.index(this);
+        //    alert(this.value + ', ' + indexDataTable);
+        //    table.column(indexDataTable).search(searchControl.val()).draw();
+        //    //console.log(e)
+        //   // var colIndex = getColumnIndex(this.id);//this is a custom function I wrote. Ignore it
+        //  //  table.fnFilter(this.value, 1);
+        //    //table.columns(3).search(this.value).draw();
+        //        //var that = this;
+        //        //$('input', this).on('keyup change clear', function () {
+        //        //    if (that.search() !== this.value) {
+        //        //        that.search(this.value, true, false).draw();
+        //        //    }
+        //        //});
+           
+        //});
 
         //$("#txtItemNameMain").on('change', function () {
         //    var itemName = $("#txtItemNameMain").val().trim();
@@ -541,91 +558,6 @@
     //            .catch(err => {
     //            });    
     //}
-    function setFocusToTextBox(divId) {
-        if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
-            document.getElementById(divId).focus();
-    }
-    function StockReceiptInit() {
-        wms.StockReceipt.AutoComplete();
-        wms.StockReceipt.ChangeEvent();
-        commonfunction();
-        $("#tbody tr").each(function (row) {
-            var tr = $('#tbody tr').last()[0];
-            var tx = $(tr).find('input.quantity')[0];
-            //id = tx.id;
-
-            //setFocusToTextBox(tx.id);
-
-            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
-            var quantity = parseFloat($(this).find('.quantity').val());
-            var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
-            if (salesorderdetailsid > 0) {
-                if (pendingquantity == quantity) {
-                    $(this).find('#btnRemove').removeAttr('disabled');
-                }
-                else {
-                    $(this).find('#btnRemove').attr('disabled', true);
-                }
-            }
-        });
-       
-        $("#" + id).on('change', function () {
-            $("#livestream_scanner").modal('show');
-            wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
-            setFocusToTextBox("txtItemNameMain")
-            //document.getElementById(divId).focus();
-        });
-        if ($(this)[0].id === 'btnRemove') {
-            var row = $(this)[0].closest('tr');
-            var rowIndex = $(row).attr('data-row-id');
-            if ($('#dtItemDetails tr').length-1 <= 1) {
-                wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
-            }
-            else {
-                var stockReceiptDetailsId = $(row).find('#hdnStockReceiptDetailsId_' + rowIndex).val() ?? 0;
-                if (stockReceiptDetailsId > 0) {
-                    swal({
-                        title: "Are you sure?",
-                        text: "Are you sure want to in Delete this StockReceipt Item Details?",
-                        type: "warning",
-                        showCancelButton: true,
-                        confirmButtonClass: "btn-danger",
-                        confirmButtonText: "Yes, Delete it!",
-                        closeOnConfirm: false
-                    },
-                        function () {
-                            wms.ajax.jsonGet(DeleteStockReceiptItemDetails + "?id=" + stockReceiptDetailsId,
-                                function (response) {
-                                    if (response.code == "200") {
-                                        row.remove();
-                                        swal({
-                                            title: "Completed!",
-                                            text: response.message,
-                                            type: "success"
-                                        },
-                                            function () {
-                                                wms.dialog.ShowToaster(DialogType.Success, response.message);
-                                                return true;
-                                            });
-                                    }
-                                    else {
-                                        wms.dialog.ShowToaster(DialogType.Error, response.message);
-                                        return false;
-                                    }
-                                },
-                                function (error) {
-                                    wms.dialog.ShowToaster(DialogType.Error, error);
-                                    return false;
-                                })
-                        });
-                } else {
-                    return true;
-                }
-                return false;
-            }
-            //return true;
-        }
-    }
-  
+   
     
 </script>

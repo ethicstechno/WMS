@@ -18,6 +18,16 @@ var wms = wms || {}
 wms.StockReceipt = (function () {
     table = $('#dtItemDetails').DataTable({
         "pageLength": 5,
+        initComplete: function () {
+            this.api().columns().every(function () {
+                var that = this;
+                $('input', this).on('keyup change clear', function () {
+                    if (that.search() !== this.value) {
+                        that.search(this.value, true, false).draw();
+                    }
+                });
+            });
+        }
     });
     var init = function () {
         
@@ -253,11 +263,11 @@ wms.StockReceipt = (function () {
                 //wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
                 var param = $.param({ 'itemname': i.item.code, 'type': 1, 'batchNo': '' })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.itemsearch').val() != undefined) {
+                    if ($(result).find('.clsitemsearch').val() != undefined) {
                         var isexist = false;
                         if ($('#dtItemDetails tr').length > 1) {
                             $('#dtItemDetails tr').each(function (row) {
-                                if ($(this).find(".batchNo").val() == '' && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {
+                                if ($(this).find(".clsbatchNo").val() == '' && $(this).find(".clsitemmasterid").val() == $(result).find('.clsitemmasterid').val()) {
                                     isexist = true;
                                 }
 
@@ -275,7 +285,9 @@ wms.StockReceipt = (function () {
                            // $("#tbody").append(result);
                            
                             table.row.add($(result)[0]).draw();
-                            //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: StockReceiptInit, addBtn: false, deleteBtn: false })
+                            wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+                            //var currentrow = $(result)[0];
+                            //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             //$("#livestream_scanner").modal('hide');
@@ -345,11 +357,11 @@ wms.StockReceipt = (function () {
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.itemsearch').val() != undefined) {
+                    if ($(result).find('.clsitemsearch').val() != undefined) {
                         var isexist = false;
                         if ($('#dtItemDetails tr').length > 1) {
                             $('#dtItemDetails tr').each(function (row) {
-                                if ($(this).find(".batchNo").val() == itemBatch && $(this).find(".itemmasterid").val() == $(result).find('.itemmasterid').val()) {
+                                if ($(this).find(".clsbatchNo").val() == itemBatch && $(this).find(".clsitemmasterid").val() == $(result).find('.clsitemmasterid').val()) {
                                     isexist = true;
                                 }
 
@@ -364,7 +376,16 @@ wms.StockReceipt = (function () {
                             return;
                         }
                         else {
-                            $("#tbody").append(result);
+                            table.row.add($(result)[0]).draw();
+                           
+                            //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+
+                            var currentrow = $(result)[0];
+                            var tr = $('#dtItemDetails').DataTable().row(':last').nodes().to$();
+                            var lastid = $(tr).attr('id');
+                            $(currentrow).attr("id", " '" + lastid+" '");
+                            //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
+                            //$("#tbody").append(result);
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             $("#livestream_scanner").modal('hide');
@@ -608,29 +629,30 @@ wms.StockReceipt = (function () {
         var isValidRow = true;
         var rowMessage = [];
 
-        $('#tbody tr').each(function (row) {
-            if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == 0) {
+        var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {
+            if (parseFloat($('td .clsitemmasterid', this).val()) == 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter Item Name At th Row ' + (row + 1));
+                rowMessage.push('Please enter Item Name At th Row ' + (parseInt($(val).attr('id')) + 1));
                 return;
             }
 
-            
-            if (wms.helper.GetString('txtBatchNo_' + row).replace(/\s+/g, '').length <= 0) {
+
+            if ($('td .clsbatchNo', this).val().replace(/\s+/g, '').length <= 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter a batch no At th Row ' + (row + 1));
+                rowMessage.push('Please enter a batch no At th Row ' + (parseInt($(val).attr('id')) + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+            if (parseFloat($('td .clsquantity', this).val()) == 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (parseInt($(val).attr('id')) + 1));
                 return;
             }
 
-            if (wms.helper.GetNumericValue('hdnStockReceiptDetailsId_' + row) > 0 &&
-                wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+            if (parseFloat($('td .clsstockreceiptdetailsid', this).val()) > 0 &&
+                parseFloat($('td .clsusedquantity', this).val()) > parseFloat($('td .clsquantity', this).val())) {
                 isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
+                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (parseInt($(val).attr('id')) + 1));
                 return;
             }
 
@@ -643,21 +665,20 @@ wms.StockReceipt = (function () {
             return;
         }
 
-        $('#tbody tr').each(function (row) {
-            var uniqueId = parseInt($(this).attr('data-row-id'));
+        $(params).each(function (index, val) {
             stockReceiptDetails.push({
-                StockReceiptDetailsId: wms.helper.GetNumericValue('hdnStockReceiptDetailsId_' + row),
-                StockReceiptId: wms.helper.GetNumericValue('hdnStockReceiptId_' + row),
-                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
-                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
-                ItemName: wms.helper.GetString('txtItemname_' + row),
-                ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
-                Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
-                PendingQuantity: wms.helper.GetNumericValue('hdnPendingQuantity_' + row),
-                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
-                Unit: wms.helper.GetString('txtUnit_' + row),
-                BatchNo: wms.helper.GetString('txtBatchNo_' + row),
-                Remarks: wms.helper.GetString('txtRemarks_' + row),
+                StockReceiptDetailsId: $('td .clsstockreceiptdetailsid', this).val(),
+                StockReceiptId: wms.helper.GetNumericValue('hdnStockReceiptId'),
+                ReferanceBatchDetailsStockId: $('td .clsreferancebatchdetailsstockid', this).val(),
+                ReferanceType: $('td .clsreferancetype', this).val(),
+                ItemName: $('td .clsitemsearch', this).val(),
+                ItemMasterId: $('td .clsitemmasterid', this).val(),
+                Quantity: $('td .clsquantity', this).val(),
+                PendingQuantity: $('td .clspendingquantity', this).val(),
+                PreQuantity: $('td .clsprequantity', this).val(),
+                Unit: $('td .clsunit', this).val(),
+                BatchNo: $('td .clsbatchNo', this).val(),
+                Remarks: $('td .clsremark', this).val(),
                 DivisionMasterId: wms.helper.GetNumericValue('ddlDivision')
             })
         })

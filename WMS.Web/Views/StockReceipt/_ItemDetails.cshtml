@@ -19,41 +19,43 @@
 {
     @for (var i = 0; i < Model.Count; i++)
     {
-        <tr>
+        <tr id=@i.ToString()>
             <td>
-                @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="salesorderdetailsid"})
-                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true})
-                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="itemmasterid"})
-                @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity"})
-                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal"})
-                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
-                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
+                @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="clsstockreceiptdetailsid"})
+                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control clsitemsearch",@readonly=true})
+                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
+                @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal clspendingquantity"})
+                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal clsusedquantity"})
+                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString() ,@class="clsreferancebatchdetailsstockid"})
+                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString(),@class="clsreferancetype"})
+                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="clsprequantity"})
             </td>
             <td>
                 @if (Model[i].UsedQuantity == 0)
-                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo"})
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchNo"})
                 else
-                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchNo",@readonly=true})
+
 
                 </td>
-            <td>
+                <td>
                     @if (Model[i].UsedQuantity == 0)
-                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity"})
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal clsquantity"})
                 else
-                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity",@readonly=true})
-                
-            </td>
-            <td>
-                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
-            </td>
-            <td>
-                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
-            </td>
-            <td>
-                <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,StockReceiptInit)" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
-            </td>
-        </tr>
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal clsquantity",@readonly=true})
+
+
+                </td>
+                <td>
+                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit",@readonly=true})
+                </td>
+                <td>
+                    @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
+                </td>
+                <td>
+                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,StockReceiptInit)" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+                </td>
+            </tr>
     }
 }
 @*</tbody>
@@ -62,44 +64,34 @@
         </table>
     </div>
 </div>*@
-<script>
-   $(document).ready(function(){
-        var allow = true;
-        var notallow = false;
-        DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
-        wms.StockReceipt.Init();
-   })
-   function Init()
-   {
 
-   }
-   </script>
-  @*  $(document).ready(function () {
+<script type="text/javascript">
+    var id = "a";
+
+    $(document).ready(function () {
         var allow = true;
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+       wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });
-    function setFocusToTextBox(divId) {
-        if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
-            document.getElementById(divId).focus();
-    }
+
+
     function Init() {
         wms.StockReceipt.AutoComplete();
         wms.StockReceipt.ChangeEvent();
         commonfunction();
-        $("#tbody tr").each(function (row) {
-            var tr = $('#tbody tr').last()[0];
-            var tx = $(tr).find('input.quantity')[0];
-            @*id = tx.id;
-
+        var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {
+            var tr = $('#dtItemDetails').DataTable().row(':last').nodes().to$();
+            var tx = $(tr).find('input.clsquantity')[0];
+            id = tx.id;
             setFocusToTextBox(tx.id);
 
-            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
-            var quantity = parseFloat($(this).find('.quantity').val());
-            var salesorderdetailsid = parseFloat($(this).find('.salesorderdetailsid').val()) > 0 ? parseFloat($(this).find('.salesorderdetailsid').val()) : 0;
+            var pendingquantity = parseFloat($(this).find('.clspendingquantity').val());
+            var quantity = parseFloat($(this).find('.clsquantity').val());
+            var salesorderdetailsid = parseFloat($(this).find('.clsstockreceiptdetailsid').val()) > 0 ? parseFloat($(this).find('.clsstockreceiptdetailsid').val()) : 0;
             if (salesorderdetailsid > 0) {
                 if (pendingquantity == quantity) {
                     $(this).find('#btnRemove').removeAttr('disabled');
@@ -109,17 +101,11 @@
                 }
             }
         });
-       
-        $("#" + id).on('change', function () {
-            $("#livestream_scanner").modal('show');
-            wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
-            setFocusToTextBox("txtItemNameMain")
-            //document.getElementById(divId).focus();
-        });
+      
         if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
-            if ($('#dtItemDetails tr').length-1 <= 1) {
+            if ($('#dtItemDetails tr').length - 1 <= 1) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
             }
             else {
@@ -166,4 +152,19 @@
             }
             //return true;
         }
-    }*@
+        
+        
+    }
+    function setFocusToTextBox(divId) {
+        if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
+            document.getElementById(divId).focus();
+    }
+    $("#dtItemDetails").on("change", ".clsquantity", function () {
+        $('#dtItemDetails').on('keypress', '.clsquantity', function (e) { console.log(e); if (String.fromCharCode(e.keyCode).match(/[^0-9\.]/g)) return false; });
+
+        $("#livestream_scanner").modal('show');
+        wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
+        setFocusToTextBox("txtItemNameMain")
+        //document.getElementById(divId).focus();
+    });
+</script>
