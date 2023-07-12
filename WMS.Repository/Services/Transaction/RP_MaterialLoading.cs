@@ -10,6 +10,7 @@ using WMS.Model.Global;
 using WMS.Model.Tansaction;
 using WMS.Repository;
 using WMS.Repository.ServiceContracts.Transaction;
+using static QRCoder.PayloadGenerator.SwissQrCode.Reference;
 
 namespace WMS.Repository.Services.Transaction
 {
@@ -121,7 +122,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
-        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId, string connectionString)
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType, string connectionString)
         {
 
             try
@@ -137,6 +138,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
                 parameter.AddParam("@batchno", batchno);
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                parameter.AddParam("@referanceBatchDetailsStockId", referanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", referanceType);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
             }

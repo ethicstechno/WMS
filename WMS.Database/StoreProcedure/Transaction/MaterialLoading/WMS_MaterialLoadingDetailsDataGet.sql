@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  5973,' ','2023-05-01','2023-05-30'
+* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  8058,' ','2023-05-01','2023-05-30'
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -40,6 +40,7 @@ BEGIN
 
 		SET @sqlString = 
 		'SELECT 
+		SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
 		CONVERT(VARCHAR,DocumentDate, 34) AS DocumentDate,
 		DivisionName,
@@ -48,11 +49,13 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
-		SD.PendingQuantity,
-		0 AS UnAllocatedQty,
+		SDC.PendingQuantity,
+		0 AS LodingQty,
 		0 AS BreakageQty,
 		0 AS PalletMasterId,
-		'''' AS PalletName
+		'''' AS PalletName,
+		SDC.ReferenceId AS ReferanceBatchDetailsStockId,
+		REPLACE(SDC.TableName,''BatchDetails'','''') AS ReferanceType
 		FROM Munim003..SalesAdvice S
 		INNER JOIN  Munim003..SalesAdviceDetails SD
 		ON S.SalesAdviceId = SD.SalesAdviceId 
@@ -65,7 +68,7 @@ BEGIN
 		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D

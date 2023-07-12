@@ -74,7 +74,7 @@ namespace WMS.Model.Tansaction
         public string LocationName { get; set; }
         public decimal ReferanceBatchDetailsStockId { get; set; }
         public string ReferanceType { get; set; }
-
+        public decimal SalesAdviceDetailsCalculationId { get; set; }
 
     }
 }

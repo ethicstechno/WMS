@@ -93,7 +93,7 @@ namespace WMS.Model.Tansaction
         public string DivisionName { get; set; } 
         public string PalletName { get; set; } 
         public decimal BreakageQty { get; set; } = 0;
-        public decimal UnAllocatedQty { get; set; } = 0;
+        public decimal LodingQty { get; set; } = 0;
 
     }
   

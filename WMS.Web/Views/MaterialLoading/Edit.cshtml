@@ -146,7 +146,7 @@
         <a href="/MaterialLoading" class="btn btn-default cancel">Cancel</a>
     </div>
 <div class="modal fade" id="modalUnAllocated" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="width: 90%;margin: 1% 8%;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLongTitle">Advice List</h5>
@@ -184,7 +184,7 @@
                 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btnSave" onclick="Save()" data-dismiss="modal">OK</button>
+                <button type="button" class="btn btn-primary" id="btnLoadInGridData" onclick="" data-dismiss="modal">OK</button>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
             </div>
         </div>
@@ -207,5 +207,20 @@
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.MaterialLoading.Init();
     
+    })
+    $("#btnLoadInGridData").on('click', function () {
+        var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
+        var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {
+
+            $(params2).each(function (index2, val2) {
+                if ($(val).find(".clssalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
+                    $(val2).find(".clslodingqty").val($(val).find(".clslodingqty").val())
+                    $(val2).find(".clsbreakageqty").val($(val).find(".clsbreakageqty").val())
+                    
+                }
+            });
+            //console.log($(val).find(".salesadvicedetailscalculationid").val())
+        });
     })
 </script>

@@ -288,13 +288,13 @@ wms.MaterialLoading = (function () {
                     return;
                 }
                 var itemName = request.term;
-                itemName = itemName.trim();
-                itemName.trim().length;
-                var itemCode = itemName.slice(0, 10).trim();
-                var itemBatch = itemName.substr(10, 40).trim();
+                //itemName = itemName.trim();
+                //itemName.trim().length;
+                //var itemCode = itemName.slice(0, 10).trim();
+                //var itemBatch = itemName.substr(10, 40).trim();
                 var param = $.param({
                     "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                    'itemName': itemCode 
+                    "itemName": itemName 
                 })
                 wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
@@ -303,7 +303,7 @@ wms.MaterialLoading = (function () {
                             val: item.itemMasterId,
                             code: item.itemCode,
                             pendingQuantity: item.pendingQuantity,
-                            batchNo: itemBatch,
+                            batchNo: item.batchNo,
                         };
                     }))
                 }, function (error) { })
@@ -318,12 +318,15 @@ wms.MaterialLoading = (function () {
                 if ($('#dtMaterialItemDetails tr').length > 1) { 
                     var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
                     $(params).each(function (index, val) {
-                        if ($("td .batchno", this).val() == i.item.batchNo && $("td .itemmasterid", this).val() == i.item.val)
-                            batchno = $("td .batchno", this).val();
-                        itemMasterId = $("td .itemmasterid", this).val();
-                        //referancetype = $("td .clsreferancebatchdetailsstockid", this).val();
-                        //referancebatchedetailsstockid = $("td .clsreferancetype", this).val();
+                        if ($("td .clsbatchno", this).val() == i.item.batchNo && $("td .clsitemmasterid", this).val() == i.item.val)
+                    {
+                        batchno = $("td .clsbatchno", this).val();
+                        itemMasterId = $("td .clsitemmasterid", this).val();
+                        referancetype = $("td .clsreferancetype", this).val(); 
+                        referancebatchedetailsstockid =$("td .clsreferancebatchdetailsstockid", this).val();
                         isexist = true;
+                    }
+                            
                     });
                 }
                 if (!isexist) {
@@ -333,7 +336,7 @@ wms.MaterialLoading = (function () {
                 else
                 {
                    // 
-                    loadDetailAllocationGrid(batchno, itemMasterId);
+                    loadDetailAllocationGrid(batchno, itemMasterId, referancebatchedetailsstockid, referancetype);
                     //wms.helper.SetValue('txtItemName', i.item.label);
                     //wms.helper.SetValue('hdnItemMasterId', i.item.val);
                     //loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), i.item.val, i.item.label, i.item.code, i.item.pendingQuantity, i.item.batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
@@ -437,7 +440,7 @@ wms.MaterialLoading = (function () {
 
 
     }
-    var loadDetailAllocationGrid = function (batchno, itemMasterId) {
+    var loadDetailAllocationGrid = function (batchno, itemMasterId, referancebatchedetailsstockid, referancetype) {
        
         if (wms.helper.GetString('txtFromDate').trim() == "") {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select From Date");
@@ -468,7 +471,9 @@ wms.MaterialLoading = (function () {
             "toDate": wms.helper.GetString('txtToDate').trim(),
             "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
             "batchno": batchno,
-            "itemMasterId": itemMasterId
+            "itemMasterId": itemMasterId,
+            "referanceBatchDetailsStockId": referancebatchedetailsstockid,
+            "referanceType":referancetype
         })
 
         wms.ajax.htmlGet(MaterialLoadingAdviceDetailsDataURL + "?" + param, function (response) {
@@ -476,9 +481,18 @@ wms.MaterialLoading = (function () {
             //wms.helper.SetValue('txtItemName','');
             //wms.helper.SetValue('hdnItemMasterId', '0');
             //itemSearchAuto();
-            if (response.data != null) {
-                $('#modalUnAllocated').modal('show');
-                $('#divAdviceDetails').append(response.data)
+            //let tr = $(n)[0]; $(tr).find("#tbody").html()
+            $('#divAdviceDetails').html('');
+            if (response != null) {
+                var tr = $(response)[0]; 
+                var currenttr = $(tr).find("#tbody").html();
+                if ($(currenttr).text() != "") {
+                    $('#modalUnAllocated').modal('show');
+                    $('#divAdviceDetails').append(response)
+                }
+                else {
+                    wms.dialog.ShowToaster(DialogType.Error, "data not match");
+                }
 
             }
             

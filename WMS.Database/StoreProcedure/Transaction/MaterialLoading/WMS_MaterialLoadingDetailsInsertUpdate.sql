@@ -30,15 +30,15 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
 	@pendingQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),
-	@palletMasterId NUMERIC(18,3),
-	@locationMasterId NUMERIC(18,3),
+	@palletMasterId NUMERIC(18,3),--
+	@locationMasterId NUMERIC(18,3),--
 	@referanceBatchDetailsStockId  NUMERIC(18,0),
 	@referanceType VARCHAR(100),
 	@remarks  VARCHAR(250),
-	@documentDetailsId NUMERIC(18,0),
-	@documentType VARCHAR(100),
+	@documentDetailsId NUMERIC(18,0),--
+	@documentType VARCHAR(100),--
 	@salesAdviceDetailsCalculationId NUMERIC(18,0),
-	@divisionMasterId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),--
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION

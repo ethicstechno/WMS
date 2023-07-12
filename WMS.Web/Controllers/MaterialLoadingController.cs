@@ -62,7 +62,7 @@ namespace WMS.Web.Controllers
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
             var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName);
-            return Json((model.Data as List<ItemTransferDetails>).ToList());
+           return Json((model.Data as List<ItemTransferDetails>).ToList());
             #endregion
         }
         [HttpGet]
@@ -79,11 +79,11 @@ namespace WMS.Web.Controllers
             #endregion
         }
         [HttpGet]
-        public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId)
+        public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId, string referanceBatchDetailsStockId, string referanceType)
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId);
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType);
             return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", model.Data);
             #endregion
         }
