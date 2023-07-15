@@ -19,8 +19,24 @@
 </div>
 <script src="~/js/common/qrcode.js"></script>
 <script>
-    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-    const qrCode = new Html5Qrcode(/* element id */ "reader");
+    let qrboxFunction = function (viewfinderWidth, viewfinderHeight) {
+        let minEdgePercentage = 0.7; // 70%
+        let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+        let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+        return {
+            width: qrboxSize,
+            height: qrboxSize
+        };
+    }
+    const formatsToSupport = [
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.QR_CODE,
+        Html5QrcodeSupportedFormats.CODE_93,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.UPC_A
+    ];
+    const config = { fps: 10, qrbox: qrboxFunction };
+    const qrCode = new Html5Qrcode(/* element id */ "reader", { formatsToSupport: formatsToSupport });
     var setID = '';
     var bindevent = '';
     var counter = 30;
