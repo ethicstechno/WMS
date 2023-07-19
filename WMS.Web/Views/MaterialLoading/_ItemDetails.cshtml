@@ -1,21 +1,52 @@
 ﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
+<style>
+    .alltr {
+        background-color: red !important;
+       
+    }
+    .alltd {
+        color: white !important;
+        border: 0px !important;
+        background-color: red !important;
+       
+    }
 
+    .partitiontr {
+        background-color: green !important;
+    }
+
+    .partitiontd {
+        color: white !important;
+        border: 0px !important;
+        background-color: green !important;
+    }
+    
+</style>
 <div class="row">
     <div class="col-xs-12 table-responsive">
         <table id="dtMaterialItemDetails" class="table">
             <thead>
                 <tr>
-                    <th>Category/DocNo</th>
-                    <th>Advice Date</th>
-                    <th>Division</th>
-                    <th width="35%">Item Name</th>
-                    <th>Batch No</th>
-                    <th>Unit</th>
-                    <th>Advice Qty</th>
-                    <th>Loading Qty</th>
-                    <th>Breakage Qty</th>
-                    <th>Pallet  Name</th>
-                    @* <th>Action</th>*@
+                    <th style="">Advice No</th>
+                    <th style="">Advice Date</th>
+                    <th style="">Division</th>
+                    <th style="">Item Name</th>
+                    <th style="">Batch No</th>
+                    <th style="">Unit</th>
+                    <th style="">Advice Qty</th>
+                    <th style="">Loading Qty</th>
+                    <th style="">Breakage Qty</th>
+                    <th style="">Edit</th>
+                    @*  <th style="width:5%;">Advice No</th>
+                    <th style="width:35%;">Advice Date</th>
+                    <th style="width:35%;">Division</th>
+                    <th style="width:35%;">Item Name</th>
+                    <th style="width:35%;">Batch No</th>
+                    <th style="width:35%;">Unit</th>
+                    <th style="width:35%;">Advice Qty</th>
+                    <th style="width:35%;">Loading Qty</th>
+                    <th style="width:35%;">Breakage Qty</th>
+                    <th style="width:35%;">Edit</th>*@
                 </tr>
             </thead>
             <tbody id="tbody">
@@ -57,20 +88,20 @@
                                 @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal clspendingquantity",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal clsadviceqty",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control  clslodingqty"})
+                                @Html.TextBoxFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control clslodingqty",@readonly=true})
                             </td>
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control clsbreakageqty",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].PalletName,new{@id="txtPalletName_"+i.ToString(),@class="form-control clspalletname",@readonly=true})
-
-                                @Html.HiddenFor(model=>Model[i].PalletMasterId,new{@id="hdnPalletMasterId_"+i.ToString(),@class="clspalletmasterid"})
-                            </td>
-                           
+                                <button type="button" id="btnEdit" onclick="EditRow(this);" 
+                                        class="btn btn-sm btn-info" style="margin-left: 3px;">
+                                    <span class="glyphicon glyphicon-edit"></span>
+                                </button>
+                              </td>
                             @*  <td></td>*@
                         </tr>
                     }
@@ -81,6 +112,63 @@
         </table>
     </div>
 </div>
+
+
+<div class="modal fade" id="modalEditRow" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="width: 90%;margin: 1% 8%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Edit Advice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" id="divAdviceEdit">
+                <div class="row">
+                    <div class="col-xs-12 table-responsive">
+                        <table id="dtAdviseItemDetails" class="table">
+                        <thead>
+                            <tr>
+                                <th>Advice No</th>
+                                <th>Advice Date</th>
+                                <th>Division Date</th>
+                                <th width="35%">Item Name</th>
+                                <th>Batch No</th>
+                                <th>Unit</th>
+                                <th>Advice Qty</th>
+                                <th>Loading Qty</th>
+                                <th>Breakage Qty</th>
+                            </tr>
+                        </thead>
+                            <tbody id="tbody">
+                                <tr>
+                                    <td>
+                                        <input class="form-control" id="txtPopDocNo" readonly type="text">
+                                        <input class="form-control" id="hdnPopSalesAdviceDetailsCalculationId" type="hidden">
+                                    </td>
+                                    <td><input class="form-control" id="txtPopDocumentDate" readonly type="text"></td>
+                                    <td><input class="form-control" id="txtPopDivisionName" readonly type="text"></td>
+                                    <td><input class="form-control" id="txtPopItemname" readonly type="text"></td>
+                                    <td> <input class="form-control" id="txtPopBatchNo" readonly type="text"></td>
+                                    <td> <input class="form-control" id="txtPopUnit" readonly type="text"></td>
+                                    <td> <input class="form-control" id="txtPopadviceqty" readonly type="text"></td>
+                                    <td> <input class="form-control numericdecimal" id="txtPopLodingQty" type="text"></td>
+                                    <td> <input class="form-control numericdecimal" id="txtPopBreakageQty" type="text"></td>
+                                </tr>
+                            </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnPopupOk" onclick="btnPopup()">OK</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script>
     $(document).ready(function () {
@@ -93,6 +181,20 @@
 
     });
 
+    function EditRow(this1) {
+        $('#txtPopDocNo').val($(this1).closest('tr').find('.clsdocno').val());
+        $('#hdnPopSalesAdviceDetailsCalculationId').val($(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val());
+        $('#txtPopDocumentDate').val($(this1).closest('tr').find('.clsdocumentdate').val());
+        $('#txtPopDivisionName').val($(this1).closest('tr').find('.clsdivisionname').val());
+        $('#txtPopItemname').val($(this1).closest('tr').find('.clsitemsearch').val());
+        $('#txtPopBatchNo').val($(this1).closest('tr').find('.clsbatchno').val());
+        $('#txtPopUnit').val($(this1).closest('tr').find('.clsunit').val());
+        $('#txtPopadviceqty').val($(this1).closest('tr').find('.clsadviceqty').val());
+        $('#txtPopLodingQty').val($(this1).closest('tr').find('.clslodingqty').val());
+        $('#txtPopBreakageQty').val($(this1).closest('tr').find('.clsbreakageqty').val());
+        $('#modalEditRow').modal('show');
+
+    }
 
     function Init() {
         wms.MaterialLoading.AutoComplete();
@@ -101,9 +203,9 @@
             if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
                 $(this).find('#txtToItemname_' + row).attr('disabled', true);
             }
-            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var adviceqty = parseFloat($(this).find('.adviceqty').val());
             var quantity = parseFloat($(this).find('.quantity').val());
-            if (pendingquantity == quantity) {
+            if (adviceqty == quantity) {
                 $(this).find('#btnRemove').removeAttr('disabled');
             }
             else {
@@ -161,4 +263,59 @@
             //return true;
         }
     }
+
+   
+    function btnPopup(){
+        $('#modalEditRow').modal('hide');
+        var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {
+            if ($(this).find(".clssalesadvicedetailscalculationid").val() == $('#hdnPopSalesAdviceDetailsCalculationId').val()) 
+            {     
+                $(this).find(".clslodingqty").val($('#txtPopLodingQty').val());
+                $(this).find(".clsbreakageqty").val($('#txtPopBreakageQty').val());
+                var adviceqty = parseFloat($(this).find(".clsadviceqty").val());
+                var lodingqty = parseFloat($(this).find(".clslodingqty").val());
+                var breakageqty = parseFloat($(this).find(".clsbreakageqty").val());               
+                var tr = $(this)[0];  
+                if (adviceqty == (parseFloat(lodingqty + breakageqty))) {
+                    $(tr).removeClass('partitiontr')
+                    $(tr).addClass('alltr')
+                    $(tr).find('td').each(function () {
+                        $(this).find('input').removeClass('partitiontd')
+                        $(this).find('input').addClass('alltd')
+                    });
+                }
+                else if (adviceqty > (parseFloat(lodingqty + breakageqty)) && (parseFloat(lodingqty + breakageqty)) > 0) {
+                    $(tr).removeClass('alltr')
+                    $(tr).addClass('partitiontr')
+                    $(tr).find('td').each(function () {
+                        $(this).find('input').removeClass('alltd')
+                        $(this).find('input').addClass('partitiontd')
+                    });
+                }
+                else
+                {
+                    $(tr).removeClass('partitiontr')
+                    $(tr).removeClass('alltr')
+                    $(tr).find('td').each(function () {
+                        $(this).find('input').removeClass('partitiontd')
+                        $(this).find('input').removeClass('alltd')
+                    });
+                }
+            }
+        });
+    }
+
+    $('#dtAdviseItemDetails').on('input', 'input', function () {
+        if(parseFloat($('#txtPopadviceqty').val()) < parseFloat($('#txtPopLodingQty').val()) + parseFloat($('#txtPopBreakageQty').val()))
+        {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
+            $(this).val('0');
+            $(this).focus();
+            return;
+        }
+        else{
+            
+        }
+    });
 </script>

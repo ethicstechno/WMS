@@ -91,7 +91,9 @@ namespace WMS.Model.Tansaction
         public string DocNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public string DivisionName { get; set; } 
-        public string PalletName { get; set; } 
+        public string PalletName { get; set; }
+        public decimal AdviceQty { get; set; } = 0;
+        //public decimal LodingQty { get; set; } = 0;
         public decimal BreakageQty { get; set; } = 0;
         public decimal LodingQty { get; set; } = 0;
 

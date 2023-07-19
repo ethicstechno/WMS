@@ -49,7 +49,7 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
-		SDC.PendingQuantity,
+		SDC.PendingQuantity AS AdviceQty,
 		0 AS LodingQty,
 		0 AS BreakageQty,
 		0 AS PalletMasterId,

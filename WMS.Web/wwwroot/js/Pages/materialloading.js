@@ -13,6 +13,7 @@ var CompanyMasterId = 0;
 var BranchGodownMasterId = 0;
 var GodownMasterId = 0;
 var GodownName = '';
+var table = null;
 
 var wms = wms || {}
 wms.MaterialLoading = (function () {
@@ -434,11 +435,37 @@ wms.MaterialLoading = (function () {
             //itemSearchAuto();
             $("#divDetails").empty();
             $("#divDetails").append(response);
+            dataTable();
+            $('#dtMaterialItemDetails_filter').hide()
+
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })
 
 
+    }
+      var dataTable = function() {
+
+          table = $('#dtMaterialItemDetails').DataTable({
+            "pageLength": 5,
+              "columnDefs": [
+                  { "width": "20%", "targets": 0 }
+              ]
+            //initComplete: function () {
+            //    // Apply the search
+            //    this.api().columns().every(function () {
+            //        var that = this;
+
+            //        $('input', this.footer()).on('keyup change clear', function () {
+            //            if (that.search() !== this.value) {
+            //                that
+            //                    .search(this.value, true, false)
+            //                    .draw();
+            //            }
+            //        });
+            //    });
+            //}
+        });
     }
     var loadDetailAllocationGrid = function (batchno, itemMasterId, referancebatchedetailsstockid, referancetype) {
        
