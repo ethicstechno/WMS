@@ -68,13 +68,18 @@ namespace WMS.Model.Tansaction
         public decimal BreakageQty { get; set; } = 0;
         public decimal AllocationQty { get; set; } // already allow done
         public decimal PendingQty { get; set; }// wms pending
-        public decimal LodingQty { get; set; } // compare wms and munim
+        public decimal LodingQty { get; set; } // minimum compare wms and munim
         public decimal AdviceQty { get; set; } // munim pending
+        public decimal ValidQty { get; set; } // minimum compare wms and munim
         public string PalletName { get; set; }
         public string LocationName { get; set; }
         public decimal ReferanceBatchDetailsStockId { get; set; }
         public string ReferanceType { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set; }
+        public decimal PalletMasterId { get; set; }
+        public decimal LocationMasterId { get; set; }
+        public decimal DocumentDetailsId { get; set; } = 0;
+        public string DocumentType { get; set; }
 
     }
 }

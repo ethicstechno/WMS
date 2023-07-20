@@ -26,6 +26,8 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
 	@materialLoadingId NUMERIC(18,0),
 	@itemMasterId NUMERIC(18,0),
 	@quantity NUMERIC(18,3),
+	@lodingQty NUMERIC(18,3),
+	@breakageQty NUMERIC(18,3),
 	@preQuantity NUMERIC(18,3),
 	@pendingQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
@@ -57,6 +59,8 @@ BEGIN
 		MaterialLoadingId,
 		ItemMasterId,
 		Quantity,
+		LodingQty,
+		BreakageQty,
 		PendingQuantity,
 		Unit,
 		BatchNo,
@@ -75,6 +79,8 @@ BEGIN
 		@materialLoadingId,
 		@itemMasterId,
 		@quantity,
+		@lodingQty,
+		@breakageQty,
 		@quantity,
 		@unit,
 		@batchNo,
@@ -100,6 +106,8 @@ BEGIN
 			MaterialLoadingId = @materialLoadingId,
 			ItemMasterId = @itemMasterId,
 			Quantity = @quantity,
+			LodingQty = @lodingQty,
+			BreakageQty = @breakageQty,
 			PendingQuantity = @quantity - (quantity - PendingQuantity),
 			Unit= @unit,
 			BatchNo = @batchNo,
@@ -121,22 +129,22 @@ BEGIN
 		BEGIN  
 			IF @documentType = 'StockReceipt'
 			BEGIN
-				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
 				WHERE StockReceiptDetailsId = @documentDetailsId
 			END
 			ELSE IF @documentType = 'LocationTransfer'
 			BEGIN
-				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
 				WHERE LocationTransferDetailsId = @documentDetailsId
 			END
 			ELSE IF  @documentType = 'PalletTransfer'
 			BEGIN
-				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
 				WHERE PalletTransferDetailsId = @documentDetailsId
 			END
 			ELSE IF  @documentType = 'ItemConvert'
 			BEGIN
-				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
 				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
 			END
 		END

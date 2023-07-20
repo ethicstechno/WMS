@@ -61,7 +61,7 @@
             <div class="col-md-2">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocNo,new {@class="lable-control"})
-                    @Html.TextBoxFor(model => model.DocNo, new {@id="txtDocNo" ,@class = "form-control" })
+                    @Html.TextBoxFor(model => model.DocNo, new {@id="txtDocNo" ,@class = "form-control numericdecimal" })
                 </div>
             </div>
             <div class="col-md-2">
@@ -208,19 +208,8 @@
         wms.MaterialLoading.Init();
     
     })
-    $("#btnLoadInGridData").on('click', function () {
-        var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
-        var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
-        $(params).each(function (index, val) {
+ 
+   
 
-            $(params2).each(function (index2, val2) {
-                if ($(val).find(".clssalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
-                    $(val2).find(".clslodingqty").val($(val).find(".clslodingqty").val())
-                    $(val2).find(".clsbreakageqty").val($(val).find(".clsbreakageqty").val())
-                    
-                }
-            });
-            //console.log($(val).find(".salesadvicedetailscalculationid").val())
-        });
-    })
+
 </script>

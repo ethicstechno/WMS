@@ -185,6 +185,9 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@locationMasterId", materialLoading.LocationMasterId, DbType.Decimal);
                 parameter.AddParam("@documentNo", materialLoading.DocumentNo, DbType.Decimal);
                 parameter.AddParam("@documentDate", materialLoading.DocumentDate.ToDateYYYYMMDD(), DbType.Date);
+                parameter.AddParam("@fromDate", materialLoading.FromDate.ToDateYYYYMMDD(), DbType.Date);
+                parameter.AddParam("@toDate", materialLoading.ToDate.ToDateYYYYMMDD(), DbType.Date);
+                parameter.AddParam("@docNo", materialLoading.DocNo);
                 parameter.AddParam("@yearId", materialLoading.YearId, DbType.Int32);
                 parameter.AddParam("@entryUserMasterId", materialLoading.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", materialLoading.EntryVersion);
@@ -214,6 +217,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetails.MaterialLoadingDetailsId, DbType.Decimal);
                 parameter.AddParam("@materialLoadingId", materialLoadingDetails.MaterialLoadingId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", materialLoadingDetails.ItemMasterId,DbType.Decimal);
+                parameter.AddParam("@lodingQty", materialLoadingDetails.LodingQty, DbType.Decimal);
+                parameter.AddParam("@breakageQty", materialLoadingDetails.BreakageQty, DbType.Decimal);
                 parameter.AddParam("@quantity", materialLoadingDetails.Quantity,DbType.Decimal);
                 parameter.AddParam("@preQuantity", materialLoadingDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@pendingQuantity", materialLoadingDetails.PendingQuantity, DbType.Decimal);
@@ -242,5 +247,36 @@ namespace WMS.Repository.Services.Transaction
             }
             return materialLoadingDetails.MaterialLoadingDetailsId;
         }
-   }
+        public decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingDetailsPalletLinkInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingDetailsPalletLinkId", itemDetailsPalletLink.MaterialLoadingDetailsPalletLinkId, DbType.Decimal);
+                parameter.AddParam("@materialLoadingDetailsId", itemDetailsPalletLink.MaterialLoadingDetailsId, DbType.Decimal);
+                parameter.AddParam("@materialLoadingId", itemDetailsPalletLink.MaterialLoadingId, DbType.Decimal);
+                parameter.AddParam("@quantity", itemDetailsPalletLink.Quantity, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", itemDetailsPalletLink.PalletMasterId);
+                parameter.AddParam("@locationMasterId", itemDetailsPalletLink.LocationMasterId);
+                parameter.AddParam("@referanceBatchDetailsStockId", itemDetailsPalletLink.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", itemDetailsPalletLink.ReferanceType);
+                parameter.AddParam("@documentDetailsId", itemDetailsPalletLink.DocumentDetailsId, DbType.Decimal);
+                parameter.AddParam("@documentType", itemDetailsPalletLink.DocumentType);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    itemDetailsPalletLink.MaterialLoadingDetailsPalletLinkId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return itemDetailsPalletLink.MaterialLoadingDetailsPalletLinkId;
+        }
+    }
 }

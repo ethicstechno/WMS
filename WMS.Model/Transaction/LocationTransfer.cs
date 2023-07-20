@@ -96,7 +96,20 @@ namespace WMS.Model.Tansaction
         //public decimal LodingQty { get; set; } = 0;
         public decimal BreakageQty { get; set; } = 0;
         public decimal LodingQty { get; set; } = 0;
-
+        public List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLink { get; set; }
     }
-  
+    public class MaterialLoadingDetailsPalletLink
+    {
+        public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
+        public decimal MaterialLoadingDetailsId { get; set; }
+        public decimal MaterialLoadingId { get; set; }
+        public decimal ReferanceBatchDetailsStockId { get; set; }
+        public string ReferanceType { get; set; }
+        public decimal DocumentDetailsId { get; set; } = 0;
+        public string DocumentType { get; set; }
+        public decimal Quantity { get; set; } = 0;        
+        public decimal PalletMasterId { get; set; }
+        public decimal LocationMasterId { get; set; }
+        public decimal SalesAdviceDetailsCalculationId { get; set; }
+    }
 }

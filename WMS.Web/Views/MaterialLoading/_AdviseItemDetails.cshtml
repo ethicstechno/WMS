@@ -16,13 +16,11 @@
                         <th>Advice Date</th>
                         <th>Advice Qty</th> @*--munim*@
                     <th>Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
-                        <th>Breakage Qty</th>
-                        @*<th width="35%">Item Name</th>
-        <th>Batch No</th>*@
+                        <th>Breakage Qty</th>                        
                     <th>Allocated Qty</th>@*sec select pallet then sum of (loading pallet,batch,item wise) + (breakage qty pallet,batch,item wise) in page selected*@
                         <th>Available Qty</th>@* ------ wms*@
-                       <th>Pallet  Name</th>
-                        <th>Location Name</th>
+                       @*<th>Pallet  Name</th>
+                        <th>Location Name</th>*@
 
                     </tr>
                 </thead>
@@ -32,21 +30,24 @@
                         for (var i = 0; i < Model.Count; i++)
                         {
                             <tr>
-                                <td>
-                                    
-                                        @Html.CheckBoxFor(model => model[i].Select, new { @id = "chkSelect", @class = "clsselect" })
-                                    
-                                </td>
-                                
+                                <td>@Html.CheckBoxFor(model => model[i].Select, new { @id = "chkSelect", @class = "clsselect" })</td>                                
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].AdviceNo, new { @id = "txtAdviceNo_" + i.ToString(), @class = "form-control clsadviceno", @readonly = true })
                                     @Html.HiddenFor(model => Model[i].ItemMasterId, new { @id = "hdnItemMasterId_" + i.ToString(), @class = "clsitemmasterid" })
                                     @Html.HiddenFor(model => Model[i].ReferanceBatchDetailsStockId, new { @id = "hdnReferanceBatchDetailsStockId_" + i.ToString(), @class = "clsreferancebatchdetailsstockid" })
+                                    @Html.HiddenFor(model => Model[i].PalletMasterId, new { @id = "hdnPalletMasterId_" + i.ToString(), @class = "clspalletmasterid" })
+                                    @Html.HiddenFor(model => Model[i].LocationMasterId, new { @id = "hdnLocationMasterId_" + i.ToString(), @class = "clslocationmasterid" })
                                     @Html.HiddenFor(model => Model[i].SalesAdviceDetailsCalculationId, new { @id = "hdnSalesAdviceDetailsCalculationId_" + i.ToString(),@class= "clssalesadvicedetailscalculationid" })
-                                    @Html.HiddenFor(model => Model[i].ReferanceType, new { @id = "hdnReferanceType_" + i.ToString(), @class = "clsreferancetype" })
-                                </td>
+                                  @Html.HiddenFor(model => Model[i].ReferanceType, new { @id = "hdnReferanceType_" + i.ToString(), @class = "clsreferancetype" })
+                                @Html.HiddenFor(model => Model[i].DocumentDetailsId, new { @id = "hdnDocumentDetailsId_" + i.ToString(), @class = "clsdocumentdetailsid" })
+                                @Html.HiddenFor(model => Model[i].DocumentType, new { @id = "hdnDocumentType_" + i.ToString(), @class = "clsdocumenttype" })
+                               </td>
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clsadvicedate", @readonly = true })
+                                </td>
+                                <td>
+                                @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control numericdecimal clsadviceqty", @readonly = true })
+                                @Html.HiddenFor(model => Model[i].ValidQty, new { @id = "txtValidQty_" + i.ToString(), @class = "form-control clsvalidqty", @readonly = true })
                                 </td>
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].LodingQty, new { @id = "txtLodingQty_" + i.ToString(), @class = "form-control  clslodingqty" })
@@ -54,35 +55,17 @@
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].BreakageQty, new { @id = "txtBreakageQty_" + i.ToString(), @class = "form-control clsbreakageqty" })
                                 </td>
-                                @* <td>
-            @Html.TextBoxFor(model => Model[i].ItemName, new { @id = "txtItemName_" + i.ToString(), @class = "form-control itemsearch", @readonly = true })
-
-        </td>
-                                <td>
-                                    @Html.TextBoxFor(model => Model[i].BatchNo, new { @id = "txtBatchNo_" + i.ToString(), @class = "form-control batchno", @readonly = true })
-                                </td>*@
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].AllocationQty, new { @id = "txtAllocationQty_" + i.ToString(), @class = "form-control clsallocationqty", @readonly = true })
                                 </td>
                                 <td>
                                     @Html.TextBoxFor(model => Model[i].PendingQty, new { @id = "txtPendingQty_" + i.ToString(), @class = "form-control clspendingqty", @readonly = true })
+                                </td>   
+                                @*<td>@Html.TextBoxFor(model => Model[i].PalletName, new { @id = "txtPalletName_" + i.ToString(), @class = "form-control clspalletname", @readonly = true })
                                 </td>
-                                <td>
-                                    @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control numericdecimal clsadviceqty", @readonly = true })
+                                <td>@Html.TextBoxFor(model => Model[i].LocationName, new { @id = "txtLocationName_" + i.ToString(), @class = "form-control clslocationname", @readonly = true })
                                 </td>
-
-                                <td>
-                                    @Html.TextBoxFor(model => Model[i].PalletName, new { @id = "txtPalletName_" + i.ToString(), @class = "form-control clspalletname", @readonly = true })
-
-
-                                </td>
-                                <td>
-                                    @Html.TextBoxFor(model => Model[i].LocationName, new { @id = "txtLocationName_" + i.ToString(), @class = "form-control clslocationname", @readonly = true })
-
-
-                                </td>
-
-                                @*  <td></td>*@
+                                <td></td>*@
                             </tr>
                         }
                     }
@@ -94,6 +77,17 @@
 </div>
 
 <script>
+    $('#dtMaterialAdviceItemDetails').on('input', 'input', function () {
+        if (parseFloat($('.clsvalidqty').val()) < parseFloat($('.clslodingqty').val()) + parseFloat($('.clsbreakageqty').val())) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
+            $(this).val('0');
+            $(this).focus();
+            return;
+        }
+        else {
+
+        }
+    });
    /* $(document).ready(function () {
         var allow = true;
         var notallow = false;
