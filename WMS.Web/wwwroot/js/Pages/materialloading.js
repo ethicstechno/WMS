@@ -113,28 +113,57 @@ wms.MaterialLoading = (function () {
         $(params).each(function (index, val) {
 
             $(params2).each(function (index2, val2) {
-                if ($(val).find(".clssalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
-                    $(val2).find(".clslodingqty").val($(val).find(".clslodingqty").val())
-                    $(val2).find(".clsbreakageqty").val($(val).find(".clsbreakageqty").val())
-                    //array.add($(val).find(".clslodingqty").val());
+                if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
+                    $(val2).find(".clslodingqty").val($(val).find(".clspoplodingqty").val())
+                    $(val2).find(".clsbreakageqty").val($(val).find(".clspopbreakageqty").val())
+                    var adviceqty = parseFloat($(val).find(".clspopadviceqty").val());
+                    var lodingqty = parseFloat($(val).find(".clspoplodingqty").val());
+                    var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());  
+                    var tr = $(val2)[0]; 
+                    if (adviceqty == (parseFloat(lodingqty + breakageqty))) {
+                        $(tr).removeClass('partitiontr')
+                        $(tr).addClass('alltr')
+                        $(tr).find('td').each(function () {
+                            $(val2).find('input').removeClass('partitiontd')
+                            $(val2).find('input').addClass('alltd')
+                        });
+                    }
+                    else if (adviceqty > (parseFloat(lodingqty + breakageqty)) && (parseFloat(lodingqty + breakageqty)) > 0) {
+                        $(tr).removeClass('alltr')
+                        $(tr).addClass('partitiontr')
+                        $(tr).find('td').each(function () {
+                            $(val2).find('input').removeClass('alltd')
+                            $(val2).find('input').addClass('partitiontd')
+                        });
+                    }
+                    else {
+                        $(tr).removeClass('partitiontr')
+                        $(tr).removeClass('alltr')
+                        $(tr).find('td').each(function () {
+                            $(val2).find('input').removeClass('partitiontd')
+                            $(val2).find('input').removeClass('alltd')
+                        });
+                    }
+
+
+
+
                     ArrayDetailsPalletLink.push({
                         MaterialLoadingDetailsPalletLinkId:0,
                         MaterialLoadingDetailsId:0,
                         MaterialLoadingId:0,
-                        ReferanceBatchDetailsStockId: parseFloat($(val).find(".clsreferancebatchdetailsstockid").val()),
-                        ReferanceType: $(val).find(".clsreferancetype").val(),
-                        DocumentDetailsId: parseFloat($(val).find(".clsdocumentdetailsid").val()),
-                        DocumentType: $(val).find(".clsdocumenttype").val(),
-                        PalletMasterId: parseFloat($(val).find(".clspalletmasterid").val()),
-                        LocationMasterId: parseFloat($(val).find(".clslocationmasterid").val()),
-                        Quantity: parseFloat($(val).find(".clslodingqty").val()) + parseFloat($(val).find(".clsbreakageqty").val()),
-                        SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clssalesadvicedetailscalculationid").val()),
+                        ReferanceBatchDetailsStockId: parseFloat($(val).find(".clspopreferancebatchdetailsstockid").val()),
+                        ReferanceType: $(val).find(".clspopreferancetype").val(),
+                        DocumentDetailsId: parseFloat($(val).find(".clspopdocumentdetailsid").val()),
+                        DocumentType: $(val).find(".clspopdocumenttype").val(),
+                        PalletMasterId: parseFloat($(val).find(".clspoppalletmasterid").val()),
+                        LocationMasterId: parseFloat($(val).find(".clspoplocationmasterid").val()),
+                        Quantity: parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()),
+                        SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),
                         
-                        // Quantity: parseFloat(($(val).find(".clslodingqty").val()) + parseFloat($(val).find(".clsbreakageqty").val())
                     });
                 }
             });
-            //console.log($(val).find(".salesadvicedetailscalculationid").val())
         });
     })
     var autoComplete = function () {
@@ -547,7 +576,8 @@ wms.MaterialLoading = (function () {
                 var currenttr = $(tr).find("#tbody").html();
                 if ($(currenttr).text() != "") {
                     $('#modalUnAllocated').modal('show');
-                    $('#divAdviceDetails').append(response)
+                    $('#divAdviceDetails').append(response);
+                    changePopup();
                 }
                 else {
                     wms.dialog.ShowToaster(DialogType.Error, "data not match");
@@ -560,6 +590,25 @@ wms.MaterialLoading = (function () {
         })
 
 
+    }
+    var changePopup = function () {
+        $('#dtMaterialAdviceItemDetails').on('input', 'input', function () {
+            if ($(this).val() === "") {
+                $(this).val("0");
+                $(this).focus();
+                return;
+            }
+            
+            if (parseFloat($('.clspopvalidqty').val()) < parseFloat($('.clspoplodingqty').val()) + parseFloat($('.clspopbreakageqty').val())) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            else {
+
+            }
+        });
     }
     var setIds = function () {
 
