@@ -695,11 +695,23 @@ wms.MaterialLoading = (function () {
 
             //}
            
-            var objArrayDetailsPalletLink = [];
+            var objArrayDetailsPalletLink = []; 
           
             if (parseFloat($('td .clslodingqty', this).val()) > 0 || parseFloat($('td .clsbreakageqty ', this).val()) > 0)
             {
-                objArrayDetailsPalletLink = ArrayDetailsPalletLink.find(o => o.SalesAdviceDetailsCalculationId == $('td .clssalesadvicedetailscalculationid', this).val());
+                //$.each(ArrayDetailsPalletLink, function (key, value) {
+                //    console.log(key + ": " + value);
+                //    if (value) {
+
+                //    }
+                //});
+               for (let i in ArrayDetailsPalletLink) {
+                    if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $('td .clssalesadvicedetailscalculationid', this).val()) //note i returns index
+                    {
+                        objArrayDetailsPalletLink.push(ArrayDetailsPalletLink[i]);
+                    }
+                } 
+                //objArrayDetailsPalletLink = ArrayDetailsPalletLink.find(o => o.SalesAdviceDetailsCalculationId == $('td .clssalesadvicedetailscalculationid', this).val());
                 //console.log(Object.fromEntries(objArrayDetailsPalletLink));
                 console.log("in array");
                 materialLoadingDetails.push({
@@ -720,7 +732,7 @@ wms.MaterialLoading = (function () {
                     ItemName: $('td .clsitemsearch', this).val(),       
                     //PalletMasterId: $('td .clslodingqty', this).val(),
                     //LocationMasterId: $('td .clslodingqty', this).val(),
-                    MaterialLoadingDetailsPalletLink: objArrayDetailsPalletLink;// Object.fromEntries(objArrayDetailsPalletLink)
+                    MaterialLoadingDetailsPalletLink: objArrayDetailsPalletLink,// Object.fromEntries(objArrayDetailsPalletLink)
                    
                 })
             }

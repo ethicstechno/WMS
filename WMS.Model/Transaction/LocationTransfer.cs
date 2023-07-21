@@ -107,7 +107,8 @@ namespace WMS.Model.Tansaction
         public string ReferanceType { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
-        public decimal Quantity { get; set; } = 0;        
+        public decimal Quantity { get; set; } = 0;
+        public decimal PreQuantity { get; set; } = 0;
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set; }

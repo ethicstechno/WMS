@@ -258,8 +258,9 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@materialLoadingDetailsId", itemDetailsPalletLink.MaterialLoadingDetailsId, DbType.Decimal);
                 parameter.AddParam("@materialLoadingId", itemDetailsPalletLink.MaterialLoadingId, DbType.Decimal);
                 parameter.AddParam("@quantity", itemDetailsPalletLink.Quantity, DbType.Decimal);
-                parameter.AddParam("@palletMasterId", itemDetailsPalletLink.PalletMasterId);
-                parameter.AddParam("@locationMasterId", itemDetailsPalletLink.LocationMasterId);
+                parameter.AddParam("@preQuantity", itemDetailsPalletLink.PreQuantity, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", itemDetailsPalletLink.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", itemDetailsPalletLink.LocationMasterId, DbType.Decimal);
                 parameter.AddParam("@referanceBatchDetailsStockId", itemDetailsPalletLink.ReferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@referanceType", itemDetailsPalletLink.ReferanceType);
                 parameter.AddParam("@documentDetailsId", itemDetailsPalletLink.DocumentDetailsId, DbType.Decimal);

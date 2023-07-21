@@ -28,10 +28,11 @@ CREATE PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 	@palletMasterId NUMERIC(18,3),
 	@locationMasterId NUMERIC(18,3),
 	@documentDetailsId NUMERIC(18,3),
-	@documentType NUMERIC(18,3),
+	@documentType VARCHAR(100),
 	@referanceBatchDetailsStockId NUMERIC(18,0),
 	@referanceType VARCHAR(100),
 	@quantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3) = 0,
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -43,11 +44,10 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	
 	
-	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK) WHERE @materialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId)
+	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId)
 	BEGIN
 		INSERT INTO MaterialLoadingDetailsPalletLink 
 		(
-		MaterialLoadingDetailsPalletLinkId,
 		MaterialLoadingDetailsId,
 		MaterialLoadingId,
 		PalletMasterId,
@@ -60,7 +60,6 @@ BEGIN
 		)
 		VALUES
 		(
-		@materialLoadingDetailsPalletLinkId ,
 		@materialLoadingDetailsId ,
 		@materialLoadingId ,
 		@palletMasterId ,
@@ -91,34 +90,34 @@ BEGIN
 			Quantity = @quantity
 
 
-			WHERE @materialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId 	 	
+			WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId 	 	
 
 			set @returnValue = @materialLoadingDetailsPalletLinkId
 	END
 	
-		--IF @returnValue > 0
-		--BEGIN  
-		--	IF @documentType = 'StockReceipt'
-		--	BEGIN
-		--		UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-		--		WHERE StockReceiptDetailsId = @documentDetailsId
-		--	END
-		--	ELSE IF @documentType = 'LocationTransfer'
-		--	BEGIN
-		--		UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-		--		WHERE LocationTransferDetailsId = @documentDetailsId
-		--	END
-		--	ELSE IF  @documentType = 'PalletTransfer'
-		--	BEGIN
-		--		UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-		--		WHERE PalletTransferDetailsId = @documentDetailsId
-		--	END
-		--	ELSE IF  @documentType = 'ItemConvert'
-		--	BEGIN
-		--		UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-		--		WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
-		--	END
-		--END
+		IF @returnValue > 0
+		BEGIN  
+			IF @documentType = 'StockReceipt'
+			BEGIN
+				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE StockReceiptDetailsId = @documentDetailsId
+			END
+			ELSE IF @documentType = 'LocationTransfer'
+			BEGIN
+				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE LocationTransferDetailsId = @documentDetailsId
+			END
+			ELSE IF  @documentType = 'PalletTransfer'
+			BEGIN
+				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE PalletTransferDetailsId = @documentDetailsId
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+			END
+		END
 
 	RETURN @returnValue
 

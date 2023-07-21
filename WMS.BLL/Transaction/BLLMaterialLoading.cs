@@ -51,7 +51,9 @@ namespace WMS.BLL.Transaction
 						item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetails(item,connectionString); 
 						foreach (var item1 in item.MaterialLoadingDetailsPalletLink)
 						{
-                            item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
+							item1.MaterialLoadingId = item.MaterialLoadingId;
+                            item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;                           
+                            item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
                         }
                             //                  if(item.Quantity<=0)
                             //                  {
