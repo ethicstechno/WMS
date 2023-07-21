@@ -15,9 +15,10 @@
                         <th>Advice No</th>
                         <th>Advice Date</th>
                         <th>Advice Qty</th> @*--munim*@
-                    <th>Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
+                    <th>Allocation Qty</th>
+                        <th>Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
                         <th>Breakage Qty</th>                        
-                    <th>Allocated Qty</th>@*sec select pallet then sum of (loading pallet,batch,item wise) + (breakage qty pallet,batch,item wise) in page selected*@
+                        <th>Allocated Qty</th>@*sec select pallet then sum of (loading pallet,batch,item wise) + (breakage qty pallet,batch,item wise) in page selected*@
                         <th>Available Qty</th>@* ------ wms*@
                        @*<th>Pallet  Name</th>
                         <th>Location Name</th>*@
@@ -48,6 +49,9 @@
                                 <td>
                                 @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control numericdecimal clspopadviceqty", @readonly = true })
                                 @Html.HiddenFor(model => Model[i].ValidQty, new { @id = "txtValidQty_" + i.ToString(), @class = "form-control clspopvalidqty", @readonly = true })
+                                </td>
+                                <td>
+                                @Html.TextBoxFor(model => Model[i].AllocationQty, new { @id = "txtAllocationQty_" + i.ToString(), @class = "form-control  clspopallocationqty", @readonly = true })
                                 </td>
                                 <td>
                                 @Html.TextBoxFor(model => Model[i].LodingQty, new { @id = "txtLodingQty_" + i.ToString(), @class = "form-control  clspoplodingqty" })

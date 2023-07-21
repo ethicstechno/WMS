@@ -129,6 +129,7 @@ BEGIN
 		T.PendingQuantity AS PendingQty, -----wms pending
 		SDC.PendingQuantity AS AdviceQty, -----munim pending
 		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS LodingQty,
+		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS ValidQty,
 		T.PalletName,
 		T.LocationName,
 		T.PalletMasterId,

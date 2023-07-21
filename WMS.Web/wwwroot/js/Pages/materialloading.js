@@ -35,15 +35,7 @@ wms.MaterialLoading = (function () {
         $("#btnSearchDetail").off('click').on('click', function () {
             loadDetailsGrid();
 
-            if ($('#dtMaterialItemDetails tr').length - 1 > 0)
-            {
-                $("#txtFromDate").prop('disabled', true);
-                $("#txtToDate").prop('disabled', true);
-                $("#txtDocNo").prop('disabled', true);
-                $("#txtPartyAccountName").prop('disabled', true);
-                $("#btnScanPartyAccountName").prop('disabled', true);
-                $("#btnSearchDetail").prop('disabled', true);
-            }
+           
         })
         loadGrid();
         autoComplete();
@@ -497,7 +489,7 @@ wms.MaterialLoading = (function () {
             $("#divDetails").empty();
             $("#divDetails").append(response);
             dataTable();
-            $('#dtMaterialItemDetails_filter').hide()
+            $('#dtMaterialItemDetails_filter').hide();
 
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
@@ -526,7 +518,16 @@ wms.MaterialLoading = (function () {
             //        });
             //    });
             //}
-        });
+          });
+
+          if ($('#dtMaterialItemDetails tr').length - 1 > 0) {
+              $("#txtFromDate").prop('disabled', true);
+              $("#txtToDate").prop('disabled', true);
+              $("#txtDocNo").prop('disabled', true);
+              $("#txtPartyAccountName").prop('disabled', true);
+              $("#btnScanPartyAccountName").prop('disabled', true);
+              $("#btnSearchDetail").prop('disabled', true);
+          }
     }
     var loadDetailAllocationGrid = function (batchno, itemMasterId, referancebatchedetailsstockid, referancetype) {
        
@@ -577,6 +578,12 @@ wms.MaterialLoading = (function () {
                 if ($(currenttr).text() != "") {
                     $('#modalUnAllocated').modal('show');
                     $('#divAdviceDetails').append(response);
+                    var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
+                    $($(tr)[0]).find('.clspopselect').prop("checked", true);
+                    $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                    $($(tr)[0]).find('.clspopallocationqty').val(allocationqty());
+                    $('#dtMaterialAdviceItemDetails_filter').hide();
+                    
                     changePopup();
                 }
                 else {
@@ -592,6 +599,18 @@ wms.MaterialLoading = (function () {
 
     }
     var changePopup = function () {
+       
+            $("#dtMaterialAdviceItemDetails").on('change', '.clspopselect', function () {
+                var tr = $(this).closest('tr')[0];
+                if ($(this).is(":checked"))
+                {
+                    $(tr).find('.clspoplodingqty').val($(tr).find('.clspopvalidqty').val())
+                }
+                else {
+                    $(tr).find('.clspoplodingqty').val(0)
+                }
+            })
+      
         $('#dtMaterialAdviceItemDetails').on('input', 'input', function () {
             if ($(this).val() === "") {
                 $(this).val("0");
@@ -609,6 +628,42 @@ wms.MaterialLoading = (function () {
 
             }
         });
+        $('#dtMaterialAdviceItemDetails').on('change', 'input', function () {
+            if ($(this).val() === "") {
+                $(this).val("0");
+                $(this).focus();
+                return;
+            }
+            $('.clspopallocationqty').val(allocationqty());
+            if (parseFloat($('.clspopvalidqty').val()) < parseFloat($('.clspoplodingqty').val()) + parseFloat($('.clspopbreakageqty').val())) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            else {
+
+            }
+
+
+        });
+    }
+
+    var allocationqty = function () {
+        var allocationqty = 0;
+        var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
+        var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {
+            var lodingqty = parseFloat($(val).find(".clspoplodingqty").val());
+            var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());
+            allocationqty = allocationqty + parseFloat(lodingqty + breakageqty)
+        })
+        $(params2).each(function (index, val) {
+            var lodingqty = parseFloat($(val).find(".clslodingqty").val());
+            var breakageqty = parseFloat($(val).find(".clsbreakageqty").val());
+            allocationqty = allocationqty + parseFloat(lodingqty + breakageqty)
+        })
+       return allocationqty
     }
     var setIds = function () {
 
