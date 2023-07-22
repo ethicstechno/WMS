@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDataGet  8058,' ','2023-05-01','2023-05-30',55,'61C-1',10318
+* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDataGet  8058,' ','2023-01-01','2023-07-30',37,'',7290,0,''
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -42,6 +42,10 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	DECLARE @sqlString NVARCHAR(max) =''
+	IF @batchno = ''
+	BEGIN
+		SET @batchno = '%'
+	END
 		
 		CREATE TABLE #tmp
 		(
@@ -67,8 +71,8 @@ BEGIN
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
 		ON SRD.StockReceiptId = SR.StockReceiptId 
-		AND PalletMasterId = @palletMasterId AND SRD.PendingQuantity > 0 AND BatchNo LIKE '%'
-		AND ItemMasterId = @itemMasterId AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND PalletMasterId = @palletMasterId AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
 		SELECT LTD.ItemMasterId,
@@ -78,8 +82,8 @@ BEGIN
 		FROM LocationTransfer LT
 		INNER JOIN LocationTransferDetails LTD
 		ON LT.LocationTransferId = LTD.LocationTransferId 
-		AND PalletMasterId = @palletMasterId  AND LTD.PendingQuantity > 0
-		AND ItemMasterId = @itemMasterId AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND PalletMasterId = @palletMasterId  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
 		SELECT PTD.ItemMasterId,
@@ -89,8 +93,8 @@ BEGIN
 		FROM PalletTransfer PT
 		INNER JOIN PalletTransferDetails PTD
 		ON PTD.PalletTransferId = PT.PalletTransferId 
-		AND ToPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0
-		AND ItemMasterId = @itemMasterId AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND ToPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
 		SELECT  ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
@@ -100,8 +104,8 @@ BEGIN
 		INNER JOIN ItemConvertDetails  ICD 
 		ON IC.ItemConvertId = ICD.ItemConvertId
 		WHERE ParentItemConvertDetailsId > 0
-		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0 
-		AND ToPalletMasterId = @palletMasterId  AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
+		AND ToPalletMasterId = @palletMasterId  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		UPDATE #tmp SET 
 		PalletName = T2.PalletName,
@@ -115,7 +119,7 @@ BEGIN
 		ON T.LocationMasterId = L.LocationMasterId
 		) AS T2
 		ON T1.Id = t2.Id
-
+	
 		SET @sqlString = 		
 		'SELECT
 		SalesAdviceDetailsCalculationId,
@@ -125,10 +129,10 @@ BEGIN
 		SD.ItemMasterId,
 		SDC.BatchNo,
 		0 AS BreakageQty,
-		0 AS AllocationQty,
+		0 AS AllotedQty,
 		T.PendingQuantity AS PendingQty, -----wms pending
 		SDC.PendingQuantity AS AdviceQty, -----munim pending
-		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS LodingQty,
+		0 AS LodingQty,
 		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS ValidQty,
 		T.PalletName,
 		T.LocationName,
@@ -153,7 +157,8 @@ BEGIN
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
 		INNER JOIN #tmp T
-		ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
+		ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
+		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D

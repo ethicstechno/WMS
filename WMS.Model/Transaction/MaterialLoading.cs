@@ -66,7 +66,7 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterId { get; set; }
         public string BatchNo { get; set; }
         public decimal BreakageQty { get; set; } = 0;
-        public decimal AllocationQty { get; set; } // already allow done
+        public decimal AllotedQty { get; set; } // already allow done
         public decimal PendingQty { get; set; }// wms pending
         public decimal LodingQty { get; set; } // minimum compare wms and munim
         public decimal AdviceQty { get; set; } // munim pending
