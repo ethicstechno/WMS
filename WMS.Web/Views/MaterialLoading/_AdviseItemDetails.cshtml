@@ -18,7 +18,7 @@
                     <th>Allocation Qty</th>
                         <th>Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
                         <th>Breakage Qty</th>                        
-                        <th>Allocated Qty</th>@*sec select pallet then sum of (loading pallet,batch,item wise) + (breakage qty pallet,batch,item wise) in page selected*@
+                    
                         <th>Available Qty</th>@* ------ wms*@
                        @*<th>Pallet  Name</th>
                         <th>Location Name</th>*@
@@ -59,9 +59,7 @@
                                 <td>
                                 @Html.TextBoxFor(model => Model[i].BreakageQty, new { @id = "txtBreakageQty_" + i.ToString(), @class = "form-control clspopbreakageqty" })
                                 </td>
-                                <td>
-                                @Html.TextBoxFor(model => Model[i].AllocationQty, new { @id = "txtAllocationQty_" + i.ToString(), @class = "form-control clspopallocationqty", @readonly = true })
-                                </td>
+                                
                                 <td>
                                 @Html.TextBoxFor(model => Model[i].PendingQty, new { @id = "txtPendingQty_" + i.ToString(), @class = "form-control clspoppendingqty", @readonly = true })
                                 </td>   
