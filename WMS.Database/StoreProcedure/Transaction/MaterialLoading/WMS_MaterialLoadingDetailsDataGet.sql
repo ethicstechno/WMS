@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  8058,' ','2023-05-01','2023-05-30'
+* PROCEDURE	: WMS_MaterialLoadingDetailsDataGet  8058,' ','2023-01-01','2023-07-30',153
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -25,7 +25,8 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsDataGet]
 	@accountMasterId NUMERIC(18,0),
 	@docNo VARCHAR(100),
 	@fromDate date='2023-04-01',
-	@toDate date='2023-04-30'
+	@toDate date='2023-04-30',
+	@categoryMasterId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -64,7 +65,10 @@ BEGIN
 		BEGIN
 			SET @sqlString =  @sqlString + ' AND DocumentNo = ''' + @docNo + ''''
 		END
-
+		IF @categoryMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND S.CategoryMasterId = ' + CONVERT(VARCHAR(18),@categoryMasterId) + ''
+		END
 		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC

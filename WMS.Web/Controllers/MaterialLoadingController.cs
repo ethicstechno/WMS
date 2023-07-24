@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NuGet.Packaging;
+using System.Collections;
 using System.Net;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
@@ -66,11 +67,11 @@ namespace WMS.Web.Controllers
             #endregion
         }
         [HttpGet]
-        public IActionResult GetMaterialLoadingDetails(string accountMasterId, string docNo, string fromDate, string toDate)
+        public IActionResult GetMaterialLoadingDetails(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId)
         {
             #region Data Table Client Side Processing
             List<ItemTransferDetails> list = new List<ItemTransferDetails>();
-            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate);
+            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId);
             //list = model.Data as List<ItemTransferDetails>;
             ////list.Where()
             //ViewBag.PalletMasterId = palletMasterId;
@@ -78,13 +79,30 @@ namespace WMS.Web.Controllers
             return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", model.Data);
             #endregion
         }
-        [HttpGet]
-        public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId, string referanceBatchDetailsStockId, string referanceType)
+        //[HttpGet]
+        //public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId, string referanceBatchDetailsStockId, string referanceType, List<MaterialLoadingDetailsPalletLink> materialLoadingDetailsPalletLink)
+        //{
+        //    #region Data Table Client Side Processing
+        //    List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
+        //    var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType);
+        //    return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", model.Data);
+        //    #endregion
+        //}
+        [HttpPost]
+        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara)
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType);
-            return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", model.Data);
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType);
+            if(modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
+            { 
+                list = modelPara.MaterialAdviceLoadingList; 
+            }
+            else 
+            { 
+                list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList(); 
+            }           
+            return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
             #endregion
         }
         [HttpPost]
@@ -131,7 +149,7 @@ namespace WMS.Web.Controllers
             ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.SalesAdviceCategoryMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
            
         }

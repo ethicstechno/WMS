@@ -182,18 +182,49 @@
     });
 
     function EditRow(this1) {
-        $('#txtPopDocNo').val($(this1).closest('tr').find('.clsdocno').val());
-        $('#hdnPopSalesAdviceDetailsCalculationId').val($(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val());
-        $('#txtPopDocumentDate').val($(this1).closest('tr').find('.clsdocumentdate').val());
-        $('#txtPopDivisionName').val($(this1).closest('tr').find('.clsdivisionname').val());
-        $('#txtPopItemname').val($(this1).closest('tr').find('.clsitemsearch').val());
-        $('#txtPopBatchNo').val($(this1).closest('tr').find('.clsbatchno').val());
-        $('#txtPopUnit').val($(this1).closest('tr').find('.clsunit').val());
-        $('#txtPopadviceqty').val($(this1).closest('tr').find('.clsadviceqty').val());
-        $('#txtPopLodingQty').val($(this1).closest('tr').find('.clslodingqty').val());
-        $('#txtPopBreakageQty').val($(this1).closest('tr').find('.clsbreakageqty').val());
-        $('#modalEditRow').modal('show');
+        var objArrayDetailsPalletLink = [];
+        for (let i in ArrayDetailsPalletLink) {
+            if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val()) //note i returns index
+            {
+                objArrayDetailsPalletLink.push(ArrayDetailsPalletLink[i]);
+            }
+        }
+      
+        var materialLoading =
+        {
+            PartyAccountMasterId: wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
+            DocNo: wms.helper.GetNumericValue('txtDocumentNo'),
+            FromDate: wms.helper.GetString('txtFromDate').trim(),
+            ToDate: wms.helper.GetString('txtToDate').trim(),
+            PalletMasterId: wms.helper.GetNumericValue('hdnPalletMasterId'),
+            BatchNo: "",
+            ItemMasterId: "",
+            ReferanceBatchDetailsStockId: "",
+            ReferanceType:"",
+            MaterialAdviceLoadingList: objArrayDetailsPalletLink,
 
+        };       
+        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading }, function (response) {
+            $('#divAdviceDetails').html('');
+            if (response != null) 
+            {
+                debugger;
+                var tr = $(response)[0];
+                var currenttr = $(tr).find("#tbody").html();
+                if ($(currenttr).text() != "") {
+                    $('#modalUnAllocated').modal('show');
+                    $('#divAdviceDetails').append(response);
+                    changePopup();
+                    var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
+                    $($(tr)[0]).find('.clspopselect').prop("checked", true);
+                    $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                    $('#dtMaterialAdviceItemDetails_filter').hide();
+            }
+            }
+
+        }, function (error) {
+            wms.dialog.ShowToaster(DialogType.Error, error);
+        })
     }
 
     function Init() {

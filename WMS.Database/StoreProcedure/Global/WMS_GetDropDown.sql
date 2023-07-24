@@ -74,6 +74,12 @@ BEGIN
 			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213
 			ORDER BY CategoryName
 	END
+	ELSE IF @type = 'SalesAdviceCategoryMaster'
+	BEGIN
+			SELECT CategoryName AS Name,CategoryMasterId AS Id 
+			FROM Munim003..CategoryMaster WHERE ApplicableFormId in(212 ,2172)
+			ORDER BY CategoryName
+	END
 	ELSE IF @type = 'DivisionMaster'
 	BEGIN
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 

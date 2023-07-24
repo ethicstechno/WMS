@@ -66,6 +66,13 @@
             </div>
             <div class="col-md-2">
                 <div class="form-group">
+                    @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label><br />
+                    @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
+
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
                     @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     <button type="button" id="btnScanPartyAccountName" class="btn btn-primary" style="padding: 0px 4px;">
                         <i class="fa fa-qrcode"></i>
@@ -197,6 +204,7 @@
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingAdviceDetailsDataURL = '@Url.Action("GetMaterialLoadingAdviceDetails", "MaterialLoading", new { area = "" })';
+        MaterialLoadingAdviceDetailsDataURL1 = '@Url.Action("GetMaterialLoadingAdviceDetails1", "MaterialLoading", new { area = "" })';
         MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         MaterialLoadingPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         MaterialLoadingSaveURL = '@Url.Action("Save", "MaterialLoading", new { area = "" })';

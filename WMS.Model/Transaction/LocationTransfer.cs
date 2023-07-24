@@ -33,7 +33,7 @@ namespace WMS.Model.Tansaction
         [DisplayName("Godown")]
         public string GodownName { get; set; }
         public decimal GodownMasterId { get; set; }
-     
+
         [DisplayName("From Location")]
         public string CurrentLocationName { get; set; }
         public decimal CurrentLocationMasterId { get; set; }
@@ -47,7 +47,7 @@ namespace WMS.Model.Tansaction
         public decimal PalletMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
-        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
@@ -82,7 +82,7 @@ namespace WMS.Model.Tansaction
         public string InwardBatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
-        public decimal SalesAdviceDetailsCalculationId { get; set;}
+        public decimal SalesAdviceDetailsCalculationId { get; set; }
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }
         public decimal DivisionMasterId { get; set; }
@@ -90,7 +90,7 @@ namespace WMS.Model.Tansaction
         public decimal IreferanceBatchDetailsStockId { get; set; }
         public string DocNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
-        public string DivisionName { get; set; } 
+        public string DivisionName { get; set; }
         public string PalletName { get; set; }
         public decimal AdviceQty { get; set; } = 0;
         //public decimal LodingQty { get; set; } = 0;
@@ -98,6 +98,7 @@ namespace WMS.Model.Tansaction
         public decimal LodingQty { get; set; } = 0;
         public List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLink { get; set; }
     }
+    
     public class MaterialLoadingDetailsPalletLink
     {
         public decimal MaterialLoadingDetailsPalletLinkId { get; set; }

@@ -42,7 +42,9 @@ namespace WMS.Model.Tansaction
         public string LocationName { get; set; }
         [DisplayName("Doc No")]
         public string DocNo { get; set; }
-        public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        [DisplayName("Category Name")]
+        public decimal CategoryMasterId { get; set; }
+    public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public decimal LocationMasterId { get; set; }
         [DisplayName("Item")]
@@ -55,6 +57,20 @@ namespace WMS.Model.Tansaction
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
+    }
+    public class GetPeraMaterialLoadingDetailsPalletLink
+    {
+        public decimal PartyAccountMasterId { get; set; }
+        public string DocNo { get; set; }
+        public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public decimal PalletMasterId { get; set; }
+        public string BatchNo { get; set; }
+        public string ItemName { get; set; }
+        public decimal ItemMasterId { get; set; }
+        public decimal ReferanceBatchDetailsStockId { get; set; }
+        public string ReferanceType { get; set; }
+        public List<MaterialAdviceLoadingList> MaterialAdviceLoadingList { get; set; }
     }
 
     public class MaterialAdviceLoadingList

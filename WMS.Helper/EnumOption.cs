@@ -36,7 +36,8 @@ namespace WMS.Helper
         CompanyMaster = 4,
         UserRole = 5,
         CategoryMaster = 6,
-        DivisionMaster = 7
+        DivisionMaster = 7,
+        SalesAdviceCategoryMaster = 8
     }
     public enum AccountType
     {

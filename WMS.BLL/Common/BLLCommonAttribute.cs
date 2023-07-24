@@ -165,7 +165,16 @@ namespace WMS.BLL.Common
                 }
 
             }
-            
+            else if (type == DropDownType.SalesAdviceCategoryMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                if (result != null)
+                {
+                    var category = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(category.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+
+            }
             //else if (type == DropDownType.OrderConfirmation.ToString())
             //{
             //    dropDownKeyValue = new List<DropDownKeyValue>
