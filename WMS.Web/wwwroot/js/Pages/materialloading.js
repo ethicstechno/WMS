@@ -125,7 +125,18 @@ wms.MaterialLoading = (function () {
                     ArrayDetailsPalletLink.push({
                         MaterialLoadingDetailsPalletLinkId:0,
                         MaterialLoadingDetailsId:0,
-                        MaterialLoadingId:0,
+                        MaterialLoadingId: 0,
+                        Select: true,
+                        ItemName: $(val).find(".clspopitemname").val(),
+                        ItemMasterId: $(val).find(".clspopitemmasterid").val(),
+                        BatchNo: $(val).find(".clspopbatchno").val(),
+                        AdviceNo: $(val).find(".clspopadviceno").val(),
+                        AdviceDate: $(val).find(".clspopadvicedate").val(),
+                        AdviceQty: $(val).find(".clspopadviceqty").val(),
+                        BreakageQty: $(val).find(".clspopbreakageqty").val(),
+                        LodingQty: $(val).find(".clspoplodingqty").val(),
+                        PalletName: $(val).find(".clspalletname").val(),
+                        LocationName: $(val).find(".clslocationname").val(),
                         ReferanceBatchDetailsStockId: parseFloat($(val).find(".clspopreferancebatchdetailsstockid").val()),
                         ReferanceType: $(val).find(".clspopreferancetype").val(),
                         DocumentDetailsId: parseFloat($(val).find(".clspopdocumentdetailsid").val()),
@@ -903,6 +914,7 @@ wms.MaterialLoading = (function () {
         SaveDetails: saveDetails,
         QrcodeScanner: qrcodeScanner,
         QRStopCodeScanner: qrStopCodeScanner,
+        ChangePopup: changePopup
     }
 
 }())

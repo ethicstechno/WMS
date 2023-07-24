@@ -102,7 +102,7 @@ namespace WMS.Web.Controllers
             { 
                 list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList(); 
             }           
-            return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
+                return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
             #endregion
         }
         [HttpPost]

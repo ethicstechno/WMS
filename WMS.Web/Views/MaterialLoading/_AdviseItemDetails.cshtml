@@ -4,8 +4,14 @@
     <div class="col-xs-12 table-responsive">
         @if (@Model.Count > 0)
         {
-            <label>ItemName =  </label> @Model[0].ItemName 
-            <label>Batch No = </label> @Model[0].BatchNo
+            <div class="row">
+                <div class="col-xs-12 col-md-6">
+                    <label>ItemName =  </label> <input type="text" class="" value="@Model[0].ItemName" disabled style="width: 72%;">
+                </div>
+                <div class="col-xs-12 col-md-6">
+                    <label>Batch No =  </label> <input type="text" class="" value="@Model[0].BatchNo" disabled style="width: 72%;">
+                </div>
+            </div>
         }
 
             <table id="dtMaterialAdviceItemDetails" class="table">
@@ -42,6 +48,8 @@
                                 @Html.HiddenFor(model => Model[i].ReferanceType, new { @id = "hdnReferanceType_" + i.ToString(), @class = "clspopreferancetype" })
                                 @Html.HiddenFor(model => Model[i].DocumentDetailsId, new { @id = "hdnDocumentDetailsId_" + i.ToString(), @class = "clspopdocumentdetailsid" })
                                 @Html.HiddenFor(model => Model[i].DocumentType, new { @id = "hdnDocumentType_" + i.ToString(), @class = "clspopdocumenttype" })
+                                @Html.HiddenFor(model => Model[i].ItemName, new { @id = "hdnItemName_" + i.ToString(), @class = "clspopitemname" })
+                                @Html.HiddenFor(model => Model[i].BatchNo, new { @id = "hdnBatchNo_" + i.ToString(), @class = "clspopbatchno" })
                             </td>
                             <td>
                                 @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clspopadvicedate", @readonly = true })

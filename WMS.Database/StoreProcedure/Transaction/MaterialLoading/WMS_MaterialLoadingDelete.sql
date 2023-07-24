@@ -30,32 +30,55 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-	DECLARE @documentType VARCHAR(50);
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @count int;
+	DECLARE @Counter INT 
+	SET @Counter=1
 
 	IF EXISTS (SELECT 1 FROM MaterialLoading  WITH(NOLOCK) WHERE MaterialLoadingId=@materialLoadingId)
 	BEGIN
 
-		SELECT @documentType = DocumentType
-		FROM MaterialLoadingDetails
-		WHERE materialLoadingId=@materialLoadingId
-		
-		SET @sqlString = '
-		UPDATE TD SET 
-		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
-		FROM '+@documentType+'Details TD
-		INNER JOIN MaterialLoadingDetails LTD
-		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-		WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
-		PRINT @sqlString
-		EXEC (@sqlString)
+	CREATE TABLE #TMP(
+	Id int IDENTITY(1,1),
+	DocumentType varchar(100)
+	)
+	
+	INSERT INTO #TMP
+	SELECT DISTINCT DocumentType 
+	FROM MaterialLoadingDetailsPalletLink
+	WHERE materialLoadingId=@materialLoadingId
 
+	SELECT @count = MAX(Id) FROM #TMP
+		
+		WHILE ( @Counter <= @count)
+		BEGIN
+
+			SELECT  @documentType = DocumentType 
+			FROM #TMP WHERE Id = @Counter
+
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN MaterialLoadingDetailsPalletLink LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
+
+			PRINT @sqlString
+			EXEC (@sqlString)
+			SET @Counter  = @Counter  + 1
+		END
+
+		DELETE FROM MaterialLoadingDetailsPalletLink where materialLoadingId=@materialLoadingId
 		DELETE FROM MaterialLoadingDetails where materialLoadingId=@materialLoadingId
 		DELETE FROM MaterialLoading where materialLoadingId=@materialLoadingId
+
 		SET @returnValue=1
+		DROP TABLE #TMP
 	END
 	RETURN @returnValue
-
+	
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

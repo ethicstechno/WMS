@@ -216,18 +216,18 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-        public StatusCode DeleteMaterialLoading(decimal itemConvertId = 0)
+        public StatusCode DeleteMaterialLoading(decimal materialLoadingId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				var itemConvert = rp_MaterialLoading.GetMaterialLoadingDetails(itemConvertId, connectionString);
-				bool result = rp_MaterialLoading.DeleteMaterialLoading(itemConvertId, connectionString);
+				var materialLoading = rp_MaterialLoading.GetMaterialLoadingDetails(materialLoadingId, connectionString);
+				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString);
 				if (result)
 				{
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
-					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(itemConvert), this.ToString(), "Delete");
+					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(materialLoading), this.ToString(), "Delete");
 				}
 				else
 				{

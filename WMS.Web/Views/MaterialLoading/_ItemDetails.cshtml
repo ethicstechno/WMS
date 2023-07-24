@@ -114,62 +114,6 @@
 </div>
 
 
-<div class="modal fade" id="modalEditRow" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="width: 90%;margin: 1% 8%;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLongTitle">Edit Advice</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body" id="divAdviceEdit">
-                <div class="row">
-                    <div class="col-xs-12 table-responsive">
-                        <table id="dtAdviseItemDetails" class="table">
-                        <thead>
-                            <tr>
-                                <th>Advice No</th>
-                                <th>Advice Date</th>
-                                <th>Division Date</th>
-                                <th width="35%">Item Name</th>
-                                <th>Batch No</th>
-                                <th>Unit</th>
-                                <th>Advice Qty</th>
-                                <th>Loading Qty</th>
-                                <th>Breakage Qty</th>
-                            </tr>
-                        </thead>
-                            <tbody id="tbody">
-                                <tr>
-                                    <td>
-                                        <input class="form-control" id="txtPopDocNo" readonly type="text">
-                                        <input class="form-control" id="hdnPopSalesAdviceDetailsCalculationId" type="hidden">
-                                    </td>
-                                    <td><input class="form-control" id="txtPopDocumentDate" readonly type="text"></td>
-                                    <td><input class="form-control" id="txtPopDivisionName" readonly type="text"></td>
-                                    <td><input class="form-control" id="txtPopItemname" readonly type="text"></td>
-                                    <td> <input class="form-control" id="txtPopBatchNo" readonly type="text"></td>
-                                    <td> <input class="form-control" id="txtPopUnit" readonly type="text"></td>
-                                    <td> <input class="form-control" id="txtPopadviceqty" readonly type="text"></td>
-                                    <td> <input class="form-control numericdecimal" id="txtPopLodingQty" type="text"></td>
-                                    <td> <input class="form-control numericdecimal" id="txtPopBreakageQty" type="text"></td>
-                                </tr>
-                            </tbody>
-                    </table>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btnPopupOk" onclick="btnPopup()">OK</button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
 <script>
     $(document).ready(function () {
         var allow = true;
@@ -214,10 +158,10 @@
                 if ($(currenttr).text() != "") {
                     $('#modalUnAllocated').modal('show');
                     $('#divAdviceDetails').append(response);
-                    changePopup();
+                    wms.MaterialLoading.ChangePopup();
                     var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
-                    $($(tr)[0]).find('.clspopselect').prop("checked", true);
-                    $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                   // $($(tr)[0]).find('.clspopselect').prop("checked", true);
+                    //$($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
                     $('#dtMaterialAdviceItemDetails_filter').hide();
             }
             }
@@ -295,47 +239,7 @@
         }
     }
 
-   
-    function btnPopup(){
-        $('#modalEditRow').modal('hide');
-        var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
-        $(params).each(function (index, val) {
-            if ($(this).find(".clssalesadvicedetailscalculationid").val() == $('#hdnPopSalesAdviceDetailsCalculationId').val()) 
-            {     
-                $(this).find(".clslodingqty").val($('#txtPopLodingQty').val());
-                $(this).find(".clsbreakageqty").val($('#txtPopBreakageQty').val());
-                var adviceqty = parseFloat($(this).find(".clsadviceqty").val());
-                var lodingqty = parseFloat($(this).find(".clslodingqty").val());
-                var breakageqty = parseFloat($(this).find(".clsbreakageqty").val());               
-                var tr = $(this)[0];  
-                if (adviceqty == (parseFloat(lodingqty + breakageqty))) {
-                    $(tr).removeClass('partitiontr')
-                    $(tr).addClass('alltr')
-                    $(tr).find('td').each(function () {
-                        $(this).find('input').removeClass('partitiontd')
-                        $(this).find('input').addClass('alltd')
-                    });
-                }
-                else if (adviceqty > (parseFloat(lodingqty + breakageqty)) && (parseFloat(lodingqty + breakageqty)) > 0) {
-                    $(tr).removeClass('alltr')
-                    $(tr).addClass('partitiontr')
-                    $(tr).find('td').each(function () {
-                        $(this).find('input').removeClass('alltd')
-                        $(this).find('input').addClass('partitiontd')
-                    });
-                }
-                else
-                {
-                    $(tr).removeClass('partitiontr')
-                    $(tr).removeClass('alltr')
-                    $(tr).find('td').each(function () {
-                        $(this).find('input').removeClass('partitiontd')
-                        $(this).find('input').removeClass('alltd')
-                    });
-                }
-            }
-        });
-    }
+  
 
     $('#dtAdviseItemDetails').on('input', 'input', function () {
         if(parseFloat($('#txtPopadviceqty').val()) < parseFloat($('#txtPopLodingQty').val()) + parseFloat($('#txtPopBreakageQty').val()))
