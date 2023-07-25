@@ -23,11 +23,33 @@ wms.MaterialLoading = (function () {
       
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
         if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
-            $("#txtDocumentDate").prop('disabled', true);
+           
             $("#txtPalletName").prop('disabled', true);
             $("#txtPartyAccountName").prop('disabled', true);
             $("#txtItemName").prop('disabled', true);
+            $("#btnSearchDetail").prop('disabled', true);
             $("#ddlCategory").prop('disabled', true);
+            $("#txtFromDate").prop('disabled', true);
+            $("#txtToDate").prop('disabled', true);           
+            $("#txtDocNo").prop('disabled', true);
+            $("#btnScanPartyAccountName").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScan").prop('disabled', true);
+            
+        } 
+        else if (editMode) {
+            $("#txtFromDate").prop('disabled', true);
+            $("#txtToDate").prop('disabled', true);
+            $("#txtDocNo").prop('disabled', true);
+            $("#ddlCategory").prop('disabled', true);
+            $("#txtPartyAccountName").prop('disabled', true);
+            $("#btnSearchDetail").prop('disabled', true);
+            $("#txtPalletName").prop('disabled', true);
+            $("#btnScanPallet").prop('disabled', true);
+            $("#btnScan").prop('disabled', true);
+            $("#txtItemName").prop('disabled', true);
+            $("#btnScanPartyAccountName").prop('disabled', true);
+            
         } 
         $("#btnSearch").on('click', function () {
             loadGrid();
@@ -43,14 +65,14 @@ wms.MaterialLoading = (function () {
         $("#btnMaterialLoadingSubmit").off('click').on('click', function () {
             wms.MaterialLoading.SaveDetails();
         });
-        //$("#btnScanPallet").off('click').on('click', function () {
-        //    $("#livestream_scanner").modal('show');
-        //    wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');
-        //})
-        //$("#btnScanPartyAccountName").off('click').on('click', function () {
-        //    $("#livestream_scanner").modal('show');
-        //    wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
-        //})
+        $("#btnScanPallet").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPalletName', 'pallet');
+        })
+        $("#btnScanPartyAccountName").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtPartyAccountName', 'partyAccountName');
+        })
         //$("#btnScanPalletMain").off('click').on('click', function () {
         //    $("#livestream_scanner").modal('show');
         //    wms.MaterialLoading.QrcodeScanner('txtPalletNameMain', 'palletMain');
@@ -63,22 +85,22 @@ wms.MaterialLoading = (function () {
         //    $("#livestream_scanner").modal('show');
         //    wms.MaterialLoading.QrcodeScanner('txtPartyAccountMasterNameMain', 'partyAccountNameMain');
         //})
-        //$("#btnScan").off('click').on('click', function () {
-        //    if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-        //        return;
-        //    }
-        //    if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-        //        return;
-        //    }
-        //    if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-        //        wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
-        //        return;
-        //    }
-        //    $("#livestream_scanner").modal('show');
-        //    wms.MaterialLoading.QrcodeScanner('txtItemName', 'item');
-        //})
+        $("#btnScan").off('click').on('click', function () {
+            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+                return;
+            }
+            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+                return;
+            }
+            $("#livestream_scanner").modal('show');
+            wms.MaterialLoading.QrcodeScanner('txtItemName', 'item');
+        })
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -770,7 +792,10 @@ wms.MaterialLoading = (function () {
             $("#qrCode").text(decodedText)
             $("#txtItemNameMain").val(decodedText)
             var itemName = $("#txtItemNameMain").val().trim();
-           
+            itemName.trim().length;
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+
             if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                 return;
@@ -783,16 +808,17 @@ wms.MaterialLoading = (function () {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
                 return;
             }
+
             var param = $.param({
                 "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                'itemName': decodedText
+                'itemName': itemCode
             })
             wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtItemName', result[0].txtItemName);
                     wms.helper.SetValue('hdnItemMasterId', result[0].hdnItemMasterId);
                     $("#livestream_scanner").modal('hide');
-                    loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), result[0].itemMasterId, result[0].itemName, result[0].itemCode, result[0].pendingQuantity, result[0].batchNo, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
+                    loadDetailsGrid(wms.helper.GetNumericValue('hdnPartyAccountMasterId'), result[0].itemMasterId, result[0].itemName, result[0].itemCode, result[0].pendingQuantity, itemBatch, wms.helper.GetString('hdnPalletMasterId'), wms.helper.GetNumericValue('hdnLocationMasterId'));
                     }
                 })
             

@@ -25,20 +25,10 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
 	@materialLoadingDetailsId NUMERIC(18,0),
 	@materialLoadingId NUMERIC(18,0),
 	@itemMasterId NUMERIC(18,0),
-	@quantity NUMERIC(18,3),
 	@lodingQty NUMERIC(18,3),
 	@breakageQty NUMERIC(18,3),
-	@preQuantity NUMERIC(18,3),
-	@pendingQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),
-	@palletMasterId NUMERIC(18,3),--
-	@locationMasterId NUMERIC(18,3),--
-	@referanceBatchDetailsStockId  NUMERIC(18,0),
-	@referanceType VARCHAR(100),
-	@remarks  VARCHAR(250),
-	@documentDetailsId NUMERIC(18,0),--
-	@documentType VARCHAR(100),--
 	@salesAdviceDetailsCalculationId NUMERIC(18,0),
 	@divisionMasterId NUMERIC(18,0),--
 	@returnValue NUMERIC(18,0) OUT
@@ -58,19 +48,10 @@ BEGIN
 		(
 		MaterialLoadingId,
 		ItemMasterId,
-		Quantity,
 		LodingQty,
 		BreakageQty,
-		PendingQuantity,
 		Unit,
 		BatchNo,
-		PalletMasterId,
-		LocationMasterId,
-		ReferanceBatchDetailsStockId,
-		ReferanceType,
-		Remarks,
-		DocumentDetailsId,
-		DocumentType,
 		SalesAdviceDetailsCalculationId,
 		DivisionMasterId
 		)
@@ -78,19 +59,10 @@ BEGIN
 		(
 		@materialLoadingId,
 		@itemMasterId,
-		@quantity,
 		@lodingQty,
 		@breakageQty,
-		@quantity,
 		@unit,
 		@batchNo,
-		@palletMasterId,
-		@locationMasterId,
-		@referanceBatchDetailsStockId,
-		@referanceType,
-		@remarks,
-		@documentDetailsId,
-		@documentType,
 		@salesAdviceDetailsCalculationId,
 		@divisionMasterId
 		)
@@ -105,19 +77,10 @@ BEGIN
 		SET
 			MaterialLoadingId = @materialLoadingId,
 			ItemMasterId = @itemMasterId,
-			Quantity = @quantity,
 			LodingQty = @lodingQty,
 			BreakageQty = @breakageQty,
-			PendingQuantity = @quantity - (quantity - PendingQuantity),
 			Unit= @unit,
 			BatchNo = @batchNo,
-			PalletMasterId = @palletMasterId,
-			LocationMasterId = @locationMasterId,
-			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
-			ReferanceType = @referanceType,
-			Remarks = @remarks,
-			DocumentDetailsId = @documentDetailsId,
-			DocumentType = @documentType,
 			SalesAdviceDetailsCalculationId = @salesAdviceDetailsCalculationId,
 			DivisionMasterId = @divisionMasterId
 			WHERE materialLoadingDetailsId=@materialLoadingDetailsId 	 	

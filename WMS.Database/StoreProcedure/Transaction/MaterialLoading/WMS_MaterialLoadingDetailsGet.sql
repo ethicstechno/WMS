@@ -36,18 +36,14 @@ BEGIN
 	
 	SELECT ML.*,
 	ISNULL(LM.LocationName,'') LocationName,
-	--ISNULL(PM.PalletName,'') PalletName,
 	ISNULL(AM.AccountName,'') PartyAccountName
 	FROM MaterialLoading ML
 	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
-	--LEFT JOIN PalletMaster PM ON ML.PalletMasterId = PM.PalletMasterId
 	LEFT JOIN Munim003..AccountMaster AM ON ML.PartyAccountMasterId = AM.AccountMasterId
 	WHERE ML.MaterialLoadingId = @materialLoadingId
 
 	
 	SELECT DISTINCT MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty
-	,MLD.Quantity - MLD.PendingQuantity AS UsedQuantity
-	,MLD.Quantity AS PreQuantity
 	,D.DivisionName,SDC.DivisionMasterId,DocNo
 	FROM MaterialLoadingDetails MLD
 	INNER JOIN	Munim003..ItemMaster IM 

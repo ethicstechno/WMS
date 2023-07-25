@@ -40,41 +40,23 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.MaterialLoadingId,AM.AccountName,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate--,
-		--LM.LocationName,PM.PalletName,IM.ItemName,SR1.UsedQuantity
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate
+		,0 AS UsedQuantity
 		FROM MaterialLoading SR With (Nolock)
-		--LEFT JOIN MaterialLoadingDetails SRD
-		--ON SR.MaterialLoadingId = SRD.MaterialLoadingId
-		LEFT JOIN  ( 
-		SELECT  
-		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
-		,MaterialLoadingId
-		FROM MaterialLoadingDetails 
-		GROUP BY MaterialLoadingId
-		)SR1
-		ON SR1.MaterialLoadingId = SR.MaterialLoadingId
-		--LEFT JOIN LocationMaster LM
-		--ON SR.LocationMasterId = LM.LocationMasterId		
-		--LEFT JOIN PalletMaster PM
-		--ON SR.PalletMasterId = PM.PalletMasterId
-		--LEFT JOIN Munim003..ItemMaster IM
-		--ON SRD.ItemMasterId = IM.ItemMasterId
+		--LEFT JOIN  ( 
+		--SELECT  
+		--ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		--,MaterialLoadingId
+		--FROM MaterialLoadingDetails 
+		--GROUP BY MaterialLoadingId
+		--)SR1
+		--ON SR1.MaterialLoadingId = SR.MaterialLoadingId
 		LEFT JOIN Munim003..AccountMaster AM
 		ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE  
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 
-		--IF @palletMasterId > 0
-		--BEGIN
-		--SET @sqlString = @sqlString + '
-		--AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId)
-		--END
-		--IF @locationMasterId > 0
-		--BEGIN
-		--SET @sqlString = @sqlString + '
-		--AND SR.LocationMasterId= ' +  CONVERT(VARCHAR(18),@locationMasterId) 
-		--END
 		IF @partyAccountMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '

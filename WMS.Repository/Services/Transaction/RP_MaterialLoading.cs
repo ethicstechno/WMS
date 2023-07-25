@@ -212,9 +212,6 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@locationMasterId", materialLoading.LocationMasterId, DbType.Decimal);
                 parameter.AddParam("@documentNo", materialLoading.DocumentNo, DbType.Decimal);
                 parameter.AddParam("@documentDate", materialLoading.DocumentDate.ToDateYYYYMMDD(), DbType.Date);
-                parameter.AddParam("@fromDate", materialLoading.FromDate.ToDateYYYYMMDD(), DbType.Date);
-                parameter.AddParam("@toDate", materialLoading.ToDate.ToDateYYYYMMDD(), DbType.Date);
-                parameter.AddParam("@docNo", materialLoading.DocNo);
                 parameter.AddParam("@yearId", materialLoading.YearId, DbType.Int32);
                 parameter.AddParam("@entryUserMasterId", materialLoading.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", materialLoading.EntryVersion);
@@ -246,18 +243,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterId", materialLoadingDetails.ItemMasterId,DbType.Decimal);
                 parameter.AddParam("@lodingQty", materialLoadingDetails.LodingQty, DbType.Decimal);
                 parameter.AddParam("@breakageQty", materialLoadingDetails.BreakageQty, DbType.Decimal);
-                parameter.AddParam("@quantity", materialLoadingDetails.Quantity,DbType.Decimal);
-                parameter.AddParam("@preQuantity", materialLoadingDetails.PreQuantity, DbType.Decimal);
-                parameter.AddParam("@pendingQuantity", materialLoadingDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", materialLoadingDetails.Unit);
                 parameter.AddParam("@batchNo", materialLoadingDetails.BatchNo);
-                parameter.AddParam("@palletMasterId", materialLoadingDetails.PalletMasterId);
-                parameter.AddParam("@locationMasterId", materialLoadingDetails.LocationMasterId);
-                parameter.AddParam("@referanceBatchDetailsStockId", materialLoadingDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
-                parameter.AddParam("@referanceType", materialLoadingDetails.ReferanceType);
-                parameter.AddParam("@remarks", materialLoadingDetails.Remarks);
-                parameter.AddParam("@documentDetailsId", materialLoadingDetails.DocumentDetailsId, DbType.Decimal);
-                parameter.AddParam("@documentType", materialLoadingDetails.DocumentType);
                 parameter.AddParam("@salesAdviceDetailsCalculationId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
                 parameter.AddParam("@divisionMasterId", materialLoadingDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
