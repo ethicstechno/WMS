@@ -92,8 +92,16 @@ wms.MaterialLoading = (function () {
         $(params).each(function (index, val) {
             $(params2).each(function (index2, val2) {
                 if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
-                    $(val2).find(".clslodingqty").val(parseFloat($(val2).find(".clslodingqty").val()) + parseFloat($(val).find(".clspoplodingqty").val()))
-                    $(val2).find(".clsbreakageqty").val(parseFloat($(val2).find(".clsbreakageqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()))
+                    if ($(val).find(".clspopmaterialloadingdetailsid").val() == 0) {//----------------------------------------------------------------------- check add case
+                        $(val2).find(".clslodingqty").val(parseFloat($(val2).find(".clslodingqty").val()) + parseFloat($(val).find(".clspoplodingqty").val()))
+                        $(val2).find(".clsbreakageqty").val(parseFloat($(val2).find(".clsbreakageqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()))
+                    }
+                    else {//----------------------------------------------------------------------- check edit case
+                        $(val2).find(".clslodingqty").val(parseFloat( parseFloat($(val).find(".clspoplodingqty").val()))
+                        $(val2).find(".clsbreakageqty").val(parseFloat( parseFloat($(val).find(".clspopbreakageqty").val()))
+                    }
+                   
+
                     var adviceqty = parseFloat($(val).find(".clspopadviceqty").val());
                     var lodingqty = parseFloat($(val).find(".clspoplodingqty").val());
                     var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());  
@@ -123,9 +131,9 @@ wms.MaterialLoading = (function () {
                         });
                     }
                     ArrayDetailsPalletLink.push({
-                        MaterialLoadingDetailsPalletLinkId:0,
-                        MaterialLoadingDetailsId:0,
-                        MaterialLoadingId: 0,
+                        MaterialLoadingDetailsPalletLinkId: $(val).find(".clspopmaterialloadingdetailspalletlinkid").val(),
+                        MaterialLoadingDetailsId: $(val).find(".clspopmaterialloadingdetailsid").val(),
+                        MaterialLoadingId: $(val).find(".clspopmaterialloadingid").val(),
                         Select: true,
                         ItemName: $(val).find(".clspopitemname").val(),
                         ItemMasterId: $(val).find(".clspopitemmasterid").val(),
@@ -368,11 +376,11 @@ wms.MaterialLoading = (function () {
                 //{ "data": "locationName", "name": "locationName", "autoWidth": true },
                 { "data": "accountName", "name": "accountName", "autoWidth": true },
                /* { "data": "itemName", "name": "itemName", "autoWidth": true },*/
-                //{
-                //    "className": "text-center",
-                //    "orderable": false,
-                //    "render": function (data, type, full, meta) { return '<div><a class="btn btn-sm btn-info allowEdit" href="' + MaterialLoadingEditURL + '/' + full.materialLoadingId + '"><i class="fa fa-pencil-square-o"></i></a></div>'; }
-                //},
+                {
+                    "className": "text-center",
+                    "orderable": false,
+                    "render": function (data, type, full, meta) { return '<div><a class="btn btn-sm btn-info allowEdit" href="' + MaterialLoadingEditURL + '/' + full.materialLoadingId + '"><i class="fa fa-pencil-square-o"></i></a></div>'; }
+                },
                 {
                     "className": "text-center",
                     "orderable": false,
@@ -648,7 +656,7 @@ wms.MaterialLoading = (function () {
         {
             
             var objArrayDetailsPalletLink = [];           
-            if (parseFloat($('td .clslodingqty', this).val()) > 0 || parseFloat($('td .clsbreakageqty ', this).val()) > 0)
+            if (parseFloat($('td .clslodingqty', this).val()) > 0 || parseFloat($('td .clsbreakageqty ', this).val()) > 0 || $('td .clsmaterialloadingdetailsid', this).val() > 0)
             {
                for (let i in ArrayDetailsPalletLink) {
                     if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $('td .clssalesadvicedetailscalculationid', this).val()) //note i returns index

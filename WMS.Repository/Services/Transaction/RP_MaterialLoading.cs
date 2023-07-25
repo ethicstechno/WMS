@@ -73,6 +73,30 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
+        public bool DeleteMaterialLoadingAdviceDetails(decimal materialLoadingDetailsPalletLinkId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_MaterialLoadingAdviceDetailsDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@materialLoadingDetailsPalletLinkId", materialLoadingDetailsPalletLinkId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
         public List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string connectionString)
         {
 
@@ -123,7 +147,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
-        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType, string connectionString)
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string connectionString)
         {
 
             try
@@ -141,6 +165,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
                 parameter.AddParam("@referanceBatchDetailsStockId", referanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@referanceType", referanceType);
+                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
             }
@@ -152,6 +177,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialAdviceLoadingList>();
         }
+
 
         public DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connectionString)
         {

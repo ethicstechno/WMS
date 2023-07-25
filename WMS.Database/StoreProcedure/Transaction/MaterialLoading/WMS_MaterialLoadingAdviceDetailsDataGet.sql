@@ -9,7 +9,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDataGet  8058,' ','2023-01-01','2023-07-30',37,'',7290,0,''
+* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDataGet  8058,' ','2023-01-01','2023-07-30',37,'',7290,0,'',10053
 * PURPOSE	: For get the MaterialLoading records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -30,7 +30,8 @@ CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDataGet]
 	@batchno VARCHAR(30),
 	@itemMasterId NUMERIC(18,0),
 	@referanceBatchDetailsStockId NUMERIC(18,0),
-	@referanceType VARCHAR(100)
+	@referanceType VARCHAR(100),
+	@materialLoadingDetailsId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -42,6 +43,59 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	DECLARE @sqlString NVARCHAR(max) =''
+
+	IF @materialLoadingDetailsId > 0
+	BEGIN
+	 
+			SELECT DISTINCT MLDPL.*,MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty	
+			,MLDPL.Quantity AS PreQuantity
+			,D.DivisionName,SDC.DivisionMasterId,AdviceNo,AdviceDate,PalletName,LocationName
+			,PreTable.PendingQuantity + MLDPL.Quantity AS ValidQty
+			,PreTable.PendingQuantity + MLDPL.Quantity AS PendingQty
+			FROM MaterialLoadingDetails MLD
+			INNER JOIN MaterialLoadingDetailsPalletLink MLDPL
+			ON MLD.MaterialLoadingDetailsId = MLDPL.MaterialLoadingDetailsId
+			INNER JOIN PalletMaster P
+			ON MLDPL.PalletMasterId = P.PalletMasterId
+			INNER JOIN LocationMaster L
+			ON MLDPL.LocationMasterId = L.LocationMasterId
+			INNER JOIN	Munim003..ItemMaster IM 
+			ON MLD.ItemMasterId=IM.ItemMasterId		
+			INNER JOIN
+			(
+				SELECT DISTINCT CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
+				DocumentNo,DocumentDate AS AdviceDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
+				FROM  Munim003..SalesAdvice S
+				INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+				ON S.SalesAdviceId = SDC.SalesAdviceId
+				LEFT JOIN Munim003..CategoryMaster C
+				ON S.CategoryMasterId = C.CategoryMasterId
+			)SDC
+			ON SDC.ReferenceId = MLD.ReferanceBatchDetailsStockId
+			INNER JOIN 
+			(
+				SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 
+				FROM StockReceiptDetails
+				UNION
+				SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+				FROM LocationTransferDetails
+				UNION
+				SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType 
+				FROM PalletTransferDetails
+				UNION
+				SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType   
+				FROM ItemConvertDetails
+			) AS PreTable
+			ON PreTable.DocumentDetailsId = MLDPL.DocumentDetailsId AND PreTable.DocumentType = MLDPL.DocumentType
+			LEFT JOIN Munim003..DivisionMaster D
+			ON MLD.DivisionMasterId = D.DivisionMasterId
+			WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
+
+	END
+	ELSE
+	BEGIN
+
+
 	IF @batchno = ''
 	BEGIN
 		SET @batchno = '%'
@@ -171,7 +225,7 @@ BEGIN
 	
 		PRINT @sqlString
 		EXEC (@sqlString)
-
+	END
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

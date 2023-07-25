@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using NuGet.Packaging;
 using System.Collections;
 using System.Net;
+using System.Runtime.Serialization.Json;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.BLL.Transaction;
@@ -55,6 +57,8 @@ namespace WMS.Web.Controllers
             }
 
             Init();
+            //@ViewBag.arrayList1 = model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
+          //  @ViewBag.arrayList = JsonConvert.SerializeObject(model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink);
             return View(model);
         }
         [HttpGet]
@@ -93,7 +97,7 @@ namespace WMS.Web.Controllers
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType);
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString());
             if(modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
             { 
                 list = modelPara.MaterialAdviceLoadingList; 
@@ -105,6 +109,7 @@ namespace WMS.Web.Controllers
                 return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
             #endregion
         }
+       
         [HttpPost]
         public IActionResult Save(MaterialLoading model)
         {

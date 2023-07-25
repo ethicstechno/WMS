@@ -40,6 +40,9 @@
                             <td>@Html.CheckBoxFor(model => model[i].Select, new { @id = "chkSelect", @class = "clspopselect" })</td>                                
                             <td>
                                 @Html.TextBoxFor(model => Model[i].AdviceNo, new { @id = "txtAdviceNo_" + i.ToString(), @class = "form-control clspopadviceno", @readonly = true })
+                                @Html.HiddenFor(model => Model[i].MaterialLoadingDetailsPalletLinkId,new {@id="hdnMaterialLoadingDetailsPalletLinkId_"+i.ToString(),@class="clspopmaterialloadingdetailspalletlinkid"})
+                                @Html.HiddenFor(model => Model[i].MaterialLoadingDetailsId,new {@id="hdnMaterialLoadingDetailsId_"+i.ToString(),@class="clspopmaterialloadingdetailsid"})
+                                @Html.HiddenFor(model => Model[i].MaterialLoadingId,new {@id="hdnMaterialLoadingId_"+i.ToString(),@class="clspopmaterialloadingid"})
                                 @Html.HiddenFor(model => Model[i].ItemMasterId, new { @id = "hdnItemMasterId_" + i.ToString(), @class = "clspopitemmasterid" })
                                 @Html.HiddenFor(model => Model[i].ReferanceBatchDetailsStockId, new { @id = "hdnReferanceBatchDetailsStockId_" + i.ToString(), @class = "clspopreferancebatchdetailsstockid" })
                                 @Html.HiddenFor(model => Model[i].PalletMasterId, new { @id = "hdnPalletMasterId_" + i.ToString(), @class = "clspoppalletmasterid" })

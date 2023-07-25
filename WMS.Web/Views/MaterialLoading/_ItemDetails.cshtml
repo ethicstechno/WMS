@@ -126,14 +126,19 @@
     });
 
     function EditRow(this1) {
+        debugger;
+        var materialloadingdetailsid =  $(this1).closest('tr').find('.clsmaterialloadingdetailsid').val()
         var objArrayDetailsPalletLink = [];
+        if (materialloadingdetailsid == 0) {
         for (let i in ArrayDetailsPalletLink) {
             if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val()) //note i returns index
             {
                 objArrayDetailsPalletLink.push(ArrayDetailsPalletLink[i]);
             }
         }
-      
+        }
+        
+        debugger;
         var materialLoading =
         {
             PartyAccountMasterId: wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
@@ -145,6 +150,7 @@
             ItemMasterId: "",
             ReferanceBatchDetailsStockId: "",
             ReferanceType:"",
+            MaterialLoadingDetailsId : materialloadingdetailsid,
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
 
         };       

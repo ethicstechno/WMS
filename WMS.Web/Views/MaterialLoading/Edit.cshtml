@@ -1,10 +1,18 @@
 ﻿@model WMS.Model.Tansaction.MaterialLoading;
+@using WMS.Model.Tansaction;
 @{
 
     ViewBag.Title = "Material Loading";
     DateTime minDate = new DateTime(1900, 1, 1);
     DateTime maxDate = DateTime.Now;
     var mode = Model.EditMode;
+    //var arraylist = Model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
+   // var data = Model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink as List<MaterialLoadingDetailsPalletLink>;
+    //string[] array1;
+    //var data2 = @ViewBag.arrayList;
+
+    
+
     if (mode)
     {
         if (DateTime.Now.Year == Model.YearId)
@@ -200,9 +208,11 @@
 @await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
 <script>
     $(document).ready(function () {
+      
         MaterialLoadingPartyAccountURL = '@Url.Action("GetPartyName", "Common", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         MaterialLoadingDetailsDataURL = '@Url.Action("GetMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
+        MaterialLoadingAdviceEditDetails = '@Url.Action("MaterialLoadingAdviceEditDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingAdviceDetailsDataURL = '@Url.Action("GetMaterialLoadingAdviceDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingAdviceDetailsDataURL1 = '@Url.Action("GetMaterialLoadingAdviceDetails1", "MaterialLoading", new { area = "" })';
         MaterialLoadingLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
@@ -214,6 +224,8 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.MaterialLoading.Init();
+        //var ayy = JSON.parse(@ViewBag.arrayList)
+
         
     })
  

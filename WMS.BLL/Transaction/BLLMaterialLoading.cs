@@ -54,12 +54,17 @@ namespace WMS.BLL.Transaction
 							item1.MaterialLoadingId = item.MaterialLoadingId;
                             item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;                           
                             item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
+							if (item1.Quantity <= 0)
+							{
+								rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString);
+							}
+						}
+                        if (item.LodingQty <= 0 &&  item.BreakageQty <=0 )
+                        {
+                            rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString);
                         }
-                            //                  if(item.Quantity<=0)
-                            //                  {
-                            //	rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString);
-                            //}
-                        }
+
+                    }
                 }
 				if (itemConvert.MaterialLoadingId>0)
 				{ 
@@ -131,14 +136,21 @@ namespace WMS.BLL.Transaction
 
 						}
 					}
-					if (dsMaterialLoadingDetails != null && dsMaterialLoadingDetails.Tables.Count > 1)
-					{
-						if (dsMaterialLoadingDetails.Tables[1].Rows.Count>0)
+                    if (dsMaterialLoadingDetails != null && dsMaterialLoadingDetails.Tables.Count > 1)
+                    {
+                        if (dsMaterialLoadingDetails.Tables[1].Rows.Count > 0)
                         {
-							order.ItemTransferDetails = dsMaterialLoadingDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+                            order.ItemTransferDetails = dsMaterialLoadingDetails.Tables[1].ConvertToList<ItemTransferDetails>();
                         }
-					}
-					if(itemConvertId>0)
+                    }
+					if (dsMaterialLoadingDetails != null && dsMaterialLoadingDetails.Tables.Count > 2 && order.ItemTransferDetails != null)
+                    {
+                        if (dsMaterialLoadingDetails.Tables[2].Rows.Count > 0)
+                        {
+							order.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink = dsMaterialLoadingDetails.Tables[2].ConvertToList<MaterialLoadingDetailsPalletLink>();
+                        }
+                    }					
+                    if (itemConvertId>0)
                     {
 						order.EditMode = true;
                     }
@@ -187,13 +199,13 @@ namespace WMS.BLL.Transaction
             return statusCode;
         }
 
-        public StatusCode GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType)
+        public StatusCode GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId)
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var companyList = rp_MaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType, connectionString);
+                var companyList = rp_MaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType, materialLoadingDetailsId, connectionString);
                 if (companyList?.Count > 0)
                 {
                     statusCode.Data = companyList;
@@ -216,6 +228,7 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
+        
         public StatusCode DeleteMaterialLoading(decimal materialLoadingId = 0)
 		{
 			StatusCode statusCode = new StatusCode();

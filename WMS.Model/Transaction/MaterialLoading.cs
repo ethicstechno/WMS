@@ -60,6 +60,7 @@ namespace WMS.Model.Tansaction
     }
     public class GetPeraMaterialLoadingDetailsPalletLink
     {
+        public decimal MaterialLoadingDetailsId { get; set; }
         public decimal PartyAccountMasterId { get; set; }
         public string DocNo { get; set; }
         public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
@@ -96,6 +97,9 @@ namespace WMS.Model.Tansaction
         public decimal LocationMasterId { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
+        public decimal MaterialLoadingDetailsId { get; set; }
+        public decimal MaterialLoadingId { get; set; }
+        public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
 
     }
 }
