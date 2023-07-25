@@ -71,7 +71,7 @@ BEGIN
 				LEFT JOIN Munim003..CategoryMaster C
 				ON S.CategoryMasterId = C.CategoryMasterId
 			)SDC
-			ON SDC.ReferenceId = MLD.ReferanceBatchDetailsStockId
+			ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
 			INNER JOIN 
 			(
 				SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 

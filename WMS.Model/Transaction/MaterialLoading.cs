@@ -100,6 +100,7 @@ namespace WMS.Model.Tansaction
         public decimal MaterialLoadingDetailsId { get; set; }
         public decimal MaterialLoadingId { get; set; }
         public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
+        public decimal PreQuantity { get; set; } = 0;
 
     }
 }

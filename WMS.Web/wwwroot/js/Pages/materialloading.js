@@ -97,8 +97,8 @@ wms.MaterialLoading = (function () {
                         $(val2).find(".clsbreakageqty").val(parseFloat($(val2).find(".clsbreakageqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()))
                     }
                     else {//----------------------------------------------------------------------- check edit case
-                        $(val2).find(".clslodingqty").val(parseFloat( parseFloat($(val).find(".clspoplodingqty").val()))
-                        $(val2).find(".clsbreakageqty").val(parseFloat( parseFloat($(val).find(".clspopbreakageqty").val()))
+                        $(val2).find(".clslodingqty").val(parseFloat($(val).find(".clspoplodingqty").val()));
+                        $(val2).find(".clsbreakageqty").val(parseFloat($(val).find(".clspopbreakageqty").val()));
                     }
                    
 
@@ -151,6 +151,7 @@ wms.MaterialLoading = (function () {
                         DocumentType: $(val).find(".clspopdocumenttype").val(),
                         PalletMasterId: parseFloat($(val).find(".clspoppalletmasterid").val()),
                         LocationMasterId: parseFloat($(val).find(".clspoplocationmasterid").val()),
+                        PreQuantity: parseFloat($(val).find(".clspoppreqty").val()),
                         Quantity: parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()),
                         SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),                        
                     });
@@ -511,7 +512,12 @@ wms.MaterialLoading = (function () {
                     changePopup();
                     var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
                     $($(tr)[0]).find('.clspopselect').prop("checked", true);
-                    $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                    if ($($(tr)[0]).find('.clspopmaterialloadingdetailsid').val() == 0) // -------------------------- insert time only chech box click time added loding qut fill
+                    {
+                        $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                    }
+                    
+
                     $('#dtMaterialAdviceItemDetails_filter').hide();
                 }
                 else {
@@ -526,13 +532,16 @@ wms.MaterialLoading = (function () {
        
             $("#dtMaterialAdviceItemDetails").on('change', '.clspopselect', function () {
                 var tr = $(this).closest('tr')[0];
-                if ($(this).is(":checked"))
-                {
-                    $(tr).find('.clspoplodingqty').val(allotedqty(tr))
+                if (parseFloat($(tr).find('.clspopmaterialloadingdetailsid').val()) == 0) {// -------------------------- insert time only chech box click time added loding qut fill
+                    if ($(this).is(":checked")) {
+                        $(tr).find('.clspoplodingqty').val(allotedqty(tr))
+                    }
+                    else {
+                        $(tr).find('.clspoplodingqty').val(0)
+                    }
                 }
-                else {
-                    $(tr).find('.clspoplodingqty').val(0)
-                }
+                
+
             })
       
         $('#dtMaterialAdviceItemDetails').on('input', 'input', function () {

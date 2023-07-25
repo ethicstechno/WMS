@@ -38,40 +38,6 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM MaterialLoadingDetails  WITH(NOLOCK) WHERE MaterialLoadingDetailsId =@materialLoadingDetailsId)
 	BEGIN
-		
-		CREATE TABLE #TMP(
-	Id int IDENTITY(1,1),
-	DocumentType varchar(100)
-	)
-	
-	INSERT INTO #TMP
-	SELECT DISTINCT DocumentType 
-	FROM MaterialLoadingDetailsPalletLink
-	WHERE MaterialLoadingDetailsId=@materialLoadingDetailsId
-
-	SELECT @count = MAX(Id) FROM #TMP
-		
-		WHILE ( @Counter <= @count)
-		BEGIN
-
-			SELECT  @documentType = DocumentType 
-			FROM #TMP WHERE Id = @Counter
-
-			SET @sqlString = '
-			UPDATE TD SET 
-			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
-			FROM '+@documentType+'Details TD
-			INNER JOIN MaterialLoadingDetailsPalletLink LTD
-			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-			WHERE LTD.MaterialLoadingDetailsId =' + CONVERT(VARCHAR(18), @materialLoadingDetailsId)
-
-			PRINT @sqlString
-			EXEC (@sqlString)
-			SET @Counter  = @Counter  + 1
-		END
-
-
-		DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsId=@materialLoadingDetailsId
 		DELETE FROM MaterialLoadingDetails where MaterialLoadingDetailsId=@materialLoadingDetailsId
 		SET @returnValue=1
 	END

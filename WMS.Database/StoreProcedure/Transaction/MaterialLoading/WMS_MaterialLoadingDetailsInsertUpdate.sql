@@ -125,29 +125,7 @@ BEGIN
 			set @returnValue = @materialLoadingDetailsId
 	END
 	
-		IF @returnValue > 0
-		BEGIN  
-			IF @documentType = 'StockReceipt'
-			BEGIN
-				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-				WHERE StockReceiptDetailsId = @documentDetailsId
-			END
-			ELSE IF @documentType = 'LocationTransfer'
-			BEGIN
-				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-				WHERE LocationTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'PalletTransfer'
-			BEGIN
-				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-				WHERE PalletTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'ItemConvert'
-			BEGIN
-				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@lodingQty + @breakageQty)
-				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
-			END
-		END
+		
 
 	RETURN @returnValue
 

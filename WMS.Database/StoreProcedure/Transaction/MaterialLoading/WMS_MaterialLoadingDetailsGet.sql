@@ -58,11 +58,11 @@ BEGIN
 		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON S.SalesAdviceId = SDC.SalesAdviceId
+		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 	)SDC
-	ON SDC.ReferenceId = MLD.ReferanceBatchDetailsStockId
+	ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
 	LEFT JOIN Munim003..DivisionMaster D
 	ON MLD.DivisionMasterId = D.DivisionMasterId
 	WHERE MLD.MaterialLoadingId = @materialLoadingId 

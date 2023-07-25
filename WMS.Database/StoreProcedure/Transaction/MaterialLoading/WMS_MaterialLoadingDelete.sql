@@ -59,9 +59,13 @@ BEGIN
 
 			SET @sqlString = '
 			UPDATE TD SET 
-			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.QTY)
 			FROM '+@documentType+'Details TD
-			INNER JOIN MaterialLoadingDetailsPalletLink LTD
+			INNER JOIN (
+			SELECT MaterialLoadingId,DocumentDetailsId,SUM(Quantity) AS QTY FROM
+			MaterialLoadingDetailsPalletLink 
+			GROUP BY DocumentDetailsId,MaterialLoadingId
+			) AS LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
 

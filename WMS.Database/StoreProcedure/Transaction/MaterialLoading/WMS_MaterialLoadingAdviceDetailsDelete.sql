@@ -7,7 +7,7 @@ BEGIN
 END
 GO
 /*******************************************************************
-* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDelete 
+* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDelete 10035,0 
 * PURPOSE	: For delete the user records 
 * REMARKS	: 
 * CREATED ON: 24.04.2023
@@ -53,7 +53,7 @@ BEGIN
 			PRINT @sqlString
 			EXEC (@sqlString)
 		
-		DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
+			DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
 
 		SET @returnValue=1
 	END
