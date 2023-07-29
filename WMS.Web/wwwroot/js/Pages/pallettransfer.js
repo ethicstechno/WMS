@@ -23,12 +23,14 @@ wms.PalletTransfer = (function () {
             $("#btnScanPallet").prop('disabled', true);
             $("#btnScanToPallet").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
+            $("#txtToLocationName").prop('disabled', true);
         } else if (editMode) {
             $("#btnSearchDetail").prop('disabled', true);
             $("#selectAll").prop('disabled', true)
             $(".clsSelect").prop('disabled', true)
             $("#selectAll").iCheck('check');
             $(".clsSelect").iCheck('check');
+            $("#txtToLocationName").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {
             loadGrid();
@@ -50,7 +52,7 @@ wms.PalletTransfer = (function () {
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
-        $("#txtToLocationName").prop('disabled', true);
+       // $("#txtToLocationName").prop('disabled', true);
         $("#btnPalletTransferSubmit").off('click').on('click', function () {
             wms.PalletTransfer.SaveDetails();
         });
