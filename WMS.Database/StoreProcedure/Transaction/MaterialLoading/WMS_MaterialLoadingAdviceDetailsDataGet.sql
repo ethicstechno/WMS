@@ -176,7 +176,7 @@ BEGIN
 	
 		SET @sqlString = 		
 		'SELECT
-		SalesAdviceDetailsCalculationId,
+		SDC.SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
 		CONVERT(VARCHAR,DocumentDate, 34) AS AdviceDate,
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
@@ -185,7 +185,7 @@ BEGIN
 		0 AS BreakageQty,
 		0 AS AllotedQty,
 		T.PendingQuantity AS PendingQty, -----wms pending
-		SDC.PendingQuantity AS AdviceQty, -----munim pending
+		(SDC.PendingQuantity - ISNULL(SavedQty,0)) AS AdviceQty, -----munim pending
 		0 AS LodingQty,
 		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS ValidQty,
 		T.PalletName,
@@ -209,7 +209,14 @@ BEGIN
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		AND ItemMasterId = '+ CONVERT(VARCHAR(18),@itemMasterId) +'		
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
+		LEFT JOIN (
+		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+		FROM MaterialLoadingdetails
+		GROUP BY SalesAdviceDetailsCalculationId
+		) AS TEMQTY
+		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
 		INNER JOIN #tmp T
 		ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
@@ -218,7 +225,9 @@ BEGIN
 		LEFT JOIN Munim003..DivisionMaster D
 		ON S.DivisionMasterId = D.DivisionMasterId
 		LEFT JOIN Munim003..ItemMaster I
-		ON SD.ItemMasterId = I.ItemMasterId'
+		ON SD.ItemMasterId = I.ItemMasterId
+		WHERE (SDC.PendingQuantity - ISNULL(SavedQty,0)) > 0 
+		'
 
 
 

@@ -126,7 +126,6 @@
     });
 
     function EditRow(this1) {
-        debugger;
         var materialloadingdetailsid =  $(this1).closest('tr').find('.clsmaterialloadingdetailsid').val()
         var objArrayDetailsPalletLink = [];
         if (materialloadingdetailsid == 0) {
@@ -137,8 +136,6 @@
             }
         }
         }
-        
-        debugger;
         var materialLoading =
         {
             PartyAccountMasterId: wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
@@ -158,7 +155,6 @@
             $('#divAdviceDetails').html('');
             if (response != null) 
             {
-                debugger;
                 var tr = $(response)[0];
                 var currenttr = $(tr).find("#tbody").html();
                 if ($(currenttr).text() != "") {

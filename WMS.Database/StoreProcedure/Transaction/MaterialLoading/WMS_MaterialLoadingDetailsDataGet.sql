@@ -41,7 +41,7 @@ BEGIN
 
 		SET @sqlString = 
 		'SELECT 
-		SalesAdviceDetailsCalculationId,
+		SDC.SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
 		CONVERT(VARCHAR,DocumentDate, 34) AS DocumentDate,
 		DivisionName,
@@ -50,7 +50,7 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
-		SDC.PendingQuantity AS AdviceQty,
+		(SDC.PendingQuantity - ISNULL(SavedQty,0)) AS AdviceQty,
 		0 AS LodingQty,
 		0 AS BreakageQty,
 		0 AS PalletMasterId,
@@ -73,13 +73,25 @@ BEGIN
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
-		AND SDC.ReferenceId NOT IN (SELECT ReferanceBatchDetailsStockId FROM MaterialLoadingdetailspalletlink)
+		
+		--AND SDC.ReferenceId NOT IN (SELECT ReferanceBatchDetailsStockId FROM MaterialLoadingdetailspalletlink)
+		
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D
 		ON S.DivisionMasterId = D.DivisionMasterId
 		LEFT JOIN Munim003..ItemMaster I
-		ON SD.ItemMasterId = I.ItemMasterId'
+		ON SD.ItemMasterId = I.ItemMasterId
+		LEFT JOIN (
+		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+		FROM MaterialLoadingdetails
+		GROUP BY SalesAdviceDetailsCalculationId
+		) AS TEMQTY
+		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		WHERE (SDC.PendingQuantity - ISNULL(SavedQty,0)) > 0
+		ORDER BY SDC.SalesAdviceDetailsCalculationId 
+		
+		'
 	
 		PRINT @sqlString
 		EXEC (@sqlString)

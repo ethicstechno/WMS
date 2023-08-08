@@ -28,5 +28,8 @@
 -- WMS_PalletMasterInsertUpdate.sql
 -- ALTER TABLE LocationMaster ADD QRCodeUrl varchar(1000)
 -- ALTER TABLE PalletMaster ADD QRCodeUrl varchar(1000)
+----------------------------------------------------------------------------------------------------------------------------------8/8/2023 NISARGI
+--WMS_MaterialLoadingDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDataGet
 
 

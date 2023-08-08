@@ -562,14 +562,15 @@ wms.MaterialLoading = (function () {
                         $(tr).find('.clspoplodingqty').val(allotedqty(tr))
                     }
                     else {
-                        $(tr).find('.clspoplodingqty').val(0)
+                        $(tr).find('.clspoplodingqty').val(0);
+                        $(tr).find('.clspopbreakageqty').val(0)
                     }
                 }
                 
 
             })
       
-        $('#dtMaterialAdviceItemDetails').on('input', 'input', function () {
+        $('#dtMaterialAdviceItemDetails').on('input', '.clspoplodingqty,.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
             if ($(this).val() === "") {
                 $(this).val("0");
@@ -592,7 +593,7 @@ wms.MaterialLoading = (function () {
             }
             $(tr).find('.clspoppendingqty').val(currentAvailable);
         });
-        $('#dtMaterialAdviceItemDetails').on('change', 'input', function () {
+        $('#dtMaterialAdviceItemDetails').on('change', '.clspoplodingqty,.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
             if ($(this).val() === "") {
                 $(this).val("0");
@@ -615,7 +616,7 @@ wms.MaterialLoading = (function () {
             $(tr).find('.clspoppendingqty').val(currentAvailable);
 
         });
-        $('#dtMaterialAdviceItemDetails').on('click', 'input', function () {
+        $('#dtMaterialAdviceItemDetails').on('click', '.clspoplodingqty,.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
             if ($(this).val() === "") {
                 $(this).val("0");
@@ -753,6 +754,12 @@ wms.MaterialLoading = (function () {
                 })
             }
         }); 
+
+        if (materialLoadingDetails.length == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter one Item in Loding Quantity or Breakage Quantity");
+            return;
+        }
+
         var materialLoading =
         {
             MaterialLoadingId: wms.helper.GetNumericValue('hdnMaterialLoadingId'),
@@ -784,6 +791,7 @@ wms.MaterialLoading = (function () {
 
             })
     }
+    
     ////////////////////////////////// Scanner code start
     var qrStopCodeScanner = function () {
         if (qrCode.isScanning) {
