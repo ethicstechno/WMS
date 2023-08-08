@@ -536,6 +536,9 @@ wms.MaterialLoading = (function () {
                     $($(tr)[0]).find('.clspopselect').prop("checked", true);
                     if ($($(tr)[0]).find('.clspopmaterialloadingdetailsid').val() == 0) // -------------------------- insert time only chech box click time added loding qut fill
                     {
+                        var currentavailable = allotedqty($(tr)[0]);
+                        debugger;
+                        console.log(currentavailable);
                         $($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
                     }
                     
@@ -573,6 +576,13 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
+            if (!$(tr).find('.clspopselect').is(":checked")) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Select Checkbox.");
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+
             var currentAvailable = allotedqty(tr);          
             if (parseFloat(currentAvailable) < parseFloat($(tr).find('.clspoplodingqty').val()) + parseFloat($(tr).find('.clspopbreakageqty').val())) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
@@ -586,6 +596,35 @@ wms.MaterialLoading = (function () {
             var tr = $(this).closest('tr')[0];
             if ($(this).val() === "") {
                 $(this).val("0");
+                $(this).focus();
+                return;
+            }
+            if (!$(tr).find('.clspopselect').is(":checked")) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Select Checkbox.");
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            var currentAvailable = allotedqty(tr);
+            if (parseFloat(currentAvailable) < parseFloat($(tr).find('.clspoplodingqty').val()) + parseFloat($(tr).find('.clspopbreakageqty').val())) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            $(tr).find('.clspoppendingqty').val(currentAvailable);
+
+        });
+        $('#dtMaterialAdviceItemDetails').on('click', 'input', function () {
+            var tr = $(this).closest('tr')[0];
+            if ($(this).val() === "") {
+                $(this).val("0");
+                $(this).focus();
+                return;
+            }
+            if (!$(tr).find('.clspopselect').is(":checked")) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Select Checkbox.");
+                $(this).val('0');
                 $(this).focus();
                 return;
             }
