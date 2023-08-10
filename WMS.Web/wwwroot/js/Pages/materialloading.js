@@ -591,7 +591,7 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            $(tr).find('.clspoppendingqty').val(currentAvailable);
+           // $(tr).find('.clspoppendingqty').val(currentAvailable);
         });
         $('#dtMaterialAdviceItemDetails').on('change', '.clspoplodingqty,.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -613,7 +613,7 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            $(tr).find('.clspoppendingqty').val(currentAvailable);
+           // $(tr).find('.clspoppendingqty').val(currentAvailable);
 
         });
         $('#dtMaterialAdviceItemDetails').on('click', '.clspoplodingqty,.clspopbreakageqty', function () {
@@ -636,7 +636,7 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            $(tr).find('.clspoppendingqty').val(currentAvailable);
+           // $(tr).find('.clspoppendingqty').val(currentAvailable);
 
         });
     }
@@ -647,16 +647,21 @@ wms.MaterialLoading = (function () {
         var totalallotedqty = 0;
         var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
         $(params).each(function (index, val) {
-            if ($(val).find('.clspopdocumentdetailsid').val() == $(currenttr).find('.clspopdocumentdetailsid').val() && $(val).find('.clspopdocumenttype').val() == $(currenttr).find('.clspopdocumenttype').val()) {
+            /*if ($(val).find('.clspopdocumentdetailsid').val() == $(currenttr).find('.clspopdocumentdetailsid').val() && $(val).find('.clspopdocumenttype').val() == $(currenttr).find('.clspopdocumenttype').val())*/
+            if ($(val).find('.clspopreferancebatchdetailsstockid').val() == $(currenttr).find('.clspopreferancebatchdetailsstockid').val() && $(val).find('.clspopreferancetype').val() == $(currenttr).find('.clspopreferancetype').val())
+            {
                 var lodingqty = parseFloat($(val).find(".clspoplodingqty").val());
                 var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());
                 totalallotedqty = totalallotedqty + parseFloat(lodingqty + breakageqty)
             }
         })
-        totalallotedqty = totalallotedqty - (parseFloat($(currenttr).find('.clspoplodingqty').val()) + parseFloat($(currenttr).find('.clspopbreakageqty').val()))
-        validqty = (parseFloat($(currenttr).find('.clspophdnpendingqty').val()) - parseFloat(totalallotedqty)) > parseFloat($(currenttr).find('.clspopadviceqty').val()) ? parseFloat($(currenttr).find('.clspopadviceqty').val()) : parseFloat($(currenttr).find('.clspophdnpendingqty').val()) - parseFloat(totalallotedqty);
+        totalallotedqty = totalallotedqty - (parseFloat($(currenttr).find('.clspoplodingqty').val()) + parseFloat($(currenttr).find('.clspopbreakageqty').val()));
+        debugger;
+        validqty = (parseFloat($(currenttr).find('.clspophdnpendingqty').val()) - parseFloat(totalallotedqty)) > (parseFloat($(currenttr).find('.clspopadviceqty').val()) - parseFloat(totalallotedqty)) ? (parseFloat($(currenttr).find('.clspopadviceqty').val()) - parseFloat(totalallotedqty)) : parseFloat($(currenttr).find('.clspophdnpendingqty').val()) - parseFloat(totalallotedqty);
         return validqty
     }
+
+   
     var setIds = function () {
 
         if (wms.helper.GetString('txtLocationNameMain') == '') {

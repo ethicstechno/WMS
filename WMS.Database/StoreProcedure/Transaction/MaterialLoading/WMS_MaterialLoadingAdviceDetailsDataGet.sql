@@ -184,10 +184,10 @@ BEGIN
 		SDC.BatchNo,
 		0 AS BreakageQty,
 		0 AS AllotedQty,
-		T.PendingQuantity AS PendingQty, -----wms pending
+		T1.wmsQty AS PendingQty, -----wms pending
 		(SDC.PendingQuantity - ISNULL(SavedQty,0)) AS AdviceQty, -----munim pending
 		0 AS LodingQty,
-		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS ValidQty,
+		CASE WHEN T1.wmsQty < SDC.PendingQuantity THEN T1.wmsQty ELSE SDC.PendingQuantity END AS ValidQty,
 		T.PalletName,
 		T.LocationName,
 		T.PalletMasterId,
@@ -219,6 +219,12 @@ BEGIN
 		AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
 		INNER JOIN #tmp T
 		ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
+		INNER JOIN (
+				SELECT ReferanceBatchDetailsStockId ,ReferanceType,SUM(PendingQuantity) AS wmsQty
+				FROM #tmp
+				GROUP BY ReferanceBatchDetailsStockId ,ReferanceType
+		) T1
+		ON SDC.ReferenceId = T1.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T1.ReferanceType
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId

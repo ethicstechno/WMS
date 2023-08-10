@@ -31,5 +31,7 @@
 ----------------------------------------------------------------------------------------------------------------------------------8/8/2023 NISARGI
 --WMS_MaterialLoadingDetailsDataGet
 --WMS_MaterialLoadingAdviceDetailsDataGet
+ 
+---WMS_MaterialLoadingAdviceDetailsDataGet  9/8/2023 NISARGI
 
 
