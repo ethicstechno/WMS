@@ -54,16 +54,13 @@ namespace WMS.BLL.Transaction
 							foreach (var item1 in item.MaterialLoadingDetailsPalletLink)
 							{
 								item1.MaterialLoadingId = item.MaterialLoadingId;
-								item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;                           
-								
-								if (item1.Quantity <= 0)
+								item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;
+                                item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
+                                if (item1.Quantity <= 0)
 								{
 									rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString);
 								}
-								else
-								{
-                                    item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
-                                }
+								
 							}
                         }
                         if (item.LodingQty <= 0 &&  item.BreakageQty <=0 )
