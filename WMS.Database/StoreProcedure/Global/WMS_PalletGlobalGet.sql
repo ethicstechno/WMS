@@ -42,6 +42,14 @@ BEGIN
 	DECLARE @sqlQuery VARCHAR(MAX)=''
 	DECLARE @conditionQuery VARCHAR(MAX)=''
 
+	Declare @l_Start int
+	Declare @l_End int
+
+	Declare @referenceId numeric(18,0)
+	Declare @referenceTable varchar(50)
+	Declare @palletId numeric(18,0)
+	Declare @PrevLFieldName varchar(100)
+
 	IF(len(@palletName)>0)
 	BEGIN
 		set @palletName = ''''+@palletName+'%'''
@@ -60,144 +68,159 @@ BEGIN
 		SET @conditionQuery = ' AND PM.DeActivated = 1'
 	END
 	
+	Create Table #tmpPallet
+	(
+		SrNo numeric(18,0),
+		PalletMasterId numeric(18,0),
+		LocationMasterId numeric(18,0),
+		ReferenceId numeric(18,0),
+		ReferenceTable varchar(50),
+		EntryDateTime datetime,
+		PrevLocationMasterId numeric(18,0) default 0
+	)
 
-	--print @sqlQuery
-	IF @dataFlag = 0
-	BEGIN
-			SET @sqlQuery=  '
-			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,'''' AS PrevLocationName,
-			LM.GodownMasterId,GM.GodownName 
-			FROM PalletMaster AS PM
-			LEFT JOIN 
-			(	
-			SELECT PalletMasterId,LocationMasterId FROM StockReceipt SR
-			INNER JOIN StockReceiptDetails SRD
-			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
-			UNION
-			SELECT PalletMasterId,ToLocationMasterId AS LocationMasterId FROM LocationTransfer LT
-			INNER JOIN LocationTransferDetails LTD
-			ON LT.LocationTransferId = LTD.LocationTransferId AND PendingQuantity > 0
-			UNION
-			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
-			FROM PalletTransfer PT
-			INNER JOIN PalletTransferDetails PTD
-			ON PT.PalletTransferId = PTD.PalletTransferId AND PendingQuantity > 0
-			UNION
-			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
-			FROM ItemConvert IC
-			INNER JOIN ItemConvertDetails ICD
-			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I'' AND PendingQuantity > 0
-			)
-			 SR
-			ON PM.PalletMasterId = SR.PalletMasterId
-			LEFT JOIN LocationMaster LM
-			ON SR.LocationMasterId = LM.LocationMasterId
-			LEFT JOIN Munim003..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
-			WHERE (PM.PalletName like  '+ @palletName +' OR
-			PM.PalletCode like  '+ @palletName +') '
-	END
-	ELSE
-	BEGIN
-		SET @sqlQuery=  '
-			SELECT DISTINCT PM.*,ISNULL(SR.LocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
-			GM.GodownName,GM.GodownMasterId 
-			FROM PalletMaster AS PM
-			INNER JOIN StockReceipt SR
-			ON PM.PalletMasterId = SR.PalletMasterId '+@conditionQuery+' AND
-			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-			INNER JOIN StockReceiptDetails SRD
-			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
-			INNER JOIN LocationMaster LM
-			ON SR.LocationMasterId = LM.LocationMasterId
-			LEFT JOIN 
-			(	
-			SELECT PalletMasterId,LocationMasterId FROM StockReceipt SR
-			INNER JOIN StockReceiptDetails SRD
-			ON SRD.StockReceiptId = SR.StockReceiptId AND PendingQuantity > 0
-			UNION
-			SELECT PalletMasterId,ToLocationMasterId AS LocationMasterId FROM LocationTransfer LT
-			INNER JOIN LocationTransferDetails LTD
-			ON LT.LocationTransferId = LTD.LocationTransferId AND PendingQuantity > 0
-			UNION
-			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
-			FROM PalletTransfer PT
-			INNER JOIN PalletTransferDetails PTD
-			ON PT.PalletTransferId = PTD.PalletTransferId AND PendingQuantity > 0
-			UNION
-			SELECT ToPalletMasterId AS PalletMasterId,ToLocationMasterId AS LocationMasterId 
-			FROM ItemConvert IC
-			INNER JOIN ItemConvertDetails ICD
-			ON IC.ItemConvertId = ICD.ItemConvertId WHERE TransactionType = ''I'' AND PendingQuantity > 0
-			)
-			 SR1
-			ON PM.PalletMasterId = SR1.PalletMasterId
-			LEFT JOIN LocationMaster LM1
-			ON SR1.LocationMasterId = LM1.LocationMasterId
-			LEFT JOIN Munim003..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
+	Create Table #tmpPrevL
+	(
+		AutoId int IDENTITY(1, 1),
+		ReferenceId numeric(18,0),
+		ReferenceTable varchar(50),
+		PalletMasterId numeric(18,0),
+	)
+	-- Select * From #tmpPallet T order by PalletMasterId,SrNo
+	-------- Insert Into #tmpPallet  
+	-- From StockReceipt/Location/Pallet/ItemConvert
+	Insert Into #tmpPallet
+		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
+		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
+		From StockReceipt S
+		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId
+		Where sd.PendingQuantity > 0
+	Insert Into #tmpPallet
+		Select Distinct 0,PalletMasterId,ToLocationMasterId,L.LocationTransferId As ReferenceId, 
+		'LocationTransfer' As ReferenceTable,L.EntryDateTime, 0  
+		From LocationTransfer L
+		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId
+		Where Ld.PendingQuantity > 0
+	Insert Into #tmpPallet
+		select Distinct 0,ToPalletMasterId,ToLocationMasterId,P.PalletTransferId As ReferenceId,
+		'PalletTransfer' As ReferenceTable, p.EntryDateTime, 0 
+		from PalletTransfer P
+		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId
+		Where Pd.PendingQuantity > 0
+	Insert Into #tmpPallet
+		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertId As ReferenceId,
+		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
+		from ItemConvert I
+		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId
+		Where Id.PendingQuantity > 0 and id.TransactionType = 'I'
 	
-			UNION
+	-------- Update the SrNo -- for Get Last Entry of Pallet
+	Update T
+	Set Srno = P.PSrNo
+	From #tmpPallet T
+	Inner Join
+	(Select  ROW_NUMBER() OVER (
+		PARTITION BY palletmasterid
+		ORDER BY EntryDateTime DESC 
+		) PSrNo, *
+	from #tmpPallet ) P On P.PalletMasterId = t.PalletMasterId
+	And P.ReferenceId = t.ReferenceId
 
-			SELECT DISTINCT PM.*,ISNULL(LT.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
-			GM.GodownName,GM.GodownMasterId 
-			FROM PalletMaster AS PM
-			INNER JOIN LocationTransfer LT
-			ON PM.PalletMasterId = LT.PalletMasterId '+@conditionQuery+' AND
-			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-			INNER JOIN LocationTransferDetails LTD
-			ON LTD.LocationTransferId = LT.LocationTransferId AND PendingQuantity > 0
-			INNER JOIN LocationMaster LM
-			ON LT.ToLocationMasterId = LM.LocationMasterId
-			INNER JOIN LocationMaster LM1
-			ON LT.CurrentLocationMasterId = LM1.LocationMasterId
-			LEFT JOIN Munim003..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
+	--Select * From #tmpPallet T order by PalletMasterId,SrNo
 
-			UNION 
+	--- InsertInto 	#tmpPrevL  -- For Prev.Location
+	INSERT Into #tmpPrevL
+		SELECT ReferenceId,ReferenceTable,PalletMasterId
+		FROM #tmpPallet T Where SrNo = 1
+	------ Delete Duplicate Pallet from #tmpPallet table
+	Delete From  #tmpPallet Where SrNo > 1
+	----- Update Prev.Location in #tmpPallet -- Loop
+	SET @l_Start = 1
+		SET @l_End = ( SELECT COUNT(1) FROM #tmpPrevL ) 
+		WHILE(@l_Start<=@l_End)     -- For Loop -- TM
+			BEGIN
+				Select @referenceId = ReferenceId
+				,@referenceTable = ReferenceTable
+				,@palletId = PalletMasterId
+				From #tmpPrevL Where AutoId=@l_Start	
+		
+				If @referenceTable = 'PalletMaster'
+					Begin
+						Set @PrevLFieldName = ''
+					End
+				If @referenceTable = 'StockReceipt'
+					Begin
+						Set @PrevLFieldName = 'LocationMasterId'
+					End
+				Else If @referenceTable = 'LocationTransfer'
+					Begin
+						Set @PrevLFieldName = 'CurrentLocationMasterId'
+					End
+				Else If @referenceTable = 'PalletTransfer'
+					Begin
+						Set @PrevLFieldName = 'FromLocationMasterId'
+					End
+				Else If @referenceTable = 'ItemConvert'
+					Begin
+						Set @PrevLFieldName = 'FromLocationMasterId'
+					End
 
-			SELECT DISTINCT PM.*,ISNULL(PT.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
-			GM.GodownName,GM.GodownMasterId 
-			FROM PalletMaster AS PM
-			INNER JOIN PalletTransfer PT
-			ON PM.PalletMasterId = PT.ToPalletMasterId '+@conditionQuery+' AND 
-			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-			INNER JOIN PalletTransferDetails PTD
-			ON PTD.PalletTransferId = PT.PalletTransferId AND PendingQuantity > 0
-			INNER JOIN LocationMaster LM
-			ON PT.ToLocationMasterId = LM.LocationMasterId
-			INNER JOIN LocationMaster LM1
-			ON PT.FromLocationMasterId = LM1.LocationMasterId
-			LEFT JOIN Munim003..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
-			
-			UNION 
+				Set @sqlQuery = 
+				'Update #tmpPallet
+				Set PrevLocationMasterId = P.PrevLocName
+				From  
+				(Select ' + @PrevLFieldName + ' As PrevLocName From ' + @referenceTable + 
+											' Where '+ @referenceTable + 'Id = ' + CONVERT(varchar(50),  @referenceId ) +
+				' ) P 
+				Where PalletMasterId = ' + CONVERT(varchar(50),  @palletId ) 
 
-			SELECT DISTINCT PM.*,ISNULL(IC.ToLocationMasterId,0) AS LocationMasterId,
-			ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
-			GM.GodownName,GM.GodownMasterId 
-			FROM PalletMaster AS PM
-			INNER JOIN ItemConvert IC
-			ON PM.PalletMasterId = IC.ToPalletMasterId '+@conditionQuery+' AND 
-			(PM.PalletName like  '+ @palletName +' OR PM.PalletCode like  '+ @palletName +')
-			INNER JOIN ItemConvertDetails ICD
-			ON ICD.ItemConvertId = IC.ItemConvertId AND PendingQuantity > 0
-			INNER JOIN LocationMaster LM
-			ON IC.ToLocationMasterId = LM.LocationMasterId
-			INNER JOIN LocationMaster LM1
-			ON IC.FromLocationMasterId = LM1.LocationMasterId
-			LEFT JOIN Munim003..GodownMaster AS GM
-			ON LM.GodownMasterId = GM.GodownMasterId
-			'
-	END
+					PRINT (@sqlQuery)
+					Exec (@sqlQuery)
 
-	PRINT @sqlQuery + @conditionQuery
-	EXEC (@sqlQuery  + @conditionQuery)
+				SET @l_Start = @l_Start + 1
+			END -- For Loop 
 
+	-------------
+	Set @sqlQuery = 
+	'Select PM.PalletMasterId,
+	ISNUll(T.LocationMasterId,0) As LocationMasterId, 
+	ISNULL(T.PrevLocationMasterId,0) As PrevLocationMasterId, 
+	ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
+	ISNULL(GM.GodownName,'''') As GodownName,
+	ISNULL(GM.GodownMasterId,0) As GodownMasterId ,PM.* '
+
+	IF @dataFlag = 0
+		Begin
+			Set @sqlQuery = @sqlQuery + 'From PalletMaster PM 
+			Left Join #tmpPallet T On PM.PalletMasterId = t.PalletMasterId 			
+			Left JOIN LocationMaster LM ON T.LocationMasterId = LM.LocationMasterId '
+		End
+	Else
+		Begin
+			Set @sqlQuery = @sqlQuery + 'From #tmpPallet T 
+			Inner Join PalletMaster PM On PM.PalletMasterId = t.PalletMasterId
+			AND (PM.PalletName like  '+ @palletName +' OR
+			PM.PalletCode like  '+ @palletName +')  ' +	@conditionQuery + '			
+			INNER JOIN LocationMaster LM ON T.LocationMasterId = LM.LocationMasterId '
+		END
+	
+	Set @sqlQuery = @sqlQuery + '
+	LEFT JOIN LocationMaster LM1 ON T.PrevLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN Munim003..GodownMaster AS GM ON LM.GodownMasterId = GM.GodownMasterId '
+
+	IF @dataFlag = 0
+		Begin
+			Set @sqlQuery = @sqlQuery + ' Where (PM.PalletName like  '+ @palletName +' OR
+				PM.PalletCode like  '+ @palletName +')  ' +	@conditionQuery + ''
+		END
+
+	Set @sqlQuery = @sqlQuery + ' Order by T.PalletMasterId '
+
+	PRINT (@sqlQuery)
+	Exec (@sqlQuery)
+	
+	drop table #tmpPallet
+	drop table #tmpPrevL
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
