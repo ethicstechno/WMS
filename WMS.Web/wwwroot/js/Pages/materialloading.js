@@ -109,6 +109,10 @@ wms.MaterialLoading = (function () {
         }
     }
     $("#btnLoadInGridData").on('click', function () {
+        wms.helper.SetValue('hdnPalletMasterIdMain', 0);
+        wms.helper.SetValue('txtPalletName', '');
+        wms.helper.SetValue('txtItemName', '');
+        wms.helper.SetValue('ItemMasterId', 0);
         allotedloadingqty();
         var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
         var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
@@ -315,7 +319,8 @@ wms.MaterialLoading = (function () {
                 var itemName = request.term;
                 var param = $.param({
                     "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                    "itemName": itemName 
+                    "itemName": itemName,
+                    "distinct":1
                 })
                 wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
@@ -1018,8 +1023,9 @@ wms.MaterialLoading = (function () {
             }
 
             var param = $.param({
-                "palletMasterId": wms.helper.GetString('hdnPalletMasterId'),
-                'itemName': itemCode
+                'palletMasterId': wms.helper.GetString('hdnPalletMasterId'),
+                'itemName': itemCode,
+                'distinct':1
             })
             wms.ajax.jsonGet(MaterialLoadingItemDataURL + "?" + param, function (result) {
                 if (result.length > 0) {

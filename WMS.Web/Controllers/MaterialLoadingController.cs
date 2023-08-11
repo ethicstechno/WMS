@@ -62,11 +62,11 @@ namespace WMS.Web.Controllers
             return View(model);
         }
         [HttpGet]
-        public IActionResult GetMaterialLoadingItem(string palletMasterId, string itemName)
+        public IActionResult GetMaterialLoadingItem(string palletMasterId, string itemName,int distinct)
         {
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName);
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, distinct);
            return Json((model.Data as List<ItemTransferDetails>).ToList());
             #endregion
         }

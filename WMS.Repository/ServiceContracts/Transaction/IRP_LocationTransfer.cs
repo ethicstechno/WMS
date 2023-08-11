@@ -12,7 +12,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
     public interface IRP_LocationTransfer
     {
         List<LocationTransferList> GetLocationTransfer(string formdate, string todate, string currentLocationMasterId, string tolocationMasterId, string palletMasterId, string itemMasterId, string connectionString);
-        List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId, string itemName, string connectionString);
+        List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId, string itemName,int distinct, string connectionString);
         decimal InsertUpdateLocationTransfer(LocationTransfer locationTransfer, string connetionString);
         decimal InsertUpdateLocationTransferDetails(ItemTransferDetails locationTransferDetails, string connetionString);
         DataSet GetLocationTransferDetails(decimal locationTransferId, string connecionString);

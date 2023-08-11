@@ -34,4 +34,7 @@
  
 ---WMS_MaterialLoadingAdviceDetailsDataGet  9/8/2023 NISARGI
 
+-------------------------------------------------------------------------------------------11/08/2023
+--WMS_LocationTransferDetailsDataGet
+
 
