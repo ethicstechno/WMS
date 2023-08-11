@@ -118,7 +118,7 @@ BEGIN
 		@unit,
 		@inwardBatchNo,
 		@iReferanceBatchDetailsStockId,
-		'StockTransaction',
+		'StockTransfer',
 		'I',
 		@returnValue,
 		@remarks,
@@ -154,8 +154,8 @@ BEGIN
 			PendingQuantity = @quantity - (quantity - PendingQuantity),
 			Unit= @unit,
 			BatchNo = @inwardBatchNo,
-			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
-			ReferanceType = @referanceType,
+			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
+			ReferanceType = 'StockTransfer',			-- @referanceType,
 			Remarks = @remarks,
 			DocumentDetailsId = @documentDetailsId,
 			DocumentType = @documentType,
@@ -185,7 +185,12 @@ BEGIN
 			ELSE IF  @documentType = 'ItemConvert'
 			BEGIN
 				UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId
+				WHERE ItemConvertDetailsId = @documentDetailsId -- OR ParentItemConvertDetailsId = @itemConvertDetailsId
+				IF @itemConvertDetailsId > 0
+					Begin
+						UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+						WHERE ParentItemConvertDetailsId = @itemConvertDetailsId				
+					End
 			END
 		END
 

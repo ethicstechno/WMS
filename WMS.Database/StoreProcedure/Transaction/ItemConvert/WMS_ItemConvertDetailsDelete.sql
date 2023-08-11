@@ -33,17 +33,53 @@ BEGIN
 
 	DECLARE @documentType VARCHAR(50);
 	DECLARE @documentDetailsId NUMERIC(18,0);
-	DECLARE @preQuantity NUMERIC(18,0)
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @inStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outReferanceType varchar(100)
+	DECLARE @outQuantity DECIMAL(18,3) = 0
+	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
+
 
 	IF EXISTS (SELECT 1 FROM ItemConvertDetails  WITH(NOLOCK) WHERE ItemConvertDetailsId =@itemConvertDetailsId)
 	BEGIN
 		
-		SELECT @documentType = DocumentType,@documentDetailsId = DocumentDetailsId,@preQuantity = Quantity
-		FROM ItemConvertDetails
-		WHERE ItemConvertDetailsId=@itemConvertDetailsId
+		SELECT @inStockTransferBatchDetailsStockId = 
+		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
+		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'I'
+	
+		SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
+		,@outReferanceType = ReferanceType
+		,@outQuantity = Quantity
+		,@documentType = DocumentType
+		,@documentDetailsId = DocumentDetailsId
+		FROM ItemConvertDetails 
+		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'O'
+	
+		SELECT @mstockTransferDetailsId = StockTransferDetailsId
+		FROM Munim003..StockTransferBatchDetailsStock 
+		WHERE StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+
+		--SELECT @mstockTransferDetailsId
 		
-		
+		IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
+		BEGIN						
+			-- Update availableQty in Munim  StockReceipt/StockTransfer 
+			SET @sqlString = 
+			'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+
+			Print (@sqlString)
+			Exec  (@sqlString)
+			-- Delete From Munim  StockTransfer 
+			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferDetailsId = @mstockTransferDetailsId
+			DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferDetailsId = @mstockTransferDetailsId
+			DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferDetailsId = @mstockTransferDetailsId
+			DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferDetailsId = @mstockTransferDetailsId
+			DELETE FROM Munim003..StockTransferDetails WHERE StockTransferDetailsId = @mstockTransferDetailsId
+		END
+		-- Update PendingQty in WMS ( From DocumentType & ID )
 			SET @sqlString = '
 			UPDATE TD SET 
 			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
@@ -53,7 +89,8 @@ BEGIN
 			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
 			PRINT @sqlString
 			EXEC (@sqlString)
-		
+
+		-- Delete From WMS ItemConvertDetails
 		DELETE FROM ItemConvertDetails where ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId
 		SET @returnValue=1
 	END

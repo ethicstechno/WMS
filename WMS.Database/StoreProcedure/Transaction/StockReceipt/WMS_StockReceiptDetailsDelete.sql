@@ -30,27 +30,104 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-	DECLARE @stockReceiptBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptId DECIMAL(18,0) = 0
 	DECLARE @mStockReceiptDetailsId DECIMAL(18,0) = 0
-
-	SELECT @stockReceiptBatchDetailsStockId = 
-	ReferanceBatchDetailsStockId FROM StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	DECLARE @mStockReceiptBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mstockReceiptBatchDetailsStockId DECIMAL(18,0) = 0
 	
-	SELECT @mStockReceiptDetailsId = StockReceiptDetailsId
+	DECLARE @WMSQty DECIMAL(18,3) = 0
+	DECLARE @mQty DECIMAL(18,3) = 0
+	Declare @batchNo VARCHAR(10)
+	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
+	DECLARE @transactionMode VARCHAR(2) = ''
+	
+	-- set Qty & Batchno from WMS 
+	SELECT @WMSQty = Quantity
+	,@batchNo = BatchNo
+	FROM WMS..StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	
+	-- set stockreceiptbatchdetailsStock id from WMS 
+	SELECT @mstockReceiptBatchDetailsStockId = 
+	ReferanceBatchDetailsStockId FROM WMS..StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	
+	-- set stockreceipt id -- set stockreceiptdetails id -- set stockreceiptbatchdetails id
+		
+	SELECT @mStockReceiptId = StockReceiptId
+	,@mStockReceiptDetailsId = StockReceiptDetailsId
+	,@mStockReceiptBatchDetailsId = StockReceiptBatchDetailsId
 	FROM Munim003..StockReceiptBatchDetailsStock 
-	WHERE StockReceiptBatchDetailsStockId = @stockReceiptBatchDetailsStockId
+	WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
 
-	IF EXISTS (SELECT 1 FROM StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@stockReceiptDetailsId)
-	BEGIN
-		DELETE FROM Munim003..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim003..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim003..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-		DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+	-- set transaction mode
+	SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+									FROM Munim003.dbo.StockReceiptDetails AS M2SRD
+									WHERE M2SRD.StockReceiptDetailsId = @mStockReceiptDetailsId )
+	-- UPDATE DATA	
+	
+		-- update stock receipt batch details record
+		UPDATE Munim003.dbo.StockReceiptBatchDetails 
+		SET Quantity = ( Quantity - @WMSQty ),
+			UnitQuantity = ( Quantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
+			ItemAmount = (( Quantity - @WMSQty ) * Rate),
+			PassQuantity = ( Quantity - @WMSQty )
+		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		AND BatchNo = @batchNo
+
+		-- update stock receipt batch details stock record
+		UPDATE Munim003.dbo.StockReceiptBatchDetailsStock 
+		SET PassQuantity = ( PassQuantity - @WMSQty ),
+			UnitQuantity = ( PassQuantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
+			AvailableQuantity = ( PassQuantity - @WMSQty )
+		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+					
+		-- set total batch quantity to receipt details
+		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
+											FROM Munim003.dbo.StockReceiptBatchDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+											AND BatchNo = @batchNo)
+
+		-- update Stock Receipt Details
+		UPDATE Munim003.dbo.StockReceiptDetails 
+		SET Quantity = @mTotalDetailsQuantity,
+			UnitQuantity = @mTotalDetailsQuantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+			ItemAmount = (@mTotalDetailsQuantity * Rate)
+		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+
+		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+											FROM Munim003.dbo.StockReceiptDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
+	
+		-- update Stock Receipt data
+		UPDATE Munim003.dbo.StockReceipt 
+		SET GrossAmount = @mTotalItemAmount
+		WHERE StockReceiptId = @mStockReceiptId
+
+		-- Delete From munim StockReceipt Tables If after Updation Qty = 0
+		-- If No data found in ReceiptTables then Delete From UDF tables -- Munim
+
+		DELETE FROM Munim003..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And AvailableQuantity = 0
+		
+		IF EXISTS (SELECT 1 FROM Munim003..StockReceiptBatchDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+		BEGIN
+			DELETE FROM Munim003..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+			DELETE FROM Munim003..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+
+		END
+		
+		IF EXISTS (SELECT 1 FROM Munim003..StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+		BEGIN			
+			DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId		
+			DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+		END
+		-- Delete from WMS
 		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
+	
 		SET @returnValue=1
-	END
-	RETURN @returnValue
+		RETURN @returnValue
 
 
 	SET NOCOUNT OFF
