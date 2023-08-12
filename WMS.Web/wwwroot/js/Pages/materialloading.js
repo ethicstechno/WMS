@@ -116,6 +116,8 @@ wms.MaterialLoading = (function () {
         allotedloadingqty();
         var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
         var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        var loadingqtygrid = 0
+        var breakageqtygrid = 0
         $(params).each(function (index, val) {
             $(params2).each(function (index2, val2) {
                 if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
@@ -124,15 +126,18 @@ wms.MaterialLoading = (function () {
                         $(val2).find(".clsbreakageqty").val(parseFloat($(val2).find(".clsbreakageqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()))
                     }
                     else {//----------------------------------------------------------------------- check edit case
-                        $(val2).find(".clslodingqty").val(parseFloat($(val).find(".clspoplodingqty").val()));
-                        $(val2).find(".clsbreakageqty").val(parseFloat($(val).find(".clspopbreakageqty").val()));
+                        loadingqtygrid += parseFloat($(val).find(".clspoplodingqty").val());
+                        breakageqtygrid += parseFloat($(val).find(".clspopbreakageqty").val());
+                        $(val2).find(".clslodingqty").val(loadingqtygrid);
+                        $(val2).find(".clsbreakageqty").val(breakageqtygrid);
+
                     }
-                   
+
 
                     var adviceqty = parseFloat($(val).find(".clspopadviceqty").val());
                     var lodingqty = parseFloat($(val).find(".clspoplodingqty").val());
-                    var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());  
-                    var tr = $(val2)[0]; 
+                    var breakageqty = parseFloat($(val).find(".clspopbreakageqty").val());
+                    var tr = $(val2)[0];
                     if (adviceqty == (parseFloat(lodingqty + breakageqty))) {
                         $(tr).removeClass('partitiontr')
                         $(tr).addClass('alltr')
@@ -157,7 +162,27 @@ wms.MaterialLoading = (function () {
                             $(val2).find('input').removeClass('alltd')
                         });
                     }
-                    ArrayDetailsPalletLink.push({
+                    var result = [];
+                    //if (ArrayDetailsPalletLink != null) {
+                    //    result = $.grep(ArrayDetailsPalletLink, function (e) {
+                    //        return e.DocumentDetailsId == parseFloat($(val).find(".clspopdocumentdetailsid").val()) &&
+                    //            e.DocumentType == $(val).find(".clspopdocumenttype").val() &&
+                    //            e.ReferanceBatchDetailsStockId == parseFloat($(val).find(".clspopreferancebatchdetailsstockid").val()) &&
+                    //            e.ReferanceType == $(val).find(".clspopreferancetype").val() &&
+                    //            e.PalletMasterId == parseFloat($(val).find(".clspoppalletmasterid").val()) &&
+                    //            e.LocationMasterId == parseFloat($(val).find(".clspoplocationmasterid").val()) &&
+                    //            e.SalesAdviceDetailsCalculationId == parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val())
+                    //    });
+
+
+                    //}
+                    //if (result != null) {
+                    //    result[0].BreakageQty = parseFloat(result[0].BreakageQty) + parseFloat($(val).find(".clspopbreakageqty").val());
+                    //    result[0].LodingQty = parseFloat(result[0].LodingQty) + parseFloat($(val).find(".clspoplodingqty").val());
+                    //    result[0].Quantity = parseFloat(result[0].Quantity) + parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
+                    //}
+                    //else { 
+                        ArrayDetailsPalletLink.push({
                         MaterialLoadingDetailsPalletLinkId: $(val).find(".clspopmaterialloadingdetailspalletlinkid").val(),
                         MaterialLoadingDetailsId: $(val).find(".clspopmaterialloadingdetailsid").val(),
                         MaterialLoadingId: $(val).find(".clspopmaterialloadingid").val(),
@@ -181,8 +206,10 @@ wms.MaterialLoading = (function () {
                         LocationMasterId: parseFloat($(val).find(".clspoplocationmasterid").val()),
                         PreQuantity: parseFloat($(val).find(".clspoppreqty").val()),
                         Quantity: parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()),
-                        SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),                        
+                        SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),
                     });
+              //  }
+
                 }
             });
         });

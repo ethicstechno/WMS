@@ -36,5 +36,11 @@
 
 -------------------------------------------------------------------------------------------11/08/2023
 --WMS_LocationTransferDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDataGet
 
+-------------------------------------------------------------------------------------------12/08/2023
+ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD LodingQty numeric(18, 2) DEFAULT 0
+ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 2) DEFAULT 0
+--WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+--WMS_MaterialLoadingAdviceDetailsDataGet
 

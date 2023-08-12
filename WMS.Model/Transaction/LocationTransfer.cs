@@ -113,5 +113,7 @@ namespace WMS.Model.Tansaction
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set; }
-    }
+		public decimal BreakageQty { get; set; } = 0; // 12/8/2023 NISARGI
+		public decimal LodingQty { get; set; } = 0; // 12/8/2023 NISARGI
+	}
 }
