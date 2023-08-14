@@ -1,0 +1,45 @@
+.label {
+    font-size: 13.5px;
+}
+
+.form-group {
+    margin-bottom: 5px;
+}
+
+.form-control {
+    height: 24px;
+    font-size: 12px;
+}
+
+.input-group-addon {
+    padding: 0px 12px;
+}
+
+.select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+    padding: 0px 12px;
+    height: 24px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 16px;
+}
+
+.select2 {
+    font-size: 12px;
+}
+
+.select2-results__options {
+    font-size: 12px;
+}
+
+.table > tbody > tr > td, .table > tbody > tr > th, .table > tfoot > tr > td, .table > tfoot > tr > th, .table > thead > tr > td, .table > thead > tr > th {
+    padding: 2px 8px;
+}
+
+body {
+    font-size: 13.5px;
+}
+
+table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after, table.dataTable thead .sorting_asc_disabled:after, table.dataTable thead .sorting_desc_disabled:after {
+    bottom: 0px;
+}
