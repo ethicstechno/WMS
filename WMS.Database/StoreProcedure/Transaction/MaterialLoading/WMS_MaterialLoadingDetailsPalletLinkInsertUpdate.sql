@@ -32,6 +32,8 @@ CREATE PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 	@referanceBatchDetailsStockId NUMERIC(18,0),
 	@referanceType VARCHAR(100),
 	@quantity NUMERIC(18,3),
+	@lodingQty NUMERIC(18,3),
+	@breakageQty NUMERIC(18,3),
 	@preQuantity NUMERIC(18,3) = 0,
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -56,7 +58,8 @@ BEGIN
 		DocumentType,
 		ReferanceBatchDetailsStockId,
 		ReferanceType,
-		Quantity
+		LodingQty,
+		BreakageQty
 		)
 		VALUES
 		(
@@ -68,7 +71,8 @@ BEGIN
 		@documentType ,
 		@referanceBatchDetailsStockId ,
 		@referanceType ,
-		@quantity 
+		@lodingQty,
+		@breakageQty
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -87,8 +91,8 @@ BEGIN
 			DocumentType = @documentType,
 			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
 			ReferanceType = @referanceType,
-			Quantity = @quantity
-
+			LodingQty = @lodingQty,
+			BreakageQty = @breakageQty
 
 			WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId 	 	
 
