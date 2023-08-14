@@ -43,7 +43,7 @@ BEGIN
 		'SELECT 
 		SDC.SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
-		CONVERT(VARCHAR,DocumentDate, 34) AS DocumentDate,
+		CONVERT(VARCHAR,DocumentDate, 105) AS DocumentDate,
 		DivisionName,
 		S.DivisionMasterId,
 		SD.ItemMasterId,

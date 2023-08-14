@@ -47,7 +47,7 @@ BEGIN
 	DECLARE	@mStockReceiptId NUMERIC(18, 0) = 0
 	DECLARE	@addNewReceipt BIT = 0
 	DECLARE @documentNo NUMERIC(18, 0) = 0 
-	DECLARE @partyAccountMasterId NUMERIC(18, 0) = 1 
+	DECLARE @partyAccountMasterId NUMERIC(18, 0) = 4411 
 	DECLARE @yearId NUMERIC(18, 0) = 0 
 	DECLARE @transactionCurrencySetupId NUMERIC(18, 0) = 0 
 	DECLARE @rateCalculationFormula VARCHAR(500) = ''
@@ -134,7 +134,7 @@ BEGIN
 		)
 		
 		-- set condition for get maximum document number
-		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and DivisionMasterId = ''' + CONVERT(VARCHAR(18), @divisionMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''213'' ')
+		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''213'' ')
 		
 		INSERT INTO #WMS_MaxDocumentNo
 		EXEC Munim003..CMSP_GetMaxDocumentNo @maxNumberColumn = 'DocumentNo', @tableName = 'StockReceipt',@condition = @condition

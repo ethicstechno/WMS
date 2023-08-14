@@ -42,7 +42,7 @@ BEGIN
 		SELECT 
 		SR.StockReceiptId,
 		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
-		CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		DM.DivisionName,
 		LM.LocationName,PM.PalletName,--IM.ItemName,
 		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity	 	

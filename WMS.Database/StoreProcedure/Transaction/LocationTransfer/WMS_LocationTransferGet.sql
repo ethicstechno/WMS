@@ -41,7 +41,7 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.LocationTransferId,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,--IM.ItemName,
 		SR1.UsedQuantity
 		FROM LocationTransfer SR With (Nolock)

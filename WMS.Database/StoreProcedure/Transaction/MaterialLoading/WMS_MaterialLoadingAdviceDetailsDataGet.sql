@@ -178,7 +178,7 @@ BEGIN
 		'SELECT
 		SDC.SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
-		CONVERT(VARCHAR,DocumentDate, 34) AS AdviceDate,
+		CONVERT(VARCHAR,DocumentDate, 105) AS AdviceDate,
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SD.ItemMasterId,
 		SDC.BatchNo,

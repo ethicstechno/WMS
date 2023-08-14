@@ -41,7 +41,7 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.ItemConvertId,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
 		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,
 		--ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,

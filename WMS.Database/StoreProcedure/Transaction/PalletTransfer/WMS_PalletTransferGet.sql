@@ -42,7 +42,7 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.PalletTransferId,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
 		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,--IM.ItemName,
 		SR1.UsedQuantity

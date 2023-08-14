@@ -40,7 +40,7 @@ BEGIN
 	SET @sqlString = '
 		SELECT 
 		SR.MaterialLoadingId,AM.AccountName,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 34) AS DocumentDate
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate
 		,0 AS UsedQuantity
 		FROM MaterialLoading SR With (Nolock)
 		--LEFT JOIN  ( 
