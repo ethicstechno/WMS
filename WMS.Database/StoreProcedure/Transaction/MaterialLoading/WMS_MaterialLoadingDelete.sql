@@ -62,7 +62,7 @@ BEGIN
 			TD.PendingQuantity = (TD.PendingQuantity + LTD.QTY)
 			FROM '+@documentType+'Details TD
 			INNER JOIN (
-			SELECT MaterialLoadingId,DocumentDetailsId,SUM(Quantity) AS QTY FROM
+			SELECT MaterialLoadingId,DocumentDetailsId,SUM(LodingQty + BreakageQty) AS QTY FROM
 			MaterialLoadingDetailsPalletLink 
 			GROUP BY DocumentDetailsId,MaterialLoadingId
 			) AS LTD

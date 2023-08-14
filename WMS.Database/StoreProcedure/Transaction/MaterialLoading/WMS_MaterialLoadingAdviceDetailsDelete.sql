@@ -45,7 +45,7 @@ BEGIN
 		
 			SET @sqlString = '
 			UPDATE TD SET 
-			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.LodingQty + LTD.BreakageQty)
 			FROM '+@documentType+'Details TD
 			INNER JOIN MaterialLoadingDetailsPalletLink LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId

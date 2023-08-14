@@ -44,3 +44,8 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 2)
 --WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 --WMS_MaterialLoadingAdviceDetailsDataGet
 
+-----------------------------------------------------------------------------------------------14/08/2023
+--WMS_MaterialLoadingAdviceDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDelete
+--WMS_MaterialLoadingDelete
+--

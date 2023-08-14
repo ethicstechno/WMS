@@ -128,7 +128,7 @@
     function EditRow(this1) {
         var materialloadingdetailsid =  $(this1).closest('tr').find('.clsmaterialloadingdetailsid').val()
         var objArrayDetailsPalletLink = [];
-        if (materialloadingdetailsid == 0) {
+        if (ArrayDetailsPalletLink != null) {
         for (let i in ArrayDetailsPalletLink) {
             if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val()) //note i returns index
             {

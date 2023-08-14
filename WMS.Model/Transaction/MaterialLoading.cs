@@ -76,6 +76,7 @@ namespace WMS.Model.Tansaction
 
     public class MaterialAdviceLoadingList
     {
+        public int ArrayCount { get; set; }
         public bool Select { get; set; }
         public string AdviceNo { get; set; }
         public string AdviceDate { get; set; }

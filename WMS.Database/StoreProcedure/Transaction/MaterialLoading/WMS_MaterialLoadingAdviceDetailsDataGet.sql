@@ -47,7 +47,7 @@ BEGIN
 	IF @materialLoadingDetailsId > 0
 	BEGIN
 	 
-			SELECT DISTINCT MLDPL.*,MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty	
+			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty	
 			,(MLDPL.LodingQty + MLDPL.BreakageQty ) AS PreQuantity
 			,D.DivisionName,SDC.DivisionMasterId,AdviceNo,AdviceDate,PalletName,LocationName
 			,PreTable.PendingQuantity + (MLDPL.LodingQty + MLDPL.BreakageQty ) AS ValidQty
