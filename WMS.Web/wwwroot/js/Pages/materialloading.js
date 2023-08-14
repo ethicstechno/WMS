@@ -562,11 +562,14 @@ wms.MaterialLoading = (function () {
                     allotedloadingqty();
                     if ($($(tr)[0]).find('.clspopmaterialloadingdetailsid').val() == 0) // -------------------------- insert time only chech box click time added loding qut fill
                     {
-                        checkminimumvalue($(tr)[0], 1)
-                        var loadingqty = parseFloat($($(tr)[0]).find('.clspoplodingqty').val()) - parseFloat($($(tr)[0]).find('.clspopallotedqty').val());
-                        if (loadingqty > 0) {
+                        var result = setvalue($(tr)[0], 1);
+                        checkminimumvalue($(tr)[0], 1);
+                        var loadingqty = parseFloat($($(tr)[0]).find('.clspoplodingqty').val());
+                        if (result == 0) {
                             $($(tr)[0]).find('.clspopselect').prop("checked", true);
                             $($(tr)[0]).find('.clspoplodingqty').val(loadingqty);
+                        } else {
+                            $($(tr)[0]).find('.clspoplodingqty').val(0);
                         }
                         
                     }     
@@ -588,9 +591,9 @@ wms.MaterialLoading = (function () {
             if (parseFloat($(tr).find('.clspopmaterialloadingdetailsid').val()) == 0) {// -------------------------- insert time only chech box click time added loding qut fill
                 if ($(this).is(":checked")) {
                     // result1 = checkcurrentrow(tr);
-                    result = setvalue(tr, 1);
+                    result = setvalue(tr, 0);
                     if (result == 0) {
-                        checkminimumvalue(tr, 1)
+                        checkminimumvalue(tr, 0)
                     }
                     //if (result > 0 || result1 > 0 ) {
                     //    wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity or Breakage Quantity, it's increase to Advice Quantity.");
@@ -797,7 +800,18 @@ wms.MaterialLoading = (function () {
     function checkminimumvalue(tr, flage) {      
         if (flage == 1) {
             var minimamamount = parseFloat($(tr).find(".clspophdnpendingqty").val()) - parseFloat($(tr).find(".clspopallotedqty").val()) <= parseFloat($(tr).find(".clspopadviceqty").val()) - parseFloat($(tr).find(".clspopallotedqty").val()) ? parseFloat($(tr).find(".clspophdnpendingqty").val()) - parseFloat($(tr).find(".clspopallotedqty").val()) : parseFloat($(tr).find(".clspopadviceqty").val()) - parseFloat($(tr).find(".clspopallotedqty").val());
-            $(tr).find('.clspoplodingqty').val(minimamamount);
+            //$(tr).find('.clspoplodingqty').val(minimamamount);
+            var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+            var totalloadingqty = 0;
+            $(params).each(function (index, val) {
+                if ($(val).find(".clspopdocumentdetailsid").val() == parseFloat($(tr).find('.clspopdocumentdetailsid').val())
+                    && $(val).find(".clspopdocumenttype").val() == $(tr).find('.clspopdocumenttype').val()) {
+                    totalloadingqty += parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()) + parseFloat($(val).find(".clspopallotedqty").val());
+                }
+            });
+        
+
+            $(tr).find('.clspoplodingqty').val(totalloadingqty);
         }               
     }
     function checkcurrentrow(tr) {
