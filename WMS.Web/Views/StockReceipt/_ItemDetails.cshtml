@@ -53,7 +53,7 @@
                     @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
                 </td>
                 <td>
-                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,StockReceiptInit)" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,'StockReceiptInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
                 </td>
             </tr>
     }
@@ -73,7 +73,7 @@
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
-       wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });
 
