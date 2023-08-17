@@ -147,7 +147,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
-        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string connectionString)
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId, string connectionString)
         {
 
             try
@@ -166,6 +166,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@referanceBatchDetailsStockId", referanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@referanceType", referanceType);
                 parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId);
+                parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
             }

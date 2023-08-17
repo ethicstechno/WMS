@@ -23,30 +23,21 @@
     
 </style>
 <div class="row">
-    <div class="col-xs-12 table-responsive">
+    <div class="scrollit">
         <table id="dtMaterialItemDetails" class="table">
             <thead>
                 <tr>
-                    <th style="">Advice No</th>
-                    <th style="">Advice Date</th>
-                    <th style="">Division</th>
-                    <th style="">Item Name</th>
-                    <th style="">Batch No</th>
-                    <th style="">Unit</th>
-                    <th style="">Advice Qty</th>
-                    <th style="">Loading Qty</th>
-                    <th style="">Breakage Qty</th>
+                    <th style="min-width:210px">Advice No</th>
+                    <th style="min-width:110px">Advice Date</th>
+                    <th style="min-width:110px">Division</th>
+                    <th style="min-width:390px">Item Name</th>
+                    <th style="min-width:110px">Batch No</th>
+                    <th style="min-width:68px">Unit</th>
+                    <th style="min-width:70px">Advice Qty</th>
+                    <th style="min-width:70px">Loading Qty</th>
+                    <th style="min-width:70px">Breakage Qty</th>
                     <th style="">Edit</th>
-                    @*  <th style="width:5%;">Advice No</th>
-                    <th style="width:35%;">Advice Date</th>
-                    <th style="width:35%;">Division</th>
-                    <th style="width:35%;">Item Name</th>
-                    <th style="width:35%;">Batch No</th>
-                    <th style="width:35%;">Unit</th>
-                    <th style="width:35%;">Advice Qty</th>
-                    <th style="width:35%;">Loading Qty</th>
-                    <th style="width:35%;">Breakage Qty</th>
-                    <th style="width:35%;">Edit</th>*@
+                  
                 </tr>
             </thead>
             <tbody id="tbody">
@@ -58,7 +49,7 @@
                             <td>
                                 @Html.HiddenFor(model=>Model[i].MaterialLoadingDetailsId,new {@id="hdnMaterialLoadingDetailsId_"+i.ToString(),@class="clsmaterialloadingdetailsid"})
                                 @Html.HiddenFor(model=>Model[i].MaterialLoadingId,new {@id="hdnMaterialLoadingId_"+i.ToString(),@class="clsmaterialloadingid"})
-                                @Html.TextBoxFor(model=>Model[i].DocNo,new{@id="txtDocNo_"+i.ToString(),@class="form-control clsdocno",@readonly=true })
+                                @Html.TextBoxFor(model=>Model[i].DocNo,new{@id="txtDocNo_"+i.ToString(),@class="form-control clsdocno dataTableinputswidth",@readonly=true })
                                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
                                 @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString(),@class="clsdocumetdetailid"})
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString(),@class="clsdocumenttype"})
@@ -73,28 +64,28 @@
                                 @Html.HiddenFor(model=>Model[i].SalesAdviceDetailsCalculationId,new {@id="hdnSalesAdviceDetailsCalculationId_"+i.ToString(),@class="clssalesadvicedetailscalculationid"})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].DocumentDate,new{@id="txtDocumentDate_"+i.ToString(),@class="form-control clsdocumentdate",@readonly=true })
+                                @Html.TextBoxFor(model=>Model[i].DocumentDate,new{@id="txtDocumentDate_"+i.ToString(),@class="form-control clsdocumentdate dataTableinputswidth",@readonly=true })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control clsdivisionname",@readonly=true })
-                            </td>
-                            <td>  
-                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control clsitemsearch",@readonly=true })
+                                @Html.TextBoxFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control clsdivisionname dataTableinputswidth",@readonly=true })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchno",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control clsitemsearch dataTableinputswidth",@readonly=true })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchno dataTableinputswidth",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal clsadviceqty",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit dataTableinputswidth",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control clslodingqty",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal clsadviceqty dataTableinputswidth",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control clsbreakageqty",@readonly=true})
+                                @Html.TextBoxFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control clslodingqty dataTableinputswidth",@readonly=true})
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control clsbreakageqty dataTableinputswidth",@readonly=true})
                             </td>
                             <td>
                                 <button type="button" id="btnEdit" onclick="EditRow(this);" 

@@ -86,10 +86,20 @@
       @*  var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
         $(params).each(function (index, val) {*@
        $('#tbody tr').each(function (row) {
-          @*  var tr = $('#dtItemDetails').DataTable().row(':last').nodes().to$();*@
-                var tx = $('td .clsquantity', this).val();@* $(tr).find('input.clsquantity')[0];*@
-            id = tx.id;
-            setFocusToTextBox(tx.id);
+                var tr = $('#tbody tr:last'); @*$('#dtItemDetails').DataTable().row(':last').nodes().to$();*@
+                var tx =  $(tr).find('input.clsquantity')[0];
+                id = tx.id;
+                var batchid = $(tr).find('input.clsbatchNo')[0];
+                if ($(tr).find('input.clsbatchNo').val().trim() == "")
+                {
+                    setFocusToTextBox(batchid.id);
+                }
+                else
+                {
+                    setFocusToTextBox(tx.id);
+                }       
+
+
 
             var pendingquantity = parseFloat($(this).find('.clspendingquantity').val());
             var quantity = parseFloat($(this).find('.clsquantity').val());

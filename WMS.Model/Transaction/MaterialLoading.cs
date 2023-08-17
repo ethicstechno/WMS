@@ -71,6 +71,8 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterId { get; set; }
         public decimal ReferanceBatchDetailsStockId { get; set; }
         public string ReferanceType { get; set; }
+
+        public decimal CategoryMasterId { get; set; }
         public List<MaterialAdviceLoadingList> MaterialAdviceLoadingList { get; set; }
     }
 
@@ -102,6 +104,5 @@ namespace WMS.Model.Tansaction
         public decimal MaterialLoadingId { get; set; }
         public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
         public decimal PreQuantity { get; set; } = 0;
-
     }
 }

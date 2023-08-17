@@ -97,7 +97,7 @@ namespace WMS.Web.Controllers
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString());
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString(),modelPara.CategoryMasterId.ToString());
             if(modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
             { 
                 list = modelPara.MaterialAdviceLoadingList; 

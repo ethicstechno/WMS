@@ -163,7 +163,7 @@
                             @Html.HiddenFor(model => model.GodownMasterId, new {@id="hdnGodownMasterId" })
                         </div>
                     </div>
-                <div class="col-lg-2 col-sm-4"">
+                <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label> <br />
                             @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
@@ -175,12 +175,13 @@
         </div>
         <div class="box box-default">
             <div class="box-header with-border">
-               <div class="pull-left">
+            <div class="pull-left" style="width: 95%;">
                     <h3 class="box-title">@ViewBag.Title Details</h3>
-                @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control itemsearch",@maxlength="40", @style="width: auto;display: unset;"}) @*,@onclick="itemNameClick()"*@
+
+                    @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control itemsearch",@maxlength="40", @style="width: 40%;display: unset;"}) @*,@onclick="itemNameClick()"*@
                     @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
                     <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
-                </div>    
+                </div>  
                 <div class="box-tools pull-right">
                     <button type="button" class="btn btn-box-tool" id="idb"><i class="fa fa-minus"></i></button>
                 </div>
@@ -195,12 +196,12 @@
                                 <table id="dtItemDetails" class="table">
                                         <thead>
                                             <tr style="font-size:13px">
-                                            <th style="min-width:390px">Item Name</th>
-                                            <th style="min-width:110px">BatchNo</th>
-                                            <th style="min-width:70px">Qty</th>
-                                            <th style="min-width:68px">Unit</th>
+                                            <th style="min-width:500px">Item Name</th>
+                                            <th style="min-width:120px;max-width:120px">BatchNo</th>
+                                            <th style="min-width:80px;max-width:80px">Qty</th>
+                                            <th style="min-width:80px;max-width:80px">Unit</th>
                                             <th style="min-width:250px">Remarks</th>
-                                            <th style="min-width:5px">Action</th>
+                                            <th style="width:5px">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tbody">

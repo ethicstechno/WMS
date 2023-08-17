@@ -46,6 +46,7 @@ wms.StockReceipt = (function () {
             $("#btnScanLocation").prop('disabled', true);
         }
         else if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
             $("#ddlCategory").prop('disabled', true);
             $("#ddlDivision").prop('disabled', true);            
         }
@@ -623,26 +624,26 @@ wms.StockReceipt = (function () {
         $('#tbody tr').each(function (row) {
             if (parseFloat($('td .clsitemmasterid', this).val()) == 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter Item Name At th Row ' + (parseInt($(val).attr('id')) + 1));
+                rowMessage.push('Please enter Item Name At th Row ' + row);
                 return;
             }
 
 
             if ($('td .clsbatchNo', this).val().replace(/\s+/g, '').length <= 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter a batch no At th Row ' + (parseInt($(val).attr('id')) + 1));
+                rowMessage.push('Please enter a batch no At th Row ' + row);
                 return;
             }
             if (parseFloat($('td .clsquantity', this).val()) == 0) {
                 isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (parseInt($(val).attr('id')) + 1));
+                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + row);
                 return;
             }
 
             if (parseFloat($('td .clsstockreceiptdetailsid', this).val()) > 0 &&
                 parseFloat($('td .clsusedquantity', this).val()) > parseFloat($('td .clsquantity', this).val())) {
                 isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (parseInt($(val).attr('id')) + 1));
+                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + row);
                 return;
             }
 

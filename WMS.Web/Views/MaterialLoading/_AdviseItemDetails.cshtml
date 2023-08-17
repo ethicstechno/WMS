@@ -1,7 +1,7 @@
 ﻿@model List<WMS.Model.Tansaction.MaterialAdviceLoadingList>;
 
 <div class="row">
-    <div class="col-xs-12 table-responsive">
+    <div class="scrollit">
         @if (@Model.Count > 0)
         {
             <div class="row">
@@ -16,17 +16,16 @@
                 <thead>
                     <tr>
                         <th>Select</th>
-                        <th>Advice No</th>
-                        <th>Advice Date</th>
-                        <th>Advice Qty</th> @*--munim*@
-                        <th>Alloted Qty</th>
-                        <th>Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
-                        <th>Breakage Qty</th>                        
-                    
-                        <th>Available Qty</th>@* ------ wms*@
-                        <th>Batch No</th>
-                       <th>Pallet  Name</th>
-                        <th>Location Name</th>
+                    <th style="min-width:210px">Advice No</th>
+                    <th style ="min-width:110px">Advice Date</th>
+                    <th style="min-width:70px">Advice Qty</th> @*--munim*@
+                    <th style="min-width:70px">Alloted Qty</th>
+                    <th style="min-width:70px">Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
+                    <th style="min-width:70px">Breakage Qty</th>
+                    <th style="min-width:70px">Available Qty</th>@* ------ wms*@
+                    <th style="min-width:110px">Batch No</th>
+                    <th style="min-width:110px">Pallet  Name</th>
+                    <th style="min-width:110px">Location Name</th>
 
                     </tr>
                 </thead>

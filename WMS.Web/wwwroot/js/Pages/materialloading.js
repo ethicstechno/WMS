@@ -90,12 +90,9 @@ wms.MaterialLoading = (function () {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                 return;
             }
-            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-                return;
-            }
-            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
+           
+            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
                 return;
             }
             $("#livestream_scanner").modal('show');
@@ -335,10 +332,7 @@ wms.MaterialLoading = (function () {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
                     return;
                 }
-                if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
-                    return;
-                }
+                
                 if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                     return;
@@ -466,8 +460,9 @@ wms.MaterialLoading = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
             return;
         } 
-        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
+        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == ""))
+        {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
             return;
         }
         
@@ -493,9 +488,9 @@ wms.MaterialLoading = (function () {
 
           table = $('#dtMaterialItemDetails').DataTable({
             "pageLength": 5,
-              "columnDefs": [
-                  { "width": "20%", "targets": 0 }
-              ]
+              //"columnDefs": [
+              //    { "width": "20%", "targets": 0 },
+              //]
           });
 
           if (table.rows().count() > 0) {
@@ -518,8 +513,8 @@ wms.MaterialLoading = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
             return;
         }
-        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Party Name");
+        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
             return;
         }
         if (wms.helper.GetString('hdnPalletMasterId').trim() == "") {
@@ -546,7 +541,7 @@ wms.MaterialLoading = (function () {
             ReferanceBatchDetailsStockId: referancebatchedetailsstockid,
             ReferanceType: referancetype,
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
-
+            CategoryMasterId: wms.helper.GetNumericValue('ddlCategory') 
         };
         wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading }, function (response) {
             $('#divAdviceDetails').html('');
@@ -924,8 +919,8 @@ wms.MaterialLoading = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select To Date");
             return;
         } 
-        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+        if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
             return;
         }
         
@@ -1059,15 +1054,10 @@ wms.MaterialLoading = (function () {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                 return;
             }
-            if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
                 return;
-            }
-            if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Account Name");
-                return;
-            }
-
+            }          
             var param = $.param({
                 'palletMasterId': wms.helper.GetString('hdnPalletMasterId'),
                 'itemName': itemCode,

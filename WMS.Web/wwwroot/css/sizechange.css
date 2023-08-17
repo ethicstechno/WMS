@@ -49,3 +49,6 @@ table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, 
     overflow-x: scroll;
     overflow-y: hidden;
 }
+.dataTableinputswidth {
+    width: 100% !important;
+}
