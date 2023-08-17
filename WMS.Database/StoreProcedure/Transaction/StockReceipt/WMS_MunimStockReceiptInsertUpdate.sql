@@ -109,9 +109,12 @@ BEGIN
 		
 		-- set stock receipt id
 		SET @mStockReceiptId = 
-				(	SELECT TOP 1 M2SR.StockReceiptId 
-					FROM Munim003.dbo.StockReceipt AS M2SR 
-					WHERE M2SR.CompanyMasterId = @companyMasterId 
+				(	SELECT 
+					TOP 1 M2SR.StockReceiptId 
+					FROM 
+					Munim003.dbo.StockReceipt AS M2SR 
+					WHERE 
+						M2SR.CompanyMasterId = @companyMasterId 
 					AND M2SR.DivisionMasterId = @divisionMasterId 
 					AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
 					AND M2SR.CategoryMasterId = @categoryMasterId 
@@ -324,7 +327,8 @@ BEGIN
 			AlternateUnitQuantity,
 			TransactionMode,
 			PassQuantity,
-			AvailableQuantity
+			AvailableQuantity,
+			Purity
 		)
 		VALUES
 		(			
@@ -338,7 +342,8 @@ BEGIN
 			(@mConversionFactor * @quantity),
 			'U',
 			@quantity,
-			@quantity
+			@quantity,
+			100
 		)
 		SET @mStockReceiptBatchDetailsStockId = @@IDENTITY
 		-- Add Udf row for Receipt  if not exists

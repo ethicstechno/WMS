@@ -31,12 +31,18 @@ CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDataGet]
 	@itemMasterId NUMERIC(18,0),
 	@referanceBatchDetailsStockId NUMERIC(18,0),
 	@referanceType VARCHAR(100),
-	@materialLoadingDetailsId NUMERIC(18,0)
+	@materialLoadingDetailsId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
 
 BEGIN
+	
+	Declare @PalletName varchar (100)
+	Select @PalletName=PalletName From PalletMaster Where PalletMasterId=@palletMasterId
+	
+	--exec WMS_MaterialLoadingAdviceDetailsDataGet @accountMasterId=N'15058',@docNo=N'1',@fromDate=N'2023-08-14',@toDate=N'2023-08-15',@palletMasterId=N'0',@batchno=N'',@itemMasterId=N'0',@referanceBatchDetailsStockId=N'0',@referanceType=N'',@materialLoadingDetailsId=N'0'
 	
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
@@ -125,7 +131,7 @@ BEGIN
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
 		ON SRD.StockReceiptId = SR.StockReceiptId 
-		AND PalletMasterId = @palletMasterId AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (PalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -136,7 +142,7 @@ BEGIN
 		FROM LocationTransfer LT
 		INNER JOIN LocationTransferDetails LTD
 		ON LT.LocationTransferId = LTD.LocationTransferId 
-		AND PalletMasterId = @palletMasterId  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (PalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -147,7 +153,7 @@ BEGIN
 		FROM PalletTransfer PT
 		INNER JOIN PalletTransferDetails PTD
 		ON PTD.PalletTransferId = PT.PalletTransferId 
-		AND ToPalletMasterId = @palletMasterId  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -159,7 +165,7 @@ BEGIN
 		ON IC.ItemConvertId = ICD.ItemConvertId
 		WHERE ParentItemConvertDetailsId > 0
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
-		AND ToPalletMasterId = @palletMasterId  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		UPDATE #tmp SET 
 		PalletName = T2.PalletName,
@@ -185,9 +191,9 @@ BEGIN
 		0 AS BreakageQty,
 		0 AS AllotedQty,
 		T.PendingQuantity AS PendingQty, -----wms pending
-		(SDC.PendingQuantity - ISNULL(SavedQty,0)) AS AdviceQty, -----munim pending
+		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty, -----munim pending
 		0 AS LodingQty,
-		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE SDC.PendingQuantity END AS ValidQty,
+		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) END AS ValidQty,
 		T.PalletName,
 		T.LocationName,
 		T.PalletMasterId,
@@ -199,11 +205,18 @@ BEGIN
 		SDC.ReferenceId AS ReferanceBatchDetailsStockId
 		FROM Munim003..SalesAdvice S
 		INNER JOIN  Munim003..SalesAdviceDetails SD
-		ON S.SalesAdviceId = SD.SalesAdviceId 
-		AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId) 
+		ON S.SalesAdviceId = SD.SalesAdviceId'
+		IF @accountMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId) + ''
+		END
 		IF LEN(@docNo) > 0
 		BEGIN
 			SET @sqlString =  @sqlString + ' AND DocumentNo = ''' + @docNo + ''''
+		END
+		IF @categoryMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND S.CategoryMasterId = ' + CONVERT(VARCHAR(18),@categoryMasterId) + ''
 		END
 		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
@@ -211,14 +224,12 @@ BEGIN
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
 		LEFT JOIN (
-		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
-		FROM MaterialLoadingdetails
-		GROUP BY SalesAdviceDetailsCalculationId
-		) AS TEMQTY
-		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
-		AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
-		INNER JOIN #tmp T
-		ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
+					SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+					FROM MaterialLoadingdetails
+					GROUP BY SalesAdviceDetailsCalculationId
+				  ) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
+		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
@@ -226,7 +237,7 @@ BEGIN
 		ON S.DivisionMasterId = D.DivisionMasterId
 		LEFT JOIN Munim003..ItemMaster I
 		ON SD.ItemMasterId = I.ItemMasterId
-		WHERE (SDC.PendingQuantity - ISNULL(SavedQty,0)) > 0 
+		WHERE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0 
 		'
 
 

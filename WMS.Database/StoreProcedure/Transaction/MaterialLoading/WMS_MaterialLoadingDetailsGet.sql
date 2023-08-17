@@ -43,7 +43,11 @@ BEGIN
 	WHERE ML.MaterialLoadingId = @materialLoadingId
 
 	
-	SELECT DISTINCT MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty
+	SELECT 
+	 DISTINCT 
+	 MLD.*
+	,IM.ItemName
+	,MLD.LodingQty AS AdviceQty
 	,D.DivisionName,SDC.DivisionMasterId,DocNo
 	FROM MaterialLoadingDetails MLD
 	INNER JOIN	Munim003..ItemMaster IM 
@@ -54,7 +58,7 @@ BEGIN
 		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
+		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 	)SDC

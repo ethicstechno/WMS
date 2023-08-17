@@ -50,7 +50,7 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
-		(SDC.PendingQuantity - ISNULL(SavedQty,0)) AS AdviceQty,
+		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty,
 		0 AS LodingQty,
 		0 AS BreakageQty,
 		0 AS PalletMasterId,
@@ -59,8 +59,11 @@ BEGIN
 		REPLACE(SDC.TableName,''BatchDetails'','''') AS ReferanceType
 		FROM Munim003..SalesAdvice S
 		INNER JOIN  Munim003..SalesAdviceDetails SD
-		ON S.SalesAdviceId = SD.SalesAdviceId 
-		AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId ) 
+		ON S.SalesAdviceId = SD.SalesAdviceId '
+		IF @accountMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId) + ''
+		END
 		IF LEN(@docNo) > 0
 		BEGIN
 			SET @sqlString =  @sqlString + ' AND DocumentNo = ''' + @docNo + ''''
@@ -72,7 +75,7 @@ BEGIN
 		SET @sqlString =  @sqlString + ' AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
 		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 AND SDC.PendingQuantity > 0
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		
 		--AND SDC.ReferenceId NOT IN (SELECT ReferanceBatchDetailsStockId FROM MaterialLoadingdetailspalletlink)
 		
@@ -88,7 +91,7 @@ BEGIN
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY
 		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
-		WHERE (SDC.PendingQuantity - ISNULL(SavedQty,0)) > 0
+		WHERE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0
 		ORDER BY SDC.SalesAdviceDetailsCalculationId 
 		
 		'
@@ -99,5 +102,4 @@ BEGIN
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
-
 END

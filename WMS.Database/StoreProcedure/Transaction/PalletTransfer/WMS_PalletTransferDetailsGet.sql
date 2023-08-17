@@ -53,12 +53,17 @@ BEGIN
 	WHERE PT.PalletTransferId = @palletTransferId
 
 	
-	SELECT DISTINCT (PreTable.PendingQuantity + PTD.Quantity) AS PendingQuantity,PTD.*,IM.ItemName,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
+	SELECT 
+	DISTINCT 
+	 Isnull((PreTable.PendingQuantity + PTD.Quantity),0) AS PendingQuantity
+	,PTD.*
+	,IM.ItemName
+	,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
 	,PTD.Quantity AS PreQuantity,PreTable.PendingQuantity AS PreDocumentPendingQuantity
 	FROM PalletTransferDetails PTD
 	INNER JOIN	Munim003..ItemMaster IM 
 	ON PTD.ItemMasterId=IM.ItemMasterId
-	INNER JOIN 
+	LEFT JOIN 
 	(
 		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 
 		FROM StockReceiptDetails

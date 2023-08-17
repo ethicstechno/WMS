@@ -105,21 +105,53 @@ BEGIN
 			BEGIN
 				UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
 				WHERE StockReceiptDetailsId = @documentDetailsId
+
+				If (Select PendingQuantity From StockReceiptDetails where StockReceiptDetailsId=@documentDetailsId)<0
+				Begin 
+					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+				End				
+				
 			END
 			ELSE IF @documentType = 'LocationTransfer'
 			BEGIN
 				UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
 				WHERE LocationTransferDetailsId = @documentDetailsId
+				
+				If (Select PendingQuantity From LocationTransferDetails where LocationTransferDetailsId=@documentDetailsId)<0
+				Begin 
+					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+				End				
+				
 			END
 			ELSE IF  @documentType = 'PalletTransfer'
 			BEGIN
 				UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
 				WHERE PalletTransferDetailsId = @documentDetailsId
+				
+				If (Select PendingQuantity From PalletTransferDetails where PalletTransferDetailsId=@documentDetailsId)<0
+				Begin 
+					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+				End
+				
 			END
 			ELSE IF  @documentType = 'ItemConvert'
 			BEGIN
 				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
 				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				If (Select PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				Begin 
+					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+				End
+				
 			END
 		END
 

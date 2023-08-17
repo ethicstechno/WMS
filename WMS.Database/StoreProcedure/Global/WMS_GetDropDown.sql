@@ -41,7 +41,7 @@ BEGIN
 			SET @sqlString = '
 			SELECT GodownMasterId AS Id,GodownName AS Name 
 			FROM Munim003..GodownMaster
-			WHERE Type = ''G'' And GodownLevel = 1 '+@searchcretiria+'  ORDER BY GodownName'
+			WHERE Type = ''G'' And GodownLevel = 0 '+@searchcretiria+'  ORDER BY GodownName'
 			PRINT (@sqlString)
 			EXEC (@sqlString)
 	END
@@ -71,7 +71,7 @@ BEGIN
 	ELSE IF @type = 'CategoryMaster'
 	BEGIN
 			SELECT CategoryName AS Name,CategoryMasterId AS Id 
-			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213
+			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG'
 			ORDER BY CategoryName
 	END
 	ELSE IF @type = 'SalesAdviceCategoryMaster'

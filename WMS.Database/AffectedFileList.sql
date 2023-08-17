@@ -49,3 +49,14 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 2)
 --WMS_MaterialLoadingAdviceDetailsDelete
 --WMS_MaterialLoadingDelete
 --
+------------------------------------------------------------------------------------------------- 17/8/2023
+--WMS_MaterialLoadingDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDataGet
+
+------------------------------------------------------------------------------NITIN SIR SP
+--WMS_PalletTransferDetailsGet
+--WMS_PalletGlobalGet
+--WMS_MunimStockReceiptInsertUpdate
+--WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+--WMS_GetDropDown
+--WMS_StockReceiptGet
