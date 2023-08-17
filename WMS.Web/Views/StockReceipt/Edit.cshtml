@@ -20,6 +20,14 @@
 
     }
 }
+<style>
+    .scrollit {
+       
+        margin: 0px 20px;
+        overflow-x: scroll;
+        overflow-y: hidden;
+    }
+</style>
 @*
 
 <style>
@@ -111,7 +119,7 @@
                     @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
                     @Html.HiddenFor(model=>model.StockReceiptId ,new {@id="hdnStockReceiptId"})
                     <input type="hidden" id="hdnFormMode" data-formmode="StockReceipt" data-editmode="@Model.EditMode" />
-                    <div class="col-md-3">
+                <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
                             <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
@@ -123,7 +131,7 @@
                             @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
                         </div>
                     </div>
-                    <div class="col-md-2">
+                <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
                             @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control" })
@@ -132,7 +140,7 @@
                             @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                         </div>
                     </div>
-                    <div class="col-md-2">
+                <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
                             <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
@@ -146,8 +154,8 @@
                         @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
                         </div>
                     </div>
-         
-                    <div class="col-md-3">
+
+                <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
                             <button type="button" id="btnScanLocation" class="btn btn-primary" style="padding: 0px 4px;">
@@ -162,7 +170,7 @@
                             @Html.HiddenFor(model => model.GodownMasterId, new {@id="hdnGodownMasterId" })
                         </div>
                     </div>
-                    <div class="col-md-2">
+                <div class="col-lg-2 col-sm-4"">
                         <div class="form-group">
                             @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label> <br />
                             @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
@@ -190,16 +198,16 @@
                         <!-- Custom Tabs -->
                         <div class="nav-tabs-custom">    
                             <div class="row">
-                                <div class="scrollit ">
+                                <div class="scrollit">
                                 <table id="dtItemDetails" class="table">
                                         <thead>
                                             <tr style="font-size:13px">
-                                                <th width="30%">Item Name</th>
-                                                <th>BatchNo</th>
-                                                <th>Qty</th>
-                                                <th>Unit</th>                                        
-                                                <th>Remarks</th>
-                                                <th>Action</th>
+                                            <th style="min-width:405px">Item Name</th>
+                                            <th style="min-width:125px">BatchNo</th>
+                                            <th style="min-width:95px">Qty</th>
+                                            <th style="min-width:95px">Unit</th>
+                                            <th style="min-width:250px">Remarks</th>
+                                            <th style="min-width:5px">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tbody">
@@ -272,7 +280,7 @@
         //    "pageLength": 5,
         //});
 
-        table = $('#dtItemDetails').DataTable();
+        table = "";//$('#dtItemDetails').DataTable();
         StockReceiptLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
         StockReceiptPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         StockReceiptSaveURL = '@Url.Action("Save", "StockReceipt", new { area = "" })';

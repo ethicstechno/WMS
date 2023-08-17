@@ -69,6 +69,7 @@
     var id = "a";
 
     $(document).ready(function () {
+      
         var allow = true;
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
@@ -82,10 +83,11 @@
         wms.StockReceipt.AutoComplete();
         wms.StockReceipt.ChangeEvent();
         commonfunction();
-        var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
-        $(params).each(function (index, val) {
-            var tr = $('#dtItemDetails').DataTable().row(':last').nodes().to$();
-            var tx = $(tr).find('input.clsquantity')[0];
+      @*  var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {*@
+       $('#tbody tr').each(function (row) {
+          @*  var tr = $('#dtItemDetails').DataTable().row(':last').nodes().to$();*@
+                var tx = $('td .clsquantity', this).val();@* $(tr).find('input.clsquantity')[0];*@
             id = tx.id;
             setFocusToTextBox(tx.id);
 
@@ -159,12 +161,13 @@
         if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
             document.getElementById(divId).focus();
     }
-    $("#dtItemDetails").on("change", ".clsquantity", function () {
+    @* temarary not open this box
+        $("#dtItemDetails").on("change", ".clsquantity", function () {
         $('#dtItemDetails').on('keypress', '.clsquantity', function (e) { console.log(e); if (String.fromCharCode(e.keyCode).match(/[^0-9\.]/g)) return false; });
 
         $("#livestream_scanner").modal('show');
         wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');
         setFocusToTextBox("txtItemNameMain")
         //document.getElementById(divId).focus();
-    });
+    });*@
 </script>
