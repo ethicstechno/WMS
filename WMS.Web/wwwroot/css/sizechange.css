@@ -9,6 +9,7 @@
 .form-control {
     height: 24px;
     font-size: 12px;
+    padding: 6px 3px;
 }
 
 .input-group-addon {
@@ -42,4 +43,9 @@ body {
 
 table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after, table.dataTable thead .sorting_asc_disabled:after, table.dataTable thead .sorting_desc_disabled:after {
     bottom: 0px;
+}
+.scrollit {
+    margin: 0px 20px;
+    overflow-x: scroll;
+    overflow-y: hidden;
 }

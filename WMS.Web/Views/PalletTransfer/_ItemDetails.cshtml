@@ -1,21 +1,17 @@
 ﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
 
 <div class="row">
-    <div class="col-xs-12 table-responsive">
+    <div class="scrollit">
         <table id="dtPalletItemDetails" class="table">
             <thead>
                 <tr>
-                    <th>Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
-                    <th width="35%">Item Name</th>
-                    <th>
-                        Available Quantity
-                    </th>
-                    <th>
-                        Quantity
-                    </th>
-                    <th>Unit</th>
-                    <th>BatchNo</th>
-                    <th>Remarks</th>
+                    <th style="min-width:5px">Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
+                    <th style="min-width:390px">Item Name</th>
+                    <th style="min-width:70px"> Available Quantity </th>
+                    <th style="min-width:70px"> Quantity </th>
+                    <th style="min-width:68px">Unit</th>
+                    <th style="min-width:110px">BatchNo</th>
+                    <th style="min-width:250px">Remarks</th>
                     @*<th>Action</th>*@
                 </tr>
             </thead>
