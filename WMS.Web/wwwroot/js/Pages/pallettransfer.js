@@ -27,21 +27,32 @@ wms.PalletTransfer = (function () {
             $("#btnScanToPallet").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#txtToLocationName").prop('disabled', true);
+            $("#txtItemNameHeader").prop('disabled', true);
+            $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtFromLocationName").prop('disabled', true);
+            $("#selectAll").prop('disabled', true)
+            $(".clsSelect").prop('disabled', true)
+            $("#selectAll").iCheck('check');
+            $(".clsSelect").iCheck('check');
         } else if (editMode) {
+            $("#txtFromPalletName").prop('disabled', true);
             $("#txtDocumentDate").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#selectAll").prop('disabled', true)
             $(".clsSelect").prop('disabled', true)
             $("#selectAll").iCheck('check');
             $(".clsSelect").iCheck('check');
+            $("#btnScanPallet").prop('disabled', true);
             $("#txtToLocationName").prop('disabled', true);
+            $("#txtItemNameHeader").prop('disabled', true);
+            $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtFromLocationName").prop('disabled', true);
         }
-        else {
-            wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
-            wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
-            $(".clscompanyname").html(CompanyName);
-            $(".clsbranchname").html(BranchGodownName);
-        }
+        
+        wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
+        wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
+        $(".clscompanyname").html(CompanyName);
+        $(".clsbranchname").html(BranchGodownName);
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -61,7 +72,7 @@ wms.PalletTransfer = (function () {
         })
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
-       // $("#txtFromLocationName").prop('disabled', true);
+       
        // $("#txtToLocationName").prop('disabled', true);
         $("#btnPalletTransferSubmit").off('click').on('click', function () {
             wms.PalletTransfer.SaveDetails();

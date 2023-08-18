@@ -35,7 +35,6 @@ wms.MaterialLoading = (function () {
             $("#btnScanPartyAccountName").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
             $("#btnScan").prop('disabled', true);
-
         }
         else if (editMode) {
             $("#txtFromDate").prop('disabled', true);
@@ -49,14 +48,14 @@ wms.MaterialLoading = (function () {
             $("#btnScan").prop('disabled', true);
             $("#txtItemName").prop('disabled', true);
             $("#btnScanPartyAccountName").prop('disabled', true);
-
+           
         }
-        else {
+        
             wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
             wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
             $(".clscompanyname").html(CompanyName);
             $(".clsbranchname").html(BranchGodownName);
-        }
+        
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
