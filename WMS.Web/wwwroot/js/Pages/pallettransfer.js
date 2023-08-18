@@ -568,26 +568,26 @@ wms.PalletTransfer = (function () {
 
                 if (parseFloat($('td #txtQuantity', this).val()) == 0 && parseFloat($('td #hdnPalletTransferDetailsId', this).val()) == 0) {
                     isValidRow = false;
-                    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (($(val).attr('id'), this) + 1));
+                    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (parseFloat($(val).attr('id')) + 1));
                     return;
                 }
                 if ($('td #hdnPalletTransferDetailsId', this).val() == 0 &&
                     (parseFloat($('td #txtPendingQuantity', this).val()) < parseFloat($('td #txtQuantity', this).val()))) {
                     isValidRow = false;
-                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (($(val).attr('id'), this) + 1));
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (parseFloat($(val).attr('id')) + 1));
                     return;
                 }
                 if (parseFloat($('td #hdnPalletTransferDetailsId', this).val()) > 0 &&
                     (parseFloat($('td #hdnPreQuantity', this).val()) + parseFloat($('td #hdnPreDocumentPendingQuantity', this).val())) < parseFloat($('td #txtQuantity', this).val())
                 ) {
                     isValidRow = false;
-                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + ($(val).attr('id'), this));
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (parseFloat($(val).attr('id')) + 1));
                     return;
                 }
                 if (parseFloat($('td #hdnPalletTransferDetailsId', this).val()) > 0 &&
                     parseFloat($('td #hdnUsedQuantity', this).val()) > parseFloat($('td #txtQuantity', this).val())) {
                     isValidRow = false;
-                    rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (($(val).attr('id'), this) + 1));
+                    rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (parseFloat($(val).attr('id')) + 1));
                     return;
                 }
             }

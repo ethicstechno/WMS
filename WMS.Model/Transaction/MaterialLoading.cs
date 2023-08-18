@@ -26,10 +26,10 @@ namespace WMS.Model.Tansaction
     public class MaterialLoading : BaseEntryUser
     {
         public decimal MaterialLoadingId { get; set; }
-        [DisplayName("Company")]
+        [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
         public string CompanyName { get; set; } = string.Empty;
-        [DisplayName("BranchGodown")]
+        [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
         public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Pallet")]
@@ -42,9 +42,9 @@ namespace WMS.Model.Tansaction
         public decimal PartyAccountMasterId { get; set; }
         [DisplayName("Location")]
         public string LocationName { get; set; }
-        [DisplayName("Doc No")]
+        [DisplayName("Advice No")]
         public string DocNo { get; set; }
-        [DisplayName("Category Name")]
+        [DisplayName("Advice Category")]
         public decimal CategoryMasterId { get; set; }
     public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);

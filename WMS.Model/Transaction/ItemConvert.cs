@@ -28,9 +28,9 @@ namespace WMS.Model.Tansaction
     public class ItemConvert : BaseEntryUser
     {
         public decimal ItemConvertId { get; set; }
-        [DisplayName("Company")]
+        [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
-        [DisplayName("BranchGodown")]
+        [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
         [DisplayName("Godown")]
         public string GodownName { get; set; }

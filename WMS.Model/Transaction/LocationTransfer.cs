@@ -26,9 +26,9 @@ namespace WMS.Model.Tansaction
     public class LocationTransfer : BaseEntryUser
     {
         public decimal LocationTransferId { get; set; }
-        [DisplayName("Company")]
+        [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
-        [DisplayName("BranchGodown")]
+        [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
         [DisplayName("Godown")]
         public string GodownName { get; set; }

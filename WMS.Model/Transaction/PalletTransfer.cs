@@ -27,10 +27,10 @@ namespace WMS.Model.Tansaction
     public class PalletTransfer : BaseEntryUser
     {
         public decimal PalletTransferId { get; set; }
-        [DisplayName("Company")]
+        [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
         public string CompanyName { get; set; } = string.Empty;
-        [DisplayName("BranchGodown")]
+        [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
         public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Godown")]

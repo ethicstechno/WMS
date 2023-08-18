@@ -27,9 +27,9 @@
         <table id="dtMaterialItemDetails" class="table">
             <thead>
                 <tr>
-                    <th style="min-width:210px">Advice No</th>
-                    <th style="min-width:110px">Advice Date</th>
-                    <th style="min-width:110px">Division</th>
+                    <th style="min-width:110px">Advice No</th>
+                    <th style="min-width:90px">Advice Date</th>
+                  @*  <th style="min-width:110px">Division</th>*@
                     <th style="min-width:390px">Item Name</th>
                     <th style="min-width:110px">Batch No</th>
                     <th style="min-width:68px">Unit</th>
@@ -66,9 +66,9 @@
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].DocumentDate,new{@id="txtDocumentDate_"+i.ToString(),@class="form-control clsdocumentdate dataTableinputswidth",@readonly=true })
                             </td>
-                            <td>
+                           @* <td>
                                 @Html.TextBoxFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control clsdivisionname dataTableinputswidth",@readonly=true })
-                            </td>
+                            </td>*@
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control clsitemsearch dataTableinputswidth",@readonly=true })
                             </td>
