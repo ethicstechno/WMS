@@ -36,7 +36,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllItemConvert.GetItemConvert(formdate, todate, fromPalletMasterId, toPalletMasterId, fromItemMasterId, toItemMasterId);
+            var model = bllItemConvert.GetItemConvert(formdate, todate, fromPalletMasterId, toPalletMasterId, fromItemMasterId, toItemMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }

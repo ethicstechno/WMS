@@ -11,7 +11,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
 {
     public interface IRP_StockReceipt
     {
-        List<StockReceiptList> GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId, string connectionString);
+        List<StockReceiptList> GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId,string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connetionString);
         decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connetionString);
         DataSet GetStockReceiptDetails(decimal stockReceiptId, string connecionString);

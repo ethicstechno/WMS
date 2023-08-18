@@ -27,7 +27,9 @@ CREATE PROCEDURE [WMS_StockReceiptGet]
 	@categorymasterId NUMERIC(18,0)=0,
 	@locationMasterId NUMERIC(18,0)=0,
 	@palletMasterId NUMERIC(18,0)=0,
-	@itemMasterId NUMERIC(18,0)=0
+	@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -74,6 +76,8 @@ BEGIN
 		LEFT JOIN Munim003..DivisionMaster DM
 		ON SR.DivisionMasterId = DM.DivisionMasterId
 		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 

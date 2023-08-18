@@ -55,8 +55,18 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 2)
 
 ------------------------------------------------------------------------------NITIN SIR SP
 --WMS_PalletTransferDetailsGet
---WMS_PalletGlobalGet
 --WMS_MunimStockReceiptInsertUpdate
 --WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 --WMS_GetDropDown
 --WMS_StockReceiptGet
+--WMS_MaterialLoadingDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDataGet
+--WMS_MaterialLoadingDetailsGet
+--WMS_PalletGlobalGet old sp by hiral medam
+-------------------------------------------------------------------------- 18/08/2023
+--WMS_StockReceiptGet
+--WMS_LocationTransferGet
+--WMS_PalletTransferGet
+--WMS_MaterialLoadingGet
+--WMS_ItemConvertGet
+--WMS_PalletGlobalGet

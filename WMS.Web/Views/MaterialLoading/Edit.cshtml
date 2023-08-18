@@ -42,44 +42,55 @@
             @Html.HiddenFor(model=>model.MaterialLoadingId ,new {@id="hdnMaterialLoadingId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
 
-            <div class="col-md-2" hidden>
+            <div class="col-lg-2 col-sm-4" hidden>
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
             </div>
-            <div class="col-md-2" hidden>
+            <div class="col-lg-2 col-sm-4" hidden>
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
             </div>
-          
-           
-            <div class="col-md-2">
+
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
+                    <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
+                    @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
+                    <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
+                    @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1)})
                 </div>
-            </div>
-            <div class="col-md-2">
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = Helpers.GetDate(Model.ToDate)})
                 </div>
             </div>
          
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocNo,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.DocNo, new {@id="txtDocNo" ,@class = "form-control numericdecimal" })
                 </div>
-            </div>
-            <div class="col-md-2">
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"}) <br />
                     @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
 
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PartyAccountName,new {@class="lable-control"}) 
                     <button type="button" id="btnScanPartyAccountName" class="btn btn-primary" style="padding: 0px 4px;">
@@ -89,7 +100,7 @@
                     @Html.HiddenFor(model => model.PartyAccountMasterId, new {@id="hdnPartyAccountMasterId" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) 
                     <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
@@ -99,7 +110,7 @@
                     @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
                     <button type="button" id="btnScan" class="btn btn-primary" style="padding: 0px 4px;"><i class="fa fa-qrcode"></i></button>
@@ -107,7 +118,7 @@
                     @Html.HiddenFor(model => model.ItemMasterId, new {@id="hdnItemMasterId" })
                 </div>
             </div>
-           @*<div class="col-md-2">
+           @*<div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
@@ -117,7 +128,7 @@
                     @Html.HiddenFor(model => model.PalletMasterId, new {@id="hdnPalletMasterId" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.LocationName, new {@id="txtLocationName" ,@class = "form-control" })
@@ -126,7 +137,7 @@
                 </div>
             </div>
             
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ItemName,new {@class="lable-control"})
                     <button type="button" id="btnScan" class="btn btn-primary" style="padding: 0px 4px;"><i class="fa fa-qrcode"></i></button>
@@ -219,7 +230,9 @@
         MaterialLoadingSaveURL = '@Url.Action("Save", "MaterialLoading", new { area = "" })';
         MaterialLoadingItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
         CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
-        BranchGodownMasterId  = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        CompanyName = '@SessionUtility.CompanyName.ToString()';
+        BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        BranchGodownName = '@SessionUtility.BranchGodownName.ToString()';
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.MaterialLoading.Init();

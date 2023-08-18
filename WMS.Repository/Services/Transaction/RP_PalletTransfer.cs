@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId,  string connectionString)
+        public List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId,  string connectionString)
         {
 
             try
@@ -88,6 +88,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@fromLocationMasterId", fromLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@toLocationMasterId", toLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtPalletTransfer, parameter);
                 return dtPalletTransfer.ConvertToList<PalletTransferList>();
             }

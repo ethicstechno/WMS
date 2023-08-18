@@ -36,7 +36,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllPalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, fromLocationMasterId, toLocationMasterId, itemMasterId);
+            var model = bllPalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, fromLocationMasterId, toLocationMasterId, itemMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }
@@ -56,11 +56,11 @@ namespace WMS.Web.Controllers
             return View(model);
         }
         [HttpGet]
-        public IActionResult GetPalletTransferDetails(string palletMasterId)
+        public IActionResult GetPalletTransferDetails(string palletMasterId,string itemname)
         {
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId);
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname);
             return PartialView("~/Views/PalletTransfer/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
             #endregion
         }

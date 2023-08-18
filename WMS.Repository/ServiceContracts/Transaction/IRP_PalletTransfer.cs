@@ -11,7 +11,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
 {
     public interface IRP_PalletTransfer
     {
-        List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId, string connectionString);
+        List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdatePalletTransfer(PalletTransfer palletTransfer, string connetionString);
         decimal InsertUpdatePalletTransferDetails(ItemTransferDetails palletTransferDetails, string connetionString);
         DataSet GetPalletTransferDetails(decimal palletTransferId, string connecionString);

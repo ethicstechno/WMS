@@ -28,7 +28,8 @@ CREATE PROCEDURE WMS_PalletGlobalGet
 (
 	@palletName NVARCHAR(100)='',
 	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
-	@dataFlag int = 0 -- 0 from master, 1 logic wise
+	@dataFlag int = 0, -- 0 from master, 1 logic wise
+	@itemmasterid decimal(18,0) = 0
 
 )
 WITH ENCRYPTION
@@ -86,6 +87,40 @@ BEGIN
 		ReferenceTable varchar(50),
 		PalletMasterId numeric(18,0),
 	)
+	
+	--------------------pallet transfer in selected item in header than only that item data comes so else item delete
+	IF @itemmasterid > 0
+	BEGIN
+		-- Select * From #tmpPallet T order by PalletMasterId,SrNo
+	-------- Insert Into #tmpPallet  
+	-- From StockReceipt/Location/Pallet/ItemConvert
+	Insert Into #tmpPallet
+		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
+		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
+		From StockReceipt S
+		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId and ItemMasterId = @itemmasterid
+		Where sd.PendingQuantity > 0
+	Insert Into #tmpPallet
+		Select Distinct 0,PalletMasterId,ToLocationMasterId,L.LocationTransferId As ReferenceId, 
+		'LocationTransfer' As ReferenceTable,L.EntryDateTime, 0  
+		From LocationTransfer L
+		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId and ItemMasterId = @itemmasterid
+		Where Ld.PendingQuantity > 0
+	Insert Into #tmpPallet
+		select Distinct 0,ToPalletMasterId,ToLocationMasterId,P.PalletTransferId As ReferenceId,
+		'PalletTransfer' As ReferenceTable, p.EntryDateTime, 0 
+		from PalletTransfer P
+		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId and ItemMasterId = @itemmasterid
+		Where Pd.PendingQuantity > 0
+	Insert Into #tmpPallet
+		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertId As ReferenceId,
+		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
+		from ItemConvert I
+		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId and ItemMasterId = @itemmasterid
+		Where Id.PendingQuantity > 0 and id.TransactionType = 'I'
+	END
+	ELSE
+	BEGIN
 	-- Select * From #tmpPallet T order by PalletMasterId,SrNo
 	-------- Insert Into #tmpPallet  
 	-- From StockReceipt/Location/Pallet/ItemConvert
@@ -113,7 +148,8 @@ BEGIN
 		from ItemConvert I
 		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId
 		Where Id.PendingQuantity > 0 and id.TransactionType = 'I'
-	
+	END
+
 	-------- Update the SrNo -- for Get Last Entry of Pallet
 	Update T
 	Set Srno = P.PSrNo

@@ -27,7 +27,9 @@ CREATE PROCEDURE [WMS_ItemConvertGet]
 	@FromPalletMasterId NUMERIC(18,0)=0,
 	@toPalletMasterId NUMERIC(18,0)=0,
 	@FromItemMasterId NUMERIC(18,0)=0,
-	@toItemMasterId NUMERIC(18,0)=0
+	@toItemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -87,6 +89,8 @@ BEGIN
 		--LEFT JOIN Munim003..ItemMaster IM1
 		--ON SRD.ToItemMasterId = IM1.ItemMasterId
 		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 

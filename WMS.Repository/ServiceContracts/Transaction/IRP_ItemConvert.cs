@@ -12,7 +12,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
 {
     public interface IRP_ItemConvert
     {
-        List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string connectionString);
+        List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateItemConvert(ItemConvert itemConvert, int TransID, string connetionString);
         decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, int TransID, string connetionString);
         decimal InsertUpdateItemConvertDetailsMunimDb(ItemTransferDetails itemConvertDetails, int TransID, string connetionString);

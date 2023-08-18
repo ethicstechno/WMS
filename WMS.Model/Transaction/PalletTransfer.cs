@@ -29,8 +29,10 @@ namespace WMS.Model.Tansaction
         public decimal PalletTransferId { get; set; }
         [DisplayName("Company")]
         public decimal CompanyMasterId { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
         [DisplayName("BranchGodown")]
         public decimal BranchGodownMasterId { get; set; }
+        public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Godown")]
         public string GodownName { get; set; }
         public decimal GodownMasterId { get; set; }
@@ -60,6 +62,9 @@ namespace WMS.Model.Tansaction
         public string ItemNameMain { get; set; }
         public decimal ItemMasterIdMain { get; set; }
         public decimal UsedQuantity { get; set; }
+        [DisplayName("Item Name")]
+        public string ItemNameHeader { get; set; }
+        public decimal ItemMasterIdHeader { get; set; }
     }
 
     

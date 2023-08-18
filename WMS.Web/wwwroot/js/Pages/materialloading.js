@@ -10,9 +10,9 @@ var MaterialLoadingItemDataURL = '';
 var MaterialLoadingDetailsDataURL = '';
 var MaterialLoadingAdviceDetailsDataURL = '';
 var CompanyMasterId = 0;
+var CompanyName = '';
 var BranchGodownMasterId = 0;
-var GodownMasterId = 0;
-var GodownName = '';
+var BranchGodownName = '';
 var table = null;
 var ArrayDetailsPalletLink = [];
 
@@ -23,20 +23,20 @@ wms.MaterialLoading = (function () {
       
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
         if (editMode && wms.helper.GetNumericValue('hdnHeaderLock') != 0) {
-           
+
             $("#txtPalletName").prop('disabled', true);
             $("#txtPartyAccountName").prop('disabled', true);
             $("#txtItemName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#ddlCategory").prop('disabled', true);
             $("#txtFromDate").prop('disabled', true);
-            $("#txtToDate").prop('disabled', true);           
+            $("#txtToDate").prop('disabled', true);
             $("#txtDocNo").prop('disabled', true);
             $("#btnScanPartyAccountName").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
             $("#btnScan").prop('disabled', true);
-            
-        } 
+
+        }
         else if (editMode) {
             $("#txtFromDate").prop('disabled', true);
             $("#txtToDate").prop('disabled', true);
@@ -49,8 +49,14 @@ wms.MaterialLoading = (function () {
             $("#btnScan").prop('disabled', true);
             $("#txtItemName").prop('disabled', true);
             $("#btnScanPartyAccountName").prop('disabled', true);
-            
-        } 
+
+        }
+        else {
+            wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
+            wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
+            $(".clscompanyname").html(CompanyName);
+            $(".clsbranchname").html(BranchGodownName);
+        }
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -487,7 +493,7 @@ wms.MaterialLoading = (function () {
       var dataTable = function() {
 
           table = $('#dtMaterialItemDetails').DataTable({
-            "pageLength": 5,
+            "pageLength": 25,
               //"columnDefs": [
               //    { "width": "20%", "targets": 0 },
               //]

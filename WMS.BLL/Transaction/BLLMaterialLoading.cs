@@ -92,14 +92,14 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-		public StatusCode GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId)
+		public StatusCode GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string companyMasterId, string branchGodownMasterId)
 
         {
             StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_MaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId,partyAccountMasterId, connectionString);
+				var companyList = rp_MaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId,partyAccountMasterId, companyMasterId, branchGodownMasterId, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;

@@ -8,6 +8,9 @@ var PalletTransferItemURL = '';
 var PalletTransferSaveURL = '';
 var PalletTransferDetailsDataURL = '';
 var CompanyMasterId = 0;
+var BranchGodownMasterId = 0;
+var CompanyName = '';
+var BranchGodownName = '';
 var table = null;
 
 var wms = wms || {}
@@ -25,12 +28,19 @@ wms.PalletTransfer = (function () {
             $("#btnSearchDetail").prop('disabled', true);
             $("#txtToLocationName").prop('disabled', true);
         } else if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#selectAll").prop('disabled', true)
             $(".clsSelect").prop('disabled', true)
             $("#selectAll").iCheck('check');
             $(".clsSelect").iCheck('check');
             $("#txtToLocationName").prop('disabled', true);
+        }
+        else {
+            wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
+            wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
+            $(".clscompanyname").html(CompanyName);
+            $(".clsbranchname").html(BranchGodownName);
         }
         $("#btnSearch").on('click', function () {
             loadGrid();
@@ -51,7 +61,7 @@ wms.PalletTransfer = (function () {
         })
         getDocumentNo();
         $("#txtDocumentNo").prop('disabled', true);
-        $("#txtFromLocationName").prop('disabled', true);
+       // $("#txtFromLocationName").prop('disabled', true);
        // $("#txtToLocationName").prop('disabled', true);
         $("#btnPalletTransferSubmit").off('click').on('click', function () {
             wms.PalletTransfer.SaveDetails();
@@ -84,27 +94,27 @@ wms.PalletTransfer = (function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtItemNameMain', 'item');
         })
-        $("#txtItemNameMain").on('change', function () {
-            var itemName = $("#txtItemNameMain").val().trim();
-            itemName.trim().length
-            var itemCode = itemName.slice(0, 10).trim();
-            var itemBatch = itemName.substr(10, 40).trim();
-            if (itemCode.length == 10) {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
-                wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
-                    var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
-                    $(params).each(function (index, val) {
+        //$("#txtItemNameMain").on('change', function () {
+        //    var itemName = $("#txtItemNameMain").val().trim();
+        //    itemName.trim().length
+        //    var itemCode = itemName.slice(0, 10).trim();
+        //    var itemBatch = itemName.substr(10, 40).trim();
+        //    if (itemCode.length == 10) {
+        //        var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+        //        wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
+        //            var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+        //            $(params).each(function (index, val) {
 
-                        if ($('td #hdnItemMasterId', this).val() == result[0].itemMasterId &&
-                            $('td #txtBatchNo', this).val() == itemBatch
-                        ) {
-                            $('td #chkSelect', this).prop("checked", true);
-                        }
-                    });
+        //                if ($('td #hdnItemMasterId', this).val() == result[0].itemMasterId &&
+        //                    $('td #txtBatchNo', this).val() == itemBatch
+        //                ) {
+        //                    $('td #chkSelect', this).prop("checked", true);
+        //                }
+        //            });
 
-                })
-            }
-        })
+        //        })
+        //    }
+        //})
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -227,7 +237,8 @@ wms.PalletTransfer = (function () {
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1 })
+                itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader')
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -281,29 +292,72 @@ wms.PalletTransfer = (function () {
             },
             minLength: 1
         })
-        //$(".itemsearch").autocomplete({
-        //    maxShowItems: 10,
-        //    source: function (request, response) {
-        //        var param = $.param({ 'itemname': request.term, 'type': 1 })
-        //        wms.ajax.jsonGet(PalletTransferItemURL + "?" + param, function (result) {
-        //            response($.map(result, function (item) {
-        //                return {
-        //                    label: item.itemName,
-        //                    val: item.itemMasterId,
-        //                    unit: item.unit
-        //                };
-        //            }))
-        //        }, function (error) { })
-        //    },
-        //    select: function (e, i) {
-        //        var selectedId = this.id.split('_')[1];
-        //        wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
-        //        wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
-        //        wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
-        //    },
-        //    minLength: 1
-        //})
-
+        $(".itemsearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                wms.ajax.jsonGet(PalletTransferItemURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.itemName,
+                            val: item.itemMasterId,
+                            unit: item.unit
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                //wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
+                //wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
+                //wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
+                var selecteditemmasterid = i.item.val;
+                var itemmatchstatus = false;
+                var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
+                $(params).each(function (index, val) {
+                   
+                    if ($('td #hdnItemMasterId', this).val() == selecteditemmasterid) {
+                        $('td #chkSelect', this).iCheck('check');
+                        itemmatchstatus = true;
+                        return false;
+                    }
+                });
+                if (itemmatchstatus) {
+                    $("#txtItemNameMain").val('');
+                }
+            },
+            minLength: 1
+        });
+        $(".itemheadersearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                wms.ajax.jsonGet(PalletTransferItemURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.itemName,
+                            val: item.itemMasterId
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtItemNameHeader', i.item.label);
+                wms.helper.SetValue('hdnItemMasterIdHeader', i.item.val);
+               
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    $("#hdnItemMasterIdHeader").val("0");
+                    $("#txtItemNameHeader").val("");
+                } else {
+                    $("#hdnItemMasterIdHeader").val(i.item.val);
+                    $("#txtItemNameHeader").val(i.item.label);
+                }
+            },
+            minLength: 1
+        });
     }
     var loadGrid = function () {
         setIds();
@@ -376,6 +430,7 @@ wms.PalletTransfer = (function () {
         }
         var param = $.param({
             "palletMasterId": wms.helper.GetString('hdnFromPalletMasterId'),
+            "itemname": wms.helper.GetString('txtItemNameHeader')
         })
         wms.ajax.htmlGet(PalletTransferDetailsDataURL + "?" + param, function (response) {
 
@@ -385,7 +440,11 @@ wms.PalletTransfer = (function () {
             //$('#dtPalletItemDetails').dataTable({ "sPaginationType": "full_numbers" });
             //$('#selectAll').iCheck('check');
             //$('#selectAll').iCheck('uncheck');
-           
+            var tr = $('#dtPalletItemDetails').DataTable().row(':first').nodes().to$();
+            if (tr != '') {
+                $("#txtFromPalletName").prop('disabled', true);
+                $("#txtFromLocationName").prop('disabled', true);
+            }
             $('#dtPalletItemDetails').find('input[type="checkbox"], input[type="radio"]').iCheck({
                 checkboxClass: "icheckbox_minimal-blue",
                 radioClass: "iradio_minimal-blue"
@@ -635,7 +694,8 @@ wms.PalletTransfer = (function () {
         // handle the scanned code as you like, for example:
         $("#livestreamscanner").modal('hide');
         if (bindevent === 'frompallet') {
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
+            var itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader')
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);

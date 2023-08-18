@@ -26,6 +26,7 @@
 }
 
 .select2 {
+    width: 100% !important;
     font-size: 12px;
 }
 
@@ -51,4 +52,16 @@ table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, 
 }
 .dataTableinputswidth {
     width: 100% !important;
+}
+@media screen and (max-width: 75em) {
+    .textcls {
+        font-size: 10.5px;
+    }
+}
+@media (min-width: 768px)
+{
+    .form-inline .form-control {
+        width:100% !important;
+    }
+
 }

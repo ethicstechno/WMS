@@ -36,7 +36,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate, string todate, string currentLocationMasterId, string tolocationMasterId, string palletMasterId, string itemMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransfer(formdate, todate, currentLocationMasterId, tolocationMasterId, palletMasterId, itemMasterId);
+            var model = bllLocationTransfer.GetLocationTransfer(formdate, todate, currentLocationMasterId, tolocationMasterId, palletMasterId, itemMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }

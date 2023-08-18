@@ -37,7 +37,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllStockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId);
+            var model = bllStockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }

@@ -27,7 +27,9 @@ CREATE PROCEDURE [WMS_LocationTransferGet]
 	@currentLocationMasterId NUMERIC(18,0)=0,
 	@tolocationMasterId NUMERIC(18,0)=0,
 	@palletMasterId NUMERIC(18,0)=0,
-	@itemMasterId NUMERIC(18,0)=0
+	@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -64,6 +66,8 @@ BEGIN
 		--LEFT JOIN Munim003..ItemMaster IM
 		--ON SRD.ItemMasterId = IM.ItemMasterId
 		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 

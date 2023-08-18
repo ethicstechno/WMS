@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string connectionString)
+        public List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
 
             try
@@ -87,6 +87,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@toPalletMasterId", toPalletMasterId, DbType.Decimal);
                 parameter.AddParam("@fromItemMasterId", fromItemMasterId, DbType.Decimal);
                 parameter.AddParam("@toItemMasterId", toItemMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtItemConvert, parameter);
                 return dtItemConvert.ConvertToList<ItemConvertList>();
             }

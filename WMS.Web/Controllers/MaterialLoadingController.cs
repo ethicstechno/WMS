@@ -40,7 +40,7 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllMaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId, partyAccountMasterId);
+            var model = bllMaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId, partyAccountMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }

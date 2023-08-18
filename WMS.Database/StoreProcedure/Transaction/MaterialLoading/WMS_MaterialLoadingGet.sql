@@ -26,7 +26,9 @@ CREATE PROCEDURE [WMS_MaterialLoadingGet]
 	@todate date='2023-04-30',
 	@palletMasterId NUMERIC(18,0)=0,
 	@locationMasterId NUMERIC(18,0)=0,
-	@partyAccountMasterId NUMERIC(18,0)=0
+	@partyAccountMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -54,6 +56,8 @@ BEGIN
 		LEFT JOIN Munim003..AccountMaster AM
 		ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE  
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
 		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
 		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
 

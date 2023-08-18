@@ -97,7 +97,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string connectionString)
+        public List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
 
             try
@@ -111,6 +111,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
                 parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
                 parameter.AddParam("@partyAccountMasterId", partyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtMaterialLoading, parameter);
                 return dtMaterialLoading.ConvertToList<MaterialLoadingList>();
             }

@@ -78,13 +78,13 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-		public StatusCode GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId)
+		public StatusCode GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId,  string companyMasterId, string branchGodownMasterId)
         {
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_StockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId, connectionString);
+				var companyList = rp_StockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId,companyMasterId,branchGodownMasterId, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;

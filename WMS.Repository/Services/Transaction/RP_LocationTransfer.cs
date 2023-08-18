@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<LocationTransferList> GetLocationTransfer(string formdate, string todate, string currentLocationMasterId, string tolocationMasterId, string palletMasterId, string itemMasterId, string connectionString)
+        public List<LocationTransferList> GetLocationTransfer(string formdate, string todate, string currentLocationMasterId, string tolocationMasterId, string palletMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
 
             try
@@ -87,6 +87,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@tolocationMasterId", tolocationMasterId, DbType.Decimal);
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<LocationTransferList>();
             }

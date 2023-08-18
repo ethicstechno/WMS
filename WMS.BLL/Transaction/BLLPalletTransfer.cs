@@ -77,14 +77,14 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-		public StatusCode GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId)
+		public StatusCode GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId)
 
         {
             StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_PalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, fromLocationMasterId,toLocationMasterId, itemMasterId, connectionString);
+				var companyList = rp_PalletTransfer.GetPalletTransfer(formdate, todate, fromPalletMasterId, toPalletMasterId, fromLocationMasterId,toLocationMasterId, itemMasterId, companyMasterId, branchGodownMasterId, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;

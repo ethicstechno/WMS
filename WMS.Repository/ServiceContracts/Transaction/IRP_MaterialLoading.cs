@@ -11,7 +11,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
 {
     public interface IRP_MaterialLoading
     {
-        List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string connectionString);
+        List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateMaterialLoading(MaterialLoading itemConvert, string connetionString);
         decimal InsertUpdateMaterialLoadingDetails(ItemTransferDetails itemConvertDetails, string connetionString);
         decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connetionString);

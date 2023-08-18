@@ -94,14 +94,14 @@ namespace WMS.BLL.Transaction
             }
             
         }
-		public StatusCode GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId)
+		public StatusCode GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId)
 
         {
             StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_ItemConvert.GetItemConvert(formdate, todate, fromPalletMasterId, toPalletMasterId, fromItemMasterId,toItemMasterId, connectionString);
+				var companyList = rp_ItemConvert.GetItemConvert(formdate, todate, fromPalletMasterId, toPalletMasterId, fromItemMasterId,toItemMasterId, companyMasterId, branchGodownMasterId, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;

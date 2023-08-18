@@ -28,8 +28,10 @@ namespace WMS.Model.Tansaction
         public decimal MaterialLoadingId { get; set; }
         [DisplayName("Company")]
         public decimal CompanyMasterId { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
         [DisplayName("BranchGodown")]
-        public decimal BranchGodownMasterId { get; set; }            
+        public decimal BranchGodownMasterId { get; set; }
+        public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Pallet")]
         public string PalletName { get; set; }
         public decimal PalletMasterId { get; set; }

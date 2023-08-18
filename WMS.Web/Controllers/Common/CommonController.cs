@@ -68,10 +68,10 @@ namespace WMS.Web.Controllers.Common
         }
        
         [HttpGet]
-        public IActionResult PalletDetails(string palletName = "", int type = 0,int dataFlag = 0,int Unallocated = 0)
+        public IActionResult PalletDetails(string palletName = "", int type = 0,int dataFlag = 0,int Unallocated = 0,decimal itemmasterid = 0)
         {
             BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
-            var model = bLLCommonAttribute.GetPallet(palletName, type , dataFlag, Unallocated);
+            var model = bLLCommonAttribute.GetPallet(palletName, type , dataFlag, Unallocated, itemmasterid);
             return Json((model.Data as List<PalletMaster>).ToList());
         }
         [HttpGet]
