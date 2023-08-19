@@ -27,9 +27,11 @@ CREATE PROCEDURE [WMS_ItemConvertDetailsInsertUpdate]
 	@itemMasterId NUMERIC(18,0),
 	@toItemMasterId NUMERIC(18,0),
 	@quantity NUMERIC(18,3),
+	@inwardQuantity NUMERIC(18,3),
 	@preQuantity NUMERIC(18,3),
 	@pendingQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
+	@inwardUnit VARCHAR(10),
 	@batchNo VARCHAR(10), 
 	@inwardBatchNo VARCHAR(10),
 	@referanceBatchDetailsStockId  NUMERIC(18,0),
@@ -113,9 +115,9 @@ BEGIN
 		(
 		@itemConvertId,
 		@toItemMasterId,
-		@quantity,
-		@quantity,
-		@unit,
+		@inwardQuantity,
+		@inwardQuantity,
+		@inwardUnit,
 		@inwardBatchNo,
 		@iReferanceBatchDetailsStockId,
 		'StockTransfer',
@@ -131,10 +133,10 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-
+	print 'else';
+	print @inwardQuantity
 	UPDATE itemConvertDetails
 		SET
-			ItemConvertId = @itemConvertId,
 			Quantity = @quantity,
 			PendingQuantity = @quantity - (quantity - PendingQuantity),
 			Unit= @unit,
@@ -149,10 +151,9 @@ BEGIN
 
 		UPDATE itemConvertDetails
 		SET
-			ItemConvertId = @itemConvertId,
-			Quantity = @quantity,
-			PendingQuantity = @quantity - (quantity - PendingQuantity),
-			Unit= @unit,
+			Quantity = @inwardQuantity,
+			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
+			Unit= @inwardUnit,
 			BatchNo = @inwardBatchNo,
 			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
 			ReferanceType = 'StockTransfer',			-- @referanceType,
@@ -160,9 +161,9 @@ BEGIN
 			DocumentDetailsId = @documentDetailsId,
 			DocumentType = @documentType,
 			DivisionMasterId = @divisionMasterId
-			WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId		 	
-
+			WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId	
 			set @returnValue = @itemConvertDetailsId
+			
 	END
 	
 		IF @returnValue > 0
@@ -189,7 +190,7 @@ BEGIN
 				IF @itemConvertDetailsId > 0
 					Begin
 						UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-						WHERE ParentItemConvertDetailsId = @itemConvertDetailsId				
+						WHERE ParentItemConvertDetailsId = @documentDetailsId				
 					End
 			END
 		END

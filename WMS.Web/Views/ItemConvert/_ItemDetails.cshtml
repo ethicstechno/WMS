@@ -8,9 +8,11 @@
                     <th style="min-width:390px;">From Item Name</th>
                     <th style="min-width:70px">Available Quantity </th>
                     <th style="min-width:390px;">To Item Name</th>
-                    <th style="min-width:70px"> Quantity</th>
-                    <th style="min-width:68px">Unit</th>
-                    <th style="min-width:110px">BatchNo</th>
+                    <th style="min-width:70px">Outward Quantity</th>
+                    <th style="min-width:68px">Outward Unit</th>
+                    <th style="min-width:110px">Outward BatchNo</th>
+                    <th style="min-width:70px">Inward Quantity</th>                    
+                    <th style="min-width:68px">Inward Unit</th>                   
                     <th style="min-width:110px">Inward BatchNo</th>
                     <th style="min-width:250px">Remarks</th>
                     <th>Action</th>
@@ -57,6 +59,14 @@
                                 @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
                             </td>
                             <td>
+                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal inwardquantity" })
+                            </td>
+                            
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].InwardUnit,new{@id="txtInwardUnit_"+i.ToString(),@class="form-control inwardunit",@readonly=true})
+                            </td>
+                            
+                            <td>
                                 @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control inwardBatchNo"})
                             </td>
                             <td>
@@ -79,7 +89,7 @@
         var notallow = false;
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 8, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
             $("#livestream_scanner").modal('show');

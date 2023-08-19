@@ -20,8 +20,10 @@ CREATE PROCEDURE WMS_MunimStockTransferInsertUpdate
 	@itemMasterIdInward NUMERIC(18,0),
 	@itemMasterIdOutaward NUMERIC(18,0),
 	@quantity NUMERIC(18,3),
+	@inwardQuantity NUMERIC(18,3),
 	@previousQuantity NUMERIC(18,3),
 	@unit VARCHAR(10),
+	@inwardUnit VARCHAR(10),
 	@batchNo VARCHAR(10),
 	@inwardBatchNo VARCHAR(10),
 	@remarks VARCHAR(250),
@@ -436,10 +438,10 @@ BEGIN
 			@godownMasterIdInward,
 			@referenceId,
 			@serialNo,
-			@quantity,
+			@inwardQuantity,
 			@mConversionFactor,
-			@quantity,
-			(@mConversionFactor * @quantity),
+			@inwardQuantity,
+			(@mConversionFactor * @inwardQuantity),
 			0,
 			0,
 			0,
@@ -457,13 +459,13 @@ BEGIN
 			0,
 			0,
 			'N',
-			@quantity,
-			@quantity,
+			@inwardQuantity,
+			@inwardQuantity,
 			0,
 			0,
 			'',--@referanceType,
 			'U',
-			@unit,
+			@inwardUnit,
 			0,
 			@remarks,
 			0,
@@ -593,12 +595,12 @@ BEGIN
 		
 		-- update stock Transfer batch details record
 		UPDATE Munim003.dbo.StockTransferBatchDetails 
-		SET Quantity =( Quantity + ( @quantity - @previousQuantity )),
-			UnitQuantity = ( Quantity + ( @quantity - @previousQuantity)),
-			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity + ( @quantity - @previousQuantity))) ELSE ( ( Quantity + ( @quantity - @previousQuantity)) / ConversionFactor) END),
-			ItemAmount = (( Quantity + ( @quantity - @previousQuantity)) * Rate),
-			PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
-			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity)),
+		SET Quantity =( Quantity + ( @inwardQuantity - @previousQuantity )),
+			UnitQuantity = ( Quantity + ( @inwardQuantity - @previousQuantity)),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity + ( @inwardQuantity - @previousQuantity))) ELSE ( ( Quantity + ( @inwardQuantity - @previousQuantity)) / ConversionFactor) END),
+			ItemAmount = (( Quantity + ( @inwardQuantity - @previousQuantity)) * Rate),
+			PassQuantity = ( PassQuantity + ( @inwardQuantity - @previousQuantity)),
+			ExamineQuantity = ( ExamineQuantity + ( @inwardQuantity - @previousQuantity)),
 			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 		AND BatchNo = @inwardBatchNo
@@ -611,11 +613,11 @@ BEGIN
 		
 		-- update stock Transfer batch details stock record
 		UPDATE Munim003.dbo.StockTransferBatchDetailsStock 
-		SET PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
-			UnitQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
-			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + ( @quantity - @previousQuantity))) ELSE ( ( PassQuantity + ( @quantity - @previousQuantity)) / ConversionFactor) END),
-			ExamineQuantity = ( ExamineQuantity + ( @quantity - @previousQuantity)),
-			AvailableQuantity = ( AvailableQuantity + ( @quantity - @previousQuantity))
+		SET PassQuantity = ( PassQuantity + ( @inwardQuantity - @previousQuantity)),
+			UnitQuantity = ( PassQuantity + ( @inwardQuantity - @previousQuantity)),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + ( @inwardQuantity - @previousQuantity))) ELSE ( ( PassQuantity + ( @inwardQuantity - @previousQuantity)) / ConversionFactor) END),
+			ExamineQuantity = ( ExamineQuantity + ( @inwardQuantity - @previousQuantity)),
+			AvailableQuantity = ( AvailableQuantity + ( @inwardQuantity - @previousQuantity))
 		WHERE StockTransferBatchDetailsId = @mStockTransferBatchDetailsId
 		
 		SET @mStockTransferBatchDetailsStockId = (SELECT TOP 1 StockTransferBatchDetailsStockId FROM Munim003.dbo.StockTransferBatchDetailsStock WHERE StockTransferBatchDetailsId = @mStockTransferBatchDetailsId)

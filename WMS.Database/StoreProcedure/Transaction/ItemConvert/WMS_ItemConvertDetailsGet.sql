@@ -56,7 +56,9 @@ BEGIN
 	SELECT DISTINCT --ICD.FromItemMasterId AS ItemMasterId,
 	ICD2.*--,IM.ItemName AS ItemName
 	,ICD3.ItemMasterId AS ToItemMasterId,ICD3.ItemName AS ToItemName,ICD3.Quantity - ICD3.ActualPendingQuantity AS UsedQuantity
-	,ICD3.Quantity AS PreQuantity,ICD3.BatchNo AS InwardBatchNo
+	,ICD2.Quantity AS PreQuantity,ICD3.BatchNo AS InwardBatchNo
+	,ICD3.Quantity AS InwardQuantity
+	,ICD3.Unit AS InwardUnit
 	 FROM ItemConvert SR With (Nolock)
 		LEFT JOIN (
 			SELECT IM.ItemMasterId,IM.ItemName,

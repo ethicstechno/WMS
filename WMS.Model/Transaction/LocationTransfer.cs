@@ -72,8 +72,10 @@ namespace WMS.Model.Tansaction
         public string ToItemName { get; set; }
         public decimal ToItemMasterId { get; set; }
         public decimal Quantity { get; set; } = 0;
+        public decimal InwardQuantity { get; set; } = 0;
         public decimal PendingQuantity { get; set; } = 0;
         public string Unit { get; set; }
+        public string InwardUnit { get; set; }
         public decimal StockReceiptBatchDetailsStockId { get; set; }
         public decimal ReferanceBatchDetailsStockId { get; set; }
         public string ReferanceType { get; set; }

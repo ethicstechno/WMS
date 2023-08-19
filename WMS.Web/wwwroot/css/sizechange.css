@@ -62,3 +62,12 @@ table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, 
 {
     width:100% !important;
 }
+.alnright {
+    text-align: right;
+}
+.alnleft {
+    text-align: left;
+}
+.alncenter {
+    text-align: center;
+}

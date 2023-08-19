@@ -174,9 +174,11 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterId", itemConvertDetails.ItemMasterId,DbType.Decimal);
                 parameter.AddParam("@toItemMasterId", itemConvertDetails.ToItemMasterId, DbType.Decimal);
                 parameter.AddParam("@quantity", itemConvertDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@inwardQuantity", itemConvertDetails.InwardQuantity, DbType.Decimal);
                 parameter.AddParam("@preQuantity", itemConvertDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@pendingQuantity", itemConvertDetails.PendingQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", itemConvertDetails.Unit);
+                parameter.AddParam("@inwardUnit", itemConvertDetails.InwardUnit);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
                 parameter.AddParam("@inwardBatchNo", itemConvertDetails.InwardBatchNo);
                 parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
@@ -221,12 +223,14 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterIdOutaward", itemConvertDetails.ItemMasterId, DbType.Decimal);
                 parameter.AddParam("@itemMasterIdInward", itemConvertDetails.ToItemMasterId, DbType.Decimal);
                 parameter.AddParam("@quantity", itemConvertDetails.Quantity, DbType.Decimal);
+                parameter.AddParam("@inwardQuantity", itemConvertDetails.InwardQuantity, DbType.Decimal);
                 parameter.AddParam("@previousQuantity ", itemConvertDetails.PreQuantity, DbType.Decimal);
                 parameter.AddParam("@unit", itemConvertDetails.Unit);
+                parameter.AddParam("@inwardUnit", itemConvertDetails.InwardUnit);
                 parameter.AddParam("@inwardBatchNo", itemConvertDetails.InwardBatchNo);
                 parameter.AddParam("@batchNo", itemConvertDetails.BatchNo);
                 parameter.AddParam("@referanceType", itemConvertDetails.ReferanceType);
-                parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
+                //parameter.AddParam("@referanceBatchDetailsStockId", itemConvertDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@remarks", itemConvertDetails.Remarks);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);

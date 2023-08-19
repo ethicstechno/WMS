@@ -48,7 +48,7 @@ wms.PalletTransfer = (function () {
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtFromLocationName").prop('disabled', true);
         }
-        
+        $("#txtDocumentDate").prop('disabled', true);
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
         $(".clscompanyname").html(CompanyName);

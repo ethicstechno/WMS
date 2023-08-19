@@ -5,10 +5,10 @@
         <table id="dtPalletItemDetails" class="table">
             <thead>
                 <tr>
-                    <th style="min-width:5px">Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
+                    <th style="min-width:5px" class="alncenter">Select <input type="checkbox" id="selectAll" onclick="CheckAll()" /></th>
                     <th style="min-width:390px">Item Name</th>
-                    <th style="min-width:70px"> Available Quantity </th>
-                    <th style="min-width:70px"> Quantity </th>
+                    <th style="min-width:70px" class="alnright"> Available Quantity </th>
+                    <th style="min-width:70px" class="alnright"> Quantity </th>
                     <th style="min-width:68px">Unit</th>
                     <th style="min-width:110px">BatchNo</th>
                     <th style="min-width:250px">Remarks</th>
@@ -22,7 +22,7 @@
                     {
 
                         <tr id=@i.ToString()>
-                            <td>
+                            <td class="alncenter">
                                 <div class="checkbox icheck">
                                     @Html.CheckBoxFor(model => model[i].Select,new{@id="chkSelect",@class="clsSelect"})
                                 </div>
@@ -43,7 +43,9 @@
                             <td width="35%">
                                 @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId",@class="pallettransferdetailsid"})
                               @*  @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})*@
-                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})
+                               
+                              @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})
+                              @*@Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})*@
                                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId"})
                                 @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId"})
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType"})
@@ -54,10 +56,11 @@
                                 @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId"})
                                 @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity"})
                             </td>
-                            <td>
-                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity",@class="form-control numericdecimal pendingquantity",@readonly=true})
+                            <td class="alnright">@*
+                                @Model[i].PendingQuantity*@
+                                @Html.DisplayFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity",@class="form-control numericdecimal pendingquantity",@readonly=true})
                             </td>
-                            <td>
+                            <td class="alnright">
                                @* @if (Model[i].PalletTransferDetailsId > 0)
                                 {*@
                                     @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
@@ -68,10 +71,10 @@
                                 }*@
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit",@class="form-control",@readonly=true})
+                                @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit",@class="form-control",@readonly=true})
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo",@class="form-control clsbatchno",@readonly=true})
+                                @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo",@class="form-control clsbatchno",@readonly=true})
                             </td>
                             <td>
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control fullwidth"})

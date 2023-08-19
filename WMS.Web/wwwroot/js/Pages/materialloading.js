@@ -499,7 +499,6 @@ wms.MaterialLoading = (function () {
             $("#divDetails").empty();
             $("#divDetails").append(response);
             dataTable();
-            $('#dtMaterialItemDetails_filter').hide();
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })
@@ -971,7 +970,7 @@ wms.MaterialLoading = (function () {
                     LodingQty: $('td .clslodingqty', this).val(),
                     BreakageQty: $('td .clsbreakageqty', this).val(),
                     Unit: $('td .clsunit', this).val(),
-                    BatchNo: $('td .clsbatchno', this).val(),
+                    BatchNo: $('td .clsbatchno', this).text(),
                     ReferanceBatchDetailsStockId: $('td .clsreferancebatchdetailsstockid', this).val(),
                     ReferanceType: $('td .clsreferancetype', this).val(),
                     DocumentDetailsId: $('td .clsdocumetdetailid', this).val(),

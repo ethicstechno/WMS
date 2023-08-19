@@ -248,6 +248,7 @@ wms.ItemConvert = (function () {
                 var selectedId = this.id.split('_')[1];
                 wms.helper.SetValue('txtToItemname_' + selectedId, i.item.label);
                 wms.helper.SetValue('hdnToItemMasterId_' + selectedId, i.item.val);
+                wms.helper.SetValue('txtInwardUnit_' + selectedId, i.item.unit);
             },
             minLength: 1
         })
@@ -392,10 +393,7 @@ wms.ItemConvert = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
             return;
         }       
-        if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == wms.helper.GetNumericValue('hdnToPalletMasterId')) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Another To Pallet");
-            return;
-        }
+        
         var isValidRow = true;
         var rowMessage = [];
         var count = 0
@@ -413,7 +411,7 @@ wms.ItemConvert = (function () {
             //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
             //    return;
             //}
-            
+            //-----------------------------------------------
             if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
@@ -463,8 +461,10 @@ wms.ItemConvert = (function () {
                 ToItemName: wms.helper.GetString('txtToItemname_' + row),
                 ToItemMasterId: wms.helper.GetNumericValue('hdnToItemMasterId_' + row),
                 Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
+                InwardQuantity: wms.helper.GetNumericValue('txtInwardQuantity_' + row),
                 PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
                 Unit: wms.helper.GetString('txtUnit_' + row),
+                InwardUnit: wms.helper.GetString('txtInwardUnit_' + row),
                 BatchNo: wms.helper.GetString('txtBatchNo_' + row),
                 InwardBatchNo: wms.helper.GetString('txtInwardBatchNo_' + row),
                 Remarks: wms.helper.GetString('txtRemarks_' + row),

@@ -47,7 +47,7 @@ BEGIN
 		DivisionName,
 		S.DivisionMasterId,
 		SD.ItemMasterId,
-		I.ItemCode + '' - '' + I.ItemName AS ItemName,
+		I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
 		((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty,
