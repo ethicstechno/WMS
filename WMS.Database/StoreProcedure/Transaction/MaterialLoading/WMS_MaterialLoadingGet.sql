@@ -41,18 +41,40 @@ BEGIN
 
 	SET @sqlString = '
 		SELECT 
-		SR.MaterialLoadingId,AM.AccountName,
-		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate
+		SR.MaterialLoadingId
+		,AM.AccountName
+		,SR.DocumentNo
+		,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate
+		,AdviceNo
+		,AdviceDate
 		,0 AS UsedQuantity
+		,TotalLodingQty AS TotalAdviceQty
+		,TotalLodingQty
+		,TotalBreakageQty
 		FROM MaterialLoading SR With (Nolock)
-		--LEFT JOIN  ( 
-		--SELECT  
-		--ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
-		--,MaterialLoadingId
-		--FROM MaterialLoadingDetails 
-		--GROUP BY MaterialLoadingId
-		--)SR1
-		--ON SR1.MaterialLoadingId = SR.MaterialLoadingId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(LodingQty),0) AS TotalLodingQty, ISNULL(SUM(BreakageQty),0) AS TotalBreakageQty
+		, ISNULL(SUM(AdviceQty),0) AS TotalAdviceQty
+		,MaterialLoadingId,MAX(TMP.AdviceNo) AS AdviceNo,MAX(TMP.AdviceDate) AS AdviceDate
+		FROM MaterialLoadingDetails MLD
+		LEFT JOIN
+		(
+			SELECT CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
+			CONVERT(VARCHAR,DocumentDate, 105) AS AdviceDate,SalesAdviceDetailsCalculationId
+			,(SDC.Quantity+SDC.CancelledQuantity) AS AdviceQty
+			FROM Munim003..SalesAdvice S
+			INNER JOIN  Munim003..SalesAdviceDetails SD
+			ON S.SalesAdviceId = SD.SalesAdviceId
+			INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+			ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
+			LEFT JOIN Munim003..CategoryMaster C
+			ON S.CategoryMasterId = C.CategoryMasterId
+		) AS Tmp ON 
+		Tmp.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId 
+		GROUP BY MaterialLoadingId
+		)SR1
+		ON SR1.MaterialLoadingId = SR.MaterialLoadingId
 		LEFT JOIN Munim003..AccountMaster AM
 		ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE  

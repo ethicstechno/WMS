@@ -53,7 +53,7 @@ BEGIN
 	IF @materialLoadingDetailsId > 0
 	BEGIN
 	 
-			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName,SDC.PendingQuantity AS AdviceQty	
+			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName,MLDPL.LodingQty AS AdviceQty	
 			,(MLDPL.LodingQty + MLDPL.BreakageQty ) AS PreQuantity
 			,D.DivisionName,SDC.DivisionMasterId,AdviceNo,AdviceDate,PalletName,LocationName
 			,PreTable.PendingQuantity + (MLDPL.LodingQty + MLDPL.BreakageQty ) AS ValidQty
@@ -131,7 +131,7 @@ BEGIN
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
 		ON SRD.StockReceiptId = SR.StockReceiptId 
-		AND (PalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -142,7 +142,7 @@ BEGIN
 		FROM LocationTransfer LT
 		INNER JOIN LocationTransferDetails LTD
 		ON LT.LocationTransferId = LTD.LocationTransferId 
-		AND (PalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -153,7 +153,7 @@ BEGIN
 		FROM PalletTransfer PT
 		INNER JOIN PalletTransferDetails PTD
 		ON PTD.PalletTransferId = PT.PalletTransferId 
-		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		INSERT INTO #tmp  
@@ -165,7 +165,7 @@ BEGIN
 		ON IC.ItemConvertId = ICD.ItemConvertId
 		WHERE ParentItemConvertDetailsId > 0
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
-		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @PalletName='ALL' then 1 Else 0 End))  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 
 		UPDATE #tmp SET 
 		PalletName = T2.PalletName,

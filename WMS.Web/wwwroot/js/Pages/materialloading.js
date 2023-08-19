@@ -91,10 +91,10 @@ wms.MaterialLoading = (function () {
         //    wms.MaterialLoading.QrcodeScanner('txtPartyAccountMasterNameMain', 'partyAccountNameMain');
         //})
         $("#btnScan").off('click').on('click', function () {
-            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-                return;
-            }
+            //if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+            //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            //    return;
+            //}
            
             if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
@@ -276,6 +276,15 @@ wms.MaterialLoading = (function () {
                 wms.helper.SetValue('PartyAccountMasterName', i.item.label);
                 wms.helper.SetValue('hdnPartyAccountMasterIdMain', i.item.val);
             },
+            change: function (e, i) {
+                if (i.item == null) {
+                    $("#hdnPartyAccountMasterIdMain").val("0");
+                    $("#PartyAccountMasterName").val("");
+                } else {
+                    $("#hdnPartyAccountMasterIdMain").val(i.item.val);
+                    $("#PartyAccountMasterName").val(i.item.label);
+                }
+            },
             minLength: 1
         })
         $(".palletsearch").autocomplete({
@@ -297,9 +306,15 @@ wms.MaterialLoading = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtPalletName', i.item.label);
                 wms.helper.SetValue('hdnPalletMasterId', i.item.val);
-                wms.helper.SetValue('hdnLocationMasterId', i.item.locationMasterId);
-                wms.helper.SetValue('txtLocationName', i.item.locationName);
-                wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + i.item.prevLocationName);
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    wms.helper.SetValue('txtPalletName', "");
+                    wms.helper.SetValue('hdnPalletMasterId', 0);
+                } else {
+                    wms.helper.SetValue('txtPalletName', i.item.label);
+                    wms.helper.SetValue('hdnPalletMasterId', i.item.val);
+                }
             },
             minLength: 1
         })  
@@ -338,10 +353,10 @@ wms.MaterialLoading = (function () {
                     return;
                 }
                 
-                if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-                    return;
-                }
+                //if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+                //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+                //    return;
+                //}
                 if (table.rows().count() == 0 ) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Load Detail Data");
                     return;
@@ -432,10 +447,12 @@ wms.MaterialLoading = (function () {
             "columns": [
                 { "data": "documentNo", "name": "documentNo", "autoWidth": true },
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
-                //{ "data": "palletName", "name": "palletName", "autoWidth": true },
-                //{ "data": "locationName", "name": "locationName", "autoWidth": true },
+                { "data": "adviceNo", "name": "adviceNo", "autoWidth": true },
+                { "data": "adviceDate", "name": "adviceDate", "autoWidth": true },
                 { "data": "accountName", "name": "accountName", "autoWidth": true },
-               /* { "data": "itemName", "name": "itemName", "autoWidth": true },*/
+                { "data": "totalAdviceQty", "name": "totalAdviceQty", "autoWidth": true },
+                { "data": "totalLodingQty", "name": "totalLodingQty", "autoWidth": true },
+                { "data": "totalBreakageQty", "name": "totalBreakageQty", "autoWidth": true },
                 {
                     "className": "text-center",
                     "orderable": false,
@@ -1055,10 +1072,10 @@ wms.MaterialLoading = (function () {
             var itemCode = itemName.slice(0, 10).trim();
             var itemBatch = itemName.substr(10, 40).trim();
 
-            if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-                return;
-            }
+            //if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+            //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+            //    return;
+            //}
             if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
                 return;

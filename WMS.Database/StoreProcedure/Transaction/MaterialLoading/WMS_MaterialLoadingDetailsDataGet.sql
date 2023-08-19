@@ -50,7 +50,7 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SDC.BatchNo,
 		SD.Unit,
-		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty,
+		((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty,
 		0 AS LodingQty,
 		0 AS BreakageQty,
 		0 AS PalletMasterId,
@@ -91,7 +91,7 @@ BEGIN
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY
 		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
-		WHERE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0
+		WHERE ((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0
 		ORDER BY SDC.SalesAdviceDetailsCalculationId 
 		
 		'

@@ -37,7 +37,7 @@ namespace WMS.Web.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult Details(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId)
+        public IActionResult Details(string formdate = "", string todate = "", string palletMasterId = "", string locationMasterId = "", string partyAccountMasterId = "")
         {
             #region Data Table Client Side Processing
             var model = bllMaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId, partyAccountMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());

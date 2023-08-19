@@ -127,17 +127,20 @@
             }
         }
         }
+        var row = $(this1).closest("tr"); 
+        var tr = $(row)[0]; 
+       
         var materialLoading =
         {
             PartyAccountMasterId: wms.helper.GetNumericValue('hdnPartyAccountMasterId'),
-            DocNo: wms.helper.GetNumericValue('txtDocumentNo'),
+            DocNo: wms.helper.GetString('txtDocNo'),
             FromDate: wms.helper.GetString('txtFromDate').trim(),
             ToDate: wms.helper.GetString('txtToDate').trim(),
             PalletMasterId: wms.helper.GetNumericValue('hdnPalletMasterId'),
-            BatchNo: "",
-            ItemMasterId: "",
-            ReferanceBatchDetailsStockId: "",
-            ReferanceType:"",
+            BatchNo: $(tr).find('.clsbatchno').val().trim(),
+            ItemMasterId: $(tr).find('.clsitemmasterid').val(),
+            ReferanceBatchDetailsStockId: $(tr).find('.clsreferancebatchdetailsstockid').val(),
+            ReferanceType: $(tr).find('.clsreferancetype').val(),
             MaterialLoadingDetailsId : materialloadingdetailsid,
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
 

@@ -58,10 +58,7 @@ table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, 
         font-size: 10.5px;
     }
 }
-@media (min-width: 768px)
+.fullwidth
 {
-    .form-inline .form-control {
-        width:100% !important;
-    }
-
+    width:100% !important;
 }

@@ -99,7 +99,8 @@ BEGIN
 			FROM StockReceipt SR
 			INNER JOIN StockReceiptDetails SRD
 			ON SRD.StockReceiptId = SR.StockReceiptId 
-			AND PalletMasterId = @palletMasterId 
+			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			--AND PalletMasterId =  @palletMasterId 
 			AND SRD.PendingQuantity > 0
 	
 			Insert Into #tmpPallet	
@@ -110,7 +111,8 @@ BEGIN
 			FROM LocationTransfer LT
 			INNER JOIN LocationTransferDetails LTD
 			ON LT.LocationTransferId = LTD.LocationTransferId 
-			AND PalletMasterId = @palletMasterId
+			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			--AND PalletMasterId =  @palletMasterId 
 			AND LTD.PendingQuantity > 0
 		
 			Insert Into #tmpPallet		
@@ -121,7 +123,8 @@ BEGIN
 			FROM PalletTransfer PT
 			INNER JOIN PalletTransferDetails PTD
 			ON PTD.PalletTransferId = PT.PalletTransferId 
-			AND ToPalletMasterId = @palletMasterId
+			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			--AND ToPalletMasterId = @palletMasterId
 			AND PTD.PendingQuantity > 0
 
 			Insert Into #tmpPallet		
@@ -147,7 +150,9 @@ BEGIN
 				WHERE ParentItemConvertDetailsId > 0
 					) AS ICD3
 					ON ICD3.ParentItemConvertDetailsId = ICD2.DocumentDetailsId 
-			WHERE ICD2.PendingQuantity > 0 AND ToPalletMasterId = @palletMasterId 
+			WHERE ICD2.PendingQuantity > 0 
+			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			--AND ToPalletMasterId = @palletMasterId
 
 	
 			IF @distinct = 0 

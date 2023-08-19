@@ -21,6 +21,11 @@ namespace WMS.Model.Tansaction
         public string AccountName { get; set; }
         public string ItemName { get; set; }
         public decimal UsedQuantity { get; set; }
+        public string AdviceNo { get; set; } // NISARGI 19/08/2023
+        public string AdviceDate { get; set; }// NISARGI 19/08/2023
+        public decimal TotalAdviceQty { get; set; }// NISARGI 19/08/2023
+        public decimal TotalLodingQty { get; set; }// NISARGI 19/08/2023        
+        public decimal TotalBreakageQty { get; set; }// NISARGI 19/08/2023
 
     }
     public class MaterialLoading : BaseEntryUser
@@ -87,7 +92,7 @@ namespace WMS.Model.Tansaction
         public string ItemName { get; set; }
         public decimal ItemMasterId { get; set; }
         public string BatchNo { get; set; }
-        public decimal BreakageQty { get; set; } = 0;
+        public decimal BreakageQty { get; set; }
         public decimal AllotedQty { get; set; } // already allow done
         public decimal PendingQty { get; set; }// wms pending
         public decimal LodingQty { get; set; } // minimum compare wms and munim

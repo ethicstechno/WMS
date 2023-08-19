@@ -23,7 +23,7 @@
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+          @*  <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("Pallet","Pallet",new {@class="lable-control"})
                     <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -32,7 +32,7 @@
                     @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
                     @Html.Hidden("hdnPalletMasterIdMain")
                 </div>
-            </div>      
+            </div>
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
                     @Html.Label("Location","Location",new {@class="lable-control"})
@@ -42,10 +42,10 @@
                     @Html.TextBox("LocationName","",new{@id="txtLocationNameMain",@class="form-control locationsearchmain"})
                     @Html.Hidden("hdnLocationMasterIdMain")
                 </div>
-            </div>
+            </div>*@
             <div class="col-lg-2 col-sm-2">
                 <div class="form-group">
-                    @Html.Label("PartyAccountMasterName","Account Name",new {@class="lable-control"})
+                    @Html.Label("PartyAccountMasterName","Party Name",new {@class="lable-control"})
                     <button type="button" id="btnScanPartyAccountNameMain" class="btn btn-primary" style="padding: 0px 4px;">
                         <i class="fa fa-qrcode"></i>
                     </button>
@@ -67,11 +67,13 @@
                     <thead>
                         <tr>
                             <th>ML NO</th>
-                            <th>ML Date</th>
-                            @*<th>Pallet Name</th>
-                            <th>Location Name</th>*@
-                            <th>Account Name</th>
-                            @*<th>Item Name</th>*@
+                            <th>ML Date</th>                          
+                            <th>Advice No</th>
+                            <th>Advice Date</th>                            
+                            <th>Party Name</th>
+                            <th>Total Advice Qty</th>
+                            <th>Total Loading Qty</th>
+                            <th>Total Breakage Qty</th>
                             <th><span class="">Edit</span></th>
                             <th><span class="">Delete</span></th>
                         </tr>
@@ -82,9 +84,11 @@
                             <th></th>
                             <th></th>
                             <th></th>
-                            @*<th></th>
                             <th></th>
-                            <th></th>*@
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>                           
                             <th></th>
                         </tr>
                     </tfoot>
