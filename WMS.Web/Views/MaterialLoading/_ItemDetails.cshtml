@@ -74,7 +74,9 @@
                                 @Html.DisplayFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control clsdivisionname dataTableinputswidth",@readonly=true })
                             </td>*@
                             <td>
+                                <span class="clsitemsearch">
                                 @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control dataTableinputswidth",@readonly=true })
+                                </span>
                             </td>
                             <td>
                                 <span class="clsbatchno">
@@ -83,16 +85,24 @@
                                
                             </td>
                             <td>
-                                @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit dataTableinputswidth",@readonly=true})
+                                <span class="clsunit">
+                                @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control  dataTableinputswidth",@readonly=true})
+                                </span>
                             </td>
                             <td class="alnright">
-                                @Html.DisplayFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal clsadviceqty dataTableinputswidth",@readonly=true})
+                                <span class="clsadviceqty">
+                                @Html.DisplayFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal  dataTableinputswidth",@readonly=true})
+                                </span>
                             </td>
                             <td class="alnright">
-                                @Html.DisplayFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control clslodingqty dataTableinputswidth",@readonly=true})
+                                <span class="clslodingqty">
+                                    @Html.DisplayFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control  numericdecimal dataTableinputswidth",@readonly=true})
+                                </span>
                             </td>
                             <td class="alnright">
-                                @Html.DisplayFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control clsbreakageqty dataTableinputswidth",@readonly=true})
+                                <span class="clsbreakageqty">
+                                    @Html.DisplayFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control numericdecimal dataTableinputswidth",@readonly=true})
+                                </span>
                             </td>
                             <td>
                                 <button type="button" id="btnEdit" onclick="EditRow(this);" 
@@ -119,7 +129,7 @@
         DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         wms.MaterialLoading.Init();
-        wms.helper.GridHelper.init({ id: 'dtMaterialItemDetails', actionIndex: 11, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+        //wms.helper.GridHelper.init({ id: 'dtMaterialItemDetails', actionIndex: 9, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
 
     });
 

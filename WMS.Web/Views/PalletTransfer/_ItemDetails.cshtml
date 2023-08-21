@@ -56,28 +56,31 @@
                                 @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId"})
                                 @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity"})
                             </td>
-                            <td class="alnright">@*
-                                @Model[i].PendingQuantity*@
-                                @Html.DisplayFor(model=>Model[i].PendingQuantity,new{ @id="txtPendingQuantity",@class="form-control numericdecimal pendingquantity",@readonly=true})
+                            <td class="alnright">
+                                <span id="txtPendingQuantity">
+                                    @Html.DisplayFor(model=>Model[i].PendingQuantity,new{ @class="form-control numericdecimal",@readonly=true})
+                                </span>
                             </td>
                             <td class="alnright">
-                               @* @if (Model[i].PalletTransferDetailsId > 0)
-                                {*@
+                           
                                     @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
                                     @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
-                              @*  }else{
-                                @Html.TextBoxFor(model=>Model[i].Quantity,"0",new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
-                                @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
-                                }*@
+                             
                             </td>
                             <td>
-                                @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit",@class="form-control",@readonly=true})
+                                <span id="txtUnit" >
+                                @Html.DisplayFor(model=>Model[i].Unit,new{@class="form-control",@readonly=true})
+                                </span>
                             </td>
                             <td>
-                                @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo",@class="form-control clsbatchno",@readonly=true})
+                                <span id="txtBatchNo">
+                                @Html.DisplayFor(model=>Model[i].BatchNo,new{@class="form-control",@readonly=true})
+                                </span>
                             </td>
                             <td>
+                                
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control fullwidth"})
+                           
                             </td>
                           @*  <td></td>*@
                         </tr>

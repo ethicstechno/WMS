@@ -22,7 +22,9 @@
         <tr id=@i.ToString()>
             <td>
                 @Html.HiddenFor(model=>Model[i].StockReceiptDetailsId,new {@id="hdnStockReceiptDetailsId_"+i.ToString(),@class="clsstockreceiptdetailsid"})
-                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control clsitemsearch",@readonly=true})
+                <span class="clsitemsearch">
+                    @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control ",@readonly=true})
+                </span>
                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
                 @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal clspendingquantity"})
                 @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal clsusedquantity"})
@@ -47,7 +49,9 @@
 
                 </td>
                 <td>
-                    @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control clsunit",@readonly=true})
+                    <span class="clsunit">
+                    @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control ",@readonly=true})
+                    </span>
                 </td>
                 <td>
                     @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})

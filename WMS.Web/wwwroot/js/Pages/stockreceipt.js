@@ -252,7 +252,7 @@ wms.StockReceipt = (function () {
                 //wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
                 var param = $.param({ 'itemname': i.item.code, 'type': 1, 'batchNo': '' })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.clsitemsearch').val() != undefined) {
+                    if ($(result).find('.clsitemsearch').text().trim() != undefined) {
                         var isexist = false;
                         if ($('#dtItemDetails tr').length > 1) {
                             $('#dtItemDetails tr').each(function (row) {
@@ -346,7 +346,7 @@ wms.StockReceipt = (function () {
             if (itemCode.length == 10) {
                 var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
-                    if ($(result).find('.clsitemsearch').val() != undefined) {
+                    if ($(result).find('.clsitemsearch').text().trim() != undefined) {
                         var isexist = false;
                         if ($('#dtItemDetails tr').length > 1) {
                             $('#dtItemDetails tr').each(function (row) {
@@ -663,12 +663,12 @@ wms.StockReceipt = (function () {
                 StockReceiptId: wms.helper.GetNumericValue('hdnStockReceiptId'),
                 ReferanceBatchDetailsStockId: $('td .clsreferancebatchdetailsstockid', this).val(),
                 ReferanceType: $('td .clsreferancetype', this).val(),
-                ItemName: $('td .clsitemsearch', this).val(),
+                ItemName: $('td .clsitemsearch', this).text().trim(),
                 ItemMasterId: $('td .clsitemmasterid', this).val(),
                 Quantity: $('td .clsquantity', this).val(),
                 PendingQuantity: $('td .clspendingquantity', this).val(),
                 PreQuantity: $('td .clsprequantity', this).val(),
-                Unit: $('td .clsunit', this).val(),
+                Unit: $('td .clsunit', this).text().trim(),
                 BatchNo: $('td .clsbatchNo', this).val(),
                 Remarks: $('td .clsremark', this).val(),
                 DivisionMasterId: wms.helper.GetNumericValue('ddlDivision')

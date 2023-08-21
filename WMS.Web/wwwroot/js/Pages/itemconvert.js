@@ -325,14 +325,30 @@ wms.ItemConvert = (function () {
             "palletMasterId": wms.helper.GetString('hdnFromPalletMasterId'),
         })
         wms.ajax.htmlGet(ItemConvertDetailsDataURL + "?" + param, function (response) {
-            $("#divDetails").empty();
+            $("#divDetails").empty();            
             $("#divDetails").append(response);
+            dataTable();
 
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })
 
 
+    }
+    var dataTable = function () {
+        table = $('#dtItemDetails').DataTable({
+            "pageLength": 5,
+            initComplete: function () {
+                this.api().columns().every(function () {
+                    var that = this;
+                    $('input', this).on('keyup change clear', function () {
+                        if (that.search() !== this.value) {
+                            that.search(this.value, true, false).draw();
+                        }
+                    });
+                });
+            }
+        });
     }
     var setIds = function () {
 

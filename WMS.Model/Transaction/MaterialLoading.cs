@@ -42,7 +42,7 @@ namespace WMS.Model.Tansaction
         public decimal PalletMasterId { get; set; }
         [DisplayName(" ")]
         public string PrevLocationName { get; set; } 
-        [DisplayName("Party")]
+        [DisplayName("Party Name")]
         public string PartyAccountName { get; set; }
         public decimal PartyAccountMasterId { get; set; }
         [DisplayName("Location")]
