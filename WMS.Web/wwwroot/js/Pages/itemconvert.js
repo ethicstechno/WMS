@@ -19,9 +19,15 @@ wms.ItemConvert = (function () {
             $("#txtToPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
-            $("#btnScanToPallet").prop('disabled', true);
+            $("#btnScanToPallet").prop('disabled', true);    
+            $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtItemNameHeader").prop('disabled', true);
         } else if (editMode) {
+            $("#btnScanPallet").prop('disabled', true);
+            $("#txtFromPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
+            $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtItemNameHeader").prop('disabled', true);
         }
         $("#btnSearch").on('click', function () {
             loadGrid();
@@ -43,6 +49,7 @@ wms.ItemConvert = (function () {
         })
 
         getDocumentNo();
+        $("#txtDocumentDate").prop('disabled', true);
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
@@ -328,6 +335,13 @@ wms.ItemConvert = (function () {
             $("#divDetails").empty();            
             $("#divDetails").append(response);
             dataTable();
+            var tr = $('#dtItemDetails').DataTable().row(':first').nodes().to$();
+            if ($(tr)[0] != undefined) {
+                $("#btnScanPallet").prop('disabled', true);
+                $("#txtFromPalletName").prop('disabled', true);
+                $("#btnScanItemHeader").prop('disabled', true);
+                $("#txtItemNameHeader").prop('disabled', true);
+            }
 
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
@@ -416,42 +430,48 @@ wms.ItemConvert = (function () {
         $('#tbody tr').each(function (row) {
             if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
                 count = count + 1
-            }
-            if (parseFloat($('td .quantity', this).val()) == 0) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
-                return;
-            }
-            //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
-            //    isValidRow = false;
-            //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
-            //    return;
-            //}
-            //-----------------------------------------------
-            if (parseFloat($('td .clsitemmasterid', this).val()) == parseFloat($('td .toitemmasterid', this).val())) {
-                isValidRow = false;
-                rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
-                return;
-            }
-            if (parseFloat($('td .itemconvertdetailsid', this).val()) == 0 &&
-                parseFloat($('td .clspendingquantity', this).text()) < parseFloat($('td .quantity', this).val()))
-            {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
-            if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
-                (parseFloat($('td .clsprequantity', this).val()) + parseFloat($('td .clspredocumentpendingquantity', this).val())) < parseFloat($('td .quantity', this).val())
-            ) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
-                return;
-            }
-            if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
-                parseFloat($('td .clsusedquatity', this).val()) > parseFloat($('td .quantity', this).val())) {
-                isValidRow = false;
-                rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
-                return;
+
+                if (parseFloat($('td .quantity', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .clsinwardquantity', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a inward quantity greater than 0 At th Row ' + (row + 1));
+                    return;
+                }
+                //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+                //    isValidRow = false;
+                //    rowMessage.push('Please enter a quantity greater than pending quantity At th Row ' + (row + 1));
+                //    return;
+                //}
+                //-----------------------------------------------
+                if (parseFloat($('td .clsitemmasterid', this).val()) == parseFloat($('td .toitemmasterid', this).val())) {
+                    isValidRow = false;
+                    rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .itemconvertdetailsid', this).val()) == 0 &&
+                    parseFloat($('td .clspendingquantity', this).text()) < parseFloat($('td .quantity', this).val())) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
+                    (parseFloat($('td .clsprequantity', this).val()) + parseFloat($('td .clspredocumentpendingquantity', this).val())) < parseFloat($('td .quantity', this).val())
+                ) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
+                    parseFloat($('td .clsusedquatity', this).val()) > parseFloat($('td .quantity', this).val())) {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
+                    return;
+                }
+                
             }
             if (!isValidRow) {
                 return;
@@ -464,7 +484,7 @@ wms.ItemConvert = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            if ($('td .clstoitemmasterid', this).val() > 0) {
+            if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
             itemConvertDetails.push({
                 ItemConvertDetailsId: $('td .itemconvertdetailsid', this).val(),
                 ItemConvertId: $('td .itemconvertid', this).val(), 

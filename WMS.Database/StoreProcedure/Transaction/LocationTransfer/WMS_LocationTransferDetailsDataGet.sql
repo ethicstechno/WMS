@@ -67,7 +67,7 @@ BEGIN
 	IF(@palletMasterId = -1)
 		BEGIN
 
-			SELECT
+		SELECT
 		ItemMasterId,
 		ItemName,
 		ItemCode,
@@ -87,6 +87,9 @@ BEGIN
 		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM StockReceiptDetails)
 		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM PalletTransferDetails)
 		AND  REPLACE(TableName,'BatchDetails','')  IN (SELECT ReferanceType FROM PalletTransferDetails)
+		AND CompanyMasterId = @companyMasterId
+		AND BranchGodownMasterId = @branchGodownMasterId
+		AND (ItemName like   @itemName  OR IM.ItemCode like @itemName )
 
 	END
 	ELSE

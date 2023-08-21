@@ -135,7 +135,7 @@ wms.PalletTransfer = (function () {
     }
     var dataTable = function (){
     table = $('#dtPalletItemDetails').DataTable({
-        "pageLength": 5,
+        "pageLength": 10,
         initComplete: function () {
             this.api().columns().every(function () {
                 var that = this;
