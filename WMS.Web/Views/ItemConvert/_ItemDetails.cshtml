@@ -26,53 +26,69 @@
                         <tr>
                             <td>
                                 @Html.HiddenFor(model=>Model[i].ItemConvertDetailsId,new {@id="hdnItemConvertDetailsId_"+i.ToString(),@class="itemconvertdetailsid"})
-                                @Html.HiddenFor(model=>Model[i].ItemConvertId,new {@id="hdnItemConvertId_"+i.ToString(),@class=""})
-                                @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control itemsearch",@readonly=true })
-                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal usedQuantity"})
-                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString()})
-                                @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].ItemConvertId,new {@id="hdnItemConvertId_"+i.ToString(),@class="itemconvertid"})
+                                <span class="clsitemname">
+                                @Html.DisplayFor(model=>Model[i].ItemName,new {@class="form-control fullwidth",@readonly=true })
+                                </span>
+                                
+
+
+                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
+                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString(),@class="clsdocumetdetailid"})
+                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString(),@class="clsdocumenttype"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString(),@class="clsreferancebatchdetailsstockid"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString(),@class="clsreferancetype"})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal clsusedquatity"})
+                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="clsprequantity"})
+                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString(),@class="clsdivisionmasterid"})
+                                @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity_"+i.ToString(),@class="clspredocumentpendingquantity"})
+
                             </td>
 
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].PendingQuantity,new{@id="txtPendingQuantity_"+i.ToString(),@class="form-control numericdecimal pendingquantity",@readonly=true})
+                                <span id="txtPendingQuantity_@i.ToString()" class="clspendingquantity">
+                                    @Html.DisplayFor(model=>Model[i].PendingQuantity,new{@class="form-control numericdecimal",@readonly=true})
+                                </span>
                             </td>
                             <td>
                                 <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 3%">
                                     <i class="fa fa-qrcode"></i>
                                 </button>
                                 @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 87%;" })
-                                @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString()})
+                                @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString(),@class="clstoitemmasterid"})
                             </td>
                             <td>
+                                
                                 @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control unit",@readonly=true})
+                                <span class="clsunit">
+                                    @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control ",@readonly=true})
+                                </span>
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control batchNo",@readonly=true})
+                                <span class="clsbatchNo">
+                                    @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control ",@readonly=true})
+                                </span>
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal inwardquantity" })
+                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal clsinwardquantity" })
                             </td>
                             
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].InwardUnit,new{@id="txtInwardUnit_"+i.ToString(),@class="form-control inwardunit",@readonly=true})
+                                <span id="txtInwardUnit_@i.ToString()" class="clsinwardunit"></span>
+                                @Html.DisplayFor(model=>Model[i].InwardUnit,new{@class="form-control ",@readonly=true})
                             </td>
                             
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control inwardBatchNo"})
+                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo"})
                             </td>
                             <td>
-                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control remark"})
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark fullwidth"})
                             </td>
-                            <td></td>
+                            <td>
+                                <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,'ItemConvertInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+                            </td>
                         </tr>
                     }
                 }
@@ -89,7 +105,7 @@
         var notallow = false;
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
             $("#livestream_scanner").modal('show');

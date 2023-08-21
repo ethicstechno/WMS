@@ -208,28 +208,28 @@ wms.ItemConvert = (function () {
             minLength: 1
         })
         
-        $(".itemsearch").autocomplete({
-            maxShowItems: 10,
-            source: function (request, response) {
-                var param = $.param({ 'itemname': request.term, 'type': 1 })
-                wms.ajax.jsonGet(ItemConvertItemURL + "?" + param, function (result) {
-                    response($.map(result, function (item) {
-                        return {
-                            label: item.itemName,
-                            val: item.itemMasterId,
-                            unit: item.unit
-                        };
-                    }))
-                }, function (error) { })
-            },
-            select: function (e, i) {
-                var selectedId = this.id.split('_')[1];
-                wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
-                wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
-                wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
-            },
-            minLength: 1
-        })
+        //$(".itemsearch").autocomplete({
+        //    maxShowItems: 10,
+        //    source: function (request, response) {
+        //        var param = $.param({ 'itemname': request.term, 'type': 1 })
+        //        wms.ajax.jsonGet(ItemConvertItemURL + "?" + param, function (result) {
+        //            response($.map(result, function (item) {
+        //                return {
+        //                    label: item.itemName,
+        //                    val: item.itemMasterId,
+        //                    unit: item.unit
+        //                };
+        //            }))
+        //        }, function (error) { })
+        //    },
+        //    select: function (e, i) {
+        //        var selectedId = this.id.split('_')[1];
+        //        wms.helper.SetValue('txtItemname_' + selectedId, i.item.label);
+        //        wms.helper.SetValue('hdnItemMasterId_' + selectedId, i.item.val);
+        //        wms.helper.SetValue('txtUnit_' + selectedId, i.item.unit);
+        //    },
+        //    minLength: 1
+        //})
         $(".toitemsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -248,7 +248,7 @@ wms.ItemConvert = (function () {
                 var selectedId = this.id.split('_')[1];
                 wms.helper.SetValue('txtToItemname_' + selectedId, i.item.label);
                 wms.helper.SetValue('hdnToItemMasterId_' + selectedId, i.item.val);
-                wms.helper.SetValue('txtInwardUnit_' + selectedId, i.item.unit);
+                wms.helper.SetText('txtInwardUnit_' + selectedId, i.item.unit);
             },
             minLength: 1
         })
@@ -337,7 +337,7 @@ wms.ItemConvert = (function () {
     }
     var dataTable = function () {
         table = $('#dtItemDetails').DataTable({
-            "pageLength": 5,
+            "pageLength": 10,
             initComplete: function () {
                 this.api().columns().every(function () {
                     var that = this;
@@ -414,10 +414,10 @@ wms.ItemConvert = (function () {
         var rowMessage = [];
         var count = 0
         $('#tbody tr').each(function (row) {
-            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) > 0) {
+            if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
                 count = count + 1
             }
-            if (wms.helper.GetNumericValue('txtQuantity_' + row) == 0) {
+            if (parseFloat($('td .quantity', this).val()) == 0) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
                 return;
@@ -428,26 +428,27 @@ wms.ItemConvert = (function () {
             //    return;
             //}
             //-----------------------------------------------
-            if (wms.helper.GetNumericValue('hdnItemMasterId_' + row) == wms.helper.GetNumericValue('hdnToItemMasterId_' + row)) {
+            if (parseFloat($('td .clsitemmasterid', this).val()) == parseFloat($('td .toitemmasterid', this).val())) {
                 isValidRow = false;
                 rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) == 0 &&
-                wms.helper.GetNumericValue('txtPendingQuantity_' + row) < wms.helper.GetNumericValue('txtQuantity_' + row)) {
+            if (parseFloat($('td .itemconvertdetailsid', this).val()) == 0 &&
+                parseFloat($('td .clspendingquantity', this).text()) < parseFloat($('td .quantity', this).val()))
+            {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) > 0 &&
-                (wms.helper.GetNumericValue('hdnPreQuantity_' + row) + wms.helper.GetNumericValue('hdnPreDocumentPendingQuantity_' + row)) < wms.helper.GetNumericValue('txtQuantity_' + row)
+            if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
+                (parseFloat($('td .clsprequantity', this).val()) + parseFloat($('td .clspredocumentpendingquantity', this).val())) < parseFloat($('td .quantity', this).val())
             ) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity less greater than pending quantity At th Row ' + (row + 1));
                 return;
             }
-            if (wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row) > 0 &&
-                wms.helper.GetNumericValue('hdnUsedQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
+            if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
+                parseFloat($('td .clsusedquatity', this).val()) > parseFloat($('td .quantity', this).val())) {
                 isValidRow = false;
                 rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
                 return;
@@ -463,31 +464,32 @@ wms.ItemConvert = (function () {
 
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            if (wms.helper.GetNumericValue('hdnToItemMasterId_' + row) > 0) {
+            if ($('td .clstoitemmasterid', this).val() > 0) {
             itemConvertDetails.push({
-                ItemConvertDetailsId: wms.helper.GetNumericValue('hdnItemConvertDetailsId_' + row),
-                ItemConvertId: wms.helper.GetNumericValue('hdnItemConvertId_' + row),
-                DocumentDetailsId: wms.helper.GetNumericValue('hdnDocumentDetailsId_' + row),
-                DocumentType: wms.helper.GetString('hdnDocumentType_' + row),
-                PendingQuantity: wms.helper.GetNumericValue('txtPendingQuantity_' + row),
-                ReferanceBatchDetailsStockId: wms.helper.GetNumericValue('hdnReferanceBatchDetailsStockId_' + row),
-                ReferanceType: wms.helper.GetString('hdnReferanceType_' + row),
-                ItemName: wms.helper.GetString('txtItemname_' + row),
-                ItemMasterId: wms.helper.GetNumericValue('hdnItemMasterId_' + row),
-                ToItemName: wms.helper.GetString('txtToItemname_' + row),
-                ToItemMasterId: wms.helper.GetNumericValue('hdnToItemMasterId_' + row),
-                Quantity: wms.helper.GetNumericValue('txtQuantity_' + row),
-                InwardQuantity: wms.helper.GetNumericValue('txtInwardQuantity_' + row),
-                PreQuantity: wms.helper.GetNumericValue('hdnPreQuantity_' + row),
-                Unit: wms.helper.GetString('txtUnit_' + row),
-                InwardUnit: wms.helper.GetString('txtInwardUnit_' + row),
-                BatchNo: wms.helper.GetString('txtBatchNo_' + row),
-                InwardBatchNo: wms.helper.GetString('txtInwardBatchNo_' + row),
-                Remarks: wms.helper.GetString('txtRemarks_' + row),
-                DivisionMasterId: wms.helper.GetString('hdnDivisionMasterId_' + row)
+                ItemConvertDetailsId: $('td .itemconvertdetailsid', this).val(),
+                ItemConvertId: $('td .itemconvertid', this).val(), 
+                DocumentDetailsId: $('td .clsdocumetdetailid', this).val(),
+                DocumentType: $('td .clsdocumenttype', this).val(),
+                PendingQuantity: $('td .clspendingquantity', this).text().trim(),
+                ReferanceBatchDetailsStockId: $('td .clsreferancebatchdetailsstockid', this).val(), 
+                ReferanceType: $('td .clsreferancetype', this).val(),
+                ItemName: $('td .clsitemname', this).text().trim(),
+                ItemMasterId: $('td .clsitemmasterid', this).val(),
+                ToItemName: $('td .toitemsearch', this).val() ,
+                ToItemMasterId: $('td .clstoitemmasterid', this).val(), 
+                Quantity: $('td .quantity', this).val(),
+                InwardQuantity: $('td .clsinwardquantity', this).val(),
+                PreQuantity: $('td .clsprequantity', this).val(),
+                Unit: $('td .clsunit', this).text().trim(),
+                InwardUnit: $('td .clsinwardunit', this).text().trim(),
+                BatchNo: $('td .clsbatchNo', this).text().trim(), 
+                InwardBatchNo: $('td .clsinwardBatchNo', this).val(), 
+                Remarks: $('td .clsremark', this).val(), 
+                DivisionMasterId: $('td .clsdivisionmasterid', this).val(), 
             })
             }
         })
+        
         if (itemConvertDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Atleast one Item");
             return;
