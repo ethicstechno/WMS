@@ -24,7 +24,9 @@ CREATE PROCEDURE [WMS_LocationTransferDetailsDataGet]
 (
 	@palletMasterId NUMERIC(18,0),
 	@itemName NVARCHAR(100)='',
-	@distinct int = 0
+	@distinct int = 0,
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -102,6 +104,8 @@ BEGIN
 			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			--AND PalletMasterId =  @palletMasterId 
 			AND SRD.PendingQuantity > 0
+			AND SR.CompanyMasterId = @companyMasterId
+			AND SR.BranchGodownMasterId = @branchGodownMasterId
 	
 			Insert Into #tmpPallet	
 			SELECT LTD.DivisionMasterId,LTD.ItemMasterId,0 AS ToItemMasterId,
@@ -114,7 +118,9 @@ BEGIN
 			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			--AND PalletMasterId =  @palletMasterId 
 			AND LTD.PendingQuantity > 0
-		
+			AND LT.CompanyMasterId = @companyMasterId
+			AND LT.BranchGodownMasterId = @branchGodownMasterId
+
 			Insert Into #tmpPallet		
 			SELECT PTD.DivisionMasterId,PTD.ItemMasterId,0 AS ToItemMasterId,
 			PTD.PendingQuantity,PTD.PendingQuantity AS Quantity,PTD.Unit,PTD.BatchNo,PTD.BatchNo AS InwardBatchNo,
@@ -126,6 +132,8 @@ BEGIN
 			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			--AND ToPalletMasterId = @palletMasterId
 			AND PTD.PendingQuantity > 0
+			AND PT.CompanyMasterId = @companyMasterId
+			AND PT.BranchGodownMasterId = @branchGodownMasterId
 
 			Insert Into #tmpPallet		
 			SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
@@ -153,7 +161,8 @@ BEGIN
 			WHERE ICD2.PendingQuantity > 0 
 			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			--AND ToPalletMasterId = @palletMasterId
-
+			AND IC.CompanyMasterId = @companyMasterId
+			AND IC.BranchGodownMasterId = @branchGodownMasterId
 	
 			IF @distinct = 0 
 				Begin

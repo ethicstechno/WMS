@@ -66,7 +66,7 @@ namespace WMS.Web.Controllers
         {
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, distinct);
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, distinct,this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
            return Json((model.Data as List<ItemTransferDetails>).ToList());
             #endregion
         }
@@ -75,7 +75,7 @@ namespace WMS.Web.Controllers
         {
             #region Data Table Client Side Processing
             List<ItemTransferDetails> list = new List<ItemTransferDetails>();
-            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId);
+            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
             //list = model.Data as List<ItemTransferDetails>;
             ////list.Where()
             //ViewBag.PalletMasterId = palletMasterId;

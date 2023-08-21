@@ -60,7 +60,7 @@ namespace WMS.Web.Controllers
         {
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname);
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname, 0, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return PartialView("~/Views/PalletTransfer/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
             #endregion
         }

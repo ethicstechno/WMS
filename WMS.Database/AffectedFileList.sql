@@ -70,3 +70,7 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 --WMS_MaterialLoadingGet
 --WMS_ItemConvertGet
 --WMS_PalletGlobalGet
+-------------------------------------------------------------------------- 21/08/2023
+--WMS_MaterialLoadingDetailsDataGet
+--WMS_LocationTransferDetailsDataGet
+--WMS_PalletGlobalGet

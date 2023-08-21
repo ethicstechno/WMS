@@ -56,7 +56,7 @@ namespace WMS.Web.Controllers
         public IActionResult GetLocationTransferDetails(string palletMasterId)
         {
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId);
+            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId,"", 0, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
             return PartialView("~/Views/LocationTransfer/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
             #endregion
         }

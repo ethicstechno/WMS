@@ -16,7 +16,7 @@ var GodownName = '';
 var table = null;
 var wms = wms || {}
 wms.StockReceipt = (function () {
-    
+   // dataTable();
     var init = function () {
         
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -101,7 +101,7 @@ wms.StockReceipt = (function () {
             $("#livestream_scanner").modal('show');
             wms.StockReceipt.QrcodeScanner('txtLocationNameMain', 'locationMain');
         })
-        
+       
     }
 
 
@@ -254,8 +254,8 @@ wms.StockReceipt = (function () {
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
                     if ($(result).find('.clsitemsearch').text().trim() != undefined) {
                         var isexist = false;
-                        if ($('#dtItemDetails tr').length > 1) {
-                            $('#dtItemDetails tr').each(function (row) {
+                        if ($('#dtStockReceiptDetails tr').length > 1) {
+                            $('#dtStockReceiptDetails tr').each(function (row) {
                                 if ($(this).find(".clsbatchNo").val() == '' && $(this).find(".clsitemmasterid").val() == $(result).find('.clsitemmasterid').val()) {
                                     isexist = true;
                                 }
@@ -272,9 +272,12 @@ wms.StockReceipt = (function () {
                         }
                         else {
                             $("#tbody").append(result);
-                           
+                            var tr = $("#tbody").html();
+                            if ($($(tr)[0]).closest('tr').html() == undefined) {
+                                //dataTable();
+                            }                            
                             //table.row.add($(result)[0]).draw();
-                            wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+                            //wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
                             //var currentrow = $(result)[0];
                             //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
                             wms.helper.SetValue('txtItemNameMain', '');
@@ -288,7 +291,7 @@ wms.StockReceipt = (function () {
             minLength: 1
         })
     }
-
+  
     var changeEvent = function () {
     }
     ////////////////////////////////// Scanner code start
@@ -348,8 +351,8 @@ wms.StockReceipt = (function () {
                 wms.ajax.htmlGet(StockReceiptItemURL + "?" + param, function (result) {
                     if ($(result).find('.clsitemsearch').text().trim() != undefined) {
                         var isexist = false;
-                        if ($('#dtItemDetails tr').length > 1) {
-                            $('#dtItemDetails tr').each(function (row) {
+                        if ($('#dtStockReceiptDetails tr').length > 1) {
+                            $('#dtStockReceiptDetails tr').each(function (row) {
                                 if ($(this).find(".clsbatchNo").val() == itemBatch && $(this).find(".clsitemmasterid").val() == $(result).find('.clsitemmasterid').val()) {
                                     isexist = true;
                                 }
@@ -366,12 +369,13 @@ wms.StockReceipt = (function () {
                         }
                         else {
                             $("#tbody").append($(result)[0]);
+                           // dataTable();
                            // table.row.add($(result)[0]).draw();
                            
-                            //wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+                            //wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
 
                             var currentrow = $(result)[0];
-                            var tr = $('#tbody tr:last');// $('#dtItemDetails').DataTable().row(':last').nodes().to$();
+                            var tr = $('#tbody tr:last');// $('#dtStockReceiptDetails').DataTable().row(':last').nodes().to$();
                             var lastid = $(tr).attr('id');
                             $(currentrow).attr("id", " '" + lastid+" '");
                             //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
@@ -619,7 +623,7 @@ wms.StockReceipt = (function () {
         var isValidRow = true;
         var rowMessage = [];
 
-        //var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        //var params = $('#dtStockReceiptDetails').DataTable().$('input[type="text"]').closest('tr');
         //$(params).each(function (index, val) {
         $('#tbody tr').each(function (row) {
             if (parseFloat($('td .clsitemmasterid', this).val()) == 0) {
@@ -745,7 +749,7 @@ wms.StockReceipt = (function () {
 
     //var dataTable = function() {
 
-    //    table = $('#dtItemDetails').DataTable({
+    //    table = $('#dtStockReceiptDetails').DataTable({
     //        "pageLength": 5,
 
     //        //initComplete: function () {

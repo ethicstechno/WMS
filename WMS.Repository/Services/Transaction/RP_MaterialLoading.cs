@@ -124,7 +124,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialLoadingList>();
         }
-        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string connectionString)
+        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
 
             try
@@ -138,6 +138,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@fromDate", Helpers.GetDate(fromDate).ToString("yyyy-MM-dd"), DbType.Date); 
                 parameter.AddParam("@toDate", Helpers.GetDate(toDate).ToString("yyyy-MM-dd"), DbType.Date);
                 parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
             }

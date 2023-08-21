@@ -29,7 +29,9 @@ CREATE PROCEDURE WMS_PalletGlobalGet
 	@palletName NVARCHAR(100)='',
 	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
 	@dataFlag int = 0, -- 0 from master, 1 logic wise
-	@itemmasterid decimal(18,0) = 0
+	@itemmasterid decimal(18,0) = 0,
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0)
 
 )
 WITH ENCRYPTION
@@ -89,8 +91,7 @@ BEGIN
 	)
 	
 	--------------------pallet transfer in selected item in header than only that item data comes so else item delete
-	IF @itemmasterid > 0
-	BEGIN
+	
 		-- Select * From #tmpPallet T order by PalletMasterId,SrNo
 	-------- Insert Into #tmpPallet  
 	-- From StockReceipt/Location/Pallet/ItemConvert
@@ -98,57 +99,41 @@ BEGIN
 		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
 		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
 		From StockReceipt S
-		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId and ItemMasterId = @itemmasterid
-		Where sd.PendingQuantity > 0
+		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId 
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End)) 
+		AND S.CompanyMasterId = @companyMasterId
+		AND S.BranchGodownMasterId = @branchGodownMasterId
+		AND Sd.PendingQuantity > 0
+
 	Insert Into #tmpPallet
 		Select Distinct 0,PalletMasterId,ToLocationMasterId,L.LocationTransferId As ReferenceId, 
 		'LocationTransfer' As ReferenceTable,L.EntryDateTime, 0  
 		From LocationTransfer L
-		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId and ItemMasterId = @itemmasterid
-		Where Ld.PendingQuantity > 0
+		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId 
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND L.CompanyMasterId = @companyMasterId
+		AND L.BranchGodownMasterId = @branchGodownMasterId
+		AND  Ld.PendingQuantity > 0
 	Insert Into #tmpPallet
 		select Distinct 0,ToPalletMasterId,ToLocationMasterId,P.PalletTransferId As ReferenceId,
 		'PalletTransfer' As ReferenceTable, p.EntryDateTime, 0 
 		from PalletTransfer P
-		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId and ItemMasterId = @itemmasterid
-		Where Pd.PendingQuantity > 0
+		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId 
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND P.CompanyMasterId = @companyMasterId
+		AND P.BranchGodownMasterId = @branchGodownMasterId
+		AND  Pd.PendingQuantity > 0
 	Insert Into #tmpPallet
 		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertId As ReferenceId,
 		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
 		from ItemConvert I
-		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId and ItemMasterId = @itemmasterid
-		Where Id.PendingQuantity > 0 and id.TransactionType = 'I'
-	END
-	ELSE
-	BEGIN
-	-- Select * From #tmpPallet T order by PalletMasterId,SrNo
-	-------- Insert Into #tmpPallet  
-	-- From StockReceipt/Location/Pallet/ItemConvert
-	Insert Into #tmpPallet
-		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
-		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
-		From StockReceipt S
-		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId
-		Where sd.PendingQuantity > 0
-	Insert Into #tmpPallet
-		Select Distinct 0,PalletMasterId,ToLocationMasterId,L.LocationTransferId As ReferenceId, 
-		'LocationTransfer' As ReferenceTable,L.EntryDateTime, 0  
-		From LocationTransfer L
-		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId
-		Where Ld.PendingQuantity > 0
-	Insert Into #tmpPallet
-		select Distinct 0,ToPalletMasterId,ToLocationMasterId,P.PalletTransferId As ReferenceId,
-		'PalletTransfer' As ReferenceTable, p.EntryDateTime, 0 
-		from PalletTransfer P
-		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId
-		Where Pd.PendingQuantity > 0
-	Insert Into #tmpPallet
-		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertId As ReferenceId,
-		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
-		from ItemConvert I
-		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId
-		Where Id.PendingQuantity > 0 and id.TransactionType = 'I'
-	END
+		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId 
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND I.CompanyMasterId = @companyMasterId
+		AND I.BranchGodownMasterId = @branchGodownMasterId
+		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
+	
+	
 
 	-------- Update the SrNo -- for Get Last Entry of Pallet
 	Update T
@@ -249,7 +234,7 @@ BEGIN
 			Set @sqlQuery = @sqlQuery + ' Where (PM.PalletName like  '+ @palletName +' OR
 				PM.PalletCode like  '+ @palletName +')  ' +	@conditionQuery + ''
 		END
-
+	
 	Set @sqlQuery = @sqlQuery + ' Order by T.PalletMasterId '
 
 	PRINT (@sqlQuery)

@@ -78,6 +78,7 @@
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
+        debugger;
         wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });

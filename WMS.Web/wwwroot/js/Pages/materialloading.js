@@ -97,7 +97,7 @@ wms.MaterialLoading = (function () {
             //}
            
             if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Advice No And Category or Enter Party Name");
                 return;
             }
             $("#livestream_scanner").modal('show');
@@ -181,9 +181,12 @@ wms.MaterialLoading = (function () {
                     }
                     if (result != "") {
                         //------------------------------------------------------------------------------------ array in already exist means edit  button click
-                        result[0].BreakageQty = parseFloat(result[0].BreakageQty) +  parseFloat($(val).find(".clspopbreakageqty").val());
-                        result[0].LodingQty = parseFloat(result[0].LodingQty) +  parseFloat($(val).find(".clspoplodingqty").val());
-                        result[0].Quantity = parseFloat(result[0].Quantity) +  parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
+                        //result[0].BreakageQty = parseFloat(result[0].BreakageQty) +  parseFloat($(val).find(".clspopbreakageqty").val());
+                        //result[0].LodingQty = parseFloat(result[0].LodingQty) +  parseFloat($(val).find(".clspoplodingqty").val());
+                        //result[0].Quantity = parseFloat(result[0].Quantity) +  parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
+                        result[0].BreakageQty =  parseFloat($(val).find(".clspopbreakageqty").val());
+                        result[0].LodingQty = parseFloat($(val).find(".clspoplodingqty").val());
+                        result[0].Quantity = parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
                     }
                     else { 
 
@@ -484,7 +487,7 @@ wms.MaterialLoading = (function () {
         } 
         if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == ""))
         {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Advice No And Category or Enter Party Name");
             return;
         }
         
@@ -508,7 +511,7 @@ wms.MaterialLoading = (function () {
     }
     var dataTable = function () {
         table = $('#dtMaterialItemDetails').DataTable({
-            "pageLength": 5,
+            "pageLength": 10,
             initComplete: function () {
                 this.api().columns().every(function () {
                     var that = this;
@@ -551,7 +554,7 @@ wms.MaterialLoading = (function () {
             return;
         }
         if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Advice No And Category or Enter Party Name");
             return;
         }
         if (wms.helper.GetString('hdnPalletMasterId').trim() == "") {
@@ -961,7 +964,7 @@ wms.MaterialLoading = (function () {
             return;
         } 
         if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Advice No And Category or Enter Party Name");
             return;
         }
         
@@ -1096,7 +1099,7 @@ wms.MaterialLoading = (function () {
             //    return;
             //}
             if (wms.helper.GetNumericValue('hdnPartyAccountMasterId') == 0 && (wms.helper.GetNumericValue('ddlCategory') == 0 || wms.helper.GetString('txtDocNo').trim() == "")) {
-                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No And Category or Enter Party Name");
+                wms.dialog.ShowToaster(DialogType.Error, "Please Enter Advice No And Category or Enter Party Name");
                 return;
             }          
             var param = $.param({

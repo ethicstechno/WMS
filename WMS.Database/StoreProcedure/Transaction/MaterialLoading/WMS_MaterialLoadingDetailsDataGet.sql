@@ -26,7 +26,9 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsDataGet]
 	@docNo VARCHAR(100),
 	@fromDate date='2023-04-01',
 	@toDate date='2023-04-30',
-	@categoryMasterId NUMERIC(18,0)
+	@categoryMasterId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0)
 )
 WITH ENCRYPTION
 AS
@@ -59,7 +61,10 @@ BEGIN
 		REPLACE(SDC.TableName,''BatchDetails'','''') AS ReferanceType
 		FROM Munim003..SalesAdvice S
 		INNER JOIN  Munim003..SalesAdviceDetails SD
-		ON S.SalesAdviceId = SD.SalesAdviceId '
+		ON S.SalesAdviceId = SD.SalesAdviceId 
+		 AND CompanyMasterId = ' + CONVERT(VARCHAR(18),@companyMasterId) + '
+		 AND BranchGodownMasterId = ' + CONVERT(VARCHAR(18),@branchGodownMasterId) + '
+		'
 		IF @accountMasterId > 0
 		BEGIN
 			SET @sqlString =  @sqlString + ' AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId) + ''
