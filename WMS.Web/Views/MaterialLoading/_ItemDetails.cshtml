@@ -171,11 +171,11 @@
                 if ($(currenttr).text() != "") {
                     $('#modalUnAllocated').modal('show');
                     $('#divAdviceDetails').append(response);
-                    wms.MaterialLoading.ChangePopup();
-                    var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
-                   // $($(tr)[0]).find('.clspopselect').prop("checked", true);
-                    //$($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
-                    $('#dtMaterialAdviceItemDetails_filter').hide();
+                    wms.MaterialLoading.FirstTimePopup();
+                   // var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
+                   //// $($(tr)[0]).find('.clspopselect').prop("checked", true);
+                   // //$($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
+                   // $('#dtMaterialAdviceItemDetails_filter').hide();
             }
             }
 
