@@ -639,8 +639,9 @@ wms.MaterialLoading = (function () {
             var lodingavaibleqty = totalavailable($(tr)[0]);
             var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
+            var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);       
-            if ($(this).val() > minimamamount) {
+            if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
@@ -689,8 +690,9 @@ wms.MaterialLoading = (function () {
             var lodingavaibleqty = totalavailable($(tr)[0]);
             var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
+            var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
-            if ($(this).val() > minimamamount) {
+            if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
@@ -739,8 +741,9 @@ wms.MaterialLoading = (function () {
             var lodingavaibleqty = totalavailable($(tr)[0]);
             var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
+            var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
-            if ($(this).val() > minimamamount) {
+            if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();

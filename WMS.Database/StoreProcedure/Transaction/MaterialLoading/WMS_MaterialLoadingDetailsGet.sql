@@ -34,12 +34,27 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT ML.*,
+	SELECT DISTINCT SDC.AdviceNo as DocNo,ML.*,
 	ISNULL(LM.LocationName,'') LocationName,
-	ISNULL(AM.AccountName,'') PartyAccountName
+	ISNULL(SDC.PartyAccountName,'') PartyAccountName
+	,SDC.CategoryMasterId
 	FROM MaterialLoading ML
 	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
-	LEFT JOIN Munim003..AccountMaster AM ON ML.PartyAccountMasterId = AM.AccountMasterId
+	LEFT JOIN MaterialLoadingDetails MLD ON ML.MaterialLoadingId = MLD.MaterialLoadingId
+	LEFT JOIN
+	(
+		SELECT DISTINCT 
+		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
+		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
+		FROM  Munim003..SalesAdvice S
+		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
+		LEFT JOIN Munim003..CategoryMaster C
+		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..AccountMaster AM
+			ON S.PartyAccountMasterId = AM.AccountMasterId
+	)SDC
+	ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
 	WHERE ML.MaterialLoadingId = @materialLoadingId
 
 	
@@ -48,7 +63,7 @@ BEGIN
 	 MLD.*
 	,IM.ItemName
 	,MLD.LodingQty AS AdviceQty
-	,D.DivisionName,SDC.DivisionMasterId,DocNo
+	,D.DivisionName,SDC.DivisionMasterId,DocNo,PartyAccountName,AdviceNo,SDC.CategoryMasterId
 	FROM MaterialLoadingDetails MLD
 	INNER JOIN	Munim003..ItemMaster IM 
 	ON MLD.ItemMasterId=IM.ItemMasterId		
@@ -56,11 +71,14 @@ BEGIN
 	(
 		SELECT DISTINCT CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
 		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
+		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..AccountMaster AM
+			ON S.PartyAccountMasterId = AM.AccountMasterId
 	)SDC
 	ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
 	LEFT JOIN Munim003..DivisionMaster D

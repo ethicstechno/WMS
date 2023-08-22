@@ -53,11 +53,14 @@ BEGIN
 	IF @materialLoadingDetailsId > 0
 	BEGIN
 	 
-			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName,MLDPL.LodingQty AS AdviceQty	
+			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName
+			,((SDC.Quantity+SDC.CancelledQuantity)) AS AdviceQty -----munim pending
+			--,MLDPL.LodingQty AS AdviceQty	
 			,(MLDPL.LodingQty + MLDPL.BreakageQty ) AS PreQuantity
-			,D.DivisionName,SDC.DivisionMasterId,AdviceNo,AdviceDate,PalletName,LocationName
 			,PreTable.PendingQuantity + (MLDPL.LodingQty + MLDPL.BreakageQty ) AS ValidQty
 			,PreTable.PendingQuantity + (MLDPL.LodingQty + MLDPL.BreakageQty ) AS PendingQty
+			,D.DivisionName,SDC.DivisionMasterId,AdviceNo,AdviceDate,PalletName,LocationName
+			
 			FROM MaterialLoadingDetails MLD
 			INNER JOIN MaterialLoadingDetailsPalletLink MLDPL
 			ON MLD.MaterialLoadingDetailsId = MLDPL.MaterialLoadingDetailsId
@@ -70,7 +73,8 @@ BEGIN
 			INNER JOIN
 			(
 				SELECT DISTINCT CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
-				DocumentNo,DocumentDate AS AdviceDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
+				DocumentNo,DocumentDate AS AdviceDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId
+				,ReferenceId,PendingQuantity,Quantity,CancelledQuantity
 				FROM  Munim003..SalesAdvice S
 				INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 				ON S.SalesAdviceId = SDC.SalesAdviceId
@@ -95,6 +99,13 @@ BEGIN
 			ON PreTable.DocumentDetailsId = MLDPL.DocumentDetailsId AND PreTable.DocumentType = MLDPL.DocumentType
 			LEFT JOIN Munim003..DivisionMaster D
 			ON MLD.DivisionMasterId = D.DivisionMasterId
+			LEFT JOIN 
+			(
+				SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+				FROM MaterialLoadingdetails
+				GROUP BY SalesAdviceDetailsCalculationId
+			) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+			AND SDC.ReferenceId > 0
 			WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
 
 	END
@@ -238,7 +249,7 @@ BEGIN
 		LEFT JOIN Munim003..ItemMaster I
 		ON SD.ItemMasterId = I.ItemMasterId
 		WHERE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0 
-		'
+		ORDER BY SDC.SalesAdviceDetailsCalculationId'
 
 
 

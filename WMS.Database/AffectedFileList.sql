@@ -75,3 +75,8 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 --WMS_LocationTransferDetailsDataGet
 --WMS_PalletGlobalGet
 --WMS_LocationTransferDetailsDataGet
+--------------------------------------------------------------------------22/08/2023
+--WMS_MunimStockTransferInsertUpdate
+--WMS_MaterialLoadingAdviceDetailsDataGet
+--WMS_MaterialLoadingDetailsGet
+--WMS_MaterialLoadingGet
