@@ -57,7 +57,7 @@
                     @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
                 </td>
                 <td>
-                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtItemDetails',false,'StockReceiptInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtStockReceiptDetails',false,'StockReceiptInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
                 </td>
             </tr>
     }
@@ -78,8 +78,7 @@
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
-        debugger;
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });
 
@@ -122,7 +121,7 @@
         if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
-            if ($('#dtItemDetails tr').length - 1 <= 1) {
+            if ($('#dtStockReceiptDetails tr').length - 1 <= 1) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
             }
             else {
@@ -176,9 +175,19 @@
         if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
             document.getElementById(divId).focus();
     }
+
+    $("#dtStockReceiptDetails").on("keydown", ".clsremark", function (e) {
+        if (e.keyCode == 9) {
+                $("#ddlDivision").focus();
+        }
+    });
+    @*$("#dtStockReceiptDetails").on("change", ".clsremark", function () {
+        debugger;
+        setFocusToTextBox("txtItemNameMain");
+    })*@
     @* temarary not open this box
-        $("#dtItemDetails").on("change", ".clsquantity", function () {
-        $('#dtItemDetails').on('keypress', '.clsquantity', function (e) { console.log(e); if (String.fromCharCode(e.keyCode).match(/[^0-9\.]/g)) return false; });
+        $("#dtStockReceiptDetails").on("change", ".clsquantity", function () {
+        $('#dtStockReceiptDetails').on('keypress', '.clsquantity', function (e) { console.log(e); if (String.fromCharCode(e.keyCode).match(/[^0-9\.]/g)) return false; });
 
         $("#livestream_scanner").modal('show');
         wms.StockReceipt.QrcodeScanner('txtItemNameMain', 'item');

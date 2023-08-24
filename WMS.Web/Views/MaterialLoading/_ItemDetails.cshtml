@@ -105,10 +105,22 @@
                                 </span>
                             </td>
                             <td>
-                                <button type="button" id="btnEdit" onclick="EditRow(this);" 
-                                        class="btn btn-sm btn-info" style="margin-left: 3px;">
-                                    <span class="glyphicon glyphicon-edit"></span>
-                                </button>
+                                
+                               @* @if(Model[i].MaterialLoadingDetailsId != null && Model[i].MaterialLoadingDetailsId > 0)
+                                {*@
+                                    <button type="button" id="btnEdit" onclick="EditRow(this);" class="btn btn-sm btn-info" style="margin-left: 3px;">
+                                        <span class="glyphicon glyphicon-edit"></span>
+                                    </button>
+                                @*}
+                                else
+                                {
+                                    <button disabled type="button" id="btnEdit" onclick="EditRow(this);" class="btn btn-sm btn-info" style="margin-left: 3px;">
+
+
+                                        <span class="glyphicon glyphicon-edit"></span>
+                                    </button>
+                                }                              
+                                    *@
                               </td>
                             @*  <td></td>*@
                         </tr>
@@ -146,7 +158,6 @@
         }
         var row = $(this1).closest("tr"); 
         var tr = $(row)[0]; 
-       debugger;
         var materialLoading =
         {
             PartyAccountMasterId: wms.helper.GetNumericValue('hdnPartyAccountMasterId'),

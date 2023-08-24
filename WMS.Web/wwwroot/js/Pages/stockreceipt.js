@@ -277,7 +277,7 @@ wms.StockReceipt = (function () {
                                 //dataTable();
                             }                            
                             //table.row.add($(result)[0]).draw();
-                            //wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+                            wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
                             //var currentrow = $(result)[0];
                             //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
                             wms.helper.SetValue('txtItemNameMain', '');

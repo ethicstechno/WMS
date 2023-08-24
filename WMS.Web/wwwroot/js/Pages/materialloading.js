@@ -121,6 +121,7 @@ wms.MaterialLoading = (function () {
         var loadingqtygrid = 0
         var breakageqtygrid = 0
         $(params).each(function (index, val) {
+            if ((parseFloat($(val).find(".clspoplodingqty").val()) > 0 || parseFloat($(val).find(".clspopbreakageqty").val()) > 0) || parseFloat($(val).find(".clspopmaterialloadingid").val()) > 0) { 
             $(params2).each(function (index2, val2) {
                 if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
 
@@ -174,7 +175,8 @@ wms.MaterialLoading = (function () {
                                 e.ReferanceType == $(val).find(".clspopreferancetype").val() &&
                                 e.PalletMasterId == parseFloat($(val).find(".clspoppalletmasterid").val()) &&
                                 e.LocationMasterId == parseFloat($(val).find(".clspoplocationmasterid").val()) &&
-                                e.SalesAdviceDetailsCalculationId == parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val())
+                                e.SalesAdviceDetailsCalculationId == parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()
+                                )
                         });
 
 
@@ -184,43 +186,46 @@ wms.MaterialLoading = (function () {
                         //result[0].BreakageQty = parseFloat(result[0].BreakageQty) +  parseFloat($(val).find(".clspopbreakageqty").val());
                         //result[0].LodingQty = parseFloat(result[0].LodingQty) +  parseFloat($(val).find(".clspoplodingqty").val());
                         //result[0].Quantity = parseFloat(result[0].Quantity) +  parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
-                        result[0].BreakageQty =  parseFloat($(val).find(".clspopbreakageqty").val());
+                        result[0].BreakageQty = parseFloat($(val).find(".clspopbreakageqty").val());
                         result[0].LodingQty = parseFloat($(val).find(".clspoplodingqty").val());
                         result[0].Quantity = parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
+                        $(val2).find(".clslodingqty").text(parseFloat($(val).find(".clspoplodingqty").val()));
+                        $(val2).find(".clsbreakageqty").text(parseFloat($(val).find(".clspopbreakageqty").val()));
                     }
-                    else { 
+                    else {
 
                         ArrayDetailsPalletLink.push({
-                        ArrayCount:1,
-                        MaterialLoadingDetailsPalletLinkId: $(val).find(".clspopmaterialloadingdetailspalletlinkid").val(),
-                        MaterialLoadingDetailsId: $(val).find(".clspopmaterialloadingdetailsid").val(),
-                        MaterialLoadingId: $(val).find(".clspopmaterialloadingid").val(),
-                        Select: true,
-                        ItemName: $(val).find(".clspopitemname").val(),
-                        ItemMasterId: $(val).find(".clspopitemmasterid").val(),
-                        BatchNo: $(val).find(".clspopbatchno").val(),
-                        AdviceNo: $(val).find(".clspopadviceno").val(),
-                        AdviceDate: $(val).find(".clspopadvicedate").val(),
-                        AdviceQty: $(val).find(".clspopadviceqty").val(),
-                        BreakageQty: $(val).find(".clspopbreakageqty").val(),
-                        LodingQty: $(val).find(".clspoplodingqty").val(),
-                        PendingQty: $(val).find(".clspoppendingqty").val(),
-                        PalletName: $(val).find(".clspalletname").val(),
-                        LocationName: $(val).find(".clslocationname").val(),
-                        ReferanceBatchDetailsStockId: parseFloat($(val).find(".clspopreferancebatchdetailsstockid").val()),
-                        ReferanceType: $(val).find(".clspopreferancetype").val(),
-                        DocumentDetailsId: parseFloat($(val).find(".clspopdocumentdetailsid").val()),
-                        DocumentType: $(val).find(".clspopdocumenttype").val(),
-                        PalletMasterId: parseFloat($(val).find(".clspoppalletmasterid").val()),
-                        LocationMasterId: parseFloat($(val).find(".clspoplocationmasterid").val()),
-                        PreQuantity: parseFloat($(val).find(".clspoppreqty").val()),
-                        Quantity: parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()),
-                        SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),
-                    });
-                }
+                            ArrayCount: 1,
+                            MaterialLoadingDetailsPalletLinkId: $(val).find(".clspopmaterialloadingdetailspalletlinkid").val(),
+                            MaterialLoadingDetailsId: $(val).find(".clspopmaterialloadingdetailsid").val(),
+                            MaterialLoadingId: $(val).find(".clspopmaterialloadingid").val(),
+                            Select: true,
+                            ItemName: $(val).find(".clspopitemname").val(),
+                            ItemMasterId: $(val).find(".clspopitemmasterid").val(),
+                            BatchNo: $(val).find(".clspopbatchno").val(),
+                            AdviceNo: $(val).find(".clspopadviceno").val(),
+                            AdviceDate: $(val).find(".clspopadvicedate").val(),
+                            AdviceQty: $(val).find(".clspopadviceqty").val(),
+                            BreakageQty: $(val).find(".clspopbreakageqty").val(),
+                            LodingQty: $(val).find(".clspoplodingqty").val(),
+                            PendingQty: $(val).find(".clspoppendingqty").val(),
+                            PalletName: $(val).find(".clspalletname").val(),
+                            LocationName: $(val).find(".clslocationname").val(),
+                            ReferanceBatchDetailsStockId: parseFloat($(val).find(".clspopreferancebatchdetailsstockid").val()),
+                            ReferanceType: $(val).find(".clspopreferancetype").val(),
+                            DocumentDetailsId: parseFloat($(val).find(".clspopdocumentdetailsid").val()),
+                            DocumentType: $(val).find(".clspopdocumenttype").val(),
+                            PalletMasterId: parseFloat($(val).find(".clspoppalletmasterid").val()),
+                            LocationMasterId: parseFloat($(val).find(".clspoplocationmasterid").val()),
+                            PreQuantity: parseFloat($(val).find(".clspoppreqty").val()),
+                            Quantity: parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()),
+                            SalesAdviceDetailsCalculationId: parseFloat($(val).find(".clspopsalesadvicedetailscalculationid").val()),
+                        });
+                    }
 
                 }
             });
+        }
         });
     })
     var autoComplete = function () {
@@ -611,6 +616,16 @@ wms.MaterialLoading = (function () {
                     var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
                     var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
                     var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+                    if (minimamamount < 0) {
+                        $(this).val('0');
+                        $(this).focus();
+                        return;
+                    }
+                    if (loadingadviceqty < 0 || lodingavaibleqty < 0) {
+                        $(this).val('0');
+                        $(this).focus();
+                        return;
+                    }
                     $($(tr)[0]).find('.clspoplodingqty').val(parseFloat(minimamamount));
                     
                 }
@@ -640,13 +655,19 @@ wms.MaterialLoading = (function () {
             var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
             var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
-            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);       
+            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);   
+            if (loadingadviceqty < 0 || lodingavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
-            }      
+            } 
+           
         });
         $('#dtMaterialAdviceItemDetails').on('input', '.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -661,17 +682,23 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            var loadingadviceqty = totaladvice($(tr)[0]);
+           // var loadingadviceqty = totaladvice($(tr)[0]);
             var lodingavaibleqty = totalavailable($(tr)[0]);
-            var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
+            //var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspoplodingqty").val()));
-            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            //var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if (calculatedavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if ($(this).val() > calculatedavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Breakage Quantity, it's increase to Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
-            }            
+            }   
+          
         });
         $('#dtMaterialAdviceItemDetails').on('change', '.clspoplodingqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -692,12 +719,18 @@ wms.MaterialLoading = (function () {
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
             var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if (loadingadviceqty < 0 || lodingavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
-            }            
+            }  
+           
         });
         $('#dtMaterialAdviceItemDetails').on('change', '.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -712,17 +745,23 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            var loadingadviceqty = totaladvice($(tr)[0]);
+            //var loadingadviceqty = totaladvice($(tr)[0]);
             var lodingavaibleqty = totalavailable($(tr)[0]);
-            var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
+            //var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspoplodingqty").val()));
-            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            //var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if (calculatedavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if ($(this).val() > calculatedavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Breakage Quantity, it's increase to Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
             }
+            
         });
         $('#dtMaterialAdviceItemDetails').on('click', '.clspoplodingqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -743,12 +782,18 @@ wms.MaterialLoading = (function () {
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
             var totalavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if (loadingadviceqty < 0 || lodingavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if ($(this).val() > minimamamount || $(this).val() > totalavaibleqty) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Loding Quantity, it's increase to Advice Quantity Or Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
-            }            
+            }
+           
         });
         $('#dtMaterialAdviceItemDetails').on('click', '.clspopbreakageqty', function () {
             var tr = $(this).closest('tr')[0];
@@ -763,17 +808,23 @@ wms.MaterialLoading = (function () {
                 $(this).focus();
                 return;
             }
-            var loadingadviceqty = totaladvice($(tr)[0]);
+            //var loadingadviceqty = totaladvice($(tr)[0]);
             var lodingavaibleqty = totalavailable($(tr)[0]);
-            var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
+           // var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - (parseFloat(lodingavaibleqty) + parseFloat($($(tr)[0]).find(".clspoplodingqty").val()));
-            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
-            if ($(this).val() > calculatedavaibleqty) {
+            //var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if (calculatedavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            if ($(this).val() > calculatedavaibleqty ) {
                 wms.dialog.ShowToaster(DialogType.Error, "Please Re-Enter Breakage Quantity, it's increase to Available Quantity.");
                 $(this).val('0');
                 $(this).focus();
                 return;
             }
+            
         });
     }
 
@@ -787,7 +838,17 @@ wms.MaterialLoading = (function () {
             var lodingavaibleqty = totalavailable($(tr)[0]) - (parseFloat($($(tr)[0]).find(".clspoplodingqty").val()) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
             var calculatedadviceqty = parseFloat($($(tr)[0]).find(".clspopadviceqty").val()) - parseFloat(loadingadviceqty);
             var calculatedavaibleqty = parseFloat($($(tr)[0]).find(".clspophdnpendingqty").val()) - parseFloat(lodingavaibleqty);
-            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty)
+            var minimamamount = parseFloat(calculatedadviceqty) <= parseFloat(calculatedavaibleqty) ? parseFloat(calculatedadviceqty) : parseFloat(calculatedavaibleqty);
+            if(minimamamount < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
+            if (loadingadviceqty < 0 || lodingavaibleqty < 0) {
+                $(this).val('0');
+                $(this).focus();
+                return;
+            }
             if (parseFloat(minimamamount) > 0) {
                 $($(tr)[0]).find('.clspopselect').prop("checked", true);
                 $($(tr)[0]).find('.clspoplodingqty').val(parseFloat(minimamamount));
