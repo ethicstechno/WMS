@@ -80,3 +80,7 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 --WMS_MaterialLoadingAdviceDetailsDataGet
 --WMS_MaterialLoadingDetailsGet
 --WMS_MaterialLoadingGet
+-----------------------------------------------------------------------  -- HV / 24/08/2023
+-- WMS_MunimStockReceiptInsertUpdate
+-- WMS_StockReceiptDelete
+-- WMS_StockReceiptDetailsDelete
