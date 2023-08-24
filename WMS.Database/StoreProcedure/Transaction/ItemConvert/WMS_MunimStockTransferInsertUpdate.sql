@@ -119,7 +119,9 @@ BEGIN
 	)
 
 	INSERT INTO #WMS_CompanyWiseYearId
-	EXEC Munim003..CMSP_GetCompanyWiseYearId
+	Select OpeningDate,ClosingDate,CompanyMasterId,YearId From Munim003..CompanyGroupChild Where CompanyMasterId = @companyMasterId
+	And @documentDate >= OpeningDate AND @documentDate <= ClosingDate 	
+	-- EXEC Munim003..CMSP_GetCompanyWiseYearId
 	
 	SET @yearId = (SELECT TOP 1 YearId FROM #WMS_CompanyWiseYearId WHERE CompanyMasterId = @companyMasterId AND YearId IS NOT NULL)
 		

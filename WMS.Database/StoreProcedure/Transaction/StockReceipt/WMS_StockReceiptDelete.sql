@@ -95,7 +95,8 @@ BEGIN
 						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
 						ItemAmount = (( Quantity - @WMSQty ) * Rate),
 						PassQuantity = ( Quantity - @WMSQty )
-					WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+					--WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+					WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
 					AND BatchNo = @batchNo
 
 					-- update stock receipt batch details stock record
@@ -104,13 +105,14 @@ BEGIN
 						UnitQuantity = ( PassQuantity - @WMSQty ),
 						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
 						AvailableQuantity = ( PassQuantity - @WMSQty )
-					WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+					WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
 					
 					-- set total batch quantity to receipt details
-					SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
+					SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0)
 														FROM Munim003.dbo.StockReceiptBatchDetails  
 														WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-														AND BatchNo = @batchNo)
+														--AND BatchNo = @batchNo
+														)
 
 					-- update Stock Receipt Details
 					UPDATE Munim003.dbo.StockReceiptDetails 
@@ -120,7 +122,7 @@ BEGIN
 						ItemAmount = (@mTotalDetailsQuantity * Rate)
 					WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
 
-					SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+					SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
 														FROM Munim003.dbo.StockReceiptDetails  
 														WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
 	

@@ -88,7 +88,7 @@ BEGIN
 	-- create table for get year id
 	CREATE TABLE #WMS_CompanyWiseYearId 
 	(
-		[Financial Period] VARCHAR(50),
+		--[Financial Period] VARCHAR(50),
 		OpeningDate VARCHAR(20),
 		ClosingDate VARCHAR(20),
 		CompanyMasterId NUMERIC(18, 0),
@@ -96,7 +96,9 @@ BEGIN
 	)
 
 	INSERT INTO #WMS_CompanyWiseYearId
-	EXEC Munim003..CMSP_GetCompanyWiseYearId
+	Select OpeningDate,ClosingDate,CompanyMasterId,YearId From Munim003..CompanyGroupChild Where CompanyMasterId = @companyMasterId
+	And @documentDate >= OpeningDate AND @documentDate <= ClosingDate 
+	--EXEC Munim003..CMSP_GetCompanyWiseYearId
 	
 	SET @yearId = (SELECT TOP 1 YearId FROM #WMS_CompanyWiseYearId WHERE CompanyMasterId = @companyMasterId AND YearId IS NOT NULL)
 		
@@ -376,7 +378,19 @@ BEGIN
 	BEGIN
 
 		-- UPDATE DATA	
-		
+		-- set munim stockreceiptbatchdetailsStock id from WMS 
+			SELECT @mstockReceiptBatchDetailsStockId = ReferanceBatchDetailsStockId 
+			FROM WMS..StockReceiptDetails
+			WHERE StockReceiptDetailsId = @stockReceiptDetailsId
+
+		-- set stockreceipt id -- set stockreceiptdetails id -- set stockreceiptbatchdetails id
+			SELECT @mStockReceiptId = StockReceiptId
+			,@mStockReceiptDetailsId = StockReceiptDetailsId
+			,@mStockReceiptBatchDetailsId = StockReceiptBatchDetailsId
+			FROM Munim003..StockReceiptBatchDetailsStock 
+			WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
+
+		/*
 		-- set stock receipt details id
 		SET @mStockReceiptDetailsId = ( SELECT TOP 1 M2SRD.StockReceiptDetailsId 
 									FROM Munim003.dbo.StockReceiptDetails AS M2SRD 
@@ -385,7 +399,7 @@ BEGIN
 									AND M2SRD.StockReceiptId = @mStockReceiptId
 									AND M2SRD.ItemMasterId = @itemMasterId
 									AND M2SRBD.BatchNo = @batchNo )
-
+		*/
 		-- set transaction mode
 		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
 									FROM Munim003.dbo.StockReceiptDetails AS M2SRD
@@ -399,32 +413,34 @@ BEGIN
 			ItemAmount = (( Quantity + @quantity ) * Rate),
 			Remarks = @remarks,
 			PassQuantity = ( Quantity + @quantity )
-		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
 		AND BatchNo = @batchNo
 
+		/*
 		-- set stock receipt batch details id
 		SET @mStockReceiptBatchDetailsId = (SELECT TOP 1 StockReceiptBatchDetailsId 
 											FROM Munim003.dbo.StockReceiptBatchDetails  
 											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
 											AND BatchNo = @batchNo )
-		
+		*/
 		-- update stock receipt batch details stock record
 		UPDATE Munim003.dbo.StockReceiptBatchDetailsStock 
 		SET PassQuantity = ( PassQuantity + @quantity ),
 			UnitQuantity = ( PassQuantity + @quantity ),
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
 			AvailableQuantity = ( PassQuantity + @quantity )
-		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
-		
+		WHERE StockReceiptBatchDetailsStockId = @mStockReceiptBatchDetailsStockId
+		/*
 		SELECT @mStockReceiptBatchDetailsStockId = StockReceiptBatchDetailsStockId
 		FROM Munim003.dbo.StockReceiptBatchDetailsStock
 		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
-	
+		*/
 		-- set total batch quantity to receipt details
-		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
+		SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0)
 											FROM Munim003.dbo.StockReceiptBatchDetails  
 											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
-											AND BatchNo = @batchNo)
+											--AND BatchNo = @batchNo
+										)
 
 		-- update Stock Receipt Details
 		UPDATE Munim003.dbo.StockReceiptDetails 
@@ -435,7 +451,7 @@ BEGIN
 			Remarks = @remarks
 		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
 
-		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
 											FROM Munim003.dbo.StockReceiptDetails  
 											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
 	
