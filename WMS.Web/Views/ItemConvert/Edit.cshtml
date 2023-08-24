@@ -33,20 +33,31 @@
             @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
             @Html.HiddenFor(model=>model.ItemConvertId ,new {@id="hdnItemConvertId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
-
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
+                    <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
+                    @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
+                    <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
+                    @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
                     @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
                 </div>
-            </div>
-            <div class="col-md-2">
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
             </div>
            
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.FromPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
@@ -56,7 +67,7 @@
                     @Html.HiddenFor(model => model.FromPalletMasterId, new {@id="hdnFromPalletMasterId" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
@@ -64,7 +75,7 @@
                     @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
 
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ToPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
@@ -75,7 +86,7 @@
                     @Html.HiddenFor(model => model.ToPalletMasterId, new {@id="hdnToPalletMasterId" })
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control" })
@@ -117,7 +128,10 @@
         ItemConvertPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
         ItemConvertSaveURL = '@Url.Action("Save", "ItemConvert", new { area = "" })';
         ItemConvertItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
-        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();       
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        CompanyName = '@SessionUtility.CompanyName.ToString()';
+        BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        BranchGodownName = '@SessionUtility.BranchGodownName.ToString()';
         wms.ItemConvert.Init();       
     })
 </script>

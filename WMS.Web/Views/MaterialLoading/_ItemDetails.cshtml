@@ -43,16 +43,30 @@
             <tbody id="tbody">
                 @if (Model != null)
                 {
+                    string trclassname = "";
+                    string tdclassname = "";
                     @for (var i = 0; i < Model.Count; i++)
                     {
-                        <tr>
+                        if (Model[i].BreakageQty +  Model[i].LodingQty >= Model[i].AdviceQty)
+                        {
+                            trclassname = "alltr";
+                            tdclassname = "alltd";
+                        }
+                        else if (Model[i].BreakageQty + Model[i].LodingQty > 0)
+                        {
+                            trclassname = "partitiontr";
+                            tdclassname = "partitiontd";
+                        }
+                        <tr class="@trclassname">
                             <td>
                                 <label style="width: 0px;">
                                     <input type="text" style="visibility: hidden;">
                                 </label>
                                 @Html.HiddenFor(model=>Model[i].MaterialLoadingDetailsId,new {@id="hdnMaterialLoadingDetailsId_"+i.ToString(),@class="clsmaterialloadingdetailsid"})
                                 @Html.HiddenFor(model=>Model[i].MaterialLoadingId,new {@id="hdnMaterialLoadingId_"+i.ToString(),@class="clsmaterialloadingid"})
+                                <span class="@tdclassname">
                                 @Html.DisplayFor(model=>Model[i].DocNo,new{@id="txtDocNo_"+i.ToString(),@class="form-control clsdocno dataTableinputswidth",@readonly=true })
+                                </span>
                                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
                                 @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString(),@class="clsdocumetdetailid"})
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString(),@class="clsdocumenttype"})
@@ -68,39 +82,41 @@
                               
                             </td>
                             <td>
+                                <span class="@tdclassname">
                                 @Html.DisplayFor(model=>Model[i].DocumentDate,new{@id="txtDocumentDate_"+i.ToString(),@class="form-control clsdocumentdate dataTableinputswidth",@readonly=true })
+                                </span>
                             </td>
                            @* <td>
                                 @Html.DisplayFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control clsdivisionname dataTableinputswidth",@readonly=true })
                             </td>*@
                             <td>
-                                <span class="clsitemsearch">
+                                <span class="clsitemsearch @tdclassname">
                                 @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control dataTableinputswidth",@readonly=true })
                                 </span>
                             </td>
                             <td>
-                                <span class="clsbatchno">
+                                <span class="clsbatchno @tdclassname">
                                     @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control  dataTableinputswidth",@readonly=true})
                                 </span>
                                
                             </td>
                             <td>
-                                <span class="clsunit">
+                                <span class="clsunit @tdclassname">
                                 @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control  dataTableinputswidth",@readonly=true})
                                 </span>
                             </td>
                             <td class="alnright">
-                                <span class="clsadviceqty">
+                                <span class="clsadviceqty @tdclassname">
                                 @Html.DisplayFor(model=>Model[i].AdviceQty,new{@id="txtAdviceQty_"+i.ToString(),@class="form-control numericdecimal  dataTableinputswidth",@readonly=true})
                                 </span>
                             </td>
                             <td class="alnright">
-                                <span class="clslodingqty">
+                                <span class="clslodingqty @tdclassname">
                                     @Html.DisplayFor(model=>Model[i].LodingQty,new{@id="txtLodingQty_"+i.ToString(),@class="form-control  numericdecimal dataTableinputswidth",@readonly=true})
                                 </span>
                             </td>
                             <td class="alnright">
-                                <span class="clsbreakageqty">
+                                <span class="clsbreakageqty @tdclassname">
                                     @Html.DisplayFor(model=>Model[i].BreakageQty,new{@id="txtBreakageQty_"+i.ToString(),@class="form-control numericdecimal dataTableinputswidth",@readonly=true})
                                 </span>
                             </td>
@@ -150,12 +166,17 @@
         var objArrayDetailsPalletLink = [];
         if (ArrayDetailsPalletLink != null) {
         for (let i in ArrayDetailsPalletLink) {
-            if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val()) //note i returns index
+            if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val()
+                    //&& ArrayDetailsPalletLink[i]["DocumentDetailsId"] == $(this1).closest('tr').find('.clsdocumetdetailid').val()
+                    //&& ArrayDetailsPalletLink[i]["DocumentType"] == $(this1).closest('tr').find('.clsdocumenttype').val()
+            ) //note i returns index
             {
+                    console.log(ArrayDetailsPalletLink[i]);
                 objArrayDetailsPalletLink.push(ArrayDetailsPalletLink[i]);
             }
         }
         }
+        console.log(objArrayDetailsPalletLink);
         var row = $(this1).closest("tr"); 
         var tr = $(row)[0]; 
         var materialLoading =

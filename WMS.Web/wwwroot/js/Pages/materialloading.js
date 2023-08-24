@@ -43,10 +43,10 @@ wms.MaterialLoading = (function () {
             $("#ddlCategory").prop('disabled', true);
             $("#txtPartyAccountName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
-            $("#txtPalletName").prop('disabled', true);
-            $("#btnScanPallet").prop('disabled', true);
-            $("#btnScan").prop('disabled', true);
-            $("#txtItemName").prop('disabled', true);
+            //$("#txtPalletName").prop('disabled', true);
+            //$("#btnScanPallet").prop('disabled', true);
+            //$("#btnScan").prop('disabled', true);
+            //$("#txtItemName").prop('disabled', true);
             $("#btnScanPartyAccountName").prop('disabled', true);
            
         }
@@ -118,10 +118,11 @@ wms.MaterialLoading = (function () {
         allotedloadingqty();
         var params = $('#dtMaterialAdviceItemDetails').DataTable().$('input[type="checkbox"]:checked').closest('tr');
         var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
-        var loadingqtygrid = 0
-        var breakageqtygrid = 0
+        var loadingqtygrid = 0;
+        var breakageqtygrid = 0;
         $(params).each(function (index, val) {
-            if ((parseFloat($(val).find(".clspoplodingqty").val()) > 0 || parseFloat($(val).find(".clspopbreakageqty").val()) > 0) || parseFloat($(val).find(".clspopmaterialloadingid").val()) > 0) { 
+          //  if ((parseFloat($(val).find(".clspoplodingqty").val()) > 0 || parseFloat($(val).find(".clspopbreakageqty").val()) > 0) || parseFloat($(val).find(".clspopmaterialloadingid").val()) > 0) { 
+               
             $(params2).each(function (index2, val2) {
                 if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
 
@@ -146,24 +147,24 @@ wms.MaterialLoading = (function () {
                         $(tr).removeClass('partitiontr')
                         $(tr).addClass('alltr')
                         $(tr).find('td').each(function () {
-                            $(val2).find('input').removeClass('partitiontd')
-                            $(val2).find('input').addClass('alltd')
+                            $(val2).find('span').removeClass('partitiontd')
+                            $(val2).find('span').addClass('alltd')
                         });
                     }
                     else if (adviceqty > (parseFloat(lodingqty + breakageqty)) && (parseFloat(lodingqty + breakageqty)) > 0) {
                         $(tr).removeClass('alltr')
                         $(tr).addClass('partitiontr')
                         $(tr).find('td').each(function () {
-                            $(val2).find('input').removeClass('alltd')
-                            $(val2).find('input').addClass('partitiontd')
+                            $(val2).find('span').removeClass('alltd')
+                            $(val2).find('span').addClass('partitiontd')
                         });
                     }
                     else {
                         $(tr).removeClass('partitiontr')
                         $(tr).removeClass('alltr')
                         $(tr).find('td').each(function () {
-                            $(val2).find('input').removeClass('partitiontd')
-                            $(val2).find('input').removeClass('alltd')
+                            $(val2).find('span').removeClass('partitiontd')
+                            $(val2).find('span').removeClass('alltd')
                         });
                     }
                     var result = [];
@@ -181,6 +182,8 @@ wms.MaterialLoading = (function () {
 
 
                     }
+                    //loadingqtygrid = 0;
+                    //breakageqtygrid = 0;
                     if (result != "") {
                         //------------------------------------------------------------------------------------ array in already exist means edit  button click
                         //result[0].BreakageQty = parseFloat(result[0].BreakageQty) +  parseFloat($(val).find(".clspopbreakageqty").val());
@@ -189,8 +192,11 @@ wms.MaterialLoading = (function () {
                         result[0].BreakageQty = parseFloat($(val).find(".clspopbreakageqty").val());
                         result[0].LodingQty = parseFloat($(val).find(".clspoplodingqty").val());
                         result[0].Quantity = parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val());
-                        $(val2).find(".clslodingqty").text(parseFloat($(val).find(".clspoplodingqty").val()));
-                        $(val2).find(".clsbreakageqty").text(parseFloat($(val).find(".clspopbreakageqty").val()));
+                        //loadingqtygrid += parseFloat($(val).find(".clspoplodingqty").val());
+                        //breakageqtygrid += parseFloat($(val).find(".clspopbreakageqty").val());
+
+                        //$(val2).find(".clslodingqty").text(loadingqtygrid);
+                        //$(val2).find(".clsbreakageqty").text(breakageqtygrid);
                     }
                     else {
 
@@ -225,7 +231,7 @@ wms.MaterialLoading = (function () {
 
                 }
             });
-        }
+       // }
         });
     })
     var autoComplete = function () {
@@ -365,7 +371,10 @@ wms.MaterialLoading = (function () {
                 //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
                 //    return;
                 //}
-                if (table.rows().count() == 0 ) {
+                //table = null;
+                //dataTable();
+                var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+                if (params.length == 0 ) {
                     wms.dialog.ShowToaster(DialogType.Error, "Please Load Detail Data");
                     return;
                 }
@@ -393,7 +402,8 @@ wms.MaterialLoading = (function () {
                 var referancetype = "";
                 var referancebatchedetailsstockid = 0
                 var isexist = false;
-                if (table.rows().count() > 0) { 
+                var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+                if (params.length > 0) { 
                     var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
                     $(params).each(function (index, val) {
                         if ($("td .clsitemmasterid", this).val() == i.item.val)
@@ -832,7 +842,7 @@ wms.MaterialLoading = (function () {
         changePopup();
         var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
        // allotedloadingqty();
-        if ($($(tr)[0]).find('.clspopmaterialloadingdetailsid').val() == 0) // -------------------------- insert time only chech box click time added loding qut fill
+        if (parseFloat($($(tr)[0]).find('.clspopmaterialloadingdetailsid').val()) == 0 && parseFloat($($(tr)[0]).find('.clsarraycount').val()) == 0) // -------------------------- insert time only chech box click time added loding qut fill
         {
             var loadingadviceqty = totaladvice($(tr)[0]) - parseFloat($($(tr)[0]).find(".clspoplodingqty").val());
             var lodingavaibleqty = totalavailable($(tr)[0]) - (parseFloat($($(tr)[0]).find(".clspoplodingqty").val()) + parseFloat($($(tr)[0]).find(".clspopbreakageqty").val()));
@@ -875,6 +885,13 @@ wms.MaterialLoading = (function () {
                 totaladviceqty += parseFloat($(val).find(".clspoplodingqty").val());
             }
         });
+        for (let i in ArrayDetailsPalletLink) {
+            if (ArrayDetailsPalletLink[i]["SalesAdviceDetailsCalculationId"] == parseFloat($(tr).find('.clspopsalesadvicedetailscalculationid').val())) {
+                totaladviceqty += parseFloat(ArrayDetailsPalletLink[i]["LodingQty"]);
+
+            }
+        }
+
         totaladviceqty -= parseFloat($(tr).find(".clspoplodingqty").val());      
         return totaladviceqty;
         
@@ -894,6 +911,15 @@ wms.MaterialLoading = (function () {
                 totalavailableqty += parseFloat($(val).find(".clspoplodingqty").val()) + parseFloat($(val).find(".clspopbreakageqty").val()) + parseFloat($(val).find(".clspopallotedqty").val());
             }
         });
+        for (let i in ArrayDetailsPalletLink) {
+            if (
+                ArrayDetailsPalletLink[i]["DocumentDetailsId"] == parseFloat($(tr).find('.clspopdocumentdetailsid').val()) &&
+                ArrayDetailsPalletLink[i]["DocumentType"] == $(tr).find('.clspopdocumenttype').val()) {
+                totalavailableqty += parseFloat(ArrayDetailsPalletLink[i]["BreakageQty"]) + parseFloat(ArrayDetailsPalletLink[i]["LodingQty"]);
+
+            }
+        }
+
         totalavailableqty -= parseFloat($(tr).find(".clspoplodingqty").val()) + parseFloat($(tr).find(".clspopbreakageqty").val());
         return totalavailableqty;
     }

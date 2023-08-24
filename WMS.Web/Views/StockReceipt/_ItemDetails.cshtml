@@ -57,8 +57,8 @@
                     @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
                 </td>
                 <td>
-                    <button type="button" id="btnRemoves" onclick="return RemoveGridRow($(this),'dtStockReceiptDetails',false,'StockReceiptInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
-                </td>
+                   @* <button type="button" id="btnRemove" onclick="return RemoveGridRow($(this),'dtStockReceiptDetails',false,'StockReceiptInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+           *@     </td>
             </tr>
     }
 }

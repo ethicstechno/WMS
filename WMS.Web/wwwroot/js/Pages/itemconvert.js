@@ -7,6 +7,9 @@ var ItemConvertItemURL = '';
 var ItemConvertSaveURL = '';
 var ItemConvertDetailsDataURL = '';
 var CompanyMasterId = 0;
+var BranchGodownMasterId = 0;
+var CompanyName = '';
+var BranchGodownName = '';
 
 var wms = wms || {}
 wms.ItemConvert = (function () {
@@ -29,6 +32,10 @@ wms.ItemConvert = (function () {
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
         }
+        wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
+        wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
+        $(".clscompanyname").html(CompanyName);
+        $(".clsbranchname").html(BranchGodownName);
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
@@ -447,11 +454,11 @@ wms.ItemConvert = (function () {
                 //    return;
                 //}
                 //-----------------------------------------------
-                if (parseFloat($('td .clsitemmasterid', this).val()) == parseFloat($('td .toitemmasterid', this).val())) {
-                    isValidRow = false;
-                    rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
-                    return;
-                }
+                //if (parseFloat($('td .clsitemmasterid', this).val()) == parseFloat($('td .toitemmasterid', this).val())) {
+                //    isValidRow = false;
+                //    rowMessage.push('Please select different to itemname At th Row ' + (row + 1));
+                //    return;
+                //}
                 if (parseFloat($('td .itemconvertdetailsid', this).val()) == 0 &&
                     parseFloat($('td .clspendingquantity', this).text()) < parseFloat($('td .quantity', this).val())) {
                     isValidRow = false;

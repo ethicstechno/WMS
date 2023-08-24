@@ -96,17 +96,37 @@ namespace WMS.Web.Controllers
         public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara)
         {
             #region Data Table Client Side Processing
+            int arrayCount = 0;
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
             var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString(),modelPara.CategoryMasterId.ToString());
-            if(modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
-            { 
-                list = modelPara.MaterialAdviceLoadingList; 
+            list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList();
+            if (modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
+            {
+                arrayCount = 1;
+                List<MaterialAdviceLoadingList> templist = new List<MaterialAdviceLoadingList>();
+                templist = modelPara.MaterialAdviceLoadingList;
+                list = list.Where(x => x.SalesAdviceDetailsCalculationId == templist[0].SalesAdviceDetailsCalculationId).ToList();
+                
+                foreach (var item1 in list) 
+                {
+                    item1.ArrayCount = 1;
+                    foreach (var item in templist)
+                    {
+                        if(item.SalesAdviceDetailsCalculationId == item1.SalesAdviceDetailsCalculationId &&
+                            item.DocumentDetailsId == item1.DocumentDetailsId &&
+                            item.DocumentType == item1.DocumentType
+                            )
+                        {
+                            item1.LodingQty = item.LodingQty;
+                            item1.BreakageQty = item.BreakageQty;
+                        }
+                    }
+                       
+                }
+
             }
-            else 
-            { 
-                list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList(); 
-            }           
-                return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
+            
+            return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
             #endregion
         }
        
