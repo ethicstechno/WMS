@@ -111,7 +111,7 @@ BEGIN
 	-- create table for get year id
 	CREATE TABLE #WMS_CompanyWiseYearId 
 	(
-		[Financial Period] VARCHAR(50),
+		--[Financial Period] VARCHAR(50),
 		OpeningDate VARCHAR(20),
 		ClosingDate VARCHAR(20),
 		CompanyMasterId NUMERIC(18, 0),
