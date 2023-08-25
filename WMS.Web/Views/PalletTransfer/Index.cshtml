@@ -14,18 +14,18 @@
     <div class="box-header with-border">
         <div class="row">
 
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
 
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("FromPallet","From Pallet",new {@class="lable-control"})
                     <button type="button" id="btnScanFromPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -35,7 +35,7 @@
                     @Html.Hidden("hdnFromPalletMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("ToPallet","To Pallet",new {@class="lable-control"})
                     <button type="button" id="btnScanToPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -45,7 +45,7 @@
                     @Html.Hidden("hdnToPalletMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("FromLocation","From Location",new {@class="lable-control"})
                     <button type="button" id="btnScanFromLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -55,7 +55,7 @@
                     @Html.Hidden("hdnFromLocationMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("ToLocation","To Location",new {@class="lable-control"})
                     <button type="button" id="btnScanToLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -65,7 +65,7 @@
                     @Html.Hidden("hdnToLocationMasterIdMain")
                 </div>
             </div>
-            @*<div class="col-lg-2 col-sm-2">
+            @*<div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("ItemName","Item Name",new {@class="lable-control"})
                     @Html.TextBox("ItemName","",new{@id="txtItemNameMain",@class="form-control itemsearchmain"})

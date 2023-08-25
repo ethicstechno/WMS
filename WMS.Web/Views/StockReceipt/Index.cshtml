@@ -14,24 +14,24 @@
     <div class="box-header with-border">
         <div class="row">
 
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
            
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("Category","Category",new {@class="control-label"})
                     @Html.DropDownList("ddlCategory", new SelectList(ViewBag.CategoryMasterMain, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("Pallet","Pallet",new {@class="lable-control"})
                     <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -41,7 +41,7 @@
                     @Html.Hidden("hdnPalletMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("Location","Location",new {@class="lable-control"})
                     <button type="button" id="btnScanLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -74,6 +74,7 @@
                 <table id="tblStockReceipt" class="table table-bordered table-hover table-responsive" style="width:100%">
                     <thead>
                         <tr style="font-size: 13px;">
+                            <th>Doc No</th>
                             <th>Document No</th>
                             <th>Document Date</th>
                             <th>Division Name</th>
@@ -86,6 +87,7 @@
                     </thead>
                      <tfoot align="right">
                         <tr style="font-size: 11px;">
+                            <th></th>
                             <th></th>
                             <th></th>
                             <th></th>

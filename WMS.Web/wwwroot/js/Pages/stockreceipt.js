@@ -530,6 +530,11 @@ wms.StockReceipt = (function () {
             "pageLength": 10,
             //"scrollX": true,
             responsive: true,
+            order: [[0, 'desc']],
+            columnDefs: [{
+                'targets': [0],
+                'visible': false,
+                }],
             "ajax": {
                 "url": StockReceiptDetailsURL + "?" + param,
                 "type": "get",
@@ -545,6 +550,7 @@ wms.StockReceipt = (function () {
                 commonfunction();
             },
             "columns": [
+                { "data": "docNo", "name": "docNo", "autoWidth": true },
                 { "data": "documentNo", "name": "documentNo", "autoWidth": true },
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
                 { "data": "divisionName", "name": "divisionName", "autoWidth": true },

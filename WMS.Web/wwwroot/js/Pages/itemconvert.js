@@ -319,6 +319,7 @@ wms.ItemConvert = (function () {
             "orderMulti": false, // for disable multiple column at once
             "pageLength": 10,
             //"scrollX": true,
+            order: [[0, 'desc']],
             responsive: true,
             "ajax": {
                 "url": ItemConvertDetailsURL + "?" + param,

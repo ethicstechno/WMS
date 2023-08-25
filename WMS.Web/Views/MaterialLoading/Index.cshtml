@@ -13,17 +13,17 @@
 <div class="box box-default">
     <div class="box-header with-border">
         <div class="row">
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-3">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-3">
                 <div class="form-group">
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
                 </div>
             </div>
-          @*  <div class="col-lg-2 col-sm-2">
+          @*  <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("Pallet","Pallet",new {@class="lable-control"})
                     <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -33,7 +33,7 @@
                     @Html.Hidden("hdnPalletMasterIdMain")
                 </div>
             </div>
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("Location","Location",new {@class="lable-control"})
                     <button type="button" id="btnScanLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
@@ -43,7 +43,7 @@
                     @Html.Hidden("hdnLocationMasterIdMain")
                 </div>
             </div>*@
-            <div class="col-lg-2 col-sm-2">
+            <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.Label("PartyAccountMasterName","Party Name",new {@class="lable-control"})
                     <button type="button" id="btnScanPartyAccountNameMain" class="btn btn-primary" style="padding: 0px 4px;">

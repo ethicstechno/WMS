@@ -42,6 +42,7 @@ BEGIN
 
 	SET @sqlString = '
 		SELECT 
+		SR.DocumentNo AS DocNo,
 		SR.StockReceiptId,
 		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
 		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,

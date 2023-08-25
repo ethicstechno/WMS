@@ -391,6 +391,7 @@ wms.PalletTransfer = (function () {
             "pageLength": 10,
             //"scrollX": true,
             responsive: true,
+            order: [[0, 'desc']],
             "ajax": {
                 "url": PalletTransferDetailsURL + "?" + param,
                 "type": "get",

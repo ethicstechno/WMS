@@ -448,6 +448,7 @@ wms.MaterialLoading = (function () {
             "pageLength": 10,
             //"scrollX": true,
             responsive: true,
+            order: [[0, 'desc']],
             "ajax": {
                 "url": MaterialLoadingDetailsURL + "?" + param,
                 "type": "get",

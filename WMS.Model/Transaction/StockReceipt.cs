@@ -13,6 +13,7 @@ namespace WMS.Model.Tansaction
 
     public class StockReceiptList
     {
+        public decimal DocNo { get; set; }
         public decimal StockReceiptId { get; set; }
         public string DocumentNo { get; set; }
         public string DocumentDate { get; set; }
