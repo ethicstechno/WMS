@@ -219,6 +219,19 @@ BEGIN
 		BEGIN
 
 			SET @addNewReceipt = 0
+			-- set munim stockreceiptbatchdetailsStock id -- If Same ITEM & Batchno exist for same date entry
+			If @stockReceiptDetailsId = 0
+				Begin
+					Select TOP 1 @mstockReceiptBatchDetailsStockId = stockReceiptBatchDetailsStockId 
+					FROM Munim003.dbo.StockReceiptDetails SRD 
+					Inner Join Munim003.dbo.StockReceiptBatchDetails SRBD 
+						ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
+					Inner Join Munim003.dbo.StockReceiptBatchDetailsStock SRBDS 
+						ON SRBD.StockReceiptBatchDetailsId = SRBDS.StockReceiptBatchDetailsId
+						AND SRBDS.StockReceiptId = @mStockReceiptId
+						AND SRD.ItemMasterId = @itemMasterId
+						AND SRBD.BatchNo = @batchNo
+				END
 
 		END
 		ELSE
@@ -378,11 +391,13 @@ BEGIN
 	BEGIN
 
 		-- UPDATE DATA	
-		-- set munim stockreceiptbatchdetailsStock id from WMS 
-			SELECT @mstockReceiptBatchDetailsStockId = ReferanceBatchDetailsStockId 
-			FROM WMS..StockReceiptDetails
-			WHERE StockReceiptDetailsId = @stockReceiptDetailsId
-
+		-- set munim stockreceiptbatchdetailsStock id from WMS
+			If @stockReceiptDetailsId > 0
+				Begin
+					SELECT @mstockReceiptBatchDetailsStockId = ReferanceBatchDetailsStockId 
+					FROM WMS..StockReceiptDetails
+					WHERE StockReceiptDetailsId = @stockReceiptDetailsId
+				END
 		-- set stockreceipt id -- set stockreceiptdetails id -- set stockreceiptbatchdetails id
 			SELECT @mStockReceiptId = StockReceiptId
 			,@mStockReceiptDetailsId = StockReceiptDetailsId
