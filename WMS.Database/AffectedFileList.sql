@@ -85,3 +85,5 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 -- WMS_StockReceiptDelete
 -- WMS_StockReceiptDetailsDelete
 --WMS_MunimStockTransferInsertUpdate		-- YEarID Bug solved
+
+--WMS_LocationTransferDetailsDataGet

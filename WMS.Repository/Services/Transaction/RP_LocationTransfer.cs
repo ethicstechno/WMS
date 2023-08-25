@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.SqlServer.Server;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -101,7 +102,7 @@ namespace WMS.Repository.Services.Transaction
             return new List<LocationTransferList>();
         }
 
-        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId,string itemName, int distinct, string companyMasterId, string branchGodownMasterId, string connectionString)
+        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId,string itemName, int distinct, string companyMasterId, string branchGodownMasterId,string fromdate, string connectionString)
         {
 
             try
@@ -115,6 +116,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@distinct", distinct);
                 parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
                 parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@fromdate", Helpers.GetDate(fromdate).ToString("yyyy-MM-dd"));
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
             }

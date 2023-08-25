@@ -56,7 +56,22 @@
                     @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
                 </div>
             </div>
-           
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ItemNameHeader,new {@class="lable-control"})
+                    <button type="button" id="btnScanItemHeader" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.ItemNameHeader, new {@id="txtItemNameHeader" ,@class = "form-control itemheadersearch" })
+                    @Html.HiddenFor(model => model.ItemMasterIdHeader, new {@id="hdnItemMasterIdHeader" })
+                </div>
+                <div class="form-group" style="visibility:hidden">
+                    @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.FromLocationName, new {@id="" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="" })
+                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="",@class="lable-control"})
+                </div>
+            </div>
             <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
                     @Html.LabelFor(model=>model.FromPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
@@ -66,8 +81,8 @@
                     @Html.TextBoxFor(model => model.FromPalletName, new {@id="txtFromPalletName" ,@class = "form-control frompalletsearch" })
                     @Html.HiddenFor(model => model.FromPalletMasterId, new {@id="hdnFromPalletMasterId" })
                 </div>
-            </div>
-            <div class="col-lg-2 col-sm-4">
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
@@ -85,8 +100,8 @@
                     @Html.TextBoxFor(model => model.ToPalletName, new {@id="txtToPalletName" ,@class = "form-control topalletsearch" })
                     @Html.HiddenFor(model => model.ToPalletMasterId, new {@id="hdnToPalletMasterId" })
                 </div>
-            </div>
-            <div class="col-lg-2 col-sm-4">
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
                     @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control" })
