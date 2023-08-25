@@ -79,11 +79,16 @@
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
         wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
-
+        @*$("#dtStockReceiptDetails").on("keydown", ".clsremark", function (e) {
+            if (e.keyCode == 9) {
+                debugger;
+                $("#ddlDivision").focus();
+            }
+        });*@
     });
 
 
-    function Init() {
+    function Init() {     
         wms.StockReceipt.AutoComplete();
         wms.StockReceipt.ChangeEvent();
         commonfunction();

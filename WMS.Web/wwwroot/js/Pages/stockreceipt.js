@@ -272,6 +272,7 @@ wms.StockReceipt = (function () {
                         }
                         else {
                             $("#tbody").append(result);
+                           
                             var tr = $("#tbody").html();
                             if ($($(tr)[0]).closest('tr').html() == undefined) {
                                 //dataTable();
@@ -283,6 +284,7 @@ wms.StockReceipt = (function () {
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             //$("#livestream_scanner").modal('hide');
+                            changeEvent();
                         }
 
                     }
@@ -293,6 +295,11 @@ wms.StockReceipt = (function () {
     }
   
     var changeEvent = function () {
+        $("#dtStockReceiptDetails").on("keydown", ".clsremark", function (e) {
+            if (e.keyCode == 9) {
+                $("#ddlDivision").focus();
+            }
+        });
     }
     ////////////////////////////////// Scanner code start
     var qrStopCodeScanner = function () {

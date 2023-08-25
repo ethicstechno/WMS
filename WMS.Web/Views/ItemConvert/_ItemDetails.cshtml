@@ -6,14 +6,14 @@
             <thead>
                 <tr>
                     <th style="min-width:390px;">From Item Name</th>
-                    <th style="min-width:70px">Available Qty </th>
+                    <th style="min-width:58px" class="alnright">Available Qty </th>
                     <th style="min-width:390px;">To Item Name</th>
-                    <th style="min-width:70px">Outward Qty</th>
-                    <th style="min-width:68px">Outward Unit</th>
-                    <th style="min-width:110px">Outward BatchNo</th>
-                    <th style="min-width:70px">Inward Qty</th>                    
-                    <th style="min-width:68px">Inward Unit</th>                   
-                    <th style="min-width:110px">Inward BatchNo</th>
+                    <th style="min-width:58px" class="alnright">OW Qty</th>
+                    <th style="min-width:54px">OW Unit</th>
+                    <th style="min-width:75px">OW BatchNo</th>
+                    <th style="min-width:58px" class="alnright">IW Qty</th>
+                    <th style="min-width:54px">IW Unit</th>
+                    <th style="min-width:75px">IW BatchNo</th>
                     <th style="min-width:250px">Remarks</th>
                     <th>Action</th>
                 </tr>
@@ -45,7 +45,7 @@
 
                             </td>
 
-                            <td>
+                            <td class="alnright">
                                 <span id="txtPendingQuantity_@i.ToString()" class="clspendingquantity">
                                     @Html.DisplayFor(model=>Model[i].PendingQuantity,new{@class="form-control numericdecimal",@readonly=true , @style="width:70px"})
                                 </span>
@@ -57,7 +57,7 @@
                                 @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 325px;" })
                                 @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString(),@class="clstoitemmasterid"})
                             </td>
-                            <td>
+                            <td class="alnright">
 
                                 @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity", @style="width:70px"})
                             </td>
@@ -71,7 +71,7 @@
                                     @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control ",@readonly=true, @style="width:110px"})
                                 </span>
                             </td>
-                            <td>
+                            <td class="alnright">
                                 @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal clsinwardquantity" , @style="width:70px" })
                             </td>
                             
@@ -81,7 +81,7 @@
                             </td>
                             
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo"})
+                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo",@style="width:85px"})
                             </td>
                             <td>
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark fullwidth"})
@@ -119,6 +119,7 @@
             $("#livestream_scanner").modal('show');
             wms.ItemConvert.QrcodeScanner(fieldName, 'itemDetail');
         })
+      
     });
 
 

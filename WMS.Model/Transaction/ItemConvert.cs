@@ -61,6 +61,7 @@ namespace WMS.Model.Tansaction
         public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
+        [DisplayName("Item Name")]
         public string ItemNameHeader { get; set; }
         public decimal ItemMasterIdHeader { get; set; }
     }
