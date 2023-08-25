@@ -88,3 +88,6 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 -----------------------------------------------------------------------  -- HV / 25/08/2023
 -- WMS_MunimStockReceiptInsertUpdate		-- Same Item & Batchno for Same day Entry - Bug solved
 -- WMS_MunimStockTransferInsertUpdate
+
+--WMS_LocationTransferDetailsDataGet
+

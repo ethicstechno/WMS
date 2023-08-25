@@ -26,6 +26,7 @@ wms.ItemConvert = (function () {
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
         } else if (editMode) {
+            $("#txtDocumentDate").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
             $("#txtFromPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
@@ -50,13 +51,14 @@ wms.ItemConvert = (function () {
         })
         $("#txtDocumentDate").on('change', function () {
             getDocumentNo();
+            loadDetailsGrid();
         })
         $("#ddlCompany").on('change', function () {
             getDocumentNo();
         })
 
         getDocumentNo();
-        $("#txtDocumentDate").prop('disabled', true);
+       
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
         $("#txtToLocationName").prop('disabled', true);
@@ -168,7 +170,8 @@ wms.ItemConvert = (function () {
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1,'dataFlag': 1 })
+                itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'itemmasterid': itemmasterid })
                 wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -192,6 +195,36 @@ wms.ItemConvert = (function () {
             },
             minLength: 1
         })
+        $(".itemheadersearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                wms.ajax.jsonGet(ItemConvertItemURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.itemName,
+                            val: item.itemMasterId
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtItemNameHeader', i.item.label);
+                wms.helper.SetValue('hdnItemMasterIdHeader', i.item.val);
+
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    $("#hdnItemMasterIdHeader").val("0");
+                    $("#txtItemNameHeader").val("");
+                } else {
+                    $("#hdnItemMasterIdHeader").val(i.item.val);
+                    $("#txtItemNameHeader").val(i.item.label);
+                }
+            },
+            minLength: 1
+        });
         $(".topalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -337,6 +370,8 @@ wms.ItemConvert = (function () {
         }
         var param = $.param({
             "palletMasterId": wms.helper.GetString('hdnFromPalletMasterId'),
+            "itemname": wms.helper.GetString('txtItemNameHeader'),
+            "fromdate": wms.helper.GetString('txtDocumentDate')
         })
         wms.ajax.htmlGet(ItemConvertDetailsDataURL + "?" + param, function (response) {
             $("#divDetails").empty();            
@@ -597,7 +632,8 @@ wms.ItemConvert = (function () {
         // handle the scanned code as you like, for example:
         $("#livestream_scanner").modal('hide');
         if (bindevent === 'frompallet') {
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1 })
+            itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1,'itemmasterid': itemmasterid })
             wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);

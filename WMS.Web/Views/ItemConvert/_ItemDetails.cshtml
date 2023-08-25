@@ -6,12 +6,12 @@
             <thead>
                 <tr>
                     <th style="min-width:390px;">From Item Name</th>
-                    <th style="min-width:70px">Available Quantity </th>
+                    <th style="min-width:70px">Available Qty </th>
                     <th style="min-width:390px;">To Item Name</th>
-                    <th style="min-width:70px">Outward Quantity</th>
+                    <th style="min-width:70px">Outward Qty</th>
                     <th style="min-width:68px">Outward Unit</th>
                     <th style="min-width:110px">Outward BatchNo</th>
-                    <th style="min-width:70px">Inward Quantity</th>                    
+                    <th style="min-width:70px">Inward Qty</th>                    
                     <th style="min-width:68px">Inward Unit</th>                   
                     <th style="min-width:110px">Inward BatchNo</th>
                     <th style="min-width:250px">Remarks</th>
@@ -47,19 +47,19 @@
 
                             <td>
                                 <span id="txtPendingQuantity_@i.ToString()" class="clspendingquantity">
-                                    @Html.DisplayFor(model=>Model[i].PendingQuantity,new{@class="form-control numericdecimal",@readonly=true})
+                                    @Html.DisplayFor(model=>Model[i].PendingQuantity,new{@class="form-control numericdecimal",@readonly=true , @style="width:70px"})
                                 </span>
                             </td>
                             <td>
-                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 3%">
+                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 1%">
                                     <i class="fa fa-qrcode"></i>
                                 </button>
-                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 87%;" })
+                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 325px;" })
                                 @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString(),@class="clstoitemmasterid"})
                             </td>
                             <td>
-                                
-                                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity" })
+
+                                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity", @style="width:70px"})
                             </td>
                             <td>
                                 <span class="clsunit">
@@ -68,11 +68,11 @@
                             </td>
                             <td>
                                 <span class="clsbatchNo">
-                                    @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control ",@readonly=true})
+                                    @Html.DisplayFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control ",@readonly=true, @style="width:110px"})
                                 </span>
                             </td>
                             <td>
-                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal clsinwardquantity" })
+                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal clsinwardquantity" , @style="width:70px" })
                             </td>
                             
                             <td>
