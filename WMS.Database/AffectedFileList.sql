@@ -92,4 +92,4 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 --WMS_LocationTransferDetailsDataGet
 -----------------------------------------------------------------------  -- HV / 26/08/2023
 -- WMS_MunimStockTransferInsertUpdate		-- Add mode - MultipleItems Issue Done
-
+-- WMS_MunimStockTransferInsertUpdate		-- Edit mode -  Done
