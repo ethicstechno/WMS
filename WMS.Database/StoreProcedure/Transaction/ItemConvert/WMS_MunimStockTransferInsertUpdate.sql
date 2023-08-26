@@ -1,5 +1,6 @@
-use wms
-go
+Use [WMS]
+Go
+
 
 SET ANSI_NULLS ON
 GO
@@ -16,7 +17,9 @@ GO
 CREATE PROCEDURE WMS_MunimStockTransferInsertUpdate
 (	
 	@referanceType varchar(100),
+	@referanceBatchDetailsStockId NUMERIC(18,0),
 	@itemConvertId NUMERIC(18,0),
+	@itemConvertDetailsId NUMERIC(18,0),
 	@itemMasterIdInward NUMERIC(18,0),
 	@itemMasterIdOutaward NUMERIC(18,0),
 	@quantity NUMERIC(18,3),
@@ -47,12 +50,13 @@ BEGIN
 	DECLARE	@mStockTransferId NUMERIC(18, 0) = 0
 	DECLARE	@addNewTransferInward BIT = 0
 	DECLARE	@addNewTransferOutward BIT = 0
+	DECLARE	@addNewTransferHeader BIT = 0			-- HV/26.08.2023
 	DECLARE @documentNo NUMERIC(18, 0) = 0	
 	DECLARE @yearId NUMERIC(18, 0) = 0 
 	DECLARE @transactionCurrencySetupId NUMERIC(18, 0) = 0 	
 	DECLARE @condition VARCHAR(2000) = ''
 	DECLARE @mStockTransferDetailsId NUMERIC(18, 0)= 0
-	DECLARE	@mStockTransferDetailsIdOutward NUMERIC(18, 0) = 0
+	DECLARE	@mOutwardStockTransferDetailsId NUMERIC(18, 0) = 0
 	DECLARE @transactionMode VARCHAR(2) = ''
 	DECLARE @mStockTransferBatchDetailsId NUMERIC(18, 0)= 0
 	DECLARE @mTotalDetailsQuantity NUMERIC(18, 3)= 0
@@ -60,7 +64,7 @@ BEGIN
 	DECLARE @mSerialNo NUMERIC(18, 0) = 0
 	DECLARE @mConversionFactor NUMERIC(28, 15) = 0
 	DECLARE @currentDate datetime = GETDATE()
-	DECLARE @referanceBatchDetailsStockId NUMERIC(18, 0) = 0
+	-- DECLARE @referanceBatchDetailsStockId NUMERIC(18, 0) = 0
 	DECLARE @referenceId NUMERIC(18,0) = 0 
 	DECLARE	@serialNo NUMERIC(18,0) = 0
 	DECLARE	@fromCase NUMERIC(18,0) = 1 
@@ -75,8 +79,11 @@ BEGIN
 	DECLARE @mStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
 
 	DECLARE @inwardStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
-	DECLARE @outwardStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
+	-- DECLARE @outwardStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
 
+	Declare @SqlStr As nvarchar(max) = ''
+		
+	Declare @referanceStockTransferDetailsId decimal(18,2)		-- HV/26.08.2023
 	-- set value for current WMS database	
 	SELECT @companyMasterId = CompanyMasterId,
 		@branchGodownMasterId = BranchGodownMasterId,		
@@ -89,11 +96,22 @@ BEGIN
 	SET	@expiryDate = @documentDate
 
 	-- set value for @inwardStockTransferBatchDetailsStockId from WMS database	in edit mode
-	SELECT @inwardStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
-	FROM ItemConvertDetails
-	WHERE ItemConvertId = @itemConvertId
-	AND TransactionType = 'I'
-
+	If @itemConvertDetailsId = 0  -- Add mode for multiple items
+		Begin
+			SELECT @inwardStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+			FROM ItemConvertDetails
+			WHERE ItemConvertId = @itemConvertId
+			AND TransactionType = 'I'
+		End
+	Else		-- For Edit Mode -- get from WMS DetailsID
+		Begin
+			SELECT @inwardStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+			FROM ItemConvertDetails
+			WHERE ItemConvertId = @itemConvertId
+			AND ItemConvertDetailsId = @itemConvertDetailsId
+			AND TransactionType = 'I'
+		End
+	
 	-- get transaction currency setup id
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
 	BEGIN
@@ -135,27 +153,41 @@ BEGIN
 	BEGIN
 		
 		-- set stockTransfer id & stockTransferDetails id (Inward)  from WMS - ReferenceBatchDetailsStockId
-			SELECT TOP 1 @mStockTransferId = M2SR.StockTransferId,
-			@mStockTransferDetailsId = M2SRD.StockTransferDetailsId
+		SELECT 
+			@mStockTransferId = M2SR.StockTransferId
+			,@mStockTransferDetailsId = M2SRD.StockTransferDetailsId
+			,@mStockTransferBatchDetailsId = M2SRBD.StockTransferBatchDetailsId
 			FROM Munim003.dbo.StockTransfer AS M2SR 
 			INNER JOIN Munim003.dbo.StockTransferDetails AS M2SRD
 				ON  M2SR.StockTransferId = M2SRD.StockTransferId
+			INNER JOIN Munim003.dbo.StockTransferBatchDetails AS M2SRBD
+				ON  M2SRD.StockTransferDetailsId = M2SRD.StockTransferDetailsId
 			INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
-				ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
+				ON  M2SRBD.StockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
 			WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
-			ORDER BY M2SR.StockTransferId DESC				
-		
-		-- set stockTransferDetails id (Outward)  
-			SELECT TOP 1 
-			@mStockTransferDetailsIdOutward = M2SRD.StockTransferDetailsId
-			FROM Munim003.dbo.StockTransferDetails AS M2SRD				
-			WHERE M2SRD.ReferenceStockTransferDetailsId = @mStockTransferDetailsId	
+			
+			If @itemConvertDetailsId = 0		-- In Case Of Multiple Items -- Header only One But In Details add new row every time
+				Begin		
+					Set @mStockTransferDetailsId = 0
+					Set @mStockTransferBatchDetailsId = 0
+					SET @addNewTransferHeader = 0	
+					SET @addNewTransferInward = 1
+					SET @addNewTransferOutward = 1
+				End
+			Else
+				Begin	-- set stockTransferDetails id (Outward) -- for Edit 				
+					SELECT 
+					@mOutwardStockTransferDetailsId = M2SRD.StockTransferDetailsId
+					FROM Munim003.dbo.StockTransferDetails AS M2SRD				
+					WHERE M2SRD.ReferenceStockTransferDetailsId = @mStockTransferDetailsId	
+				END
 			
 	END
 	ELSE
 	BEGIN
 		
 		-- set flag for add new record
+		SET @addNewTransferHeader = 1
 		SET @addNewTransferOutward = 1
 		SET @addNewTransferInward = 1
 		-- Get maximum document no
@@ -174,8 +206,8 @@ BEGIN
 		
 		SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
 		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
-
-		-- Add new record in Stock Transfer
+	
+		-- Add new record in Stock Transfer - Header
 		INSERT INTO Munim003.dbo.StockTransfer 
 		(			
 			CompanyMasterId,
@@ -256,6 +288,7 @@ BEGIN
 	END
 	
 	-- Start check for Stock Transfer Details Exists or not
+	/*
 	IF (@addNewTransferInward = 0)	
 	BEGIN
 		
@@ -279,7 +312,7 @@ BEGIN
 		END
 				
 	END
-
+	
 	IF (@addNewTransferOutward = 0)	
 	BEGIN
 		
@@ -303,12 +336,14 @@ BEGIN
 		END
 	
 	END
+	*/
 	
 	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId )
 
 	SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId )
+	
 	print 'add inward'
 	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
 	IF (@addNewTransferInward = 1)
@@ -401,9 +436,10 @@ BEGIN
 			@godownMasterIdInward
 		)
 
-		-- set add ne Stock Transfer Details Id
+		-- set add new Stock Transfer Details Id - Inward
 		SET @mStockTransferDetailsId = @@IDENTITY
-
+		-- HV/26.08.2023 set ReferenceID for outward  Ref.ID Outward = Inward Details Id
+		Set @referanceStockTransferDetailsId = @mStockTransferDetailsId
 		-- Add new Batch Details record
 		INSERT INTO  Munim003.dbo.StockTransferBatchDetails
 		(			
@@ -454,7 +490,7 @@ BEGIN
 			@mStockTransferDetailsId,
 			@mStockTransferId,
 			@godownMasterIdInward,
-			@referenceId,
+			0,  -- @referenceId, pass RefId = 0 for Inward
 			@serialNo,
 			@inwardQuantity,
 			@mConversionFactor,
@@ -663,7 +699,7 @@ BEGIN
 			Unit = @inwardUnit
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 
-		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0) As ItemAmount
 											FROM Munim003.dbo.StockTransferDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId)
 	
@@ -708,11 +744,7 @@ BEGIN
 		
 		-- set conversionfactor as per itemmaster id wise
 		SET @mConversionFactor = (SELECT ConversionFactor FROM Munim003.dbo.ItemMaster WHERE ItemMasterId = @itemMasterIdOutaward)
-		
-		
-		SET @referanceBatchDetailsStockId =	( SELECT TOP 1 StockTransferDetailsId FROM Munim003..StockTransferDetails WHERE StockTransferId = @mStockTransferId AND TransactionType = 'I' ORDER BY 1 DESC)
-
-		-- Add new Details record
+		-- Add new Details record - Outward
 		INSERT INTO  Munim003.dbo.StockTransferDetails
 		(			
 			StockTransferId,
@@ -775,7 +807,7 @@ BEGIN
 			0,
 			0,
 			'O',			
-			@referanceBatchDetailsStockId,
+			@referanceStockTransferDetailsId, --- StockTransferDetailsID of Inward --@referanceBatchDetailsStockId,
 			0,
 			0,
 			0,
@@ -793,41 +825,10 @@ BEGIN
 			@godownMasterIdOutward
 		)
 
-		-- set add ne Stock Transfer Details Id
+		-- set add new Stock Transfer Details Id - Outward
 		SET @mStockTransferDetailsId = @@IDENTITY
 
-		SET @referanceType = @referanceType + 'BatchDetails'
-		SET @referenceId = 0
-
-		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetails SRBD
-					INNER JOIN Munim003.dbo.StockReceiptDetails SRD
-					ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
-					AND SRD.ItemMasterId = @itemMasterIdOutaward
-					AND SRBD.BatchNo = @batchNo
-					INNER JOIN Munim003.dbo.StockReceipt SR
-					ON SRD.StockReceiptId = SR.StockReceiptId
-					AND SR.CompanyMasterId	= @companyMasterId 					
-					AND SR.BranchGodownMasterId = @branchGodownMasterId
-					INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
-					ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId)
-		BEGIN
-
-			SET @referenceId = ( SELECT TOP 1 SRBDS.StockReceiptBatchDetailsStockId 
-								FROM Munim003.dbo.StockReceiptBatchDetails SRBD
-								INNER JOIN Munim003.dbo.StockReceiptDetails SRD
-								ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
-								AND SRD.ItemMasterId = @itemMasterIdOutaward
-								AND SRBD.BatchNo = @batchNo
-								INNER JOIN Munim003.dbo.StockReceipt SR
-								ON SRD.StockReceiptId = SR.StockReceiptId
-								AND SR.CompanyMasterId	= @companyMasterId 
-								AND SR.BranchGodownMasterId = @branchGodownMasterId
-								INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
-								ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId )
-
-		END
-
-		-- Add new Batch Details record
+		-- Add new Batch Details record - Outward
 		INSERT INTO  Munim003.dbo.StockTransferBatchDetails
 		(			
 			StockTransferDetailsId,
@@ -877,7 +878,7 @@ BEGIN
 			@mStockTransferDetailsId,
 			@mStockTransferId,
 			@godownMasterIdOutward,
-			@referenceId,
+			@referanceBatchDetailsStockId,				-- coming from WMS - ReferenceBatchDetailsStockId field for Stock updation after outward
 			@serialNo,
 			@quantity,
 			@mConversionFactor,
@@ -904,7 +905,7 @@ BEGIN
 			@quantity,
 			0,
 			0,
-			@referanceType,
+			@referanceType + 'BatchDetails',			-- coming from WMS - ReferenceBatchDetailsStockId field for Stock updation after outward
 			'U',
 			@unit,
 			0,
@@ -917,19 +918,19 @@ BEGIN
 			0			
 		)
 
-		-- set add ne Stock Transfer Details Id
+		-- set add new Stock Transfer Batch Details Id - Outward
 		SET @mStockTransferBatchDetailsId = @@IDENTITY
 
-		IF (@mStockTransferBatchDetailsId > 0 AND @referenceId > 0)
-		BEGIN
+		---- Update Available Qty
+		Set @SqlStr =
+			'UPDATE Munim003.dbo.' + @referanceType + 'BatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' )
+			WHERE ' + + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
-			UPDATE Munim003.dbo.StockReceiptBatchDetailsStock
-			SET AvailableQuantity = (AvailableQuantity - @quantity)
-			WHERE StockReceiptBatchDetailsStockId = @referenceId
-
-		END
-
-		-- Add new Batch Details Stock record
+			Print (@SqlStr)
+			Exec  (@SqlStr)
+		
+		-- Add new Batch Details Stock record - Outward
 		INSERT INTO  Munim003.dbo.StockTransferBatchDetailsStock
 		(
 			StockTransferBatchDetailsId,
@@ -996,7 +997,7 @@ BEGIN
 			0
 		)
 		SET @mStockTransferBatchDetailsStockId = @@IDENTITY
-		SET @outwardStockTransferBatchDetailsStockId = @mStockTransferBatchDetailsStockId
+		-- SET @outwardStockTransferBatchDetailsStockId = @mStockTransferBatchDetailsStockId
 
 		-- Add Udf row for Transfer  if not exists
 		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim003.dbo.StockTransferUDF WHERE StockTransferId = @mStockTransferId)
@@ -1029,14 +1030,8 @@ BEGIN
 
 		-- UPDATE DATA	
 		
-		-- set stock Transfer details id
-		SET @mStockTransferDetailsId = ( SELECT TOP 1 M2SRD.StockTransferDetailsId 
-									FROM Munim003.dbo.StockTransferDetails AS M2SRD 
-									INNER JOIN Munim003.dbo.StockTransferBatchDetails AS M2SRBD
-									ON M2SRD.StockTransferDetailsId = M2SRBD.StockTransferDetailsId
-									AND M2SRD.StockTransferId = @mStockTransferId
-									AND M2SRD.ItemMasterId = @itemMasterIdOutaward
-									AND M2SRBD.BatchNo = @batchNo )
+		-- set stockTransfer details id (Outward)
+		SET @mStockTransferDetailsId = @mOutwardStockTransferDetailsId
 
 		-- set transaction mode
 		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
@@ -1060,48 +1055,15 @@ BEGIN
 											FROM Munim003.dbo.StockTransferBatchDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId
 											AND BatchNo = @batchNo )
+		-- Update AvailableQty -- for Outward Item
+		Set @SqlStr =
+			'UPDATE Munim003.dbo.' + @referanceType + 'BatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity - (' + convert(varchar(50), @quantity) + ' - ' + convert(varchar(50), @previousQuantity) + '))
+			WHERE ' + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
+
+			Print (@SqlStr)
+			Exec  (@SqlStr)
 		
-		SET @referanceType = @referanceType + 'BatchDetails'
-		SET @referenceId = 0
-
-		
-		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetails SRBD
-					INNER JOIN Munim003.dbo.StockReceiptDetails SRD
-					ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
-					AND SRD.ItemMasterId = @itemMasterIdOutaward
-					AND SRBD.BatchNo = @batchNo
-					INNER JOIN Munim003.dbo.StockReceipt SR
-					ON SRD.StockReceiptId = SR.StockReceiptId
-					AND SR.CompanyMasterId	= @companyMasterId 					
-					AND SR.BranchGodownMasterId = @branchGodownMasterId
-					INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
-					ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId)
-		BEGIN
-
-			SET @referenceId = ( SELECT TOP 1 SRBDS.StockReceiptBatchDetailsStockId 
-								FROM Munim003.dbo.StockReceiptBatchDetails SRBD
-								INNER JOIN Munim003.dbo.StockReceiptDetails SRD
-								ON SRD.StockReceiptDetailsId = SRBD.StockReceiptDetailsId
-								AND SRD.ItemMasterId = @itemMasterIdOutaward
-								AND SRBD.BatchNo = @batchNo
-								INNER JOIN Munim003.dbo.StockReceipt SR
-								ON SRD.StockReceiptId = SR.StockReceiptId
-								AND SR.CompanyMasterId	= @companyMasterId 								
-								AND SR.BranchGodownMasterId = @branchGodownMasterId
-								INNER JOIN Munim003.dbo.StockReceiptBatchDetailsStock SRBDS
-								ON SRBDS.StockReceiptBatchDetailsId = SRBD.StockReceiptBatchDetailsId )
-
-		END
-
-		IF (@mStockTransferBatchDetailsId > 0 AND @referenceId > 0)
-		BEGIN
-
-			UPDATE Munim003.dbo.StockReceiptBatchDetailsStock
-			SET AvailableQuantity = (AvailableQuantity - ( @quantity - @previousQuantity))
-			WHERE StockReceiptBatchDetailsStockId = @referenceId
-
-		END
-
 		-- update stock Transfer batch details stock record
 		UPDATE Munim003.dbo.StockTransferBatchDetailsStock 
 		SET PassQuantity = ( PassQuantity + ( @quantity - @previousQuantity)),
@@ -1112,13 +1074,14 @@ BEGIN
 		WHERE StockTransferBatchDetailsId = @mStockTransferBatchDetailsId
 		
 		SET @mStockTransferBatchDetailsStockId = (SELECT TOP 1 StockTransferBatchDetailsStockId FROM Munim003.dbo.StockTransferBatchDetailsStock WHERE StockTransferBatchDetailsId = @mStockTransferBatchDetailsId)
-		SET @outwardStockTransferBatchDetailsStockId = @mStockTransferBatchDetailsStockId
+		-- SET @outwardStockTransferBatchDetailsStockId = @mStockTransferBatchDetailsStockId
 
 		-- set total batch quantity to Transfer details
-		SET @mTotalDetailsQuantity =  (SELECT SUM(Quantity) 
+		SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0) As Quantity
 											FROM Munim003.dbo.StockTransferBatchDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId
-											AND BatchNo = @batchNo)
+											AND BatchNo = @batchNo
+											)
 
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.StockTransferDetails 
@@ -1129,7 +1092,7 @@ BEGIN
 			Remarks = @remarks
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 
-		SET @mTotalItemAmount =  (SELECT SUM(ItemAmount) 
+		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0) As ItemAmount
 											FROM Munim003.dbo.StockTransferDetails  
 											WHERE StockTransferDetailsId = @mStockTransferDetailsId)
 	

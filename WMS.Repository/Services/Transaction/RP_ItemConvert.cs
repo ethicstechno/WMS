@@ -218,7 +218,7 @@ namespace WMS.Repository.Services.Transaction
                 context.BeginTransaction(connectionString, ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_MunimStockTransferInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
-               // parameter.AddParam("@itemConvertDetailsId", itemConvertDetails.ItemConvertDetailsId, DbType.Decimal);
+                parameter.AddParam("@itemConvertDetailsId", itemConvertDetails.ItemConvertDetailsId, DbType.Decimal);
                 parameter.AddParam("@itemConvertId", itemConvertDetails.ItemConvertId, DbType.Decimal);
                 parameter.AddParam("@itemMasterIdOutaward", itemConvertDetails.ItemMasterId, DbType.Decimal);
                 parameter.AddParam("@itemMasterIdInward", itemConvertDetails.ToItemMasterId, DbType.Decimal);
