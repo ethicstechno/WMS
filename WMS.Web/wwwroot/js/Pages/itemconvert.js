@@ -25,6 +25,7 @@ wms.ItemConvert = (function () {
             $("#btnScanToPallet").prop('disabled', true);    
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
+            $("#txtBatchNoHeader").prop('disabled', true);
         } else if (editMode) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
@@ -32,6 +33,7 @@ wms.ItemConvert = (function () {
             $("#btnSearchDetail").prop('disabled', true);
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
+            $("#txtBatchNoHeader").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
@@ -169,9 +171,10 @@ wms.ItemConvert = (function () {
         })
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
-            source: function (request, response) {
+            source: function (request, response) {                
                 itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'itemmasterid': itemmasterid })
+                batchno = wms.helper.GetString('txtBatchNoHeader');
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'itemmasterid': itemmasterid, 'batchno': batchno })
                 wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -372,7 +375,8 @@ wms.ItemConvert = (function () {
         var param = $.param({
             "palletMasterId": wms.helper.GetString('hdnFromPalletMasterId'),
             "itemname": wms.helper.GetString('txtItemNameHeader'),
-            "fromdate": wms.helper.GetString('txtDocumentDate')
+            "fromdate": wms.helper.GetString('txtDocumentDate'),
+            "batchno": wms.helper.GetString('txtBatchNoHeader'),
         })
         wms.ajax.htmlGet(ItemConvertDetailsDataURL + "?" + param, function (response) {
             $("#divDetails").empty();            
@@ -384,6 +388,7 @@ wms.ItemConvert = (function () {
                 $("#txtFromPalletName").prop('disabled', true);
                 $("#btnScanItemHeader").prop('disabled', true);
                 $("#txtItemNameHeader").prop('disabled', true);
+                $("#txtBatchNoHeader").prop('disabled', true);
             }
 
         }, function (error) {
@@ -633,8 +638,9 @@ wms.ItemConvert = (function () {
         // handle the scanned code as you like, for example:
         $("#livestream_scanner").modal('hide');
         if (bindevent === 'frompallet') {
-            itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1,'itemmasterid': itemmasterid })
+            var itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
+            var batchno = wms.helper.GetString('txtBatchNoHeader');
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'itemmasterid': itemmasterid, 'batchno': batchno })
             wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);

@@ -105,20 +105,21 @@ namespace WMS.Web.Controllers
             {
                 ViewBag.Message = "Sorry error occured ";
             }
-            return RedirectToAction("Index", "Login");
+            return View("Index");
+            //return RedirectToAction("Index", "Login");
         }
 
-        private void SignInAsync(UserMaster user)
-        {
-            var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.UserMasterId.ToString()),
-            new Claim(ClaimTypes.Name, user.UserName)
-        };
+        //private void SignInAsync(UserMaster user)
+        //{
+        //    var claims = new List<Claim>
+        //    {
+        //        new Claim(ClaimTypes.NameIdentifier, user.UserMasterId.ToString()),
+        //        new Claim(ClaimTypes.Name, user.UserName)
+        //    };
 
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-        }
+        //    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        //    HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        //}
 
         public IActionResult SignOut()
         {

@@ -1,4 +1,14 @@
 ﻿@model List<WMS.Model.Tansaction.MaterialAdviceLoadingList>;
+<style>
+    .no-sort::after {
+        display: none !important;
+    }
+
+    .no-sort {
+        pointer-events: none !important;
+        cursor: default !important;
+    }
+</style>
 
 <div class="row">
     <div class="scrollit">
@@ -15,17 +25,17 @@
             <table id="dtMaterialAdviceItemDetails" class="table">
                 <thead>
                     <tr>
-                        <th>Select</th>
-                    <th style="min-width:80px">Advice No</th>
-                    <th style ="min-width:50px">Advice Date</th>
-                    <th style="min-width:70px">Advice Qty</th> @*--munim*@
-                    <th style="min-width:70px">Alloted Qty</th>
-                    <th style="min-width:70px">Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
-                    <th style="min-width:70px">Breakage Qty</th>
-                    <th style="min-width:70px">Available Qty</th>@* ------ wms*@
-                    <th style="min-width:110px">Batch No</th>
-                    <th style="min-width:110px">Pallet  Name</th>
-                    <th style="min-width:110px">Location Name</th>
+                    <th class="no-sort">Select</th>
+                    <th class="no-sort" style="min-width:80px">Advice No</th>
+                    <th class="no-sort" style="min-width:50px">Advice Date</th>
+                    <th class="no-sort" style="min-width:48px">Advice Qty</th> @*--munim*@
+                    <th class="no-sort" style="min-width:48px">Alloted Qty</th>
+                    <th class="no-sort" style="min-width:48px">Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
+                    <th class="no-sort" style="min-width:48px">Breakage Qty</th>
+                    <th class="no-sort" style="min-width:48px">Available Qty</th>@* ------ wms*@
+                    <th class="no-sort" style="min-width:110px">Batch No</th>
+                    <th class="no-sort" style="min-width:110px">Pallet  Name</th>
+                    <th class="no-sort" style="min-width:110px">Location Name</th>
 
                     </tr>
                 </thead>
@@ -65,27 +75,27 @@
                                 @Html.HiddenFor(model => Model[i].ArrayCount, new { @id = "hdnArrayCount_" + i.ToString(), @class = "clsarraycount" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clspopadvicedate", @readonly = true })
+                                @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clspopadvicedate", @readonly = true, @style="width: 80px;" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control clspopadviceqty", @readonly = true })
+                                @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control clspopadviceqty", @readonly = true, @style="width: 70px;" })
                                 @Html.HiddenFor(model => Model[i].ValidQty, new { @id = "txtValidQty_" + i.ToString(), @class = "form-control clspopvalidqty", @readonly = true })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].AllotedQty, new { @id = "txtAllotedQty_" + i.ToString(), @class = "form-control  clspopallotedqty", @readonly = true })
+                                @Html.TextBoxFor(model => Model[i].AllotedQty, new { @id = "txtAllotedQty_" + i.ToString(), @class = "form-control  clspopallotedqty", @readonly = true, @style="width: 70px;" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].LodingQty, new { @id = "txtLodingQty_" + i.ToString(), @class = "form-control numericdecimal clspoplodingqty" })
+                                @Html.TextBoxFor(model => Model[i].LodingQty, new { @id = "txtLodingQty_" + i.ToString(), @class = "form-control numericdecimal clspoplodingqty", @style="width: 70px;" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].BreakageQty, new { @id = "txtBreakageQty_" + i.ToString(), @class = "form-control numericdecimal clspopbreakageqty" })
+                                @Html.TextBoxFor(model => Model[i].BreakageQty, new { @id = "txtBreakageQty_" + i.ToString(), @class = "form-control numericdecimal clspopbreakageqty", @style="width: 70px;" })
                             </td>
 
                             <td>
                                 @{
                                     decimal availableqty = Model[i].PendingQty;
                                 }
-                                @Html.TextBoxFor(model => Model[i].PendingQty, new { @id = "txtPendingQty_" + i.ToString(), @class = "form-control clspoppendingqty", @readonly = true })
+                                @Html.TextBoxFor(model => Model[i].PendingQty, new { @id = "txtPendingQty_" + i.ToString(), @class = "form-control clspoppendingqty", @readonly = true , @style="width: 70px;" })
                                 <input type="hidden" value="@availableqty" class="clspophdnpendingqty">
                             </td>
                             <td>

@@ -3,9 +3,11 @@ using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model.Master;
+using WMS.Web.Models;
 
 namespace WMS.Web.Controllers.Common
 {
+    [AuthorizeUsers]
     public class CommonController : BaseController
     {
         public CommonController() :base()
@@ -68,10 +70,10 @@ namespace WMS.Web.Controllers.Common
         }
        
         [HttpGet]
-        public IActionResult PalletDetails(string palletName = "", int type = 0,int dataFlag = 0,int Unallocated = 0,decimal itemmasterid = 0)
+        public IActionResult PalletDetails(string palletName = "", int type = 0,int dataFlag = 0,int Unallocated = 0,decimal itemmasterid = 0,string batchno = "")
         {
             BLLCommonAttribute bLLCommonAttribute = new BLLCommonAttribute();
-            var model = bLLCommonAttribute.GetPallet(palletName, type , dataFlag, Unallocated, itemmasterid,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
+            var model = bLLCommonAttribute.GetPallet(palletName, type , dataFlag, Unallocated, itemmasterid, batchno, this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
             return Json((model.Data as List<PalletMaster>).ToList());
         }
         [HttpGet]

@@ -26,10 +26,12 @@
         </div>
      <div class=" form-field">
             @Html.TextBoxFor(u => u.UserName, new { @id = "txtUsername", @placeholder = "Username" })
+            <br>
             @Html.ValidationMessageFor(x => x.UserName)
         </div>
    <div class="form-field">
             @Html.PasswordFor(u => u.Password, new { @id = "Password", @placeholder = "Password" })
+            <br>
             @Html.ValidationMessageFor(x => x.Password)
         </div>
           <div class="form-group">

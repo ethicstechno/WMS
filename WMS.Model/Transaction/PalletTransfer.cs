@@ -65,6 +65,8 @@ namespace WMS.Model.Tansaction
         [DisplayName("Item Name")]
         public string ItemNameHeader { get; set; }
         public decimal ItemMasterIdHeader { get; set; }
+        [DisplayName("Batch No")]
+        public string BatchNoHeader { get; set; }
     }
 
     

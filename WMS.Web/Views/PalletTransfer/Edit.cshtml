@@ -70,11 +70,9 @@
                     @Html.TextBoxFor(model => model.ItemNameHeader, new {@id="txtItemNameHeader" ,@class = "form-control itemheadersearch" })
                     @Html.HiddenFor(model => model.ItemMasterIdHeader, new {@id="hdnItemMasterIdHeader" })
                 </div>
-                <div class="form-group" style="visibility:hidden">
-                    @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    @Html.TextBoxFor(model => model.FromLocationName, new {@id="" ,@class = "form-control" })
-                    @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="" })
-                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="",@class="lable-control"})
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.BatchNoHeader,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.BatchNoHeader, new {@id="txtBatchNoHeader" ,@class = "form-control" })
                 </div>
             </div>
             <div class="col-lg-2 col-sm-4">

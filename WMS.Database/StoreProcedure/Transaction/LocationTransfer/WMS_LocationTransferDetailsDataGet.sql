@@ -27,7 +27,8 @@ CREATE PROCEDURE [WMS_LocationTransferDetailsDataGet]
 	@distinct int = 0,
 	@companyMasterId NUMERIC(18,0),
 	@branchGodownMasterId NUMERIC(18,0),
-	@fromdate VARCHAR(18) = ''
+	@fromdate VARCHAR(18) = '',
+	@batchno NVARCHAR(50)=''
 )
 WITH ENCRYPTION
 AS
@@ -46,6 +47,14 @@ BEGIN
 	ELSE 
 	BEGIN
 		set @itemName='''%'''
+	END
+	IF(len(@batchno)>0)
+	BEGIN
+		set @batchno = ''''+@batchno+'%'''
+	END
+	ELSE 
+	BEGIN
+		set @batchno='''%'''
 	END
 	
 	Create Table #tmpPallet
@@ -184,6 +193,7 @@ BEGIN
 						INNER JOIN Munim003..ItemMaster IM
 							ON T.ItemMasterId = IM.ItemMasterId
 							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
+							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 						'
 					END
 			Else
@@ -192,7 +202,8 @@ BEGIN
 				From #tmpPallet T
 				INNER JOIN Munim003..ItemMaster IM
 					ON T.ItemMasterId = IM.ItemMasterId
-					AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
+					AND (IM.ItemName LIKE '+ @itemName +' OR IM.ItemCode LIKE '+ @itemName +')
+					AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 				'
 			PRINT @sqlQuery
 			EXEC (@sqlQuery)

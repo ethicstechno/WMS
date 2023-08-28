@@ -602,7 +602,7 @@ wms.MaterialLoading = (function () {
         wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) {
-                var tr = $(response)[0]; 
+                var tr = $(response)[2]; 
                 var currenttr = $(tr).find("#tbody").html();
                 if ($(currenttr).text() != "") {
                     $('#modalUnAllocated').modal('show');

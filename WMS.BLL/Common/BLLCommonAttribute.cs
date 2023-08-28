@@ -244,13 +244,13 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }
-        public StatusCode GetPallet(string palletName, int type, int dataFlag,int Unallocated,decimal itemmasterid,string companyMasterId, string branchGodownMasterId)
+        public StatusCode GetPallet(string palletName, int type, int dataFlag,int Unallocated,decimal itemmasterid, string batchno, string companyMasterId, string branchGodownMasterId)
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, itemmasterid,companyMasterId,branchGodownMasterId, connectionString);
+                var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, itemmasterid, batchno, companyMasterId,branchGodownMasterId, connectionString);
                 if(Unallocated == 1)
                 {
                     PalletMaster oPalletMaster = new PalletMaster();

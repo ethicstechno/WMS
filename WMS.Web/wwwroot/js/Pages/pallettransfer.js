@@ -29,6 +29,7 @@ wms.PalletTransfer = (function () {
             $("#txtToLocationName").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
             $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtBatchNoHeader").prop('disabled', true);
             $("#txtFromLocationName").prop('disabled', true);
             $("#selectAll").prop('disabled', true)
             $(".clsSelect").prop('disabled', true)
@@ -46,6 +47,7 @@ wms.PalletTransfer = (function () {
             $("#txtToLocationName").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
             $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtBatchNoHeader").prop('disabled', true);
             $("#txtFromLocationName").prop('disabled', true);
         }
         $("#txtDocumentDate").prop('disabled', true);
@@ -248,8 +250,9 @@ wms.PalletTransfer = (function () {
         $(".frompalletsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader')
-                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid })
+                var itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
+                var batchno = wms.helper.GetString('txtBatchNoHeader');
+                var param = $.param({ 'palletName': request.term, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid, 'batchno': batchno })
                 wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -442,7 +445,8 @@ wms.PalletTransfer = (function () {
         }
         var param = $.param({
             "palletMasterId": wms.helper.GetString('hdnFromPalletMasterId'),
-            "itemname": wms.helper.GetString('txtItemNameHeader')
+            "itemname": wms.helper.GetString('txtItemNameHeader'),
+            "batchno": wms.helper.GetString('txtBatchNoHeader'),
         })
         wms.ajax.htmlGet(PalletTransferDetailsDataURL + "?" + param, function (response) {
 
@@ -457,6 +461,9 @@ wms.PalletTransfer = (function () {
             if (tr != '') {
                 $("#txtFromPalletName").prop('disabled', true);
                 $("#txtFromLocationName").prop('disabled', true);
+                $("#txtItemNameHeader").prop('disabled', true);
+                $("#btnScanItemHeader").prop('disabled', true);
+                $("#txtBatchNoHeader").prop('disabled', true);
             }
             $('#dtPalletItemDetails').find('input[type="checkbox"], input[type="radio"]').iCheck({
                 checkboxClass: "icheckbox_minimal-blue",
@@ -707,8 +714,9 @@ wms.PalletTransfer = (function () {
         // handle the scanned code as you like, for example:
         $("#livestreamscanner").modal('hide');
         if (bindevent === 'frompallet') {
-            var itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader')
-            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid })
+            var itemmasterid = wms.helper.GetNumericValue('hdnItemMasterIdHeader');
+            var batchno = wms.helper.GetString('txtBatchNoHeader');
+            var param = $.param({ 'palletName': decodedText, 'palletMasterId': 0, 'type': 1, 'dataFlag': 1, 'Unallocated': 1, 'itemmasterid': itemmasterid, 'batchno': batchno })
             wms.ajax.jsonGet(PalletTransferPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtFromPalletName', result[0].palletName);

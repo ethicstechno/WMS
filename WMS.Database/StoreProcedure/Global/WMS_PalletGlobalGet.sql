@@ -30,6 +30,7 @@ CREATE PROCEDURE WMS_PalletGlobalGet
 	@type INT = 0, -- 0 all data, 1 activedata , 2 inactive
 	@dataFlag int = 0, -- 0 from master, 1 logic wise
 	@itemmasterid decimal(18,0) = 0,
+	@batchno NVARCHAR(50)='',
 	@companyMasterId NUMERIC(18,0),
 	@branchGodownMasterId NUMERIC(18,0)
 
@@ -61,6 +62,15 @@ BEGIN
 	BEGIN
 		set @palletName='''%'''
 	END
+
+	--IF(len(@batchno)>0)
+	--BEGIN
+	--	set @batchno = ''''+@batchno+'%'''
+	--END
+	--ELSE 
+	--BEGIN
+	--	set @batchno='''%'''
+	--END
 
 	if(@type=1)
 	BEGIN
@@ -95,12 +105,14 @@ BEGIN
 		-- Select * From #tmpPallet T order by PalletMasterId,SrNo
 	-------- Insert Into #tmpPallet  
 	-- From StockReceipt/Location/Pallet/ItemConvert
+	print(len(@batchno))
 	Insert Into #tmpPallet
 		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
 		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
 		From StockReceipt S
 		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId 
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End)) 
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
 		AND S.CompanyMasterId = @companyMasterId
 		AND S.BranchGodownMasterId = @branchGodownMasterId
 		AND Sd.PendingQuantity > 0
@@ -111,6 +123,7 @@ BEGIN
 		From LocationTransfer L
 		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId 
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
 		AND L.CompanyMasterId = @companyMasterId
 		AND L.BranchGodownMasterId = @branchGodownMasterId
 		AND  Ld.PendingQuantity > 0
@@ -120,6 +133,7 @@ BEGIN
 		from PalletTransfer P
 		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId 
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
 		AND P.CompanyMasterId = @companyMasterId
 		AND P.BranchGodownMasterId = @branchGodownMasterId
 		AND  Pd.PendingQuantity > 0
@@ -129,12 +143,13 @@ BEGIN
 		from ItemConvert I
 		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId 
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
 		AND I.CompanyMasterId = @companyMasterId
 		AND I.BranchGodownMasterId = @branchGodownMasterId
 		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
 	
 	
-
+	--select * from #tmpPallet
 	-------- Update the SrNo -- for Get Last Entry of Pallet
 	Update T
 	Set Srno = P.PSrNo

@@ -211,7 +211,7 @@ namespace WMS.Repository.Services.Global
             }
             return new List<LocationMaster>();
         }
-        public List<PalletMaster> GetPallet(string palletName, int type, int dataFlag,decimal itemmasterid, string companyMasterId, string branchGodownMasterId, string connectionString)
+        public List<PalletMaster> GetPallet(string palletName, int type, int dataFlag,decimal itemmasterid,string batchno, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
             try
             {
@@ -223,6 +223,7 @@ namespace WMS.Repository.Services.Global
                 parameter.AddParam("@type", type);
                 parameter.AddParam("@dataFlag", dataFlag);
                 parameter.AddParam("@itemmasterid", itemmasterid);
+                parameter.AddParam("@batchno", batchno);
                 parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
                 parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtPalletMaster, parameter);
