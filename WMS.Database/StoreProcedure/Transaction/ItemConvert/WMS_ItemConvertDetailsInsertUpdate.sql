@@ -143,10 +143,10 @@ BEGIN
 			BatchNo = @batchNo,
 			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
 			ReferanceType = @referanceType,
-			Remarks = @remarks,
-			DocumentDetailsId = @documentDetailsId,
-			DocumentType = @documentType,
-			DivisionMasterId = @divisionMasterId
+			Remarks = @remarks
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
 			WHERE itemConvertDetailsId=@itemConvertDetailsId  	
 
 		UPDATE itemConvertDetails
@@ -157,10 +157,10 @@ BEGIN
 			BatchNo = @inwardBatchNo,
 			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
 			ReferanceType = 'StockTransfer',			-- @referanceType,
-			Remarks = @remarks,
-			DocumentDetailsId = @documentDetailsId,
-			DocumentType = @documentType,
-			DivisionMasterId = @divisionMasterId
+			Remarks = @remarks
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
 			WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId	
 			set @returnValue = @itemConvertDetailsId
 			

@@ -154,27 +154,30 @@ BEGIN
 			Insert Into #tmpPallet		
 			SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
 			ICD3.PendingQuantity,ICD3.PendingQuantity AS Quantity,ICD3.Unit,ICD3.BatchNo,ICD3.BatchNo AS InwardBatchNo,
-			ICD3.DocumentDetailsId,'ItemConvert' AS DocumentType,  
+			ICD3.ItemConvertDetailsId AS DocumentDetailsId,'ItemConvert' AS DocumentType,  
 			ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType	
 			FROM ItemConvert IC
-			INNER JOIN (
-				SELECT ICD.DivisionMasterId,ICD.ItemMasterId,ICD.ItemConvertId,ICD.PendingQuantity,
-					ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId AS DocumentDetailsId,
-					ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
-				FROM ItemConvertDetails ICD 
-				WHERE ICD.ParentItemConvertDetailsId = 0
-					) AS ICD2
-					ON IC.ItemConvertId = ICD2.ItemConvertId 
-			INNER JOIN (
-				SELECT ICD.DivisionMasterId,ICD.ItemMasterId,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
-					ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
-					ICD.ItemConvertDetailsId AS DocumentDetailsId,
-					ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
-				FROM ItemConvertDetails  ICD 
-				WHERE ParentItemConvertDetailsId > 0
-					) AS ICD3
-					ON ICD3.ParentItemConvertDetailsId = ICD2.DocumentDetailsId 
-			WHERE ICD2.PendingQuantity > 0 
+			INNER JOIN ItemConvertDetails ICD3 on IC.ItemConvertId=ICD3.ItemConvertId and ICD3.Transactiontype='I'
+			
+			--INNER JOIN (
+			--	SELECT ICD.DivisionMasterId,ICD.ItemMasterId,ICD.ItemConvertId,ICD.PendingQuantity,
+			--		ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId AS DocumentDetailsId,
+			--		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+			--	FROM ItemConvertDetails ICD 
+			--	WHERE ICD.ParentItemConvertDetailsId = 0
+			--		) AS ICD2
+			--		ON IC.ItemConvertId = ICD2.ItemConvertId 
+			--INNER JOIN (
+			--	SELECT ICD.DivisionMasterId,ICD.ItemMasterId,ICD.ItemConvertId,ICD.ParentItemConvertDetailsId,
+			--		ICD.PendingQuantity,ICD.Unit,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
+			--		ICD.ItemConvertDetailsId AS DocumentDetailsId,
+			--		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType
+			--	FROM ItemConvertDetails  ICD 
+			--	WHERE ParentItemConvertDetailsId > 0
+			--		) AS ICD3
+			--		ON ICD3.ParentItemConvertDetailsId = ICD2.DocumentDetailsId
+			
+			WHERE ICD3.PendingQuantity > 0 
 			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			--AND ToPalletMasterId = @palletMasterId
 			AND IC.CompanyMasterId = @companyMasterId

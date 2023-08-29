@@ -65,8 +65,7 @@ BEGIN
 			ICD.ItemConvertId,
 			ICD.PendingQuantity AS ActualPendingQuantity,
 			(PreTable.PendingQuantity + ICD.Quantity) AS PendingQuantity --ICD.PENDINGQUANTITY
-			,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId
-			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
+			,ICD.Unit,ICD.BatchNo,ICD.Quantity,ICD.ItemConvertDetailsId			,ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.DocumentDetailsId,ICD.DocumentType,ICD.DivisionMasterId
 			,PreTable.PendingQuantity AS PreDocumentPendingQuantity,ICD.Remarks
 			FROM ItemConvertDetails ICD 
 			LEFT JOIN Munim003..ItemMaster IM
@@ -83,7 +82,7 @@ BEGIN
 				FROM PalletTransferDetails
 				UNION
 				SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType   
-				FROM ItemConvertDetails
+				FROM ItemConvertDetails 
 			) AS PreTable
 			ON PreTable.DocumentDetailsId = ICD.DocumentDetailsId AND PreTable.DocumentType = ICD.DocumentType
 			WHERE ICD.ParentItemConvertDetailsId = 0
