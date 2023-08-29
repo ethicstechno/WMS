@@ -8,6 +8,11 @@
         pointer-events: none !important;
         cursor: default !important;
     }
+
+    #dtMaterialAdviceItemDetails_length, #dtMaterialAdviceItemDetails_info, #dtMaterialAdviceItemDetails_paginate {
+        height: 0px;
+        visibility: hidden;
+    }
 </style>
 
 <div class="row">
@@ -75,7 +80,7 @@
                                 @Html.HiddenFor(model => Model[i].ArrayCount, new { @id = "hdnArrayCount_" + i.ToString(), @class = "clsarraycount" })
                             </td>
                             <td>
-                                @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clspopadvicedate", @readonly = true, @style="width: 80px;" })
+                                @Html.TextBoxFor(model => Model[i].AdviceDate, new { @id = "txtAdviceDate_" + i.ToString(), @class = "form-control clspopadvicedate", @readonly = true, @style="width: 70px;" })
                             </td>
                             <td>
                                 @Html.TextBoxFor(model => Model[i].AdviceQty, new { @id = "txtAdviceQty_" + i.ToString(), @class = "form-control clspopadviceqty", @readonly = true, @style="width: 70px;" })
