@@ -39,48 +39,96 @@ BEGIN
 	DECLARE @outReferanceType varchar(100)
 	DECLARE @outQuantity DECIMAL(18,3) = 0
 	DECLARE @mstockTransferId DECIMAL(18,0) = 0
+	Declare @l_Start int
+	Declare @l_End int
+	Declare @TempReferanceBatchDetailsStockId	DECIMAL(18,0)
+	Declare @tempItemConvertDetailsId DECIMAL(18,0)
+	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
+	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
 
 	IF EXISTS (SELECT 1 FROM ItemConvert  WITH(NOLOCK) WHERE ItemConvertId=@itemConvertId)
 	BEGIN
 	
+		Create Table #RefBatchDetailsStock
+			(
+				AutoId int IDENTITY(1, 1),
+				itemConvertDetailsId Decimal(18,0),
+				ReferanceBatchDetailsStockId Decimal(18,0),
+				TransactionType Varchar(10)
+			)
+		Insert Into #RefBatchDetailsStock
+		SELECT ItemConvertDetailsId,ReferanceBatchDetailsStockId,TransactionType
+		FROM ItemConvertDetails
+		Where TransactionType = 'O'
+		And ItemConvertId = @itemConvertId
 
-		SELECT @inStockTransferBatchDetailsStockId = 
-		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
-		WHERE itemConvertId=@itemConvertId AND TransactionType = 'I'
-	
-		SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
-		,@outReferanceType = ReferanceType
-		,@outQuantity = Quantity
-		,@documentType = DocumentType
-		,@documentDetailsId = DocumentDetailsId
-		FROM ItemConvertDetails 
-		WHERE itemConvertId=@itemConvertId AND TransactionType = 'O'
-	
-		SELECT @mstockTransferId = StockTransferId
-		FROM Munim003..StockTransferBatchDetailsStock 
-		WHERE StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
-
-		--SELECT @mstockTransferId
 		
-		IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
-		BEGIN						
-			-- Update availableQty in Munim  StockReceipt/StockTransfer 
-			SET @sqlString = 
-			'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
-			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
-			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+		SET @l_Start = 1
+		SET @l_End = ( SELECT COUNT(1) FROM #RefBatchDetailsStock ) 
+		WHILE(@l_Start<=@l_End)     -- For Loop 
+			BEGIN
+				-- Reset Value after every Detail Record deleted in loop
+				Set @inStockTransferBatchDetailsStockId = 0
+				Set @outStockTransferBatchDetailsStockId = 0
+				Set @mStockTransferBatchDetailsId = 0
+				Set @mStockTransferDetailsId = 0
+				Select @tempItemConvertDetailsId = ItemConvertDetailsId 
+				From #RefBatchDetailsStock Where AutoId=@l_Start	
+				----- Set StockTransferBatchDetailsStockId For Inward
+				SELECT @inStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+				FROM ItemConvertDetails
+				Where ParentItemConvertDetailsId = @tempItemConvertDetailsId
+				AND TransactionType = 'I'
+				----- Set StockTransferBatchDetailsStockId For OutWard
+				SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
+				,@outReferanceType = ReferanceType
+				,@outQuantity = Quantity
+				,@documentType = DocumentType
+				,@documentDetailsId = DocumentDetailsId
+				FROM ItemConvertDetails 
+				WHERE ItemConvertDetailsId=@tempItemConvertDetailsId AND TransactionType = 'O'
+	
+				SELECT 
+				@mStockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
+				FROM Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
+				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+			
+				SELECT 
+				@mStockTransferDetailsId = M2SRBD.StockTransferDetailsId
+				FROM Munim003.dbo.StockTransferBatchDetails AS M2SRBD				
+				WHERE M2SRBD.StockTransferBatchDetailsID = @mStockTransferBatchDetailsId
+				------ Set Header ID one time hear.
+				------ B'ze after delete Detils record can't able to find Header ID
+				If @mstockTransferId = 0	-- In Loop everytime no need to Set HeaderID
+					Begin
+						SELECT @mstockTransferId = StockTransferId
+						FROM Munim003..StockTransferDetails 
+						WHERE StockTransferDetailsId = @mStockTransferDetailsId
+					END
 
-			Print (@sqlString)
-			Exec  (@sqlString)
-			-- Delete From Munim  StockTransfer 
-			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId = @mstockTransferId
-			DELETE FROM Munim003..StockTransfer WHERE StockTransferId = @mstockTransferId
-		END
+				IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
+					BEGIN						
+						-- Update availableQty in Munim  StockReceipt/StockTransfer 
+							SET @sqlString = 
+							'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+							SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+							WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+
+							--Print (@sqlString)
+							Exec  (@sqlString)
+					END
+				
+				SET @l_Start = @l_Start + 1
+			END -- For Loop 
+		-- Delete From Munim  StockTransfer Detail Tables
+		DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId = @mstockTransferId	
+
+		DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransfer WHERE StockTransferId = @mstockTransferId
 
 		-- Update PendingQty in WMS ( From DocumentType & ID )
 		SET @sqlString = '

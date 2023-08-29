@@ -39,15 +39,20 @@ BEGIN
 	DECLARE @outReferanceType varchar(100)
 	DECLARE @outQuantity DECIMAL(18,3) = 0
 	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
-
+	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
 
 	IF EXISTS (SELECT 1 FROM ItemConvertDetails  WITH(NOLOCK) WHERE ItemConvertDetailsId =@itemConvertDetailsId)
 	BEGIN
-		
+		/*
 		SELECT @inStockTransferBatchDetailsStockId = 
 		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
 		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'I'
-	
+		*/
+		SELECT @inStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+		FROM ItemConvertDetails
+		Where ParentItemConvertDetailsId = @itemConvertDetailsId
+		AND TransactionType = 'I'
+
 		SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
 		,@outReferanceType = ReferanceType
 		,@outQuantity = Quantity
@@ -55,10 +60,16 @@ BEGIN
 		,@documentDetailsId = DocumentDetailsId
 		FROM ItemConvertDetails 
 		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'O'
-	
-		SELECT @mstockTransferDetailsId = StockTransferDetailsId
-		FROM Munim003..StockTransferBatchDetailsStock 
-		WHERE StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+		
+		SELECT 
+		@mStockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
+		FROM Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
+		WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+			
+		SELECT 
+		@mStockTransferDetailsId = M2SRBD.StockTransferDetailsId
+		FROM Munim003.dbo.StockTransferBatchDetails AS M2SRBD				
+		WHERE M2SRBD.StockTransferBatchDetailsID = @mStockTransferBatchDetailsId
 
 		--SELECT @mstockTransferDetailsId
 		
