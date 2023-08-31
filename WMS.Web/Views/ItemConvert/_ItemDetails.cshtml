@@ -76,8 +76,9 @@
                             </td>
                             
                             <td>
-                                <span id="txtInwardUnit_@i.ToString()" class="clsinwardunit"></span>
+                                <span id="txtInwardUnit_@i.ToString()" class="clsinwardunit">
                                 @Html.DisplayFor(model=>Model[i].InwardUnit,new{@class="form-control ",@readonly=true})
+                                </span>
                             </td>
                             
                             <td>
@@ -134,10 +135,12 @@
             var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             if (parseFloat($(this).find('.clsusedquatity').val()) == 0) {
+                $(this).find('#txtInwardBatchNo_' + row).attr('disabled', false);
                 $(this).find('#txtQuantity_' + row).attr('disabled', false);
                 $(this).find('#btnRemove').removeAttr('disabled');
             }
             else {
+                $(this).find('#txtInwardBatchNo_' + row).attr('disabled', true);
                 $(this).find('#txtQuantity_' + row).attr('disabled', true);
                 $(this).find('#btnRemove').attr('disabled', true);
             }

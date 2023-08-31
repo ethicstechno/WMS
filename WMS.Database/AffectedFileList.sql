@@ -101,3 +101,5 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 -- WMS_MunimStockTransferInsertUpdate		-- Edit -- AvailableQty Issue
 -- WMS_ItemConvertDelete
 -- WMS_ItemConvertDetailsDelete
+------------------------------------------------------------------ 31/08/2023
+-- WMS_ItemConvertDetailsGet CHANGE FOR JOINS UNNECESSARY REMOVES

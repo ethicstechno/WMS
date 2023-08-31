@@ -514,7 +514,7 @@ wms.ItemConvert = (function () {
                     return;
                 }
                 if (parseFloat($('td .itemconvertdetailsid', this).val()) > 0 &&
-                    parseFloat($('td .clsusedquatity', this).val()) > parseFloat($('td .quantity', this).val())) {
+                    parseFloat($('td .clsusedquatity', this).val()) > parseFloat($('td .clsinwardquantity', this).val())) {
                     isValidRow = false;
                     rowMessage.push('Please enter a quantity greater than used quantity At th Row ' + (row + 1));
                     return;
@@ -529,7 +529,7 @@ wms.ItemConvert = (function () {
             wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
             return;
         } 
-
+      
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
             if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
@@ -578,6 +578,8 @@ wms.ItemConvert = (function () {
             ItemTransferDetails: itemConvertDetails,
 
         };
+        console.log(itemConvert);
+        debugger;
         wms.ajax.jsonPost(ItemConvertSaveURL, { 'model': itemConvert },
             function (response) {
                 if (response.code == 200) {
