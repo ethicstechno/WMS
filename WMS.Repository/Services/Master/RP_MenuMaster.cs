@@ -27,7 +27,7 @@ namespace WMS.Repository.Services.Master
             {
                 DataTable dtMenuMaster = new DataTable();
                 Parameter parameter = new Parameter();
-                parameter.CommandText = "WMS_MenuMasterGet1";
+                parameter.CommandText = "WMS_MenuMasterGet";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userRoleId", userRoleId , DbType.Decimal);
                 context.FillDataTable(connectionString, dtMenuMaster, parameter);
