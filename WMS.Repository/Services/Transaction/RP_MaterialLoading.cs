@@ -151,7 +151,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
-        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId, string connectionString)
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string materialLoadingId, string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId, string connectionString)
         {
 
             try
@@ -169,11 +169,12 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
                 parameter.AddParam("@referanceBatchDetailsStockId", referanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@referanceType", referanceType);
-                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId);
+                parameter.AddParam("@materialLoadingId", Convert.ToDecimal(materialLoadingId), DbType.Decimal);
+                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId, DbType.Decimal);
                 parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
-            }
+            } 
             catch (Exception e)
             {
                 ExceptionLog.WriteErrorLog(e);

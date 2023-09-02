@@ -203,13 +203,13 @@ namespace WMS.BLL.Transaction
             return statusCode;
         }
 
-        public StatusCode GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId)
+        public StatusCode GetMaterialLoadingAdviceDetails(string materialLoadingId,string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId)
         {
             StatusCode statusCode = new StatusCode();
             try
             {
                 statusCode.Code = (int)HttpStatusCode.OK;
-                var companyList = rp_MaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType, materialLoadingDetailsId,categoryMasterId, connectionString);
+                var companyList = rp_MaterialLoading.GetMaterialLoadingAdviceDetails(materialLoadingId,accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType, materialLoadingDetailsId,categoryMasterId, connectionString);
                 if (companyList?.Count > 0)
                 {
                     statusCode.Data = companyList;

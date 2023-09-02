@@ -6,13 +6,7 @@
     DateTime minDate = new DateTime(1900, 1, 1);
     DateTime maxDate = DateTime.Now;
     var mode = Model.EditMode;
-    //var arraylist = Model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
-   // var data = Model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink as List<MaterialLoadingDetailsPalletLink>;
-    //string[] array1;
-    //var data2 = @ViewBag.arrayList;
-
     
-
     if (mode)
     {
         if (DateTime.Now.Year == Model.YearId)
@@ -41,7 +35,7 @@
             @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
             @Html.HiddenFor(model=>model.MaterialLoadingId ,new {@id="hdnMaterialLoadingId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
-
+          
             <div class="col-lg-2 col-sm-4" hidden>
                 <div class="form-group">
                     @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
@@ -68,7 +62,10 @@
             </div>
             <div class="col-lg-2 col-sm-4">
                 <div class="form-group">
-                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1)})
+                    @if (Model.MaterialLoadingId > 0)
+                        @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =Helpers.GetDate(Model.FromDate)})
+                    else
+                       @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1)})
                 </div>
            @* </div>
             <div class="col-lg-2 col-sm-4">*@
@@ -236,8 +233,7 @@
         GodownMasterId = @SessionUtility.GodownMasterId.ToDecimal();
         GodownName = '@SessionUtility.GodownName.ToString()';
         wms.MaterialLoading.Init();
-        //var ayy = JSON.parse(@ViewBag.arrayList)
-
+        
         
     })
  

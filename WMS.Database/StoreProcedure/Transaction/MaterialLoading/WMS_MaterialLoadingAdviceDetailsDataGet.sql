@@ -31,6 +31,7 @@ CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDataGet]
 	@itemMasterId NUMERIC(18,0),
 	@referanceBatchDetailsStockId NUMERIC(18,0),
 	@referanceType VARCHAR(100),
+	@materialLoadingId NUMERIC(18,0),
 	@materialLoadingDetailsId NUMERIC(18,0),
 	@categoryMasterId NUMERIC(18,0)
 )
@@ -40,6 +41,18 @@ AS
 BEGIN
 	
 	Declare @PalletName varchar (100)
+		
+	IF @materialLoadingDetailsId > 0
+	BEGIN
+		SELECT TOP 1 @fromDate = SA.DocumentDate,@toDate = SA.DocumentDate,@materialLoadingId = MaterialLoadingId  
+		FROM Munim003..SalesAdvice sa
+		inner join munim003..salesAdviceDetailsCalculation sdc
+		on sa.salesadviceid = sdc.SalesAdviceId
+		INNER JOIN MaterialLoadingDetails MLD
+		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
+	END
+
 	Select @PalletName=PalletName From PalletMaster Where PalletMasterId=@palletMasterId
 	
 	--exec WMS_MaterialLoadingAdviceDetailsDataGet @accountMasterId=N'15058',@docNo=N'1',@fromDate=N'2023-08-14',@toDate=N'2023-08-15',@palletMasterId=N'0',@batchno=N'',@itemMasterId=N'0',@referanceBatchDetailsStockId=N'0',@referanceType=N'',@materialLoadingDetailsId=N'0'
@@ -50,7 +63,7 @@ BEGIN
 
 	DECLARE @sqlString NVARCHAR(max) =''
 
-	IF @materialLoadingDetailsId > 0
+	IF @materialLoadingDetailsId = -1
 	BEGIN
 	 
 			SELECT DISTINCT 1 AS ArrayCount,MLDPL.*,MLD.*,IM.ItemName
@@ -136,47 +149,113 @@ BEGIN
 		)
 
 		INSERT INTO #tmp  
-		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity AS Quantity
+		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity + ISNULL(MLDPL.LodingQty,0) +  ISNULL(MLDPL.BreakageQty,0) AS Quantity
 		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SR.PalletMasterId,SR.LocationMasterId,'',''
 		,StockReceiptDetailsId,'StockReceipt',SR.DivisionMasterId
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
 		ON SRD.StockReceiptId = SR.StockReceiptId 
-		AND (PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (SR.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
-
+		LEFT JOIN MaterialLoadingDetailsPalletLink MLDPL
+		ON SRD.StockReceiptDetailsId = MLDPL.DocumentDetailsId AND MLDPL.DocumentType = 'StockReceipt'
+		
 		INSERT INTO #tmp  
 		SELECT LTD.ItemMasterId,
-		LTD.BatchNo ,LTD.PendingQuantity AS Quantity
+		LTD.BatchNo ,LTD.PendingQuantity + ISNULL(MLDPL.LodingQty,0) +  ISNULL(MLDPL.BreakageQty,0) AS Quantity
 		,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,LT.PalletMasterId,LT.ToLocationMasterId,'',''
 		,LocationTransferDetailsId,'LocationTransfer',LTD.DivisionMasterId
 		FROM LocationTransfer LT
 		INNER JOIN LocationTransferDetails LTD
-		ON LT.LocationTransferId = LTD.LocationTransferId 
-		AND (PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		ON LT.LocationTransferId = LTD.LocationTransferId 		
+		AND (LT.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		LEFT JOIN MaterialLoadingDetailsPalletLink MLDPL
+		ON LTD.LocationTransferDetailsId = MLDPL.DocumentDetailsId AND MLDPL.DocumentType = 'LocationTransfer'
 
 		INSERT INTO #tmp  
 		SELECT PTD.ItemMasterId,
-		PTD.BatchNo,PTD.PendingQuantity AS Quantity
+		PTD.BatchNo,PTD.PendingQuantity + ISNULL(MLDPL.LodingQty,0) +  ISNULL(MLDPL.BreakageQty,0) AS Quantity
 		,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,PT.ToPalletMasterId,PT.ToLocationMasterId,'',''
 		,PalletTransferDetailsId,'PalletTransfer',PTD.DivisionMasterId
 		FROM PalletTransfer PT
 		INNER JOIN PalletTransferDetails PTD
-		ON PTD.PalletTransferId = PT.PalletTransferId 
-		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		ON PTD.PalletTransferId = PT.PalletTransferId 		
+		AND (PT.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		LEFT JOIN MaterialLoadingDetailsPalletLink MLDPL
+		ON PTD.PalletTransferDetailsId = MLDPL.DocumentDetailsId AND MLDPL.DocumentType = 'PalletTransfer'
 
 		INSERT INTO #tmp  
-		SELECT  ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
+		SELECT  ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity + ISNULL(MLDPL.LodingQty,0) +  ISNULL(MLDPL.BreakageQty,0) AS Quantity,
 		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,IC.ToPalletMasterId,IC.ToLocationMasterId,'',''
 		,ItemConvertDetailsId,'ItemConvert',ICD.DivisionMasterId
 		FROM ItemConvert IC
 		INNER JOIN ItemConvertDetails  ICD 
 		ON IC.ItemConvertId = ICD.ItemConvertId
+		LEFT JOIN MaterialLoadingDetailsPalletLink MLDPL
+		ON ICD.ItemConvertDetailsId = MLDPL.DocumentDetailsId AND MLDPL.DocumentType = 'ItemConvert'		
 		WHERE ParentItemConvertDetailsId > 0
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
-		AND (ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN StockReceiptDetails PD
+		ON P.DocumentDetailsId = PD.StockReceiptDetailsId 
+		AND P.DocumentType = 'StockReceipt'
+		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN LocationTransferDetails PD
+		ON P.DocumentDetailsId = PD.LocationTransferDetailsId 
+		AND P.DocumentType = 'LocationTransfer'
+		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)    
+		SELECT PD.ItemMasterId,PD.BatchNo,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN PalletTransferDetails PD
+		ON P.DocumentDetailsId = PD.PalletTransferDetailsId 
+		AND P.DocumentType = 'PalletTransfer'
+		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ItemConvertDetails PD
+		ON P.DocumentDetailsId = PD.ItemConvertDetailsId 
+		AND P.DocumentType = 'ItemConvert'  AND PD.Transactiontype = 'I'
+		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		--SELECT * FROM #tmp
 
 		UPDATE #tmp SET 
 		PalletName = T2.PalletName,
@@ -193,17 +272,30 @@ BEGIN
 	
 		SET @sqlString = 		
 		'SELECT
-		SDC.SalesAdviceDetailsCalculationId,
+		SDC.SalesAdviceDetailsCalculationId,		
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
 		CONVERT(VARCHAR,DocumentDate, 105) AS AdviceDate,
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SD.ItemMasterId,
 		SDC.BatchNo,
-		0 AS BreakageQty,
-		0 AS AllotedQty,
-		T.PendingQuantity AS PendingQty, -----wms pending
-		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty, -----munim pending
-		0 AS LodingQty,
+		
+		ISNULL((
+		SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
+		FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType		
+		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0))
+		AS AllotedQty,
+		T.PendingQuantity  AS PendingQty, -----wms pending
+		CASE WHEN '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 THEN
+		((SDC.Quantity+SDC.CancelledQuantity)) 
+		ELSE
+		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) 
+		END  AS AdviceQty, -----munim pending
+		CASE WHEN SDC.SalesAdviceDetailsCalculationId = MLDPL.SalesAdviceDetailsCalculationId AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
+		THEN ISNULL(MLDPL.LodingQty,0)
+		ELSE 0 END AS LodingQty,
+		CASE WHEN SDC.SalesAdviceDetailsCalculationId = MLDPL.SalesAdviceDetailsCalculationId AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
+		THEN ISNULL(MLDPL.BreakageQty,0) 
+		ELSE 0 END AS BreakageQty,
 		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) END AS ValidQty,
 		T.PalletName,
 		T.LocationName,
@@ -213,7 +305,11 @@ BEGIN
 		T.DocumentType,
 		T.DivisionMasterId, 
 		REPLACE(SDC.TableName,''BatchDetails'','''') AS ReferanceType,
-		SDC.ReferenceId AS ReferanceBatchDetailsStockId
+		SDC.ReferenceId AS ReferanceBatchDetailsStockId,
+		ISNULL(MLDPL.MaterialLoadingDetailsPalletLinkId,0) AS MaterialLoadingDetailsPalletLinkId,
+		ISNULL(MLDPL.MaterialLoadingDetailsId,0) AS MaterialLoadingDetailsId,
+		ISNULL(MLDPL.MaterialLoadingId,0) AS MaterialLoadingId,
+		(MLDPL.LodingQty + MLDPL.BreakageQty ) AS PreQuantity
 		FROM Munim003..SalesAdvice S
 		INNER JOIN  Munim003..SalesAdviceDetails SD
 		ON S.SalesAdviceId = SD.SalesAdviceId'
@@ -242,14 +338,42 @@ BEGIN
 		AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
+		LEFT JOIN(
+			SELECT 
+				MLDPL.MaterialLoadingDetailsPalletLinkId,
+				MLDPL.MaterialLoadingDetailsId,
+				MLDPL.MaterialLoadingId,
+				MLD.SalesAdviceDetailsCalculationId,
+				MLDPL.DocumentDetailsId,
+				MLDPL.DocumentType,
+				MLDPL.LodingQty,
+				MLDPL.BreakageQty
+				FROM MaterialLoadingDetails MLD
+				INNER JOIN MaterialLoadingDetailsPalletLink MLDPL
+				ON MLD.MaterialLoadingDetailsId = MLDPL.MaterialLoadingDetailsId
+				
+		) AS MLDPL
+		ON MLDPL.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		AND MLDPL.DocumentDetailsId = T.DocumentDetailsId 
+		AND MLDPL.DocumentType = T.DocumentType	
+	
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D
 		ON S.DivisionMasterId = D.DivisionMasterId
 		LEFT JOIN Munim003..ItemMaster I
 		ON SD.ItemMasterId = I.ItemMasterId
-		WHERE ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0 
-		ORDER BY SDC.SalesAdviceDetailsCalculationId'
+		WHERE '
+		IF @materialLoadingDetailsId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity+SDC.CancelledQuantity)) > 0 ' 
+		END
+		ELSE
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) > 0 ' 
+		END
+		SET @sqlString =  @sqlString + ' ORDER BY SDC.SalesAdviceDetailsCalculationId'
+		
 
 
 

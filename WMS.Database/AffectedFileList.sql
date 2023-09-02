@@ -120,3 +120,8 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 -- RptSp_PalletMasterGet.sql
 -- RptSP_PalletMaster.sql
 -- WMS_MenuMasterGet.sql
+------------------------------------------------------------------ 31/08/2023
+--WMS_MaterialLoadingDetailsGet
+--WMS_MaterialLoadingDetailsInsertUpdate
+--WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+--WMS_MaterialLoadingAdviceDetailsDataGet

@@ -193,8 +193,9 @@
             MaterialLoadingDetailsId : materialloadingdetailsid,
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
 
-        };       
-        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading }, function (response) {
+        };   
+         var salesadvicedetailscalculationid = $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val();
+        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) 
             {

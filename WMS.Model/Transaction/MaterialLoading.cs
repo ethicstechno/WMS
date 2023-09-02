@@ -51,7 +51,7 @@ namespace WMS.Model.Tansaction
         public string DocNo { get; set; }
         [DisplayName("Advice Category")]
         public decimal CategoryMasterId { get; set; }
-    public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public decimal LocationMasterId { get; set; }
         [DisplayName("Item")]

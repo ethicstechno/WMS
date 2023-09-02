@@ -87,8 +87,18 @@ BEGIN
 
 			set @returnValue = @materialLoadingDetailsId
 	END
-	
-		
+	IF(@returnValue > 0)
+	BEGIN
+		UPDATE ML SET FromDate = SA.DocumentDate, ToDate = SA.DocumentDate ,DocNo = sa.DocumentNo 
+		FROM Munim003..SalesAdvice SA
+		INNER JOIN munim003..SalesAdviceDetailsCalculation SDC
+		ON SA.salesadviceid = SDC.SalesAdviceId
+		INNER JOIN MaterialLoadingDetails MLD
+		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+		INNER JOIN MaterialLoading ML
+		ON ML.MaterialLoadingId =ML.MaterialLoadingId
+		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
+	END
 
 	RETURN @returnValue
 

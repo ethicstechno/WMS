@@ -45,7 +45,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	
-	
+	--SET @quantity = (@lodingQty + @breakageQty)
 	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId)
 	BEGIN
 		INSERT INTO MaterialLoadingDetailsPalletLink 

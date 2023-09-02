@@ -52,12 +52,16 @@ namespace WMS.Web.Controllers
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 model = result.Data as MaterialLoading;
-                if(id > 0) { model.EditMode = true; }
+                if(id > 0) { model.EditMode = true;
+                    List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLinkList = new List<MaterialLoadingDetailsPalletLink>();
+                    MaterialLoadingDetailsPalletLinkList = model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
+                    @ViewBag.arrayList1 = MaterialLoadingDetailsPalletLinkList;
+                }
                
             }
 
             Init();
-            //@ViewBag.arrayList1 = model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
+            
           //  @ViewBag.arrayList = JsonConvert.SerializeObject(model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink);
             return View(model);
         }
@@ -93,13 +97,17 @@ namespace WMS.Web.Controllers
         //    #endregion
         //}
         [HttpPost]
-        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara)
+        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId)
         {
             #region Data Table Client Side Processing
             int arrayCount = 0;
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString(),modelPara.CategoryMasterId.ToString());
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(materialLoadingId,modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString(),modelPara.CategoryMasterId.ToString());
             list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList();
+            if(salesadvicedetailscalculationid > 0)
+            { 
+                list = list.Where(x => x.SalesAdviceDetailsCalculationId == salesadvicedetailscalculationid).ToList(); 
+            }
             if (modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
             {
                 arrayCount = 1;
@@ -119,6 +127,11 @@ namespace WMS.Web.Controllers
                         {
                             item1.LodingQty = item.LodingQty;
                             item1.BreakageQty = item.BreakageQty;
+                        }
+                        else if (item.DocumentDetailsId == item1.DocumentDetailsId &&
+                            item.DocumentType == item1.DocumentType)
+                        {
+                            item1.AllotedQty = item.LodingQty + item.BreakageQty;
                         }
                     }
                        
