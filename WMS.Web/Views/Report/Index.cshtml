@@ -1,0 +1,224 @@
+﻿@model IEnumerable<WMS.Model.Report.ReportDetails>
+
+@{
+    
+}
+
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+
+            @foreach (WMS.Model.Report.ReportDetails rptdetail in (List<WMS.Model.Report.ReportDetails>)ViewBag.ReportDetails)
+            {
+                if (@rptdetail.ControlName.ToString().ToLower() == "pallet")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label(rptdetail.LableName.ToString() ,@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Pallet, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "fromdate")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group" data-databasefieldname='@rptdetail.DatabasefieldName'  data-comparecriteria='@rptdetail.CompareCriteria'>
+                            @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = @rptdetail.ControlName, FieldName = "FromDate", FieldCaption = @rptdetail.LableName, DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "todate")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group" data-databasefieldname='@rptdetail.DatabasefieldName' data-comparecriteria='@rptdetail.CompareCriteria'>
+                            @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = @rptdetail.ControlName, FieldName = "ToDate", FieldCaption = @rptdetail.LableName, DefaultDate = DateTime.Now })
+                        </div>
+                    </div>
+                }
+                
+            }
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    @Html.Label("Sale Executive","Sale Executive",new {@class="control-label invisible"})
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default"><i class="fa fa-search" aria-hidden="true"></i>Show Report</button>
+                </div>
+            </div>
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    @Html.Label("Sale Executive","Sale Executive",new {@class="control-label invisible"})
+                    <button type="button" id="btnPrint" class="btn btn-sm btn-success" title="print"><i class="fa fa-solid fa-print" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            <input type="hidden" id="hdnSPName" value="@ViewBag.SPName" />
+            <div class="col-sm-12" id="divReport">
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var ReportURL = '';
+    $(document).ready(function () {
+        ReportURL = '@Url.Action("GetDetails","Report", new { area = "" })';
+        $("#btnSearch").on('click', function () {
+            OnShowReport();
+        })
+         $("#btnPrint").on('click', function () {
+            CrystalReport();
+        })
+    })
+    function CrystalReport()
+        {
+
+            var reportdetailsjson = '';
+        var criteria ='';
+        var controlname = '';
+        var databaseFieldName ='';
+        var value = '';
+        var datevalue = '';
+        var reportDetailsList = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ReportDetails))';
+        reportdetailsjson = JSON.parse(reportDetailsList);
+        
+        for (var i = 0; i < reportdetailsjson.length; i++) {
+
+            controlname = reportdetailsjson[i].ControlName;
+
+            if (reportdetailsjson[i].ParameterType.toString().trim() == 'date')
+            {                
+                databaseFieldName = $("#lbl" + controlname).closest('div').parent().attr('data-databasefieldname');
+                compareCriteria = $("#lbl" + controlname).closest('div').parent().attr('data-comparecriteria');
+                value = $("#txt" + controlname).val();
+                if(value != '')
+                {
+                    datevalue = $("#txt" + controlname).val().split('/')[2] + '-' + $("#txt" + controlname).val().split('/')[1] + '-' + $("#txt" + controlname).val().split('/')[0];
+                    criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + "'" +  datevalue + "'";
+                }
+            }
+            else if (reportdetailsjson[i].ParameterType.toString().trim() == 'string') {
+               
+                databaseFieldName = $("#ddl" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#ddl" + controlname).attr('data-comparecriteria');             
+                value = wms.helper.GetNumericValue("ddl" + controlname);
+                if(value > 0)
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' ' + value;
+                }
+            }
+
+        }
+
+
+            var reportName = '@SessionUtility.ReportName';
+            var crystalReportURL = '@Url.Action("GetCryStalReport", "Report", new { area = "" })';
+            var reportRequest = {
+                ReportName:reportName,
+                Criteria : criteria
+            }
+
+        wms.ajax.jsonPost(crystalReportURL, { 'model': reportRequest },
+            function (response) {
+                if (response.code == 200) {
+                    window.open(response.data, '_blank');
+                }
+                else {
+                    wms.dialog.ShowToaster(DialogType.Error, response.message);
+                }
+            },
+            function (error) {
+
+                wms.dialog.ShowToaster(DialogType.Error, error.responseText);
+
+            })
+        }
+    function OnShowReport() {
+
+        var reportdetailsjson = '';
+        var criteria ='';
+        var controlname = '';
+        var databaseFieldName ='';
+        var value = '';
+        var datevalue = '';
+        var reportDetailsList = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ReportDetails))';
+        reportdetailsjson = JSON.parse(reportDetailsList);
+        
+        for (var i = 0; i < reportdetailsjson.length; i++) {
+
+            controlname = reportdetailsjson[i].ControlName;
+
+            if (reportdetailsjson[i].ParameterType.toString().trim() == 'date')
+            {                
+                databaseFieldName = $("#lbl" + controlname).closest('div').parent().attr('data-databasefieldname');
+                compareCriteria = $("#lbl" + controlname).closest('div').parent().attr('data-comparecriteria');
+                value = $("#txt" + controlname).val();
+                if(value != '')
+                {
+                    datevalue = $("#txt" + controlname).val().split('/')[2] + '-' + $("#txt" + controlname).val().split('/')[1] + '-' + $("#txt" + controlname).val().split('/')[0];
+                    criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + "'" +  datevalue + "'";
+                }
+            }
+            else if (reportdetailsjson[i].ParameterType.toString().trim() == 'string') {
+               
+                databaseFieldName = $("#ddl" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#ddl" + controlname).attr('data-comparecriteria');             
+                value =  wms.helper.GetNumericValue("ddl" + controlname);
+                if(value > 0)
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' ' + value;
+                }
+            }
+
+        }
+        console.log(criteria);
+
+        var param = $.param({
+            "spname": wms.helper.GetString('hdnSPName'),
+            'criteria': criteria,
+            'reportName':'@ViewBag.ReportName'
+        })
+        wms.ajax.htmlGet(ReportURL + "?" + param, function (responseData) {
+            $("#divReport").html('');
+            $("#divReport").html(responseData);
+            DataTable();
+        });
+    }
+    function DataTable() {
+       var table = $("#dtReportDetails").DataTable({
+            "processing": true, // for show progress bar
+            "bDestroy": true,
+            "serverSide": false, // for process server side
+            "filter": true, // this is for disable filter (search box)
+            "orderMulti": false, // for disable multiple column at once
+            "pageLength": 10,
+            "scrollX": true,
+            responsive: false,
+            dom: 'Blfitp',
+             "initComplete": function (settings, json) {
+        this.api().columns('.numeric').every(function () {
+            var column = this;
+
+            var sum = column
+               .data()
+               .reduce(function (a, b) { 
+                   a = parseFloat(a, 10);
+                   if(isNaN(a)){ a = 0; }
+                   
+                   b = parseFloat(b, 10);
+                   if(isNaN(b)){ b = 0; }
+                   
+                   return a + b;
+               });
+            $(column.footer()).html(parseFloat(sum).toFixed(3));
+        });
+    },
+            buttons: [
+                'excel'
+            ]
+        });
+
+}
+
+</script>

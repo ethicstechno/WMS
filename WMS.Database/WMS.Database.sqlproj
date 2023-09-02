@@ -76,6 +76,9 @@
     <Folder Include="StoreProcedure\Transaction\PalletTransfer" />
     <Folder Include="StoreProcedure\Transaction\ItemConvert" />
     <Folder Include="StoreProcedure\Transaction\MaterialLoading" />
+    <Folder Include="StoreProcedure\Report" />
+    <Folder Include="StoreProcedure\Report\ReportParameterSP" />
+    <Folder Include="StoreProcedure\Report\ReportSP" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -203,5 +206,17 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Transaction\ItemConvert\WMS_MunimStockTransferInsertUpdate.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="StoreProcedure\Report\WMS_ReportGet.sql" />
+    <Build Include="StoreProcedure\Report\WMS_ReportParameterDetailsByReportGET.sql" />
+    <Build Include="StoreProcedure\Report\WMS_ReportUpdateGet.sql" />
+    <Build Include="StoreProcedure\Report\WMS_ReportUpdateParameterGet.sql" />
+    <Build Include="Tables\dbo.Report.Table.sql" />
+    <Build Include="Tables\dbo.ReportParameterDetails.Table.sql" />
+    <Build Include="Tables\dbo.ReportUpdate.Table.sql" />
+    <Build Include="Tables\dbo.ReportUpdateParameter.Table.sql" />
+    <Build Include="StoreProcedure\Report\ReportParameterSP\RptSp_PalletMasterGet.sql" />
+    <Build Include="StoreProcedure\Report\ReportSP\RptSP_PalletMaster.sql" />
   </ItemGroup>
 </Project>

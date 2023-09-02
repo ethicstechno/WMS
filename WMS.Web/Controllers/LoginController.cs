@@ -75,10 +75,10 @@ namespace WMS.Web.Controllers
                             SessionUtility.GodownName = userMaster.GodownName.ToString();
 
                             var EntryUsername = _session.GetString("UserId");
-                            var UserMasterId = bLLlogin.GetUserID(EntryUsername);
+                            /*var UserMasterId = bLLlogin.GetUserID(EntryUsername);
 
-                            var userMasters = UserMasterId.Data as UserMasters;
-                            HttpContext.Session.SetInt32("UserMasterId", Convert.ToInt32(userMasters?.UserMasterId));
+                            var userMasters = UserMasterId.Data as UserMasters;*/
+                            HttpContext.Session.SetInt32("UserMasterId", Convert.ToInt32(userMaster?.UserMasterId));
                             SessionUtility.UserMasterId = userMaster.UserMasterId.ToString();
                             var menu = bllMenuMaster.GetMenuByUserId(userMaster.UserRoleId);
                             

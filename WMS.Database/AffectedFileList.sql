@@ -103,3 +103,19 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 -- WMS_ItemConvertDetailsDelete
 ------------------------------------------------------------------ 31/08/2023
 -- WMS_ItemConvertDetailsGet CHANGE FOR JOINS UNNECESSARY REMOVES
+
+
+------------- DEVELOPER 2023-09-02 ------------
+---------------------- TABLE -----------------------
+-- dbo.Report.Table.sql
+-- dbo.ReportParameterDetails.Table.sql
+-- dbo.ReportUpdate.Table.sql
+-- dbo.ReportUpdateParameter.Table.sql
+
+---------------- STOREPOCEDURE CREATE ------------------------
+-- WMS_ReportGet.sql
+-- WMS_ReportParameterDetailsByReportGET.sql
+-- WMS_ReportUpdateGet.sql
+-- WMS_ReportUpdateParameterGet.sql
+-- RptSp_PalletMasterGet.sql
+-- RptSP_PalletMaster.sql

@@ -108,7 +108,7 @@ namespace WMS.Web.Models
             pnlMenu += "<ul class='treeview-menu'>";
             foreach (MenuMaster u in menuList.Where(d=>d.HasAccess))
             {
-                if (menuData.Any(d => d.ParentId>1 && d.ParentId == u.FormId && (d.MenuType == u.MenuType || d.MenuText == "Report")))
+                if (menuData.Any(d => d.ParentId>1 && d.ParentId == u.FormId && (d.MenuType == u.MenuType) && d.MenuType!="R"))
                 {
                     pnlMenu += "<li class='treeview'>";
                     pnlMenu += $"<a href='{(!string.IsNullOrWhiteSpace(u.Controller) ? SessionUtility.GetActionUrl(u.Action, u.Controller) : "javascript:void(0)") }'>"

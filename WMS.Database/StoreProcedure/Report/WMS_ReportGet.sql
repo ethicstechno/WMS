@@ -1,0 +1,27 @@
+﻿USE [WMS]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ReportGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_ReportGet
+
+END
+GO
+
+CREATE PROCEDURE WMS_ReportGet
+(
+	@type varchar(50)
+)
+
+WITH ENCRYPTION
+AS 
+BEGIN
+
+		SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+		SELECT * FROM Report where DeActivated=0 and ReportName like @type
+
+END

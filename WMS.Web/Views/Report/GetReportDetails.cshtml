@@ -1,0 +1,105 @@
+﻿@using System.Data;
+@model DataTable;
+@{
+    var data = Model as DataTable;
+     string uniqueKey = string.Empty;
+                string tableName = string.Empty;
+}
+<div class="table-responsivexx">
+<table id="dtReportDetails" class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            @if (data != null)
+            {
+                @foreach (DataColumn item in data.Columns)
+                {
+                    if(item.ColumnName!="UniqueKey" && item.ColumnName !="TableName")
+                    {
+                             <th class='@(
+item.DataType.Name==DbType.Decimal.ToString() ||
+item.DataType.Name==DbType.Int16.ToString() ||
+item.DataType.Name==DbType.Int64.ToString() ||
+item.DataType.Name==DbType.Int32.ToString()?"numeric":"")'>@item.ColumnName</th>
+                        }
+                        else if(item.ColumnName.ToLower()=="UniqueKey".ToLower())
+                        {
+                            <th>Action</th>
+                        }
+                        
+                   
+                }
+                @*<th>Action</th>*@
+            }
+            else{
+                <th>Data not found</th>
+            }
+        </tr>
+    </thead>
+    <tbody id="tbody">
+        @if (data != null)
+        {
+                       
+
+            @foreach (DataRow row in data.Rows)
+            {
+                <tr>
+                    @foreach (DataColumn column in data.Columns)
+                    {
+                        if(column.ColumnName!="UniqueKey" && column.ColumnName !="TableName")
+                        {
+                                <td class='@(row[column.ColumnName].ToString().IsNumeric()?"numeric":"")'>@row[column.ColumnName].ToString()</td>
+                            }
+                            if(column.ColumnName.ToLower()=="UniqueKey".ToLower())
+                            {
+                                uniqueKey = @row[column.ColumnName].ToString();
+                            }
+                            if(column.ColumnName.ToLower()=="TableName".ToLower())
+                            {
+                                tableName = @row[column.ColumnName].ToString();
+                            }
+                            if(!string.IsNullOrEmpty(uniqueKey) && !string.IsNullOrEmpty(tableName))
+                            {
+                                <td><a class="btn btn-sm btn-info allowEdit" href="/Report/@ViewBag.ReportName/@tableName/@uniqueKey"><i class="fa fa-pencil-square-o"></i></a></td>
+                                uniqueKey = string.Empty;
+                                tableName = string.Empty;
+
+                            }
+                        }
+                </tr>
+            }
+        }
+    </tbody>
+    <tfoot>
+         <tr>
+            @if (data != null)
+            {
+
+                int count = 0;
+                @foreach (DataColumn item in data.Columns)
+                {
+                    count++;
+                   if(count==1)
+                        {
+                            <th>Total</th>
+                        }
+                        else if(item.ColumnName.ToLower()!="UniqueKey".ToLower() && item.ColumnName.ToLower() !="TableName".ToLower())
+                        {
+                            
+                        <th class='@(
+item.DataType.Name==DbType.Decimal.ToString() ||
+item.DataType.Name==DbType.Int16.ToString() ||
+item.DataType.Name==DbType.Int64.ToString() ||
+item.DataType.Name==DbType.Int32.ToString()?"numeric":"")'></th>
+                        }
+
+                        if(item.ColumnName.ToLower() == "TableName".ToLower())
+                        {
+                            <th></th>
+                        }
+                }
+            }
+            
+        </tr>
+    </tfoot>
+</table>
+</div>

@@ -389,7 +389,7 @@ namespace WMS.Repository
                 oSqlDataAdapter.SelectCommand = oSqlCommand;
                 oSqlDataAdapter.Fill(dataTable);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw;
             }

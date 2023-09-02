@@ -1,0 +1,448 @@
+﻿@model IEnumerable<WMS.Model.Report.ReportDetails>
+@using System.Data;
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+            <input type="hidden" id="hdnSPName" value="@ViewBag.SPName"/>
+            <input type="hidden" id="hdnReportName" value="@ViewBag.ReportName"/>
+            <input type="hidden" id="hdnTable" value="@ViewBag.Table"/>
+            <input type="hidden" id="hdnid" value="@ViewBag.id"/>
+
+            @foreach (WMS.Model.Report.ReportDetails rptdetail in (List<WMS.Model.Report.ReportDetails>)ViewBag.ReportDetails)
+            {
+                if (@rptdetail.ControlName.ToString().ToLower() == "party")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Party",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.PartyMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "salesexecutive")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.SaleExecutive, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "itemgroup")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item Group",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.ItemGroupMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "item")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.ItemMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "fromdate")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group" data-databasefieldname='@rptdetail.DatabasefieldName'  data-comparecriteria='@rptdetail.CompareCriteria'>
+                            @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = @rptdetail.ControlName, FieldName = "FromDate", FieldCaption = @rptdetail.LableName, DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "todate")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group" data-databasefieldname='@rptdetail.DatabasefieldName' data-comparecriteria='@rptdetail.CompareCriteria'>
+                            @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = @rptdetail.ControlName, FieldName = "ToDate", FieldCaption = @rptdetail.LableName, DefaultDate = DateTime.Now })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "country")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.CountryMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "state")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.StateMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "area")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.AreaMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "category")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.CategoryMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "process")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.ProcessMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "equipment")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.EquipmentMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "city")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Item",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.CityMaster, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "adminexecutive")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.AdminExecutive, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "transporter")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Transporter, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "driver")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Driver, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if (rptdetail.ControlName.ToString().ToLower() == "employee")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Employee, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "route")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Route, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "status")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Status, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "user")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.User, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "reportType")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.ReportType, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "reportgroupby")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.ReportGroupBy, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }else if (rptdetail.ControlName.ToString().ToLower() == "vehicle")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.DropDownList("ddl" + @rptdetail.ControlName.ToString(), new SelectList(ViewBag.Vehicle, "Value", "DisplayName"), new { @class = "form-control basic-select2", data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria })
+                        </div>
+                    </div>
+                }
+                else if(rptdetail.ClassName.ToString().ToLower()=="numeric")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.TextBox("txt"+@rptdetail.ControlName.ToString(),"",new {@class="form-control numeric",data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria})
+                        </div>
+                    </div>
+                }
+                else if(rptdetail.ClassName.ToString().ToLower()=="numericdecimal")
+
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.TextBox("txt"+@rptdetail.ControlName.ToString(),"",new {@class="form-control numericdecimal",data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria})
+                        </div>
+                    </div>
+                }
+                else if(rptdetail.ClassName.ToString().ToLower()=="numericdecimalnegativeallow")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.TextBox("txt"+@rptdetail.ControlName.ToString(),"",new {@class="form-control numericdecimalnegativeallow",data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria})
+                        </div>
+                    </div>
+                }
+                else if(rptdetail.ClassName.ToString().ToLower()=="text")
+                {
+                    <div class="col-lg-2 col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Sale Executive",@rptdetail.LableName,new {@class="control-label"})
+                            @Html.TextBox("txt"+@rptdetail.ControlName.ToString(),"",new {@class="form-control",data_databasefieldname = rptdetail.DatabasefieldName, data_comparecriteria = rptdetail.CompareCriteria})
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="box-footer">
+    <button type="submit" id="btnSubmit" class="btn btn-primary">Submit</button>
+    <a href="#" class="btn btn-default cancel" onclick="history.back()">Cancel</a>
+</div>
+
+@if(ViewBag.ReportDetailsView!=null)
+{
+    var data = (DataTable)ViewBag.ReportDetailsView;
+    
+<div class="box box-default">
+     <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.ReportName Details</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+      <div class="box-body">
+        <div class="row">  
+<div class="table-responsivexx col-sm-12">
+<table id="dtReportDetails" class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            @if (data != null)
+            {
+                @foreach (DataColumn item in data.Columns)
+                {
+                    <th class='@(
+item.DataType.Name==DbType.Decimal.ToString() ||
+item.DataType.Name==DbType.Int16.ToString() ||
+item.DataType.Name==DbType.Int64.ToString() ||
+item.DataType.Name==DbType.Int32.ToString()?"numeric":"")'>@item.ColumnName</th>
+                } 
+            }
+            else{
+                <th>Data not found</th>
+            }
+        </tr>
+    </thead>
+    <tbody id="tbody">
+        @if (data != null)
+        {
+            @foreach (DataRow row in data.Rows)
+            {
+                <tr>
+                    @foreach (DataColumn column in data.Columns)
+                    {
+                                <td class='@(row[column.ColumnName].ToString().IsNumeric()?"numeric":"")'>@row[column.ColumnName].ToString()</td>
+                    }
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+}
+
+
+
+
+<script>
+    var ReportEdit = '';
+    $(document).ready(function () {
+        ReportEdit = '@Url.Action("Edit","Report",new {area = ""})';
+         $("#btnSubmit").on('click', function () {
+            OnShowReport();
+        })
+        DataTable();
+    })
+    function OnShowReport() {
+        var reportdetailsjson = '';
+        var criteria ='';
+        var controlname = '';
+        var className = '';
+        var databaseFieldName ='';
+        var value = '';
+        var datevalue = '';
+        var reportDetailsList = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ReportDetails))';
+        reportdetailsjson = JSON.parse(reportDetailsList);
+        
+        for (var i = 0; i < reportdetailsjson.length; i++) {
+
+            controlname = reportdetailsjson[i].ControlName;
+            className = reportdetailsjson[i].ClassName;
+
+            if (reportdetailsjson[i].ParameterType.toString().trim() == 'date' && className == '')
+            {                
+                databaseFieldName = $("#lbl" + controlname).closest('div').parent().attr('data-databasefieldname');
+                compareCriteria = $("#lbl" + controlname).closest('div').parent().attr('data-comparecriteria');
+                value = $("#txt" + controlname).val();
+                if(value != '')
+                {
+                    datevalue = $("#txt" + controlname).val().split('/')[2] + '-' + $("#txt" + controlname).val().split('/')[1] + '-' + $("#txt" + controlname).val().split('/')[0];
+                    criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + "'" +  datevalue + "'";
+                }
+            }
+            else if (reportdetailsjson[i].ParameterType.toString().trim() == 'string' && className == '') {
+               
+                databaseFieldName = $("#ddl" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#ddl" + controlname).attr('data-comparecriteria');             
+                value =  WMS.helper.GetNumericValue("ddl" + controlname);
+                if(value > 0)
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' ' + value;
+                }
+            }
+            else if(className == 'text' && reportdetailsjson[i].ParameterType.toString().trim() == 'string' )
+            {
+                databaseFieldName = $("#txt" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#txt" + controlname).attr('data-comparecriteria');             
+                value =  WMS.helper.GetString("txt" + controlname);
+                if(value !='')
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' \'' + value.toString() +'\'';
+                }
+            }
+             else if(['numericdecimal','numeric'].includes(className) && reportdetailsjson[i].ParameterType.toString().trim() == 'string' )
+            {
+                databaseFieldName = $("#txt" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#txt" + controlname).attr('data-comparecriteria');             
+                value =  WMS.helper.GetNumericValue("txt" + controlname);
+                if(value > 0)
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' ' + value;
+                }
+            }
+            else if('numericdecimalnegativeallow' == className)
+            {
+                 databaseFieldName = $("#txt" + controlname).attr('data-databasefieldname');
+                compareCriteria = $("#txt" + controlname).attr('data-comparecriteria');             
+                value =  WMS.helper.GetString("txt" + controlname);
+                if(value !='')
+                {
+                  criteria += ' AND ' + databaseFieldName + ' ' + compareCriteria + ' ' + value;
+                }
+            }
+
+        }
+        var model = {
+            "spname":WMS.helper.GetString('hdnSPName'),
+            "tablename":WMS.helper.GetString('hdnTable'),
+            "id":WMS.helper.GetString('hdnid'),
+            "criteria":criteria,
+        }
+        WMS.ajax.jsonPost(ReportEdit , model, function(response){
+            if(response.code==200)
+            {
+                history.back();
+            }
+            else
+            {
+                WMS.dialog.ShowToaster(DialogType.Error,response.message);
+            }
+        
+        },function(error){
+        
+        })
+    }
+    function DataTable() {
+       var table = $("#dtReportDetails").DataTable({
+            "processing": true, // for show progress bar
+            "bDestroy": true,
+            "serverSide": false, // for process server side
+            "filter": true, // this is for disable filter (search box)
+            "orderMulti": false, // for disable multiple column at once
+            "pageLength": 10,
+            "scrollX": true,
+            responsive: false,
+             "initComplete": function (settings, json) {
+        this.api().columns('.numeric').every(function () {
+            var column = this;
+
+            var sum = column
+               .data()
+               .reduce(function (a, b) { 
+                   a = parseFloat(a, 10);
+                   if(isNaN(a)){ a = 0; }
+                   
+                   b = parseFloat(b, 10);
+                   if(isNaN(b)){ b = 0; }
+                   
+                   return a + b;
+               });
+            $(column.footer()).html(parseFloat(sum).toFixed(3));
+        });
+    },
+           
+        });
+
+}
+
+</script>
