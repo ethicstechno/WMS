@@ -280,6 +280,9 @@ wms.ItemConvert = (function () {
         //    },
         //    minLength: 1
         //})
+        changePopup();
+    }
+    var changePopup = function () {
         $(".toitemsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
@@ -303,6 +306,7 @@ wms.ItemConvert = (function () {
             minLength: 1
         })
     }
+
     var loadGrid = function () {
         setIds();
         var param = $.param({
@@ -487,6 +491,11 @@ wms.ItemConvert = (function () {
                 if (parseFloat($('td .clsinwardquantity', this).val()) == 0) {
                     isValidRow = false;
                     rowMessage.push('Please enter a inward quantity greater than 0 At th Row ' + (row + 1));
+                    return;
+                }
+                if ($('td .clsinwardBatchNo', this).val().trim() == '') {
+                    isValidRow = false;
+                    rowMessage.push('Please enter a Inward BatchNo At th Row ' + (row + 1));
                     return;
                 }
                 //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
@@ -791,6 +800,7 @@ wms.ItemConvert = (function () {
         SaveDetails: saveDetails,
         QrcodeScanner: qrcodeScanner,
         QRStopCodeScanner: qrStopCodeScanner,
+        ChangePopup: changePopup,
     }
 
 }())

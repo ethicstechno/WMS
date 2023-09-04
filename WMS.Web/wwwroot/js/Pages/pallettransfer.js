@@ -570,11 +570,12 @@ wms.PalletTransfer = (function () {
         var isValidRow = true;
         var rowMessage = [];
         var count = 0
+        var qtycount = 0
         var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
         $(params).each(function (index, val) {
             if ($('td #chkSelect', this).is(":checked")) {
                 count = count + 1
-
+                qtycount += parseFloat($('td #txtQuantity', this).val());
                 if (parseFloat($('td #txtQuantity', this).val()) == 0 && parseFloat($('td #hdnPalletTransferDetailsId', this).val()) == 0) {
                     isValidRow = false;
                     rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (parseFloat($(val).attr('id')) + 1));
@@ -639,6 +640,10 @@ wms.PalletTransfer = (function () {
         }
         if (count == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
+            return;
+        }
+        if (qtycount == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item having quantity greater than 0");
             return;
         }
         var palletTransfer =

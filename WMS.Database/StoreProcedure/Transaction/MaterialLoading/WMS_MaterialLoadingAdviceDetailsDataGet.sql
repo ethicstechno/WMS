@@ -40,6 +40,12 @@ AS
 
 BEGIN
 	
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @sqlString NVARCHAR(max) =''
 	Declare @PalletName varchar (100)
 		
 	IF @materialLoadingDetailsId > 0
@@ -57,12 +63,6 @@ BEGIN
 	
 	--exec WMS_MaterialLoadingAdviceDetailsDataGet @accountMasterId=N'15058',@docNo=N'1',@fromDate=N'2023-08-14',@toDate=N'2023-08-15',@palletMasterId=N'0',@batchno=N'',@itemMasterId=N'0',@referanceBatchDetailsStockId=N'0',@referanceType=N'',@materialLoadingDetailsId=N'0'
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-
-	DECLARE @sqlString NVARCHAR(max) =''
-
 	IF @materialLoadingDetailsId = -1
 	BEGIN
 	 
@@ -278,15 +278,27 @@ BEGIN
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SD.ItemMasterId,
 		SDC.BatchNo,
-		
+		CASE WHEN '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 THEN
 		ISNULL((
 		SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
 		FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType		
 		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0))
+		ELSE
+		0
+		END
 		AS AllotedQty,
-		T.PendingQuantity  AS PendingQty, -----wms pending
 		CASE WHEN '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 THEN
-		((SDC.Quantity+SDC.CancelledQuantity)) 
+		ISNULL(T.PendingQuantity,0)  
+		ELSE
+		ISNULL(T.PendingQuantity,0)  - ISNULL((
+		SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
+		FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType		
+		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0))
+		END
+		--AS T.PendingQuantity  
+		AS PendingQty, -----wms pending
+		CASE WHEN  '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 THEN
+		((SDC.Quantity+SDC.CancelledQuantity)- ISNULL(SavedQty,0) + TotalLodingQty) 
 		ELSE
 		((SDC.Quantity+SDC.CancelledQuantity) - ISNULL(SavedQty,0)) 
 		END  AS AdviceQty, -----munim pending
@@ -336,7 +348,8 @@ BEGIN
 					GROUP BY SalesAdviceDetailsCalculationId
 				  ) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
 		AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
-		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
+		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId 
+		AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
 		LEFT JOIN(
 			SELECT 
@@ -356,7 +369,17 @@ BEGIN
 		ON MLDPL.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
 		AND MLDPL.DocumentDetailsId = T.DocumentDetailsId 
 		AND MLDPL.DocumentType = T.DocumentType	
-	
+		LEFT JOIN(
+			SELECT 
+				MLD.SalesAdviceDetailsCalculationId,			
+				SUM(MLDPL.LodingQty) TotalLodingQty,
+				SUM(MLDPL.BreakageQty) TotalBreakageQty
+				FROM MaterialLoadingDetails MLD
+				INNER JOIN MaterialLoadingDetailsPalletLink MLDPL
+				ON MLD.MaterialLoadingDetailsId = MLDPL.MaterialLoadingDetailsId
+				GROUP BY SalesAdviceDetailsCalculationId				
+		) AS MLDPL1
+		ON MLDPL1.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 	
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D

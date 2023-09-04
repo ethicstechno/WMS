@@ -128,3 +128,7 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 ----------------------------------------------------------------------- HV/ 02.09.2023
 -- WMS_MunimStockReceiptInsertUpdate		-- GodownMaster changes
 -- WMS_MunimStockTransferInsertUpdate		-- GodownMaster changes
+--------------------------------------------------------------------- 04/09/2023
+--WMS_MaterialLoadingAdviceDetailsDataGet
+--WMS_MaterialLoadingDetailsGet
+--WMS_MaterialLoadingInsertUpdate

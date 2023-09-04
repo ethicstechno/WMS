@@ -66,7 +66,7 @@ BEGIN
 
 	SELECT MaterialLoadingId,MaterialLoadingDetailsId,SD.ItemMasterId,LodingQty,BreakageQty,
 		SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,D.DivisionName,S.DivisionMasterId,ItemName
-		,((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(SavedQty,0)) AS AdviceQty,
+		,((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0))   AS AdviceQty,
 		 CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,AM.AccountName AS PartyAccountName
 		 ,CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,S.CategoryMasterId
 		FROM  Munim003..SalesAdvice S
@@ -92,7 +92,7 @@ BEGIN
 		LEFT JOIN Munim003..DivisionMaster D
 		ON S.DivisionMasterId = D.DivisionMasterId
 		LEFT JOIN (
-		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty) AS SavedQty
 		FROM MaterialLoadingdetails
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY

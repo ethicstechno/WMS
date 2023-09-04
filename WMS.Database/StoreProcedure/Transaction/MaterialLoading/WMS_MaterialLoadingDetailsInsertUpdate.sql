@@ -97,7 +97,7 @@ BEGIN
 		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
 		INNER JOIN MaterialLoading ML
 		ON ML.MaterialLoadingId =ML.MaterialLoadingId
-		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
+		WHERE MLD.MaterialLoadingDetailsId = @returnValue
 	END
 
 	RETURN @returnValue

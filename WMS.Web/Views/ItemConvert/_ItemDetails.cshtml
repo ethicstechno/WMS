@@ -120,12 +120,13 @@
             $("#livestream_scanner").modal('show');
             wms.ItemConvert.QrcodeScanner(fieldName, 'itemDetail');
         })
-      
+        wms.ItemConvert.ChangePopup();
     });
 
 
     function Init() {
         wms.ItemConvert.AutoComplete();
+        wms.ItemConvert.ChangePopup();
         commonfunction();
         $("#tbody tr").each(function (row) {
             if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
@@ -193,4 +194,26 @@
             //return true;
         }
     }
+    $(".toitemsearch").autocomplete({
+        maxShowItems: 10,
+        source: function (request, response) {
+            var param = $.param({ 'itemname': request.term, 'type': 1 })
+            wms.ajax.jsonGet(ItemConvertItemURL + "?" + param, function (result) {
+                response($.map(result, function (item) {
+                    return {
+                        label: item.itemName,
+                        val: item.itemMasterId,
+                        unit: item.unit
+                    };
+                }))
+            }, function (error) { })
+        },
+        select: function (e, i) {
+            var selectedId = this.id.split('_')[1];
+            wms.helper.SetValue('txtToItemname_' + selectedId, i.item.label);
+            wms.helper.SetValue('hdnToItemMasterId_' + selectedId, i.item.val);
+            wms.helper.SetText('txtInwardUnit_' + selectedId, i.item.unit);
+        },
+        minLength: 1
+    })
 </script>

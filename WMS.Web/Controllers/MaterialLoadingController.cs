@@ -52,10 +52,7 @@ namespace WMS.Web.Controllers
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 model = result.Data as MaterialLoading;
-                if(id > 0) { model.EditMode = true;
-                    List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLinkList = new List<MaterialLoadingDetailsPalletLink>();
-                    MaterialLoadingDetailsPalletLinkList = model.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink;
-                    @ViewBag.arrayList1 = MaterialLoadingDetailsPalletLinkList;
+                if(id > 0) { model.EditMode = true;                    
                 }
                
             }
