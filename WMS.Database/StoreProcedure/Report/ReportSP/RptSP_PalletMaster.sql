@@ -1,5 +1,11 @@
 USE [WMS]
 GO
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='RptSP_PalletMaster')
+BEGIN
+	
+	DROP PROCEDURE RptSP_PalletMaster
+
+END
 /****** Object:  StoredProcedure [dbo].[RptSP_PalletMaster]    Script Date: 9/2/2023 4:29:18 PM ******/
 SET ANSI_NULLS ON
 GO

@@ -102,6 +102,7 @@
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingAdviceDetailsDataGet.sql" />
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsPalletLinkInsertUpdate.sql" />
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingAdviceDetailsDelete.sql" />
+    <None Include="Records\ReportScript.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />
