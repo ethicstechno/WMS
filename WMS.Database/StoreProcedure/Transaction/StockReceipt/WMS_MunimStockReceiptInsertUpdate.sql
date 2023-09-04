@@ -428,6 +428,7 @@ BEGIN
 			ItemAmount = (( Quantity + @quantity ) * Rate),
 			Remarks = @remarks,
 			PassQuantity = ( Quantity + @quantity )
+			,GodownMasterId = @godownMasterId				-- HV/01.09.2023
 		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
 		AND BatchNo = @batchNo
 
@@ -444,6 +445,7 @@ BEGIN
 			UnitQuantity = ( PassQuantity + @quantity ),
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
 			AvailableQuantity = ( PassQuantity + @quantity )
+			,GodownMasterId = @godownMasterId					-- HV/01.09.2023
 		WHERE StockReceiptBatchDetailsStockId = @mStockReceiptBatchDetailsStockId
 		/*
 		SELECT @mStockReceiptBatchDetailsStockId = StockReceiptBatchDetailsStockId

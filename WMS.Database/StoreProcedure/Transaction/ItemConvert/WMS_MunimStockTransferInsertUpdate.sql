@@ -308,10 +308,12 @@ BEGIN
 	END
 	
 	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
-							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId )
+							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
+							AND IC.ItemConvertId = @itemConvertId )
 
 	SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
-							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId )
+							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId
+							AND IC.ItemConvertId = @itemConvertId )
 	
 	print 'add inward'
 	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
@@ -618,6 +620,7 @@ BEGIN
 			AlternateUnitQuantity = AlternateUnitQuantity + (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( @inwardQuantity - @inwardPreviousQty) ) ELSE ( (@inwardQuantity - @inwardPreviousQty) / ConversionFactor) END),
 			ExamineQuantity = ExamineQuantity - @inwardPreviousQty + @inwardQuantity, 
 			AvailableQuantity = AvailableQuantity - @inwardPreviousQty + @inwardQuantity  
+			,GodownMasterId = @godownMasterIdInward
 		WHERE StockTransferBatchDetailsStockId = @mStockTransferBatchDetailsStockId  
 		
 		-- update stock Transfer batch details record
@@ -630,6 +633,7 @@ BEGIN
 			ExamineQuantity = ExamineQuantity - @inwardPreviousQty + @inwardQuantity, 
 			Remarks = @remarks,
 			BatchNo = @inwardBatchNo
+			,GodownMasterId = @godownMasterIdInward
 		WHERE StockTransferBatchDetailsId = @mStockTransferBatchDetailsId
 		
 		-- set total batch quantity to Transfer details
@@ -647,6 +651,7 @@ BEGIN
 			Remarks = @remarks,
 			-- ItemMasterId = @itemMasterIdInward,				-- Update ItemmasterID in case of Edit - if Change Item in edit mode
 			Unit = @inwardUnit
+			,GodownMasterId  = @godownMasterIdInward
 		WHERE StockTransferDetailsId = @mStockTransferDetailsId
 
 		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0) As ItemAmount
@@ -999,6 +1004,7 @@ BEGIN
 			PassQuantity = PassQuantity - @previousQuantity + @quantity,
 			ExamineQuantity = ExamineQuantity - @previousQuantity + @quantity,
 			Remarks = @remarks
+			,GodownMasterId = @godownMasterIdOutward
 		WHERE StockTransferBatchDetailsId = @mOutwardStockTransferBatchDetailsId
 		/*
 		-- set stock Transfer batch details id
@@ -1010,7 +1016,7 @@ BEGIN
 		-- Update AvailableQty -- for Outward Item -- In Edit mode -- AvailableQty = AvlQty + Prev.Qty - Qty
 		Set @SqlStr =
 			'UPDATE Munim003.dbo.' + @referanceType + 'BatchDetailsStock
-			SET AvailableQuantity = (AvailableQuantity - (' + convert(varchar(50), @quantity) + ' + ' + convert(varchar(50), @previousQuantity) + '))
+			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' + ' + convert(varchar(50), @previousQuantity) + ')
 			WHERE ' + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
 			Print (@SqlStr)
@@ -1032,6 +1038,7 @@ BEGIN
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
 			ItemAmount = (@mTotalDetailsQuantity * Rate),
 			Remarks = @remarks
+			,GodownMasterId = @godownMasterIdOutward
 		WHERE StockTransferDetailsId = @mOutwardStockTransferDetailsId
 
 		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0) As ItemAmount
