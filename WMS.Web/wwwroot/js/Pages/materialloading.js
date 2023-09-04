@@ -591,7 +591,8 @@ wms.MaterialLoading = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Item");
             return;
         }
-        var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId')
+        var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId');
+      
         var objArrayDetailsPalletLink = [];
         
         var materialLoading =
@@ -608,7 +609,8 @@ wms.MaterialLoading = (function () {
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
             CategoryMasterId: wms.helper.GetNumericValue('ddlCategory') 
         };
-        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'materialLoadingId': materialLoadingId }, function (response) {
+        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, {
+            'modelPara': materialLoading,'salesadvicedetailscalculationid':0, 'materialLoadingId': materialLoadingId }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) {
                 var tr = $(response)[2]; 

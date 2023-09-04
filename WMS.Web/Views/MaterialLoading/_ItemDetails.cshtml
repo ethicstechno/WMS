@@ -194,8 +194,9 @@
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
 
         };   
+        var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId');
          var salesadvicedetailscalculationid = $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val();
-        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid }, function (response) {
+        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid, 'materialLoadingId': materialLoadingId }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) 
             {
