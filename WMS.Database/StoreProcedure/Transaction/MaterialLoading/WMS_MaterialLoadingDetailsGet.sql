@@ -73,7 +73,7 @@ BEGIN
 		INNER JOIN Munim003..SalesAdviceDetails SD
 		ON S.SalesAdviceId = SD.SalesAdviceId
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		AND DocumentDate<= @toDate AND DocumentDate > = @fromDate AND DocumentNo = @docNo 
 		LEFT JOIN 
 		(
