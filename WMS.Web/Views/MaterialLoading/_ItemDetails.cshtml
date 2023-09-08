@@ -49,7 +49,7 @@
                     {
                         trclassname = "";
                         tdclassname = "";
-                        if (Model[i].BreakageQty +  Model[i].LodingQty >= Model[i].AdviceQty)
+                        if (Model[i].BreakageQty + Model[i].LodingQty >= Model[i].AdviceQty && Model[i].BreakageQty + Model[i].LodingQty > 0)
                         {
                             trclassname = "alltr";
                             tdclassname = "alltd";

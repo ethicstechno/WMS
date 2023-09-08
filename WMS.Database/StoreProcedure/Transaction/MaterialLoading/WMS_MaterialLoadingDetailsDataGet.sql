@@ -91,7 +91,7 @@ BEGIN
 		LEFT JOIN Munim003..ItemMaster I
 		ON SD.ItemMasterId = I.ItemMasterId
 		LEFT JOIN (
-		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty + BreakageQty) AS SavedQty
+		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty) AS SavedQty --+ BreackageQty
 		FROM MaterialLoadingdetails
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY

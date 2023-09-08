@@ -68,7 +68,8 @@ BEGIN
 		SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,D.DivisionName,S.DivisionMasterId,ItemName
 		,((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0))   AS AdviceQty,
 		 CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,AM.AccountName AS PartyAccountName
-		 ,CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,S.CategoryMasterId
+		 ,CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,S.CategoryMasterId,SDC.ReferenceId AS ReferanceBatchDetailsStockId,
+		REPLACE(SDC.TableName,'BatchDetails','') AS ReferanceType
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetails SD
 		ON S.SalesAdviceId = SD.SalesAdviceId
@@ -97,32 +98,7 @@ BEGIN
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY
 		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
-	--SELECT 
-	-- DISTINCT 
-	-- MLD.*
-	--,IM.ItemName
-	--,MLD.LodingQty AS AdviceQty
-	--,D.DivisionName,SDC.DivisionMasterId,DocNo,PartyAccountName,AdviceNo,SDC.CategoryMasterId
-	--FROM MaterialLoadingDetails MLD
-	--INNER JOIN	Munim003..ItemMaster IM 
-	--ON MLD.ItemMasterId=IM.ItemMasterId		
-	--INNER JOIN
-	--(
-	--	SELECT DISTINCT CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
-	--	DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
-	--	,AM.AccountName AS PartyAccountName,S.CategoryMasterId,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
-	--	FROM  Munim003..SalesAdvice S
-	--	INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
-	--	ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
-	--	LEFT JOIN Munim003..CategoryMaster C
-	--	ON S.CategoryMasterId = C.CategoryMasterId
-	--	LEFT JOIN Munim003..AccountMaster AM
-	--		ON S.PartyAccountMasterId = AM.AccountMasterId
-	--)SDC
-	--ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
-	--LEFT JOIN Munim003..DivisionMaster D
-	--ON MLD.DivisionMasterId = D.DivisionMasterId
-	--WHERE MLD.MaterialLoadingId = @materialLoadingId 
+	 
 
 	SELECT MLDPL.*,PalletName,LocationName
 	FROM MaterialLoadingDetailsPalletLink MLDPL
