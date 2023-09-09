@@ -316,7 +316,7 @@ BEGIN
 		END
 		ELSE 
 		BEGIN
-			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0)' 
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0)) > 0 ' 
 		END
 		SET @sqlString =  @sqlString + ' ORDER BY SDC.SalesAdviceDetailsCalculationId'
 		

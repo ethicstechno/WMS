@@ -97,7 +97,8 @@ BEGIN
 		FROM MaterialLoadingdetails
 		GROUP BY SalesAdviceDetailsCalculationId
 		) AS TEMQTY
-		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId
+		WHERE ((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0)) > 0
 	 
 
 	SELECT MLDPL.*,PalletName,LocationName
