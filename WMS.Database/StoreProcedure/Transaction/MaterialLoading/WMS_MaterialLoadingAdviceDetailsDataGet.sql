@@ -58,7 +58,7 @@ BEGIN
 		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
 		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
 	END
-
+	
 	Select @PalletName=PalletName From PalletMaster Where PalletMasterId=@palletMasterId
 	
 	
@@ -127,9 +127,10 @@ BEGIN
 		FROM ItemConvert IC
 		INNER JOIN ItemConvertDetails  ICD 
 		ON IC.ItemConvertId = ICD.ItemConvertId
-		WHERE ParentItemConvertDetailsId > 0
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
 		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		WHERE ParentItemConvertDetailsId > 0
+		
 
 		--SELECT * FROM #tmp
 		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
@@ -142,7 +143,7 @@ BEGIN
 		INNER JOIN StockReceiptDetails PD
 		ON P.DocumentDetailsId = PD.StockReceiptDetailsId 
 		AND P.DocumentType = 'StockReceipt'
-		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
 		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
 		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
 
@@ -158,7 +159,7 @@ BEGIN
 		INNER JOIN LocationTransferDetails PD
 		ON P.DocumentDetailsId = PD.LocationTransferDetailsId 
 		AND P.DocumentType = 'LocationTransfer'
-		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
 		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
 		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
 
@@ -172,7 +173,7 @@ BEGIN
 		INNER JOIN PalletTransferDetails PD
 		ON P.DocumentDetailsId = PD.PalletTransferDetailsId 
 		AND P.DocumentType = 'PalletTransfer'
-		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
 		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
 		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
 
@@ -186,7 +187,7 @@ BEGIN
 		INNER JOIN ItemConvertDetails PD
 		ON P.DocumentDetailsId = PD.ItemConvertDetailsId 
 		AND P.DocumentType = 'ItemConvert'  AND PD.Transactiontype = 'I'
-		WHERE MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
 		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
 		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
 
@@ -208,28 +209,30 @@ BEGIN
 		SET @sqlString = 		
 		'SELECT
 		SDC.SalesAdviceDetailsCalculationId,		
-		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
-		CONVERT(VARCHAR,DocumentDate, 105) AS AdviceDate,
+		CategoryName + '' / '' + CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,
+		CONVERT(VARCHAR,S.DocumentDate, 105) AS AdviceDate,
 		I.ItemCode + '' - '' + I.ItemName AS ItemName,
 		SD.ItemMasterId,
 		SDC.BatchNo,
 		ISNULL((
-		SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
-		FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType
-		AND materialLoadingId = '+ CONVERT(VARCHAR(18),@materialLoadingId) +'
-		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0))
-		AS AllotedQty,
-		T.PendingQuantity  + (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0))
-		AS PendingQty, -----wms pending
-		((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(SavedLoadingQty,0) + ISNULL(CurrDocSavedLoadingQty,0)) 
-		AS AdviceQty, -----munim pending
+			SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
+			FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType
+			AND MaterialLoadingId = '+ CONVERT(VARCHAR(18),@materialLoadingId) +'
+		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0)) AS AllotedQty,
+		T.PendingQuantity  + (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0)) AS PendingQty, -----wms pending	
+		CASE WHEN '+ CONVERT(VARCHAR(18),@materialLoadingDetailsId) +' > 0 
+			THEN ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedLoadingQty,0)) 
+			WHEN '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 
+			THEN ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedQty,0)) 		
+			ELSE (SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) 
+		END AS AdviceQty, -----munim pending
 		CASE WHEN SDC.SalesAdviceDetailsCalculationId = ISNULL(MLDPL.SalesAdviceDetailsCalculationId,0) AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
-		THEN ISNULL(MLDPL.LodingQty,0)
-		ELSE 0 END AS LodingQty,
+			THEN ISNULL(MLDPL.LodingQty,0)
+			ELSE 0 END AS LodingQty,
 		CASE WHEN SDC.SalesAdviceDetailsCalculationId = ISNULL(MLDPL.SalesAdviceDetailsCalculationId,0) AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
-		THEN ISNULL(MLDPL.BreakageQty,0) 
-		ELSE 0 END AS BreakageQty,
-		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE ((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(SavedLoadingQty,0)) END AS ValidQty,
+			THEN ISNULL(MLDPL.BreakageQty,0) 
+			ELSE 0 END AS BreakageQty,
+		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE ((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(TEMQTY.SavedLoadingQty,0)) END AS ValidQty,-- NOT USED
 		T.PalletName,
 		T.LocationName,
 		T.PalletMasterId,
@@ -259,8 +262,8 @@ BEGIN
 			SET @sqlString =  @sqlString + ' AND S.CategoryMasterId = ' + CONVERT(VARCHAR(18),@categoryMasterId) + ''
 		END
 		SET @sqlString =  @sqlString + '
-		AND DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
-		AND DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
+		AND S.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
+		AND S.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
 		AND ItemMasterId = '+ CONVERT(VARCHAR(18),@itemMasterId) +'		
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
@@ -269,7 +272,8 @@ BEGIN
 					 SalesAdviceDetailsCalculationId
 					,SUM(LodingQty + BreakageQty) AS SavedQty
 					,SUM(LodingQty) as SavedLoadingQty
-					,Sum(Case when MaterialLoadingdetailsId='+ CONVERT(VARCHAR(18),@materialLoadingDetailsId) +' then LodingQty else 0 End) as CurrDocSavedLoadingQty
+					,SUM(CASE WHEN MaterialLoadingId='+ CONVERT(VARCHAR(18),@materialLoadingId) +' THEN (LodingQty) ELSE 0 END) AS CurrDocSavedQty
+					,SUM(CASE WHEN MaterialLoadingdetailsId='+ CONVERT(VARCHAR(18),@materialLoadingDetailsId) +' THEN LodingQty ELSE 0 END) AS CurrDocSavedLoadingQty
 					FROM MaterialLoadingdetails					 
 					GROUP BY SalesAdviceDetailsCalculationId
 				  ) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
@@ -294,8 +298,7 @@ BEGIN
 		) AS MLDPL
 		ON MLDPL.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
 		AND MLDPL.DocumentDetailsId = T.DocumentDetailsId 
-		AND MLDPL.DocumentType = T.DocumentType	
-			
+		AND MLDPL.DocumentType = T.DocumentType				
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D
@@ -305,11 +308,15 @@ BEGIN
 		WHERE '
 		IF @materialLoadingDetailsId > 0
 		BEGIN
-			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(SavedLoadingQty,0) + ISNULL(CurrDocSavedLoadingQty,0))  > 0 ' 
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedLoadingQty,0))  > 0 ' 
 		END
-		ELSE
+		ELSE IF  @materialLoadingId > 0
 		BEGIN
-			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(SavedLoadingQty,0) + ISNULL(CurrDocSavedLoadingQty,0))  > 0 ' 
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedQty,0))  > 0 ' 
+		END
+		ELSE 
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0)' 
 		END
 		SET @sqlString =  @sqlString + ' ORDER BY SDC.SalesAdviceDetailsCalculationId'
 		
