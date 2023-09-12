@@ -9,6 +9,8 @@ var LocationTransferSaveURL = '';
 var LocationTransferDetailsDataURL = '';
 var CompanyMasterId = 0;
 var BranchGodownMasterId = 0;
+var CompanyName = '';
+var BranchGodownName = '';
 var GodownMasterId = 0;
 var GodownName = '';
 
@@ -30,7 +32,8 @@ wms.LocationTransfer = (function () {
         $("#btnSearch").on('click', function () {
             loadGrid();
         })
-
+        $(".clscompanyname").html(CompanyName);
+        $(".clsbranchname").html(BranchGodownName);
         //$("#btnSearchDetail").off('click').on('click', function () {
         //    loadDetailsGrid();
         //})

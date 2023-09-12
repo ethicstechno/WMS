@@ -83,6 +83,10 @@ wms.ItemConvert = (function () {
             $("#livestream_scanner").modal('show');
             wms.ItemConvert.QrcodeScanner('txtToPalletNameMain', 'toPalletMain');
         })
+        $("#btnScanItemHeader").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtItemNameHeader', 'itemHeader');
+        })
     }
     var getDocumentNo = function () {
         var editMode = wms.helper.GetBooleanAttribute('hdnFormMode', 'data-editmode');
@@ -723,6 +727,28 @@ wms.ItemConvert = (function () {
 
             }, function (error) { })
         }
+        else if (bindevent === 'itemHeader') {
+            var itemName = decodedText;
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1 })
+                wms.ajax.htmlGet(ItemConvertItemURL + "?" + param, function (result) {
+                    if (result.length > 0) {
+                        wms.helper.SetValue('txtItemNameHeader', result[0].itemName);
+                        wms.helper.SetValue('hdnItemMasterIdHeader', result[0].itemMasterId);
+                        wms.helper.SetValue('txtBatchNoHeader', itemBatch);
+                    }
+                    else {
+                        wms.helper.SetValue('txtItemNameHeader', '');
+                        wms.helper.SetValue('hdnItemMasterIdHeader', 0);
+                        wms.helper.SetValue('txtBatchNoHeader', '');
+                    }
+
+                })
+            }
+        }
         else if (bindevent === 'itemDetail') {
             var id = setID.replace("txtToItemname_", "");
             var itemName = $("#" + setID).val().trim();//  $("#txtItemNameMain").val().trim();
@@ -730,14 +756,16 @@ wms.ItemConvert = (function () {
             var itemCode = itemName.slice(0, 10).trim();
             var itemBatch = itemName.substr(10, 40).trim();
             if (itemCode.length == 10) {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                var param = $.param({ 'itemname': itemCode, 'type': 1 })
                 wms.ajax.htmlGet(ItemConvertItemURL + "?" + param, function (result) {
                     if (result.length > 0) {
                         wms.helper.SetValue('txtToItemname_'+id, result[0].itemName);
-                        wms.helper.SetValue('hdnToItemMasterId_'+id, result[0].itemMasterId);
+                        wms.helper.SetValue('hdnToItemMasterId_' + id, result[0].itemMasterId);
+                        wms.helper.SetValue('txtInwardUnit_' + id, result[0].unit);                        
                     } else {
                         wms.helper.SetValue('txtToItemname_' + id,'');
-                        wms.helper.SetValue('hdnToItemMasterId_' + id,0);
+                        wms.helper.SetValue('hdnToItemMasterId_' + id, 0);
+                        wms.helper.SetValue('txtInwardUnit_' + id, 0);    
                     }
                     $("#livestream_scanner").modal('hide');
 

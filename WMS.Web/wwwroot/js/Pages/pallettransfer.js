@@ -107,6 +107,10 @@ wms.PalletTransfer = (function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtItemNameMain', 'item');
         })
+        $("#btnScanItemHeader").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtItemNameHeader', 'itemHeader');
+        })
         //$("#txtItemNameMain").on('change', function () {
         //    var itemName = $("#txtItemNameMain").val().trim();
         //    itemName.trim().length
@@ -823,14 +827,36 @@ wms.PalletTransfer = (function () {
 
             }, function (error) { })
         }
-        else if (bindevent === 'item') {
-
-            var itemName = $("#txtItemNameMain").val().trim();
+        else if (bindevent === 'itemHeader') {
+            var itemName = decodedText;
             itemName.trim().length
             var itemCode = itemName.slice(0, 10).trim();
             var itemBatch = itemName.substr(10, 40).trim();
             if (itemCode.length == 10) {
-                var param = $.param({ 'itemname': itemCode, 'type': 1, 'batchNo': itemBatch })
+                var param = $.param({ 'itemname': itemCode, 'type': 1 })
+                wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
+                    if (result.length > 0) {
+                        wms.helper.SetValue('txtItemNameHeader', result[0].itemName);
+                        wms.helper.SetValue('hdnItemMasterIdHeader', result[0].itemMasterId);
+                        wms.helper.SetValue('txtBatchNoHeader', itemBatch);
+                    }
+                    else {
+                        wms.helper.SetValue('txtItemNameHeader', '');
+                        wms.helper.SetValue('hdnItemMasterIdHeader',0);
+                        wms.helper.SetValue('txtBatchNoHeader', '');
+                    }
+
+                })
+            }
+        }
+        else if (bindevent === 'item') {
+
+            var itemName = decodedText;
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1 })
                 wms.ajax.htmlGet(PalletTransferItemURL + "?" + param, function (result) {
                     var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
                     $(params).each(function (index, val) {
