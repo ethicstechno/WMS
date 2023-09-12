@@ -65,9 +65,12 @@
         var notallow = false;
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';     
         wms.PalletTransfer.Init();
+        Init();
         //wms.helper.GridHelper.init({ id: 'dtPalletItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })        
     });
-
+    $(".numericdecimal").on('keypress', function (e) {
+        return validFloat(e, $(this).val());
+    })
 
     function Init() {
         wms.PalletTransfer.AutoComplete();
@@ -80,6 +83,10 @@
             if (parseFloat($(this).find('.pallettransferdetailsid').val()) > 0) {
                 $(this).find('#btnRemove').show();
                 //$(this).find('.clsSelect').prop('checked', true);
+            }
+            else
+            {
+                $(this).find('.quantity').val('0')
             }
             var pendingquantity = parseFloat($(this).find('.actualpending').val());
             var quantity = parseFloat($(this).find('.quantity').val());

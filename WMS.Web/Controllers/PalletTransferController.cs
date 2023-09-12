@@ -61,6 +61,12 @@ namespace WMS.Web.Controllers
             BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
             #region Data Table Client Side Processing
             var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname, 0, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString(),"", batchno);
+            //List<ItemTransferDetails> list = model.Data as List<ItemTransferDetails>;
+            //if (model.Data != null)
+            //{
+               
+            //    list.ForEach(x => x.Quantity = 0);
+            //}
             return PartialView("~/Views/PalletTransfer/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
             #endregion
         }

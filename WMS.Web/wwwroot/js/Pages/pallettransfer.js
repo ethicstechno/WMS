@@ -617,7 +617,7 @@ wms.PalletTransfer = (function () {
 
         var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
         $(params).each(function (index, val) {
-           // if ($('td #chkSelect', this).is(":checked")) {
+            if ($('td #chkSelect', this).is(":checked")) {
                 palletTransferDetails.push({
                     Select: $('td #chkSelect', this).is(":checked"),
                     PalletTransferDetailsId: $('td #hdnPalletTransferDetailsId', this).val(),
@@ -636,7 +636,7 @@ wms.PalletTransfer = (function () {
                     Remarks: $('td #txtRemarks', this).val(),
                     DivisionMasterId: $('td #hdnDivisionMasterId', this).val()
                 })
-           // }
+            }
         })
         if (palletTransferDetails.length == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Atleast one Item");
