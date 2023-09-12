@@ -25,27 +25,11 @@
                             <td class="alncenter">
                                 <div class="checkbox icheck">
                                     @Html.CheckBoxFor(model => model[i].Select,new{@id="chkSelect",@class="clsSelect"})
-                                </div>
-                              @* // @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})*@
-                                @*@if (Model[i].PalletTransferDetailsId > 0)
-                                {
-                                   // <input type="checkbox" class="clsSelect" name="chkSelect" id="chkSelect@i" checked="checked">
-                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})
-                                }
-                                else
-                                {
-
-                                    //<input type="checkbox" class="clsSelect" name="chkSelect"  id="chkSelect@i">
-                                    @Html.CheckBoxFor(model=>Model[i].Select, new {@id="chkSelect"})
-                                }
-*@
+                                </div>                              
                             </td>
                             <td width="35%">
-                                @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId",@class="pallettransferdetailsid"})
-                              @*  @Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})*@
-                               
-                              @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})
-                              @*@Html.TextBoxFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})*@
+                                @Html.HiddenFor(model=>Model[i].PalletTransferDetailsId,new {@id="hdnPalletTransferDetailsId",@class="pallettransferdetailsid"})                              
+                                @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname",@class="form-control fullwidth itemsearch",@readonly=true})
                                 @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId"})
                                 @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId"})
                                 @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType"})
@@ -56,32 +40,14 @@
                                 @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId"})
                                 @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity"})
                             </td>
+                            <td class="alnright"><span id="txtPendingQuantity">@Model[i].PendingQuantity</span></td>
                             <td class="alnright">
-                                <span id="txtPendingQuantity">
-                                    @Html.DisplayFor(model=>Model[i].PendingQuantity,new{ @class="form-control numericdecimal",@readonly=true})
-                                </span>
+                                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
+                                @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
                             </td>
-                            <td class="alnright">
-                           
-                                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity",@class="form-control numericdecimal quantity"})
-                                    @Html.HiddenFor(model=>Model[i].Quantity,new {@class="hdnQuantity"})
-                             
-                            </td>
-                            <td>
-                                <span id="txtUnit" >
-                                @Html.DisplayFor(model=>Model[i].Unit,new{@class="form-control",@readonly=true})
-                                </span>
-                            </td>
-                            <td>
-                                <span id="txtBatchNo">
-                                @Html.DisplayFor(model=>Model[i].BatchNo,new{@class="form-control",@readonly=true})
-                                </span>
-                            </td>
-                            <td>
-                                
-                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control fullwidth"})
-                           
-                            </td>
+                            <td><span id="txtUnit">@Model[i].Unit</span></td>
+                            <td><span id="txtBatchNo">@Model[i].BatchNo</span></td>
+                            <td> @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control fullwidth"})</td>
                           @*  <td></td>*@
                         </tr>
                     }
@@ -97,12 +63,9 @@
     $(document).ready(function () {
         var allow = true;
         var notallow = false;
-
-        DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';
-        //CheckAll();
+        DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';     
         wms.PalletTransfer.Init();
-        //wms.helper.GridHelper.init({ id: 'dtPalletItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
-        
+        //wms.helper.GridHelper.init({ id: 'dtPalletItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })        
     });
 
 
@@ -182,22 +145,6 @@
             // return true;
         }
     }
-    //function CheckAll() {
-    //    var selected = $("#selectAll").prop("checked");
-    //    var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');
-    //    if (selected) {
-    //        $(params).each(function (index, val) {
-    //            $(this).find('.clsSelect').first().prop("checked", true);
-    //            $(this).find('.quantity').val($(this).find('.hdnQuantity').val());
-
-    //        });
-    //    } else {
-    //        $(params).each(function (index, val) {
-    //            $(this).find('.clsSelect').first().prop("checked", false);
-    //            $(this).find('.quantity').val(0);
-    //        });
-    //    }
-    //}
     $("#selectAll").on('ifChanged', function (event) {
             var selected = $("#selectAll").prop("checked");
             var params = $('#dtPalletItemDetails').DataTable().$('input[type="checkbox"]').closest('tr');

@@ -28,6 +28,7 @@ CREATE PROCEDURE WMS_MunimStockTransferInsertUpdate
 	@inwardUnit VARCHAR(10),
 	@batchNo VARCHAR(10),
 	@inwardBatchNo VARCHAR(10),
+	@divisionMasterId NUMERIC(18,0),
 	@remarks VARCHAR(250),
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -68,9 +69,9 @@ BEGIN
 	DECLARE	@serialNo NUMERIC(18,0) = 0
 	DECLARE	@fromCase NUMERIC(18,0) = 1 
 	DECLARE	@toCase NUMERIC(18,0) = 1 
-	DECLARE	@manufacturingDate date = @documentDate 
-	DECLARE	@expiryDate date = @documentDate  
-	DECLARE @divisionMasterId NUMERIC(18, 0) = 0  -- Set default at found last entry
+	DECLARE	@manufacturingDate date = null
+	DECLARE	@expiryDate date = null 
+	--DECLARE @divisionMasterId NUMERIC(18, 0) = 0  -- Set default at found last entry
 	DECLARE	@companyCurrencyRate NUMERIC(18, 4) = 1
 	DECLARE	@branchCurrencyRate NUMERIC(18, 4) = 1	
 	DECLARE @entryUserMasterId NUMERIC(18,0) = 0
@@ -224,7 +225,7 @@ BEGIN
 
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
-		SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
+		--SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
 		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
 	
 		-- Add new record in Stock Transfer - Header

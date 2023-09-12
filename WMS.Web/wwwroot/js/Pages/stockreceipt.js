@@ -297,7 +297,10 @@ wms.StockReceipt = (function () {
     var changeEvent = function () {
         $("#dtStockReceiptDetails").on("keydown", ".clsremark", function (e) {
             if (e.keyCode == 9) {
-                $("#ddlDivision").focus();
+                if (wms.helper.GetNumericValue('hdnStockReceiptId') > 0)
+                    $("#txtLocationName").focus();
+                else
+                    $("#ddlDivision").focus();
             }
         });
     }

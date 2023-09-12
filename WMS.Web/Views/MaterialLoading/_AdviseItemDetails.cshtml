@@ -22,26 +22,24 @@
             <div class="row">
                 <div class="col-xs-12 col-md-6">
                     <label>ItemName =  </label> <input type="text" class="" value="@Model[0].ItemName" disabled style="width: 72%;">
-                </div>
-                
+                </div>                
             </div>
         }
 
             <table id="dtMaterialAdviceItemDetails" class="table">
                 <thead>
                     <tr>
-                    <th class="no-sort">Select</th>
-                    <th class="no-sort" style="min-width:80px">Advice No</th>
-                    <th class="no-sort" style="min-width:50px">Advice Date</th>
-                    <th class="no-sort" style="min-width:48px">Advice Qty</th> @*--munim*@
-                    <th class="no-sort" style="min-width:48px">Alloted Qty</th>
-                    <th class="no-sort" style="min-width:48px">Loading Qty</th>@* -- availabel - alloted  > advise qty  : advice else availabel - alloted *@
-                    <th class="no-sort" style="min-width:48px">Breakage Qty</th>
-                    <th class="no-sort" style="min-width:48px">Available Qty</th>@* ------ wms*@
-                    <th class="no-sort" style="min-width:110px">Batch No</th>
-                    <th class="no-sort" style="min-width:110px">Pallet  Name</th>
-                    <th class="no-sort" style="min-width:110px">Location Name</th>
-
+                        <th class="no-sort">Select</th>
+                        <th class="no-sort" style="min-width:80px">Advice No</th>
+                        <th class="no-sort" style="min-width:50px">Advice Date</th>
+                        <th class="no-sort" style="min-width:48px">Advice Qty</th>
+                        <th class="no-sort" style="min-width:48px">Alloted Qty</th>
+                        <th class="no-sort" style="min-width:48px">Loading Qty</th>
+                        <th class="no-sort" style="min-width:48px">Breakage Qty</th>
+                        <th class="no-sort" style="min-width:48px">Available Qty</th>
+                        <th class="no-sort" style="min-width:110px">Batch No</th>
+                        <th class="no-sort" style="min-width:110px">Pallet  Name</th>
+                        <th class="no-sort" style="min-width:110px">Location Name</th>
                     </tr>
                 </thead>
                 <tbody id="tbody">
@@ -50,7 +48,7 @@
                     for (var i = 0; i < Model.Count; i++)
                     {
                         <tr>
-                            <td>@*@Html.CheckBoxFor(model => model[i].Select, new { @id = "chkSelect", @class = "clspopselect" , @value= "true"}) *@
+                            <td>
                                 @if ((Model[i].MaterialLoadingDetailsPalletLinkId > 0) || ((Model[i].LodingQty) + (Model[i].BreakageQty) > 0))
                                 {
                                     <input type="checkbox" class="clspopselect" checked disabled>
@@ -58,8 +56,7 @@
                                 else
                                 {
                                     <input type="checkbox" class="clspopselect">
-                                }
-                                
+                                }                                
                             </td>
                             <td>
                                 @Html.TextBoxFor(model => Model[i].AdviceNo, new { @id = "txtAdviceNo_" + i.ToString(), @class = "form-control clspopadviceno", @readonly = true })
@@ -75,7 +72,6 @@
                                 @Html.HiddenFor(model => Model[i].DocumentDetailsId, new { @id = "hdnDocumentDetailsId_" + i.ToString(), @class = "clspopdocumentdetailsid" })
                                 @Html.HiddenFor(model => Model[i].DocumentType, new { @id = "hdnDocumentType_" + i.ToString(), @class = "clspopdocumenttype" })
                                 @Html.HiddenFor(model => Model[i].ItemName, new { @id = "hdnItemName_" + i.ToString(), @class = "clspopitemname" })
-                              @*  @Html.HiddenFor(model => Model[i].BatchNo, new { @id = "hdnBatchNo_" + i.ToString(), @class = "clspopbatchno" })*@
                                 @Html.HiddenFor(model => Model[i].PreQuantity, new { @id = "hdnPreQuantity_" + i.ToString(), @class = "clspoppreqty" })
                                 @Html.HiddenFor(model => Model[i].ArrayCount, new { @id = "hdnArrayCount_" + i.ToString(), @class = "clsarraycount" })
                             </td>
