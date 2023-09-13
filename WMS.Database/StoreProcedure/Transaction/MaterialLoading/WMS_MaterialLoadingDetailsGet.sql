@@ -64,7 +64,7 @@ BEGIN
 	WHERE MaterialLoadingId = @materialLoadingId
 
 
-	SELECT MaterialLoadingId,MaterialLoadingDetailsId,SD.ItemMasterId,LodingQty,BreakageQty,
+	SELECT S.SalesAdviceId,SD.SalesAdviceDetailsId,MaterialLoadingId,MaterialLoadingDetailsId,SD.ItemMasterId,LodingQty,BreakageQty,
 		SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,D.DivisionName,S.DivisionMasterId,ItemName
 		,((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0))   AS AdviceQty,
 		 CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,AM.AccountName AS PartyAccountName

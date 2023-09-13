@@ -88,6 +88,8 @@ namespace WMS.Model.Tansaction
         public string InwardBatchNo { get; set; }
         public decimal DocumentDetailsId { get; set; } = 0;
         public string DocumentType { get; set; }
+        public decimal SalesAdviceId { get; set; }
+        public decimal SalesAdviceDetailsId { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set; }
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }

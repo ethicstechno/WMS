@@ -77,29 +77,17 @@ namespace WMS.Web.Controllers
             #region Data Table Client Side Processing
             List<ItemTransferDetails> list = new List<ItemTransferDetails>();
             var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
-            //list = model.Data as List<ItemTransferDetails>;
-            ////list.Where()
-            //ViewBag.PalletMasterId = palletMasterId;
-            //list.Select(c => { c.PalletMasterId = Convert.ToDecimal(palletMasterId); c.LocationMasterId = Convert.ToDecimal(locationMasterId); return c; }).ToList();
+           
             return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", model.Data);
             #endregion
         }
-        //[HttpGet]
-        //public IActionResult GetMaterialLoadingAdviceDetails(string accountMasterId, string docNo, string fromDate, string toDate,string palletMasterId,string batchno,string itemMasterId, string referanceBatchDetailsStockId, string referanceType, List<MaterialLoadingDetailsPalletLink> materialLoadingDetailsPalletLink)
-        //{
-        //    #region Data Table Client Side Processing
-        //    List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-        //    var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(accountMasterId, docNo, fromDate, toDate, palletMasterId, batchno, itemMasterId,referanceBatchDetailsStockId,referanceType);
-        //    return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", model.Data);
-        //    #endregion
-        //}
+        
         [HttpPost]
         public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId)
         {
             #region Data Table Client Side Processing
-            int arrayCount = 0;
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
-            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(materialLoadingId,modelPara.PartyAccountMasterId.ToString(), modelPara.DocNo, modelPara.FromDate, modelPara.ToDate, modelPara.PalletMasterId.ToString(), modelPara.BatchNo, modelPara.ItemMasterId.ToString(), modelPara.ReferanceBatchDetailsStockId.ToString(), modelPara.ReferanceType,modelPara.MaterialLoadingDetailsId.ToString(),modelPara.CategoryMasterId.ToString());
+            var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara,materialLoadingId);
             list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList();
             if(salesadvicedetailscalculationid > 0)
             { 
@@ -107,7 +95,6 @@ namespace WMS.Web.Controllers
             }
             if (modelPara.MaterialAdviceLoadingList != null && modelPara.MaterialAdviceLoadingList.Count > 0)
             {
-                arrayCount = 1;
                 List<MaterialAdviceLoadingList> templist = new List<MaterialAdviceLoadingList>();
                 templist = modelPara.MaterialAdviceLoadingList;
                 list = list.Where(x => x.SalesAdviceDetailsCalculationId == templist[0].SalesAdviceDetailsCalculationId).ToList();

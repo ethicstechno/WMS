@@ -16,7 +16,7 @@ namespace WMS.Repository.ServiceContracts.Transaction
         decimal InsertUpdateMaterialLoadingDetails(ItemTransferDetails itemConvertDetails, string connetionString);
         decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connetionString);
         List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
-        List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string materialLoadingId, string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId, string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId,string connectionString);
+        List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara, string materialLoadingId, string connectionString);
         
         DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connecionString);
         bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString);

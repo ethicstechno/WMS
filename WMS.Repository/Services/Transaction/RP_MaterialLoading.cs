@@ -151,7 +151,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<ItemTransferDetails>();
         }
-        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(string materialLoadingId, string accountMasterId, string docNo, string fromDate, string toDate, string palletMasterId, string batchno, string itemMasterId,string referanceBatchDetailsStockId, string referanceType,string materialLoadingDetailsId, string categoryMasterId, string connectionString)
+        public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara, string materialLoadingId, string connectionString)
         {
 
             try
@@ -160,18 +160,18 @@ namespace WMS.Repository.Services.Transaction
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_MaterialLoadingAdviceDetailsDataGet";
                 parameter.CommandType = CommandType.StoredProcedure;
-                parameter.AddParam("@accountMasterId", accountMasterId, DbType.Decimal);
-                parameter.AddParam("@docNo", docNo);
-                parameter.AddParam("@fromDate", Helpers.GetDate(fromDate).ToString("yyyy-MM-dd"), DbType.Date);
-                parameter.AddParam("@toDate", Helpers.GetDate(toDate).ToString("yyyy-MM-dd"), DbType.Date);
-                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
-                parameter.AddParam("@batchno", batchno);
-                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
-                parameter.AddParam("@referanceBatchDetailsStockId", referanceBatchDetailsStockId, DbType.Decimal);
-                parameter.AddParam("@referanceType", referanceType);
+                parameter.AddParam("@accountMasterId", modelPara.PartyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@docNo", modelPara.DocNo);
+                parameter.AddParam("@fromDate", Helpers.GetDate(modelPara.FromDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@toDate", Helpers.GetDate(modelPara.ToDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@palletMasterId", modelPara.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@batchno", modelPara.BatchNo);
+                parameter.AddParam("@itemMasterId", modelPara.ItemMasterId, DbType.Decimal);
+                parameter.AddParam("@referanceBatchDetailsStockId", modelPara.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", modelPara.ReferanceType);
                 parameter.AddParam("@materialLoadingId", Convert.ToDecimal(materialLoadingId), DbType.Decimal);
-                parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId, DbType.Decimal);
-                parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
+                parameter.AddParam("@materialLoadingDetailsId", modelPara.MaterialLoadingDetailsId, DbType.Decimal);
+                parameter.AddParam("@categoryMasterId", modelPara.CategoryMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
                 return dtLocationTransfer.ConvertToList<MaterialAdviceLoadingList>();
             } 
@@ -251,6 +251,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@breakageQty", materialLoadingDetails.BreakageQty, DbType.Decimal);
                 parameter.AddParam("@unit", materialLoadingDetails.Unit);
                 parameter.AddParam("@batchNo", materialLoadingDetails.BatchNo);
+                parameter.AddParam("@salesAdviceDetailsId", materialLoadingDetails.SalesAdviceDetailsId, DbType.Decimal);
                 parameter.AddParam("@salesAdviceDetailsCalculationId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
                 parameter.AddParam("@divisionMasterId", materialLoadingDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);

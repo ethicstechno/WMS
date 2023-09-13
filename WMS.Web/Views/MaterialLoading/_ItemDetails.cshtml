@@ -80,6 +80,8 @@
                                 @Html.HiddenFor(model=>Model[i].LocationMasterId,new {@id="hdnitemLocation_"+i.ToString(),@class="clsitemLocationMasterId"})
                                 @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString(),@class="clsdivisionmasterid"})
                                 @Html.HiddenFor(model=>Model[i].SalesAdviceDetailsCalculationId,new {@id="hdnSalesAdviceDetailsCalculationId_"+i.ToString(),@class="clssalesadvicedetailscalculationid"})
+                                @Html.HiddenFor(model=>Model[i].SalesAdviceDetailsId,new {@id="hdnSalesAdviceDetailsId_"+i.ToString(),@class="clssalesadvicedetailsid"})
+                                @Html.HiddenFor(model=>Model[i].SalesAdviceId,new {@id="hdnSalesAdviceId_"+i.ToString(),@class="clssalesadviceid"})
                               
                             </td>
                             <td>
@@ -175,10 +177,6 @@
                     $('#modalUnAllocated').modal('show');
                     $('#divAdviceDetails').append(response);
                     wms.MaterialLoading.FirstTimePopup();
-                   // var tr = $('#dtMaterialAdviceItemDetails').DataTable().row(':first').nodes().to$();
-                   //// $($(tr)[0]).find('.clspopselect').prop("checked", true);
-                   // //$($(tr)[0]).find('.clspoplodingqty').val($($(tr)[0]).find('.clspopvalidqty').val());
-                   // $('#dtMaterialAdviceItemDetails_filter').hide();
             }
             }
 

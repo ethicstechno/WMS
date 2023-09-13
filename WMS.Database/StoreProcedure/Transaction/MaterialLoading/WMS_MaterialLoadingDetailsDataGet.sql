@@ -43,6 +43,8 @@ BEGIN
 
 		SET @sqlString = 
 		'SELECT 
+		S.SalesAdviceId,
+		SD.SalesAdviceDetailsId,
 		SDC.SalesAdviceDetailsCalculationId,
 		CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,
 		CONVERT(VARCHAR,DocumentDate, 105) AS DocumentDate,

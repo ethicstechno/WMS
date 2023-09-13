@@ -160,3 +160,8 @@ ALTER TABLE WMS..StockReceipt ADD PartyAccountMasterId numeric(18, 0) DEFAULT 0
  --SP FOLDER ItemConvertProdRecAtJobWorker
  -- TABLE ItemConvertProdRecAtJobWorker,ItemConvertProdRecAtJobWorkerDetails
 
+ ALTER TABLE WMS..MaterialLoadingDetails ADD SalesAdviceDetailsId numeric(18, 0) DEFAULT 0
+ --WMS_MaterialLoadingDetailsDataGet
+ --WMS_MaterialLoadingDetailsInsertUpdate
+--WMS_MaterialLoadingDetailsGet
+--WMS_MaterialLoadingAdviceDetailsDataGet

@@ -102,6 +102,8 @@ namespace WMS.Model.Tansaction
         public string LocationName { get; set; }
         public decimal ReferanceBatchDetailsStockId { get; set; }
         public string ReferanceType { get; set; }
+        public decimal SalesAdviceId { get; set; }
+        public decimal SalesAdviceDetailsId { get; set; }
         public decimal SalesAdviceDetailsCalculationId { get; set; }
         public decimal PalletMasterId { get; set; }
         public decimal LocationMasterId { get; set; }
