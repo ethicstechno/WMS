@@ -1,0 +1,150 @@
+﻿@model WMS.Model.Tansaction.ItemConvertProdRecAtJobWorker;
+@{
+
+    ViewBag.Title = "Item Convert Production Receipt At Job Worker";
+    DateTime minDate = new DateTime(1900, 1, 1);
+    DateTime maxDate = DateTime.Now;
+    var mode = Model.EditMode;
+    if (mode)
+    {
+        if (DateTime.Now.Year == Model.YearId)
+        {
+            minDate = new DateTime((Model.YearId), 4, 1);
+        }
+        else
+        {
+            minDate = new DateTime((Model.YearId), 4, 1);
+            maxDate = new DateTime(Model.YearId + 1, 3, 31);
+        }
+
+    }
+}
+
+<script src="~/js/common/qrcode.js"></script>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
+            @Html.HiddenFor(model=>model.ItemConvertProdRecAtJobWorkerId ,new {@id="hdnItemConvertProdRecAtJobWorkerId"})
+            <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.CompanyMasterId,new {@class="lable-control"})<br />
+                    <span class="clscompanyname textcls">@Html.DisplayFor(model=>model.CompanyName) </span>
+                    @Html.HiddenFor(model => model.CompanyMasterId, new {@id="hdnCompanyMasterId" })
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.BranchGodownMasterId,new {@class="lable-control"})<br />
+                    <span class="clsbranchname textcls">@Html.DisplayFor(model=>model.BranchGodownName) </span>
+                    @Html.HiddenFor(model => model.BranchGodownMasterId, new {@id="hdnBranchGodownMasterId" })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.DocumentNo,new {@class="lable-control"})
+                    @Html.TextBoxFor(model => model.DocumentNo, new {@id="txtDocumentNo" ,@class = "form-control numeric" })
+                </div>
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = true, AllowFutureDate = true, FieldId = "DocumentDate", FieldName = "DocumentDate", FieldCaption = "Document Date", DefaultDate = Helpers.GetDate(Model.DocumentDate),MinDate=@minDate ,MaxDate=@maxDate})
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ItemNameHeader,new {@class="lable-control"})
+                    <button type="button" id="btnScanItemHeader" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.ItemNameHeader, new {@id="txtItemNameHeader" ,@class = "form-control itemheadersearch" })
+                    @Html.HiddenFor(model => model.ItemMasterIdHeader, new {@id="hdnItemMasterIdHeader" })
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.BatchNoHeader,new {@class="lable-control"}) 
+                    @Html.TextBoxFor(model => model.BatchNoHeader, new {@id="txtBatchNoHeader" ,@class = "form-control" })
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-4">
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.FromPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.FromPalletName, new {@id="txtFromPalletName" ,@class = "form-control frompalletsearch" })
+                    @Html.HiddenFor(model => model.FromPalletMasterId, new {@id="hdnFromPalletMasterId" })
+                </div>
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.FromLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.FromLocationName, new {@id="txtFromLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.FromLocationMasterId, new {@id="hdnFromLocationMasterId" })
+                    @Html.LabelFor(model=>model.PrevLocationName,new {@id="lblPrevLocationName",@class="lable-control"})
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-4">
+
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ToPalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    <button type="button" id="btnScanToPallet" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBoxFor(model => model.ToPalletName, new {@id="txtToPalletName" ,@class = "form-control topalletsearch" })
+                    @Html.HiddenFor(model => model.ToPalletMasterId, new {@id="hdnToPalletMasterId" })
+                </div>
+           @* </div>
+            <div class="col-lg-2 col-sm-4">*@
+                <div class="form-group">
+                    @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                    @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control" })
+                    @Html.HiddenFor(model => model.ToLocationMasterId, new {@id="hdnToLocationMasterId" })
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="pull-left">
+            <h3 class="box-title">@ViewBag.Title Details</h3>
+          @*  <button type="button" id="btnSearchDetail" class="btn btn-primary ">Get Data</button>*@
+        </div>
+        <div class="box-tools pull-right">
+
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body" id="divDetails">
+
+        @await Html.PartialAsync("_ItemDetails",Model.ItemTransferDetails)
+    </div>
+</div>
+
+
+   <div class="box-footer">
+    <button type="button" id="btnItemConvertProdRecAtJobWorkerSubmit" class="btn btn-primary">Submit</button>
+        <a href="/ItemConvertProdRecAtJobWorker" class="btn btn-default cancel">Cancel</a>
+    </div>
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
+
+<script>
+    $(document).ready(function () {
+        ItemConvertProdRecAtJobWorkerDetailsDataURL = '@Url.Action("GetItemConvertProdRecAtJobWorkerDetails", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerSaveURL = '@Url.Action("Save", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        CompanyMasterId = @SessionUtility.CompanyMasterId.ToDecimal();
+        CompanyName = '@SessionUtility.CompanyName.ToString()';
+        BranchGodownMasterId = @SessionUtility.BranchGodownMasterId.ToDecimal();
+        BranchGodownName = '@SessionUtility.BranchGodownName.ToString()';
+        wms.ItemConvertProdRecAtJobWorker.Init();       
+    })
+</script>

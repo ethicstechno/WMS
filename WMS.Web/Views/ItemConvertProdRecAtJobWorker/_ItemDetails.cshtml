@@ -1,0 +1,190 @@
+﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
+
+<div class="row">
+    <div class="scrollit">
+        <table id="dtItemDetails" class="table">
+            <thead>
+                <tr>
+                    <th style="min-width:390px;">From Item Name</th>
+                    <th style="min-width:58px" class="alnright">Available Qty </th>
+                    <th style="min-width:390px;">To Item Name</th>
+                    <th style="min-width:58px" class="alnright">OW Qty</th>
+                    <th style="min-width:54px">OW Unit</th>
+                    <th style="min-width:75px">OW BatchNo</th>
+                    <th style="min-width:58px" class="alnright">IW Qty</th>
+                    <th style="min-width:54px">IW Unit</th>
+                    <th style="min-width:75px">IW BatchNo</th>
+                    <th style="min-width:250px">Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                @if (Model != null)
+                {
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <span class="clsitemname">@Html.DisplayFor(model=>Model[i].ItemName,new {@class="form-control fullwidth",@readonly=true })</span>
+                                @Html.HiddenFor(model=>Model[i].ItemConvertProdRecAtJobWorkerDetailsId,new {@id="hdnItemConvertProdRecAtJobWorkerDetailsId_"+i.ToString(),@class="itemconvertprodrecatjobworkerdetailsid"})
+                                @Html.HiddenFor(model=>Model[i].ItemConvertProdRecAtJobWorkerId,new {@id="hdnItemConvertProdRecAtJobWorkerId_"+i.ToString(),@class="itemconvertprodrecatjobworkerid"})
+                                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
+                                @Html.HiddenFor(model=>Model[i].DocumentDetailsId,new {@id="hdnDocumentDetailsId_"+i.ToString(),@class="clsdocumetdetailid"})
+                                @Html.HiddenFor(model=>Model[i].DocumentType,new {@id="hdnDocumentType_"+i.ToString(),@class="clsdocumenttype"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString(),@class="clsreferancebatchdetailsstockid"})
+                                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString(),@class="clsreferancetype"})
+                                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal clsusedquatity"})
+                                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="clsprequantity"})
+                                @Html.HiddenFor(model=>Model[i].DivisionMasterId,new {@id="hdnDivisionMasterId_"+i.ToString(),@class="clsdivisionmasterid"})
+                                @Html.HiddenFor(model=>Model[i].PreDocumentPendingQuantity,new {@id="hdnPreDocumentPendingQuantity_"+i.ToString(),@class="clspredocumentpendingquantity"})
+                            </td>
+                            <td class="alnright">
+                                <span id="txtPendingQuantity_@i.ToString()" class="clspendingquantity">@Model[i].PendingQuantity</span>
+                            </td>
+                            <td>
+                                <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 1%">
+                                    <i class="fa fa-qrcode"></i>
+                                </button>
+                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 325px;" })
+                                @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString(),@class="clstoitemmasterid"})
+                            </td>
+                            <td class="alnright">
+                                @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal quantity", @style="width:70px"})
+                            </td>
+                            <td><span class="clsunit">@Model[i].Unit</span></td>
+                            <td><span class="clsbatchNo">@Model[i].BatchNo</span></td>
+                            <td class="alnright">
+                                @Html.TextBoxFor(model=>Model[i].InwardQuantity,new{@id="txtInwardQuantity_"+i.ToString(),@class="form-control numericdecimal clsinwardquantity" , @style="width:70px" })
+                            </td>
+                            <td><span id="txtInwardUnit_@i.ToString()" class="clsinwardunit"> @Model[i].InwardUnit </span> </td>
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo",@style="width:85px"})
+                            </td>
+                            <td>
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark fullwidth"})
+                            </td>
+                            <td>  </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        var allow = true;
+        var notallow = false;
+        DeleteItemConvertProdRecAtJobWorkerItemDetails = '@Url.Action("DeleteItemConvertProdRecAtJobWorkerDetails", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        wms.ItemConvertProdRecAtJobWorker.Init();
+        if (parseFloat($(this).find('.itemconvertprodrecatjobworkerdetailsid').val()) > 0) {
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        }
+        else{
+             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+        }
+        $(".btnScan").off('click').on('click', function () {
+            var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
+            $("#livestream_scanner").modal('show');
+            wms.ItemConvertProdRecAtJobWorker.QrcodeScanner(fieldName, 'itemDetail');
+        })
+        wms.ItemConvertProdRecAtJobWorker.ChangePopup();
+    });
+
+
+    function Init() {
+        wms.ItemConvertProdRecAtJobWorker.AutoComplete();
+        wms.ItemConvertProdRecAtJobWorker.ChangePopup();
+        commonfunction();
+        $("#tbody tr").each(function (row) {
+            if (parseFloat($(this).find('.itemconvertprodrecatjobworkerdetailsid').val()) > 0) {
+                $(this).find('#txtToItemname_' + row).attr('disabled', true);
+                $(this).find('#btnScan').attr('disabled', true);
+            }
+            var pendingquantity = parseFloat($(this).find('.pendingquantity').val());
+            var quantity = parseFloat($(this).find('.quantity').val());
+            if (parseFloat($(this).find('.clsusedquatity').val()) == 0) {
+                $(this).find('#txtInwardBatchNo_' + row).attr('disabled', false);
+                $(this).find('#txtQuantity_' + row).attr('disabled', false);
+                $(this).find('#btnRemove').removeAttr('disabled');
+            }
+            else {
+                $(this).find('#txtInwardBatchNo_' + row).attr('disabled', true);
+                $(this).find('#txtQuantity_' + row).attr('disabled', true);
+                $(this).find('#btnRemove').attr('disabled', true);
+            }
+        });
+        if ($(this)[0].id === 'btnRemove') {
+            var row = $(this)[0].closest('tr');
+            var rowIndex = $(row).attr('data-row-id');
+            if ($('#dtItemDetails tr').length - 1 <= 1) {
+                wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
+            }
+            else {
+                var ItemConvertProdRecAtJobWorkerDetailsId = $(row).find('#hdnItemConvertProdRecAtJobWorkerDetailsId_' + rowIndex).val() ?? 0;
+                if (ItemConvertProdRecAtJobWorkerDetailsId > 0) {
+                    swal({
+                        title: "Are you sure?",
+                        text: "Are you sure want to in Delete this ItemConvertProdRecAtJobWorker Item Details?",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonClass: "btn-danger",
+                        confirmButtonText: "Yes, Delete it!",
+                        closeOnConfirm: false
+                    }, function () {
+                        wms.ajax.jsonGet(DeleteItemConvertProdRecAtJobWorkerItemDetails + "?id=" + ItemConvertProdRecAtJobWorkerDetailsId,
+                            function (response) {
+                                if (response.code == "200") {
+                                    row.remove();
+                                    swal({
+                                        title: "Completed!",
+                                        text: response.message,
+                                        type: "success"
+                                    }, function () {
+                                        wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                        return true;
+                                    });
+                                }
+                                else {
+                                    wms.dialog.ShowToaster(DialogType.Error, response.message);
+                                    return false;
+                                }
+                            }, function (error) {
+                                wms.dialog.ShowToaster(DialogType.Error, error);
+                                return false;
+                            })
+                    });
+                } else {
+                    return true;
+                }
+                return false;
+            }
+            //return true;
+        }
+    }
+    $(".toitemsearch").autocomplete({
+        maxShowItems: 10,
+        source: function (request, response) {
+            var param = $.param({ 'itemname': request.term, 'type': 1 })
+            wms.ajax.jsonGet(ItemConvertProdRecAtJobWorkerItemURL + "?" + param, function (result) {
+                response($.map(result, function (item) {
+                    return {
+                        label: item.itemName,
+                        val: item.itemMasterId,
+                        unit: item.unit
+                    };
+                }))
+            }, function (error) { })
+        },
+        select: function (e, i) {
+            var selectedId = this.id.split('_')[1];
+            wms.helper.SetValue('txtToItemname_' + selectedId, i.item.label);
+            wms.helper.SetValue('hdnToItemMasterId_' + selectedId, i.item.val);
+            wms.helper.SetText('txtInwardUnit_' + selectedId, i.item.unit);
+        },
+        minLength: 1
+    })
+</script>

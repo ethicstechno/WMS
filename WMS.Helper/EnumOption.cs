@@ -63,7 +63,8 @@ namespace WMS.Helper
         PalletTransfer = 10, 
         ItemConvert = 11,
         MaterialLoading = 12,
-        ProdRecAtJobWorker = 13,
+        ProdRecAtJobWorker = 15,
+        ItemConvertProdRecAtJobWorker= 16,
     }
     public enum FormMode
     {

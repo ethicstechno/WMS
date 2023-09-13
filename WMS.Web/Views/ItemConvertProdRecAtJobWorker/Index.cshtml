@@ -1,0 +1,114 @@
+﻿@{
+    ViewBag.Title = "Item Convert Production Receipt At Job Worker";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Details &nbsp;&nbsp;<a href="/ItemConvertProdRecAtJobWorker/Edit/0" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("FromPallet","From Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanFromPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBox("FromPalletName","", new {@id="txtFromPalletNameMain" ,@class = "form-control frompalletsearchmain" })
+                    @Html.Hidden("hdnFromPalletMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("ToPallet","To Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanToPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBox("ToPalletName","", new {@id="txtToPalletNameMain" ,@class = "form-control topalletsearchmain" })
+                    @Html.Hidden("hdnToPalletMasterIdMain")
+                </div>
+            </div>
+            
+           @* <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("FromItemName","From Item Name",new {@class="lable-control"})
+                    @Html.TextBox("FromItemName","",new{@id="txtFromItemNameMain",@class="form-control fromitemsearchmain"})
+                    @Html.Hidden("hdnFromItemMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("ToItemName","To Item Name",new {@class="lable-control"})
+                    @Html.TextBox("ToItemName","",new{@id="txtToItemNameMain",@class="form-control toitemsearchmain"})
+                    @Html.Hidden("hdnToItemMasterIdMain")
+                </div>
+            </div>*@
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default search"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box-body">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblItemConvertProdRecAtJobWorker" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>IC NO</th>
+                            <th>IC Date</th>
+                            <th>From Pallet Name</th>
+                            <th>To Pallet Name</th>
+                          @*  <th>From Item Name</th>
+                            <th>To Item Name</th>*@
+                            <th><span class="">Edit</span></th>
+                            <th><span class="">Delete</span></th>
+                        </tr>
+                    </thead>
+                    <tfoot align="right">
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            @*<th></th>
+                            <th></th>*@
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
+<script>
+    $(document).ready(function() {
+        ItemConvertProdRecAtJobWorkerPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerDeleteURL = '@Url.Action("DeleteItemConvertProdRecAtJobWorker", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerDetailsURL='@Url.Action("Details", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        ItemConvertProdRecAtJobWorkerEditURL='@Url.Action("Edit", "ItemConvertProdRecAtJobWorker", new { area = "" })';
+        wms.ItemConvertProdRecAtJobWorker.Init();
+    });
+</script>

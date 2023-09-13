@@ -80,6 +80,7 @@
     <Folder Include="StoreProcedure\Report\ReportParameterSP" />
     <Folder Include="StoreProcedure\Report\ReportSP" />
     <Folder Include="StoreProcedure\Transaction\ProdRecAtJobWorker" />
+    <Folder Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -229,5 +230,14 @@
     <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsInsertUpdate.sql" />
     <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerGet.sql" />
     <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerGet.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerInsertUpdate.sql" />
+    <None Include="Tables\ItemConvertProdRecAtJobWorker.sql" />
+    <None Include="Tables\ItemConvertProdRecAtJobWorkerDetails.sql" />
+    <None Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker\WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate.sql" />
   </ItemGroup>
 </Project>

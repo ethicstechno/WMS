@@ -64,6 +64,8 @@ namespace WMS.Model.Tansaction
         public decimal PalletTransferId { get; set; }
         public decimal ItemConvertDetailsId { get; set; }
         public decimal ItemConvertId { get; set; }
+        public decimal ItemConvertProdRecAtJobWorkerDetailsId { get; set; }
+        public decimal ItemConvertProdRecAtJobWorkerId { get; set; }
         public decimal MaterialLoadingDetailsId { get; set; }
         public decimal MaterialLoadingId { get; set; }
         public decimal UsedQuantity { get; set; }

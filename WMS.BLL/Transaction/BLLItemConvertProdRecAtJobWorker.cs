@@ -1,0 +1,226 @@
+﻿using Microsoft.SqlServer.Server;
+using Newtonsoft.Json;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Master;
+using WMS.Repository.ServiceContracts.Transaction;
+using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
+
+namespace WMS.BLL.Transaction
+{
+    public class BLLItemConvertProdRecAtJobWorker
+    {
+		
+        IRP_ItemConvertProdRecAtJobWorker rp_ItemConvertProdRecAtJobWorker;
+        private readonly string connectionString = Helpers.ConnectionString;
+        public BLLItemConvertProdRecAtJobWorker()
+        {
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker();
+			
+			connectionString = Helpers.ConnectionString;
+        }
+        public BLLItemConvertProdRecAtJobWorker(SqlDbConnection context)
+        {
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
+			
+		}
+		public StatusCode InsertUpdate(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker)
+		{
+            int TransID;
+            TransID = 0;
+            SqlDbConnection context = new SqlDbConnection();
+			StatusCode statusCode = new StatusCode();
+			try
+			{                
+                context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
+                itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorker,TransID, connectionString);
+				if(itemConvertProdRecAtJobWorker.ItemTransferDetails != null && itemConvertProdRecAtJobWorker.ItemTransferDetails.Count>0)
+                {
+                    foreach (var item in itemConvertProdRecAtJobWorker.ItemTransferDetails)
+                    {
+                        ArrayList arrayList = new ArrayList();
+                        item.ItemConvertProdRecAtJobWorkerId = itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId;
+                        item.IreferanceBatchDetailsStockId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(item, TransID, connectionString);
+                        if (item.IreferanceBatchDetailsStockId > 0) {
+							item.ItemConvertProdRecAtJobWorkerDetailsId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetails(item, TransID, connectionString);
+							if (item.Quantity<=0)
+							{
+								rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(item.ItemConvertProdRecAtJobWorkerDetailsId, connectionString);
+							}
+                        }
+                    }
+                }
+				if (itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId>0)
+				{
+                    //context.CommitTransaction();
+                    context.CommitTransaction(ref TransID);
+                    statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recordsave;
+				}
+				else
+                {
+                    //context.RollbackTransaction();
+                    context.RollbackTransaction(ref TransID);
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.RecordNotSave;
+				}
+                return statusCode;
+            }
+			catch (Exception e)
+			{
+                //context.RollbackTransaction();
+                context.RollbackTransaction(ref TransID);
+                ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Message = e.Message;
+                throw;
+            }
+            finally
+            {
+                context.Disconnect();
+            }
+            
+        }
+		public StatusCode GetItemConvertProdRecAtJobWorker(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId)
+
+        {
+            StatusCode statusCode = new StatusCode();
+			try
+			{
+				statusCode.Code = (int)HttpStatusCode.OK;
+				var companyList = rp_ItemConvertProdRecAtJobWorker.GetItemConvertProdRecAtJobWorker(formdate, todate, fromPalletMasterId, toPalletMasterId, fromItemMasterId,toItemMasterId, companyMasterId, branchGodownMasterId, connectionString);
+				if (companyList?.Count > 0)
+				{
+					statusCode.Data = companyList;
+					statusCode.Message = MessageResources.DataFound;
+				}
+				else
+				{
+					statusCode.Message = MessageResources.DataNotFound;
+					statusCode.Data = new List<ItemConvertProdRecAtJobWorkerList>();
+				}
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new List<ItemConvertProdRecAtJobWorkerList>();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+			}
+			return statusCode;
+		}
+		public StatusCode GetItemConvertProdRecAtJobWorkerById(decimal itemConvertProdRecAtJobWorkerId)
+        {
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				ItemConvertProdRecAtJobWorker order=new ItemConvertProdRecAtJobWorker();
+
+				var dsItemConvertProdRecAtJobWorkerDetails = rp_ItemConvertProdRecAtJobWorker.GetItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerId, connectionString);
+				if(dsItemConvertProdRecAtJobWorkerDetails!=null)
+                {
+					if (dsItemConvertProdRecAtJobWorkerDetails != null && dsItemConvertProdRecAtJobWorkerDetails.Tables.Count > 0)
+					{
+						if (dsItemConvertProdRecAtJobWorkerDetails.Tables[0].Rows.Count > 0)
+						{
+							order = dsItemConvertProdRecAtJobWorkerDetails.Tables[0].ConvertToModel<ItemConvertProdRecAtJobWorker>();
+
+						}
+					}
+					if (dsItemConvertProdRecAtJobWorkerDetails != null && dsItemConvertProdRecAtJobWorkerDetails.Tables.Count > 1)
+					{
+						if (dsItemConvertProdRecAtJobWorkerDetails.Tables[1].Rows.Count>0)
+                        {
+							order.ItemTransferDetails = dsItemConvertProdRecAtJobWorkerDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+                        }
+					}
+					if(itemConvertProdRecAtJobWorkerId>0)
+                    {
+						order.EditMode = true;
+                    }
+				}
+				statusCode.Data = order;
+				statusCode.Code = (int)HttpStatusCode.OK;
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new ItemConvertProdRecAtJobWorker();
+				statusCode.Error.Code = "500";
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+		public StatusCode DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId = 0)
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				var itemConvertProdRecAtJobWorker = rp_ItemConvertProdRecAtJobWorker.GetItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerId, connectionString);
+				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorkerId, connectionString);
+				if (result)
+				{
+					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recorddelete;
+					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(itemConvertProdRecAtJobWorker), this.ToString(), "Delete");
+				}
+				else
+				{
+					statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.DataNotFound;
+				}
+			}
+			catch (Exception e)
+			{
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new ItemConvertProdRecAtJobWorker();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+		public StatusCode DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId = 0)
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerDetailsId, connectionString);
+				if (result)
+				{
+					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Message = MessageResources.Recorddelete;
+				}
+				else
+				{
+					statusCode.Code = (int)HttpStatusCode.BadRequest;
+					statusCode.Message = MessageResources.DataNotFound;
+				}
+			}
+			catch (Exception e)
+			{
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = e.Message;
+			}
+			return statusCode;
+		}
+	}
+}

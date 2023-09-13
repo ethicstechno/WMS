@@ -40,7 +40,8 @@
       "wwwroot/js/Pages/pallettransfer.js",
       "wwwroot/js/Pages/itemconvert.js",
       "wwwroot/js/Pages/materialloading.js",
-      "wwwroot/js/Pages/prodrecatjobworker.js"
+      "wwwroot/js/Pages/prodrecatjobworker.js",
+      "wwwroot/js/Pages/itemconvertprodrecatjobworker.js"
     ]
   },
   {
