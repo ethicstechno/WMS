@@ -39,6 +39,9 @@ VALUES('/1/2/4/',11,'Item Convert','Item Convert','',7,'ItemConvert','','','',1,
 INSERT INTO MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
 VALUES('/1/2/5/',12,'Material Loading','Material Loading','',7,'MaterialLoading','','','',1,0)
 
+INSERT INTO MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
+VALUES('/1/2/6/',15,'Production Receipt At Job Worker','Production Receipt At Job Worker','',7,'ProdRecAtJobWorker','','','',1,0)
+
 ---------------- Report ----------------
 INSERT INTO MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
 VALUES('/1/3/',14,'Report','Report','',1,'','','fa fa-user-secret','',1,0)

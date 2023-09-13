@@ -44,11 +44,13 @@ wms.StockReceipt = (function () {
             $("#btnScan").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
             $("#btnScanLocation").prop('disabled', true);
+            $("#ddlPartyAccount").prop('disabled', true);
         }
         else if (editMode) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#ddlCategory").prop('disabled', true);
-            $("#ddlDivision").prop('disabled', true);            
+            $("#ddlDivision").prop('disabled', true);  
+            $("#ddlPartyAccount").prop('disabled', true);
         }
         else {
             wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
@@ -633,7 +635,11 @@ wms.StockReceipt = (function () {
             return;
         }
         if (wms.helper.GetNumericValue('ddlDivision') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Division");
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Division");
+            return;
+        }
+        if (wms.helper.GetNumericValue('ddlPartyAccount') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Select Party Name");
             return;
         }
         var isValidRow = true;

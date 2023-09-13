@@ -1,0 +1,194 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WMS.Helper;
+using WMS.Model.Global;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+using WMS.Repository.ServiceContracts.Transaction;
+
+namespace WMS.Repository.Services.Transaction
+{
+    public class RP_ProdRecAtJobWorker : IRP_ProdRecAtJobWorker
+    {
+        private readonly SqlDbConnection context;
+        public RP_ProdRecAtJobWorker()
+        {
+            context = new SqlDbConnection();
+        }
+        public RP_ProdRecAtJobWorker(SqlDbConnection _context)
+        {
+            context = _context;
+        }       
+        public bool DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@prodRecAtJobWorkerId", prodRecAtJobWorkerId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public bool DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId, string connectionString)
+        {
+            bool returnValue = false;
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerDetailsDelete";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@prodRecAtJobWorkerDetailsId", prodRecAtJobWorkerDetailsId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    returnValue = Convert.ToBoolean(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                returnValue = false;
+                throw;
+            }
+            return returnValue;
+        }
+        public List<ProdRecAtJobWorkerList> GetProdRecAtJobWorker(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId,  string connectionString)
+        {
+
+            try
+            {
+                DataTable dtProdRecAtJobWorker = new DataTable();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@categorymasterId", categorymasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
+                context.FillDataTable(connectionString, dtProdRecAtJobWorker, parameter);
+                return dtProdRecAtJobWorker.ConvertToList<ProdRecAtJobWorkerList>();
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+
+            }
+            return new List<ProdRecAtJobWorkerList>();
+        }
+        public DataSet GetProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerId, string connectionString)
+        {
+            try
+            {
+                DataSet dsProdRecAtJobWorkerDetails = new DataSet();
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerDetailsGet";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@prodRecAtJobWorkerId", prodRecAtJobWorkerId, DbType.Decimal);
+                context.FillDataSet(connectionString, dsProdRecAtJobWorkerDetails, parameter);
+                return dsProdRecAtJobWorkerDetails;
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                throw;
+            }
+        }
+        public decimal InsertUpdateProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@prodRecAtJobWorkerId", prodRecAtJobWorker.ProdRecAtJobWorkerId, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", prodRecAtJobWorker.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", prodRecAtJobWorker.BranchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@godownMasterId", prodRecAtJobWorker.GodownMasterId, DbType.Decimal);
+                parameter.AddParam("@categoryMasterId", prodRecAtJobWorker.CategoryMasterId, DbType.Decimal);
+                parameter.AddParam("@divisionMasterId", prodRecAtJobWorker.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", prodRecAtJobWorker.PartyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", prodRecAtJobWorker.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", prodRecAtJobWorker.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@documentNo", prodRecAtJobWorker.DocumentNo, DbType.Decimal);
+                parameter.AddParam("@yearId", prodRecAtJobWorker.YearId, DbType.Int32);
+                parameter.AddParam("@documentDate", prodRecAtJobWorker.DocumentDate.ToDateYYYYMMDD(), DbType.Date);                
+                parameter.AddParam("@entryUserMasterId", prodRecAtJobWorker.EntryUserMasterId);
+                parameter.AddParam("@entryVersion", prodRecAtJobWorker.EntryVersion);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    prodRecAtJobWorker.ProdRecAtJobWorkerId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+
+            }
+            return prodRecAtJobWorker.ProdRecAtJobWorkerId ;
+
+        }
+        public decimal InsertUpdateProdRecAtJobWorkerDetails(ProdRecAtJobWorkerDetails prodRecAtJobWorkerDetails, string connectionString)
+        {
+            try
+            {
+                Parameter parameter = new Parameter();
+                parameter.CommandText = "WMS_ProdRecAtJobWorkerDetailsInsertUpdate";
+                parameter.CommandType = CommandType.StoredProcedure;
+                parameter.AddParam("@prodRecAtJobWorkerDetailsId", prodRecAtJobWorkerDetails.ProdRecAtJobWorkerDetailsId, DbType.Decimal);
+                parameter.AddParam("@prodRecAtJobWorkerId", prodRecAtJobWorkerDetails.ProdRecAtJobWorkerId, DbType.Decimal);
+                parameter.AddParam("@itemMasterId", prodRecAtJobWorkerDetails.ItemMasterId,DbType.Decimal);             
+                parameter.AddParam("@quantity", prodRecAtJobWorkerDetails.Quantity,DbType.Decimal);
+                parameter.AddParam("@pendingQuantity", prodRecAtJobWorkerDetails.PendingQuantity, DbType.Decimal);
+                parameter.AddParam("@preQuantity", prodRecAtJobWorkerDetails.PreQuantity, DbType.Decimal);
+                parameter.AddParam("@unit", prodRecAtJobWorkerDetails.Unit);
+                parameter.AddParam("@batchNo", prodRecAtJobWorkerDetails.BatchNo);
+                parameter.AddParam("@referanceBatchDetailsStockId", prodRecAtJobWorkerDetails.ReferanceBatchDetailsStockId, DbType.Decimal);
+                parameter.AddParam("@referanceType", prodRecAtJobWorkerDetails.ReferanceType);
+                parameter.AddParam("@remarks", prodRecAtJobWorkerDetails.Remarks);
+                parameter.AddParam("@divisionMasterId", prodRecAtJobWorkerDetails.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", prodRecAtJobWorkerDetails.PartyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@godownMasterId", prodRecAtJobWorkerDetails.GodownMasterId, DbType.Decimal);
+                parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
+                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                if (arrayList != null && arrayList.Count > 0)
+                {
+                    prodRecAtJobWorkerDetails.ProdRecAtJobWorkerDetailsId = Convert.ToDecimal(arrayList[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLog.WriteErrorLog(ex);
+                throw;
+            }
+            return prodRecAtJobWorkerDetails.ProdRecAtJobWorkerDetailsId;
+        }
+   }
+}

@@ -79,6 +79,7 @@
     <Folder Include="StoreProcedure\Report" />
     <Folder Include="StoreProcedure\Report\ReportParameterSP" />
     <Folder Include="StoreProcedure\Report\ReportSP" />
+    <Folder Include="StoreProcedure\Transaction\ProdRecAtJobWorker" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -103,6 +104,8 @@
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingDetailsPalletLinkInsertUpdate.sql" />
     <None Include="StoreProcedure\Transaction\MaterialLoading\WMS_MaterialLoadingAdviceDetailsDelete.sql" />
     <None Include="Records\ReportScript.sql" />
+    <None Include="Tables\ProdRecAtJobWorkerDetails.sql" />
+    <None Include="Tables\ProdRecAtJobWorker.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />
@@ -213,11 +216,18 @@
     <Build Include="StoreProcedure\Report\WMS_ReportParameterDetailsByReportGET.sql" />
     <Build Include="StoreProcedure\Report\WMS_ReportUpdateGet.sql" />
     <Build Include="StoreProcedure\Report\WMS_ReportUpdateParameterGet.sql" />
-    <Build Include="Tables\dbo.Report.Table.sql" />
-    <Build Include="Tables\dbo.ReportParameterDetails.Table.sql" />
-    <Build Include="Tables\dbo.ReportUpdate.Table.sql" />
-    <Build Include="Tables\dbo.ReportUpdateParameter.Table.sql" />
+    <Build Include="Tables\Report.sql" />
+    <Build Include="Tables\ReportParameterDetails.sql" />
+    <Build Include="Tables\ReportUpdate.sql" />
+    <Build Include="Tables\ReportUpdateParameter.sql" />
     <Build Include="StoreProcedure\Report\ReportParameterSP\RptSp_PalletMasterGet.sql" />
     <Build Include="StoreProcedure\Report\ReportSP\RptSP_PalletMaster.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_MunimProdRecAtJobWorkerInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsDelete.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsGet.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsInsertUpdate.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerGet.sql" />
+    <None Include="StoreProcedure\Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerInsertUpdate.sql" />
   </ItemGroup>
 </Project>

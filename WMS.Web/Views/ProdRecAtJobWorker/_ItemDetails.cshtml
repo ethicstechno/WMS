@@ -1,0 +1,202 @@
+﻿@model List<WMS.Model.Tansaction.ProdRecAtJobWorkerDetails>;
+
+
+@*<div class="row">
+    <div class="col-xs-12 table-responsive">
+        <table id="dtItemDetails" class="table">
+            <thead>
+                <tr>
+                    <th width="30%">Item Name</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>BatchNo</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">*@
+@if (Model != null)
+{
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        <tr id=@i.ToString()>
+            <td>
+                @Html.HiddenFor(model=>Model[i].ProdRecAtJobWorkerDetailsId,new {@id="hdnProdRecAtJobWorkerDetailsId_"+i.ToString(),@class="clsprodrecatjobworkerdetailsid"})
+                <span class="clsitemsearch">
+                    @Html.DisplayFor(model=>Model[i].ItemName,new{@id="txtItemname_"+i.ToString(),@class="form-control ",@readonly=true})
+                </span>
+                @Html.HiddenFor(model=>Model[i].ItemMasterId,new {@id="hdnItemMasterId_"+i.ToString(),@class="clsitemmasterid"})
+                @Html.HiddenFor(model=>Model[i].PendingQuantity,new {@id="hdnPendingQuantity_"+i.ToString(),@class="form-control numericdecimal clspendingquantity"})
+                @Html.HiddenFor(model=>Model[i].UsedQuantity,new {@id="hdnUsedQuantity_"+i.ToString(),@class="form-control numericdecimal clsusedquantity"})
+                @Html.HiddenFor(model=>Model[i].ReferanceBatchDetailsStockId,new {@id="hdnReferanceBatchDetailsStockId_"+i.ToString() ,@class="clsreferancebatchdetailsstockid"})
+                @Html.HiddenFor(model=>Model[i].ReferanceType,new {@id="hdnReferanceType_"+i.ToString(),@class="clsreferancetype"})
+                @Html.HiddenFor(model=>Model[i].PreQuantity,new {@id="hdnPreQuantity_"+i.ToString(),@class="clsprequantity"})
+            </td>
+            <td>
+                @if (Model[i].UsedQuantity == 0)
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchNo"})
+                else
+                    @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control clsbatchNo",@readonly=true})
+
+
+                </td>
+                <td>
+                    @if (Model[i].UsedQuantity == 0)
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal clsquantity"})
+                else
+                    @Html.TextBoxFor(model=>Model[i].Quantity,new{@id="txtQuantity_"+i.ToString(),@class="form-control numericdecimal clsquantity",@readonly=true})
+
+
+                </td>
+                <td>
+                    <span class="clsunit">
+                    @Html.DisplayFor(model=>Model[i].Unit,new{@id="txtUnit_"+i.ToString(),@class="form-control ",@readonly=true})
+                    </span>
+                </td>
+                <td>
+                    @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
+                </td>
+                <td>
+                   @* <button type="button" id="btnRemove" onclick="return RemoveGridRow($(this),'dtProdRecAtJobWorkerDetails',false,'ProdRecAtJobWorkerInit')" class="btn btn-danger btn-sm dt-delete btn-ripple" style="margin-left: 3px;"><span class="glyphicon glyphicon-trash"></span></button>
+           *@     </td>
+            </tr>
+    }
+}
+@*</tbody>
+            <tfoot>
+            </tfoot>
+        </table>
+    </div>
+</div>*@
+
+<script type="text/javascript">
+    var id = "a";
+
+    $(document).ready(function () {
+      
+        var allow = true;
+        var notallow = false;
+        DeleteProdRecAtJobWorkerItemDetails = '@Url.Action("DeleteProdRecAtJobWorkerDetails", "ProdRecAtJobWorker", new { area = "" })';
+        wms.ProdRecAtJobWorker.Init();
+        wms.helper.GridHelper.init({ id: 'dtProdRecAtJobWorkerDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        @*$("#dtProdRecAtJobWorkerDetails").on("keydown", ".clsremark", function (e) {
+            if (e.keyCode == 9) {
+                debugger;
+                $("#ddlDivision").focus();
+            }
+        });*@
+    });
+
+
+    function Init() {     
+        wms.ProdRecAtJobWorker.AutoComplete();
+        wms.ProdRecAtJobWorker.ChangeEvent();
+        commonfunction();
+      @*  var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params).each(function (index, val) {*@
+       $('#tbody tr').each(function (row) {
+                var tr = $('#tbody tr:last'); @*$('#dtItemDetails').DataTable().row(':last').nodes().to$();*@
+                var tx =  $(tr).find('input.clsquantity')[0];
+                id = tx.id;
+                var batchid = $(tr).find('input.clsbatchNo')[0];
+                if ($(tr).find('input.clsbatchNo').val().trim() == "")
+                {
+                    setFocusToTextBox(batchid.id);
+                }
+                else
+                {
+                    setFocusToTextBox(tx.id);
+                }       
+
+
+
+            var pendingquantity = parseFloat($(this).find('.clspendingquantity').val());
+            var quantity = parseFloat($(this).find('.clsquantity').val());
+            var salesorderdetailsid = parseFloat($(this).find('.clsprodrecatjobworkerdetailsid').val()) > 0 ? parseFloat($(this).find('.clsprodrecatjobworkerdetailsid').val()) : 0;
+            if (salesorderdetailsid > 0) {
+                if (pendingquantity == quantity) {
+                    $(this).find('#btnRemove').removeAttr('disabled');
+                }
+                else {
+                    $(this).find('#btnRemove').attr('disabled', true);
+                }
+            }
+        });
+      
+        if ($(this)[0].id === 'btnRemove') {
+            var row = $(this)[0].closest('tr');
+            var rowIndex = $(row).attr('data-row-id');
+            if ($('#dtProdRecAtJobWorkerDetails tr').length - 1 <= 1) {
+                wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
+            }
+            else {
+                var prodRecAtJobWorkerDetailsId = $(row).find('#hdnProdRecAtJobWorkerDetailsId_' + rowIndex).val() ?? 0;
+                if (prodRecAtJobWorkerDetailsId > 0) {
+                    swal({
+                        title: "Are you sure?",
+                        text: "Are you sure want to in Delete this ProdRecAtJobWorker Item Details?",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonClass: "btn-danger",
+                        confirmButtonText: "Yes, Delete it!",
+                        closeOnConfirm: false
+                    },
+                        function () {
+                            wms.ajax.jsonGet(DeleteProdRecAtJobWorkerItemDetails + "?id=" + prodRecAtJobWorkerDetailsId,
+                                function (response) {
+                                    if (response.code == "200") {
+                                        row.remove();
+                                        swal({
+                                            title: "Completed!",
+                                            text: response.message,
+                                            type: "success"
+                                        },
+                                            function () {
+                                                wms.dialog.ShowToaster(DialogType.Success, response.message);
+                                                return true;
+                                            });
+                                    }
+                                    else {
+                                        wms.dialog.ShowToaster(DialogType.Error, response.message);
+                                        return false;
+                                    }
+                                },
+                                function (error) {
+                                    wms.dialog.ShowToaster(DialogType.Error, error);
+                                    return false;
+                                })
+                        });
+                } else {
+                    return true;
+                }
+                return false;
+            }
+            //return true;
+        }
+        
+        
+    }
+    function setFocusToTextBox(divId) {
+        if (document.getElementById(divId) != null || document.getElementById(divId) != undefined) //  Added By ManishB 2021-08-12
+            document.getElementById(divId).focus();
+    }
+
+    $("#dtProdRecAtJobWorkerDetails").on("keydown", ".clsremark", function (e) {
+        if (e.keyCode == 9) {
+                $("#ddlDivision").focus();
+        }
+    });
+    @*$("#dtProdRecAtJobWorkerDetails").on("change", ".clsremark", function () {
+        debugger;
+        setFocusToTextBox("txtItemNameMain");
+    })*@
+    @* temarary not open this box
+        $("#dtProdRecAtJobWorkerDetails").on("change", ".clsquantity", function () {
+        $('#dtProdRecAtJobWorkerDetails').on('keypress', '.clsquantity', function (e) { console.log(e); if (String.fromCharCode(e.keyCode).match(/[^0-9\.]/g)) return false; });
+
+        $("#livestream_scanner").modal('show');
+        wms.ProdRecAtJobWorker.QrcodeScanner('txtItemNameMain', 'item');
+        setFocusToTextBox("txtItemNameMain")
+        //document.getElementById(divId).focus();
+    });*@
+</script>

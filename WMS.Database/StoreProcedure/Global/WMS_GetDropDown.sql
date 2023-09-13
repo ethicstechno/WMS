@@ -95,10 +95,10 @@ BEGIN
 			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
 			ORDER BY AccountName
 		END
-		IF @flag = 'ProductionReceipt'
+		IF @flag = 'ProdRecAtJobWorker'
 		BEGIN
 			SELECT TOP 5 AccountName AS Name,AccountMasterId AS Id 
-			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
+			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' 
 			ORDER BY AccountName
 		END
 	END

@@ -1,0 +1,119 @@
+﻿@{
+    ViewBag.Title = "Stock Receipt";
+}
+
+<div class="box box-default">
+    <div class="box-header with-border">
+        <h3 class="box-title">@ViewBag.Title Details &nbsp;&nbsp;<a href="/ProdRecAtJobWorker/Edit/0" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> Create New</a></h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+</div>
+<div class="box box-default">
+    <div class="box-header with-border">
+        <div class="row">
+
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "FromDate", FieldName = "FromDate", FieldCaption = "From Date", DefaultDate =new DateTime(DateTime.Now.Year,DateTime.Now.Month,1) })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Partial("DatePicker", new DatePicker() { IsRequired = false, AllowFutureDate = true, FieldId = "ToDate", FieldName = "ToDate", FieldCaption = "To Date", DefaultDate = DateTime.Now })
+                </div>
+            </div>
+           
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("Category","Category",new {@class="control-label"})
+                    @Html.DropDownList("ddlCategory", new SelectList(ViewBag.CategoryMasterMain, "Value", "DisplayName"), new { @class = "form-control basic-select2" })
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("Pallet","Pallet",new {@class="lable-control"})
+                    <button type="button" id="btnScanPalletMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBox("PalletName","", new {@id="txtPalletNameMain" ,@class = "form-control palletsearchmain" })
+                    @Html.Hidden("hdnPalletMasterIdMain")
+                </div>
+            </div>
+            <div class="col-lg-2 col-sm-4">
+                <div class="form-group">
+                    @Html.Label("Location","Location",new {@class="lable-control"})
+                    <button type="button" id="btnScanLocationMain" class="btn btn-primary" style="padding: 0px 4px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.TextBox("LocationName","", new {@id="txtLocationNameMain" ,@class = "form-control locationsearchmain" })
+                    @Html.Hidden("hdnLocationMasterIdMain")
+                </div>
+            </div>
+        
+            @*<div class="col-lg-2 col-sm-2">
+                <div class="form-group">
+                    @Html.Label("ItemName","Item Name",new {@class="lable-control"})
+                    @Html.TextBox("ItemName","",new{@id="txtItemNameMain",@class="form-control itemsearchmain"})
+                    @Html.Hidden("hdnItemMasterIdMain")
+                </div>
+            </div>*@
+            <div class="col-lg-1 col-sm-1">
+                <div class="form-group">
+                    <button type="button" id="btnSearch" class="btn btn-sm btn-default search"><i class="fa fa-search" aria-hidden="true"></i>Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="box-body">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <table id="tblProdRecAtJobWorker" class="table table-bordered table-hover table-responsive" style="width:100%">
+                    <thead>
+                        <tr style="font-size: 13px;">
+                            <th>Doc No</th>
+                            <th>Document No</th>
+                            <th>Document Date</th>
+                            <th>Division Name</th>
+                            <th>Location Name</th>
+                            <th>Pallet Name</th>
+                           @* <th>Item Name</th>*@
+                            <th><span class="">Edit</span></th>
+                            <th><span class="">Delete</span></th>
+                        </tr>
+                    </thead>
+                     <tfoot align="right">
+                        <tr style="font-size: 11px;">
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                          @*  <th></th>*@
+                            
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Scanner.cshtml")
+<script>
+    $(document).ready(function() {
+        ProdRecAtJobWorkerLocationURL = '@Url.Action("LocationDetails", "Common", new { area = "" })';
+        ProdRecAtJobWorkerPalletURL = '@Url.Action("PalletDetails", "Common", new { area = "" })';
+        ProdRecAtJobWorkerItemURL = '@Url.Action("ItemDetails", "Common", new { area = "" })';
+        ProdRecAtJobWorkerDeleteURL = '@Url.Action("DeleteProdRecAtJobWorker", "ProdRecAtJobWorker", new { area = "" })';
+        ProdRecAtJobWorkerDetailsURL='@Url.Action("Details", "ProdRecAtJobWorker", new { area = "" })';
+        ProdRecAtJobWorkerEditURL='@Url.Action("Edit", "ProdRecAtJobWorker", new { area = "" })';
+        ProdRecAtJobWorkerSalesExecutiveURL = '@Url.Action("DropDownAccounrByJson", "Common", new { area = "" })';
+        wms.ProdRecAtJobWorker.Init();
+    });
+</script>
