@@ -27,7 +27,8 @@ CREATE PROCEDURE WMS_MunimStockReceiptInsertUpdate
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),	
 	@remarks VARCHAR(250),
-	@godownMasterId NUMERIC(18,0)
+	@godownMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0)
 )
 
 WITH ENCRYPTION
@@ -47,7 +48,7 @@ BEGIN
 	DECLARE	@mStockReceiptId NUMERIC(18, 0) = 0
 	DECLARE	@addNewReceipt BIT = 0
 	DECLARE @documentNo NUMERIC(18, 0) = 0 
-	DECLARE @partyAccountMasterId NUMERIC(18, 0) = 4411 
+	--DECLARE @partyAccountMasterId NUMERIC(18, 0) = 4411 
 	DECLARE @yearId NUMERIC(18, 0) = 0 
 	DECLARE @transactionCurrencySetupId NUMERIC(18, 0) = 0 
 	DECLARE @rateCalculationFormula VARCHAR(500) = ''

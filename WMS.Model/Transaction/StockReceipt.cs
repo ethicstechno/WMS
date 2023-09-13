@@ -54,7 +54,8 @@ namespace WMS.Model.Tansaction
         public List<StockReceiptDetails> StockReceiptDetails { get; set; } //= new List<StockReceiptDetails> { new StockReceiptDetails() };
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
-
+        [DisplayName("Party Name")]
+        public decimal PartyAccountMasterId { get; set; }
     }
 
     public class StockReceiptDetails
@@ -75,6 +76,7 @@ namespace WMS.Model.Tansaction
         public string BatchNo { get; set; }
         public decimal DivisionMasterId { get; set; }
         public decimal GodownMasterId { get; set; }
+        public decimal PartyAccountMasterId { get; set; }
     }
   
 }

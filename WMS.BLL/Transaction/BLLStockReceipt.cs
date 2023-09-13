@@ -49,6 +49,7 @@ namespace WMS.BLL.Transaction
                     {
 						item.StockReceiptId = stockReceipt.StockReceiptId;
 						item.GodownMasterId = stockReceipt.GodownMasterId;
+						item.PartyAccountMasterId = stockReceipt.PartyAccountMasterId;
                         item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString);
                         if(item.Quantity<=0)
                         {

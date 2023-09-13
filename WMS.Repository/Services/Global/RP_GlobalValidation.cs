@@ -118,7 +118,7 @@ namespace WMS.Repository.Services.Global
             }
             return new DataTable();
         }
-        public List<Dropdown> GetDropDown(string type, string searchcretiria, string connectionString)
+        public List<Dropdown> GetDropDown(string type, string searchcretiria,string flag, string connectionString)
         {
             try
             {
@@ -128,6 +128,7 @@ namespace WMS.Repository.Services.Global
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@type", type);
                 parameter.AddParam("@searchcretiria", searchcretiria);
+                parameter.AddParam("@flag", flag);
                 context.FillDataTable(connectionString, dtDatatable, parameter);
                 return dtDatatable.ConvertToList<Dropdown>();
             }

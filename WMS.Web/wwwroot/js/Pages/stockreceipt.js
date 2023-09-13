@@ -707,6 +707,7 @@ wms.StockReceipt = (function () {
             GodownMasterId: wms.helper.GetNumericValue('hdnGodownMasterId'),
             CategoryMasterId: wms.helper.GetNumericValue('ddlCategory'),
             DivisionMasterId: wms.helper.GetNumericValue('ddlDivision'),
+            PartyAccountMasterId: wms.helper.GetNumericValue('ddlPartyAccount'),
             LocationMasterId: wms.helper.GetNumericValue('hdnLocationMasterId'),
             PalletMasterId: wms.helper.GetNumericValue('hdnPalletMasterId'),
             DocumentNo: wms.helper.GetNumericValue('txtDocumentNo'),
@@ -762,28 +763,6 @@ wms.StockReceipt = (function () {
                 })
             });
     }
-
-    //var dataTable = function() {
-
-    //    table = $('#dtStockReceiptDetails').DataTable({
-    //        "pageLength": 5,
-
-    //        //initComplete: function () {
-    //        //    // Apply the search
-    //        //    this.api().columns().every(function () {
-    //        //        var that = this;
-
-    //        //        $('input', this.footer()).on('keyup change clear', function () {
-    //        //            if (that.search() !== this.value) {
-    //        //                that
-    //        //                    .search(this.value, true, false)
-    //        //                    .draw();
-    //        //            }
-    //        //        });
-    //        //    });
-    //        //}
-    //    });
-    //}
 
     return {
         Init: init,

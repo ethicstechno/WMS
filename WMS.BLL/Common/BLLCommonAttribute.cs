@@ -49,29 +49,7 @@ namespace WMS.BLL.Common
             statusCode.Data = drops;
             return statusCode;
         }
-        //public static StatusCode GetSearchAccountType(string searchTearm, string type)
-        //{
-        //    StatusCode statusCode= new StatusCode();
-        //    List<DropDownKeyValue> drops = new List<DropDownKeyValue>();
-        //    AccountType searchType = (AccountType)Enum.Parse(typeof(DropDownType), type);
-        //    switch (searchType)
-        //    {
-        //        case AccountType.S:
-        //        case AccountType.T:
-        //        case AccountType.C:
-        //        case AccountType.E:
-        //        case AccountType.P:
-        //        case AccountType.O:
-        //            drops = GetAccountType(searchTearm, searchType.ToString());
-        //            break;
-
-        //    }
-        //    statusCode.Code = (int)HttpStatusCode.OK;
-        //    statusCode.Data = drops;
-
-        //    return statusCode;
-        //}
-        public static List<DropDownKeyValue> GetDropDown(string type,string searchcretiria = "", bool isSelectedAdd = true)
+        public static List<DropDownKeyValue> GetDropDown(string type,string searchcretiria = "", bool isSelectedAdd = true,string flag="")
         {
             RP_GlobalValidation rp_GlobalValidation = new RP_GlobalValidation();
             List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
@@ -88,7 +66,7 @@ namespace WMS.BLL.Common
 
             if (type == DropDownType.GodownMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var godown = result as List<Dropdown>;
@@ -97,7 +75,7 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.BranchGodownMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var branch = result as List<Dropdown>;
@@ -106,7 +84,7 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.DivisionMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var division = result as List<Dropdown>;
@@ -115,7 +93,7 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.AccountMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var account = result as List<Dropdown>;
@@ -125,7 +103,7 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.CompanyMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var account = result as List<Dropdown>;
@@ -148,7 +126,7 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.CategoryMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var category = result as List<Dropdown>;
@@ -167,10 +145,29 @@ namespace WMS.BLL.Common
             }
             else if (type == DropDownType.SalesAdviceCategoryMaster.ToString())
             {
-                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, connectionString);
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria, flag, connectionString);
                 if (result != null)
                 {
                     var category = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(category.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+
+            }
+            else if (type == DropDownType.PartyAccountMaster.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(type, searchcretiria,flag, connectionString);
+                if (result != null)
+                {
+                    var category = result as List<Dropdown>;
+                    if (result.Count > 1)
+                    {
+                        dropDownKeyValue.Add(new DropDownKeyValue
+                        {
+                            DisplayName = "Please Select",
+                            DisplayName1 = "",
+                            Value = "0",
+                        });
+                    }
                     dropDownKeyValue.AddRange(category.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
                 }
 

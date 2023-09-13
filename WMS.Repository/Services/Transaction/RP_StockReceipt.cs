@@ -131,6 +131,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@godownMasterId", stockReceipt.GodownMasterId, DbType.Decimal);
                 parameter.AddParam("@categoryMasterId", stockReceipt.CategoryMasterId, DbType.Decimal);
                 parameter.AddParam("@divisionMasterId", stockReceipt.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", stockReceipt.PartyAccountMasterId, DbType.Decimal);
                 parameter.AddParam("@locationMasterId", stockReceipt.LocationMasterId, DbType.Decimal);
                 parameter.AddParam("@palletMasterId", stockReceipt.PalletMasterId, DbType.Decimal);
                 parameter.AddParam("@documentNo", stockReceipt.DocumentNo, DbType.Decimal);
@@ -173,6 +174,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@referanceType", stockReceiptDetails.ReferanceType);
                 parameter.AddParam("@remarks", stockReceiptDetails.Remarks);
                 parameter.AddParam("@divisionMasterId", stockReceiptDetails.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", stockReceiptDetails.PartyAccountMasterId, DbType.Decimal);
                 parameter.AddParam("@godownMasterId", stockReceiptDetails.GodownMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);

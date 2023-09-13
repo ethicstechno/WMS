@@ -28,6 +28,7 @@ CREATE PROCEDURE [WMS_StockReceiptInsertUpdate]
 	@godownMasterId NUMERIC(18,0),
 	@categoryMasterId NUMERIC(18,0),
 	@divisionMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
 	@locationMasterId NUMERIC(18,0),
 	@palletMasterId NUMERIC(18,0),	
 	@documentNo NUMERIC(18,0),
@@ -62,7 +63,8 @@ BEGIN
 			EntryDateTime,
 			EntryUserMasterId,
 			EntryVersion,
-			YearId
+			YearId,
+			PartyAccountMasterId
 		)
 		VALUES
 		(	
@@ -78,7 +80,8 @@ BEGIN
 			GETDATE(),
 			@entryUserMasterId,
 			@entryVersion,
-			@yearId
+			@yearId,
+			@partyAccountMasterId
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -100,7 +103,8 @@ BEGIN
 			EditUserMasterId=@entryUserMasterId,
 			EditVersion=@entryVersion,
 			EditDateTime=GETDATE(),
-			YearId = @yearId
+			YearId = @yearId,
+			PartyAccountMasterId = @partyAccountMasterId
 			WHERE stockReceiptId=@stockReceiptId
 
 			set @returnValue = @stockReceiptId

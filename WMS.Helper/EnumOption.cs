@@ -37,23 +37,11 @@ namespace WMS.Helper
         UserRole = 5,
         CategoryMaster = 6,
         DivisionMaster = 7,
-        SalesAdviceCategoryMaster = 8
+        SalesAdviceCategoryMaster = 8,
+        PartyAccountMaster = 9,
+
     }
-    public enum AccountType
-    {
-        [Description("Customer")]
-        C,
-        [Description("Supplier")]
-        S,
-        [Description("Transporter")]
-        T,
-        [Description("Employee")]
-        E,
-        [Description("Prospect")]
-        P,
-        [Description("Sales Executive")]
-        O
-    }
+   
     public enum ReportName
     {
         OrderSummary=1,

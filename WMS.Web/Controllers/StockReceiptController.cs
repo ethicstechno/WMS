@@ -127,6 +127,7 @@ namespace WMS.Web.Controllers
             ViewBag.CategoryMasterMain = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", false).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.PartyAccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.PartyAccountMaster.ToString(), "", false, "StockReceipt").Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
 
         #endregion

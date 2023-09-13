@@ -23,7 +23,8 @@ GO
 
 CREATE PROCEDURE WMS_GetDropDown(	
 	@type VARCHAR(50),
-	@searchcretiria NVARCHAR(100) = ''
+	@searchcretiria NVARCHAR(100) = '',
+	@flag NVARCHAR(50) = ''
 )
 
 WITH ENCRYPTION
@@ -85,6 +86,21 @@ BEGIN
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 
 			FROM Munim003..DivisionMaster 
 			ORDER BY DivisionName
+	END
+	ELSE IF @type = 'PartyAccountMaster'
+	BEGIN
+		IF @flag = 'StockReceipt'
+		BEGIN
+			SELECT TOP 5 AccountName AS Name,AccountMasterId AS Id 
+			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
+			ORDER BY AccountName
+		END
+		IF @flag = 'ProductionReceipt'
+		BEGIN
+			SELECT TOP 5 AccountName AS Name,AccountMasterId AS Id 
+			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
+			ORDER BY AccountName
+		END
 	END
 
 

@@ -146,3 +146,10 @@ ALTER TABLE WMS..MaterialLoadingDetailsPalletLink ADD BreakageQty numeric(18, 3)
 --WMS_MaterialLoadingAdviceDetailsDataGet
 
 --WMS_MunimStockTransferInsertUpdate 12/09/2023
+
+-------------------------------------------------------------- 13/09/2023
+ALTER TABLE WMS..StockReceipt ADD PartyAccountMasterId numeric(18, 0) DEFAULT 0
+--WMS_GetDropDown
+--WMS_StockReceiptInsertUpdate
+--WMS_StockReceiptDetailsInsertUpdate
+--WMS_MunimStockReceiptInsertUpdate

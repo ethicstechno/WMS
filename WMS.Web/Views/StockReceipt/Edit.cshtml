@@ -66,7 +66,7 @@
                         </div>
                         <div class="form-group">
                             @Html.LabelFor(model=>model.CategoryMasterId,new {@class="lable-control"})  <label class="color_red"> *</label><br />
-                        @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
+                            @Html.DropDownListFor(model=>model.CategoryMasterId,new SelectList(ViewBag.CategoryMaster,"Value","DisplayName",Model.CategoryMasterId),new {@id = "ddlCategory", @class = "form-control basic-select2 classcategory"})
                         </div>
                     </div>
                 <div class="col-lg-2 col-sm-4">
@@ -89,7 +89,10 @@
                             @Html.LabelFor(model=>model.DivisionMasterId,new {@class="lable-control"})  <label class="color_red"> *</label> <br />
                             @Html.DropDownListFor(model=>model.DivisionMasterId,new SelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new {@id = "ddlDivision", @class = "form-control basic-select2"})
                         </div>
-              
+                        <div class="form-group">
+                        @Html.LabelFor(model=>model.PartyAccountMasterId,new {@class="lable-control"})  <label class="color_red"> *</label><br />
+                        @Html.DropDownListFor(model=>model.PartyAccountMasterId,new SelectList(ViewBag.PartyAccountMaster,"Value","DisplayName",Model.PartyAccountMasterId),new {@id = "ddlPartyAccount", @class = "form-control basic-select2 classpartymaster"})
+                        </div>
                     </div>
                 </div>
             </div>
@@ -98,7 +101,6 @@
             <div class="box-header with-border">
             <div class="pull-left" style="width: 95%;">
                     <h3 class="box-title">@ViewBag.Title Details</h3>
-
                     @Html.TextBoxFor(model => model.ItemNameMain, new {@id="txtItemNameMain" ,@class = "form-control itemsearch",@maxlength="40", @style="width: 40%;display: unset;"}) @*,@onclick="itemNameClick()"*@
                     @Html.HiddenFor(model => model.ItemMasterIdMain, new {@id="hdnItemMasterIdMain" })
                     <button type="button" id="btnScan" class="btn btn-primary"><i class="fa fa-qrcode"></i></button>
