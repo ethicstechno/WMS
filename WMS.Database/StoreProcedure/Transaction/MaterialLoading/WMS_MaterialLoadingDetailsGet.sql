@@ -36,7 +36,7 @@ BEGIN
 	@toDate date,
 	@docNo VARCHAR(100)
 	
-	SELECT DISTINCT SDC.AdviceNo as DocNo,ML.*,
+	SELECT DISTINCT ISNULL(SalesAdviceId,0) AS SalesAdviceId,SDC.AdviceNo as DocNo,ML.*,
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(SDC.PartyAccountName,'') PartyAccountName
 	,SDC.CategoryMasterId
@@ -45,7 +45,7 @@ BEGIN
 	LEFT JOIN MaterialLoadingDetails MLD ON ML.MaterialLoadingId = MLD.MaterialLoadingId
 	LEFT JOIN
 	(
-		SELECT DISTINCT 
+		SELECT DISTINCT S.SalesAdviceId,
 		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
 		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
 		FROM  Munim003..SalesAdvice S

@@ -34,6 +34,7 @@
         <div class="row">
             @Html.HiddenFor(model=>model.UsedQuantity ,new {@id="hdnHeaderLock"})
             @Html.HiddenFor(model=>model.MaterialLoadingId ,new {@id="hdnMaterialLoadingId"})
+            @Html.HiddenFor(model=>model.SalesAdviceId ,new {@id="hdnSalesAdviceId"})
             <input type="hidden" id="hdnFormMode" data-formmode="@ViewBag.FormMode" data-editmode="@Model.EditMode" />
           
             <div class="col-lg-2 col-sm-4" hidden>
@@ -207,7 +208,7 @@
                 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btnLoadInGridData" onclick="" data-dismiss="modal">OK</button>
+                <button type="button" class="btn btn-primary" id="btnLoadInGridData">OK</button>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
             </div>
         </div>

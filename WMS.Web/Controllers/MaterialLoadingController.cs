@@ -83,13 +83,17 @@ namespace WMS.Web.Controllers
         }
         
         [HttpPost]
-        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId)
+        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId,decimal salesAdviceId)
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
             var model = bllMaterialLoading.GetMaterialLoadingAdviceDetails(modelPara,materialLoadingId);
             list = ((IEnumerable)model.Data).Cast<MaterialAdviceLoadingList>().ToList();
-            if(salesadvicedetailscalculationid > 0)
+            if (salesAdviceId > 0)
+            {
+                list = list.Where(x => x.SalesAdviceId == salesAdviceId).ToList();
+            }
+            if (salesadvicedetailscalculationid > 0)
             { 
                 list = list.Where(x => x.SalesAdviceDetailsCalculationId == salesadvicedetailscalculationid).ToList(); 
             }
@@ -97,7 +101,7 @@ namespace WMS.Web.Controllers
             {
                 List<MaterialAdviceLoadingList> templist = new List<MaterialAdviceLoadingList>();
                 templist = modelPara.MaterialAdviceLoadingList;
-                list = list.Where(x => x.SalesAdviceDetailsCalculationId == templist[0].SalesAdviceDetailsCalculationId).ToList();
+                list = list.Where(x => x.SalesAdviceDetailsCalculationId == templist[0].SalesAdviceDetailsCalculationId && x.SalesAdviceId == templist[0].SalesAdviceId).ToList();
                 
                 foreach (var item1 in list) 
                 {

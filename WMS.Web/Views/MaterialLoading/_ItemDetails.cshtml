@@ -166,8 +166,11 @@
 
         };   
         var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId');
+        var salesAdviceId = wms.helper.GetNumericValue('hdnSalesAdviceId');
          var salesadvicedetailscalculationid = $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val();
-        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid, 'materialLoadingId': materialLoadingId }, function (response) {
+        wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid,
+            'materialLoadingId': materialLoadingId, 'salesAdviceId': salesAdviceId
+        }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) 
             {

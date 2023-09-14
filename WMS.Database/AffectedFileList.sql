@@ -165,3 +165,5 @@ ALTER TABLE WMS..StockReceipt ADD PartyAccountMasterId numeric(18, 0) DEFAULT 0
  --WMS_MaterialLoadingDetailsInsertUpdate
 --WMS_MaterialLoadingDetailsGet
 --WMS_MaterialLoadingAdviceDetailsDataGet
+-------------------------------------------------------------- 14/09/2023 ---------------------------------------------------------------------------
+--WMS_MaterialLoadingDetailsGet

@@ -30,6 +30,7 @@ namespace WMS.Model.Tansaction
     }
     public class MaterialLoading : BaseEntryUser
     {
+        public decimal SalesAdviceId { get; set; }
         public decimal MaterialLoadingId { get; set; }
         [DisplayName("Company Name")]
         public decimal CompanyMasterId { get; set; }
