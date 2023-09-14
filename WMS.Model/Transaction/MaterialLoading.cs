@@ -10,7 +10,6 @@ using WMS.Model.Global;
 
 namespace WMS.Model.Tansaction
 {
-
     public class MaterialLoadingList
     {
         public decimal MaterialLoadingId { get; set; }
@@ -60,9 +59,8 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
-        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-       // public List<ItemConvertDetails> ItemConvertDetails { get; set; } = new List<ItemConvertDetails> { new ItemConvertDetails() };
-        public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);    
+        public List<GlobalDetailList> ItemTransferDetails { get; set; }
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
     }
@@ -83,7 +81,6 @@ namespace WMS.Model.Tansaction
         public decimal CategoryMasterId { get; set; }
         public List<MaterialAdviceLoadingList> MaterialAdviceLoadingList { get; set; }
     }
-
     public class MaterialAdviceLoadingList
     {
         public int ArrayCount { get; set; }
@@ -115,4 +112,21 @@ namespace WMS.Model.Tansaction
         public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
         public decimal PreQuantity { get; set; } = 0;
     }
+	public class MaterialLoadingDetailsPalletLink
+	{
+		public decimal MaterialLoadingDetailsPalletLinkId { get; set; }
+		public decimal MaterialLoadingDetailsId { get; set; }
+		public decimal MaterialLoadingId { get; set; }
+		public decimal ReferanceBatchDetailsStockId { get; set; }
+		public string ReferanceType { get; set; }
+		public decimal DocumentDetailsId { get; set; } = 0;
+		public string DocumentType { get; set; }
+		public decimal Quantity { get; set; } = 0;
+		public decimal PreQuantity { get; set; } = 0;
+		public decimal PalletMasterId { get; set; }
+		public decimal LocationMasterId { get; set; }
+		public decimal SalesAdviceDetailsCalculationId { get; set; }
+		public decimal BreakageQty { get; set; } = 0; // 12/8/2023 NISARGI
+		public decimal LodingQty { get; set; } = 0; // 12/8/2023 NISARGI
+	}
 }

@@ -15,6 +15,7 @@ namespace WMS.Repository.Services.Transaction
 {
     public class RP_PalletTransfer : IRP_PalletTransfer
     {
+        #region Member
         private readonly SqlDbConnection context;
         public RP_PalletTransfer()
         {
@@ -23,7 +24,8 @@ namespace WMS.Repository.Services.Transaction
         public RP_PalletTransfer(SqlDbConnection _context)
         {
             context = _context;
-        }       
+        }
+        #endregion
         public bool DeletePalletTransfer(decimal palletTransferId, string connectionString)
         {
             bool returnValue = false;
@@ -154,7 +156,7 @@ namespace WMS.Repository.Services.Transaction
             return palletTransfer.PalletTransferId ;
 
         }
-        public decimal InsertUpdatePalletTransferDetails(ItemTransferDetails palletTransferDetails, string connectionString)
+        public decimal InsertUpdatePalletTransferDetails(GlobalDetailList palletTransferDetails, string connectionString)
         {
             try
             {

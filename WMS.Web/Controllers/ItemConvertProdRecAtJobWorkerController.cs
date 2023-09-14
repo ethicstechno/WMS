@@ -17,10 +17,8 @@ namespace WMS.Web.Controllers
         #region Ctor
         BLLItemConvertProdRecAtJobWorker bllItemConvertProdRecAtJobWorker;
         public ItemConvertProdRecAtJobWorkerController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
-        {
-           
+        {           
             bllItemConvertProdRecAtJobWorker = new BLLItemConvertProdRecAtJobWorker();
-            //bllItemMaster = new BLLItemMaster();
             Helpers.hostingEnvironment = hostingEnvironment;
             this.FormId = (int)FormModeId.ItemConvertProdRecAtJobWorker;
         }
@@ -58,10 +56,10 @@ namespace WMS.Web.Controllers
         [HttpGet]
         public IActionResult GetItemConvertProdRecAtJobWorkerDetails(string palletMasterId,string itemname, string fromdate,string batchno)
         {
-            BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
-            #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), fromdate, batchno);
-            return PartialView("~/Views/ItemConvertProdRecAtJobWorker/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
+			BLLCommonAttribute bllCommonAttribute = new BLLCommonAttribute();
+			#region Data Table Client Side Processing
+			var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId, palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), fromdate, batchno);
+            return PartialView("~/Views/ItemConvertProdRecAtJobWorker/_ItemDetails.cshtml", model.Data as List<GlobalDetailList>);
             #endregion
         }
         [HttpPost]
@@ -99,8 +97,6 @@ namespace WMS.Web.Controllers
             return Json(statusCode);
         }
      
-      
-
         #region Public
         public void Init()
         {

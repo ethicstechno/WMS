@@ -9,6 +9,7 @@ using WMS.Helper;
 using WMS.Model.Common;
 using WMS.Model.Global;
 using WMS.Model.Master;
+using WMS.Model.Tansaction;
 using WMS.Repository.ServiceContracts.Global;
 
 namespace WMS.Repository.Services.Global
@@ -256,5 +257,34 @@ namespace WMS.Repository.Services.Global
             return new List<AccountMaster>();
         }
 
-    }
+		public List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, string fromdate, string batchno, string connectionString)
+		{
+
+			try
+			{
+				DataTable dtGlobalDetailList = new DataTable();
+				Parameter parameter = new Parameter();
+				parameter.CommandText = "WMS_GlobalDetailsDataGet";
+				parameter.CommandType = CommandType.StoredProcedure;
+				parameter.AddParam("@formId", formId, DbType.Int16);
+				parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+				parameter.AddParam("@itemName", itemName);
+				parameter.AddParam("@distinct", distinct);
+				parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
+				parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
+				parameter.AddParam("@fromdate", Helpers.GetDate(fromdate).ToString("yyyy-MM-dd"));
+				parameter.AddParam("@batchno", batchno);
+				context.FillDataTable(connectionString, dtGlobalDetailList, parameter);
+				return dtGlobalDetailList.ConvertToList<GlobalDetailList>();
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				throw;
+
+			}
+			return new List<GlobalDetailList>();
+		}
+
+	}
 }

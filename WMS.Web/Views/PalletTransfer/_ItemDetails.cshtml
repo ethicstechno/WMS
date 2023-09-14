@@ -1,5 +1,4 @@
-﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
-
+﻿@model List<WMS.Model.Global.GlobalDetailList>;
 <div class="row">
     <div class="scrollit">
         <table id="dtPalletItemDetails" class="table">
@@ -65,8 +64,7 @@
         var notallow = false;
         DeletePalletTransferItemDetails = '@Url.Action("DeletePalletTransferDetails", "PalletTransfer", new { area = "" })';     
         wms.PalletTransfer.Init();
-        Init();
-        //wms.helper.GridHelper.init({ id: 'dtPalletItemDetails', actionIndex: 7, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })        
+        Init();     
     });
     $(".numericdecimal").on('keypress', function (e) {
         return validFloat(e, $(this).val());
@@ -97,8 +95,7 @@
                 $(this).find('#btnRemove').attr('disabled', true);
                // $(this).find('.clsSelect').prop('checked', true);
             }
-        });
-        
+        });        
         if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');

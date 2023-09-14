@@ -14,10 +14,10 @@ namespace WMS.Repository.ServiceContracts.Transaction
     {
         List<ItemConvertList> GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateItemConvert(ItemConvert itemConvert, int TransID, string connetionString);
-        decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, int TransID, string connetionString);
-        decimal InsertUpdateItemConvertDetailsMunimDb(ItemTransferDetails itemConvertDetails, int TransID, string connetionString);
+        decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connetionString);
+        decimal InsertUpdateItemConvertDetailsMunimDb(GlobalDetailList itemConvertDetails, int TransID, string connetionString);
         DataSet GetItemConvertDetails(decimal itemConvertId, string connecionString);
         bool DeleteItemConvert(decimal itemConvertId, string connectionString);
         bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString);
-       }
+    }
 }

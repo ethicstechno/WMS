@@ -14,21 +14,27 @@ using WMS.Model;
 using WMS.Model.Common;
 using WMS.Model.Global;
 using WMS.Model.Master;
+using WMS.Model.Tansaction;
 using WMS.Repository.ServiceContracts.Global;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Global;
 using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
 
 namespace WMS.BLL.Common
 {
     public class BLLCommonAttribute
     {
+        #region Member
         static IRP_GlobalValidation rp_GlobalValidation;
         private static readonly string connectionString = Helpers.ConnectionString;
         public BLLCommonAttribute()
         {
             rp_GlobalValidation= new RP_GlobalValidation();
         }
+        #endregion
+
+        #region DropDown
         public static StatusCode GetSearchType(string type,string searchcretiria = "", bool isSelectedAdd = true)
         {
             StatusCode statusCode = new StatusCode();
@@ -183,161 +189,7 @@ namespace WMS.BLL.Common
             //} 
             return dropDownKeyValue;
         }
-        public StatusCode GetItem(string itemname, int type)
-        {
-            StatusCode statusCode = new StatusCode();
-            try
-            {
-                statusCode.Code = (int)HttpStatusCode.OK;
-                var itemList = rp_GlobalValidation.GetItem(itemname, type, connectionString);
-                if (itemList?.Count > 0)
-                {
-                    statusCode.Data = itemList;
-                    statusCode.Message = MessageResources.DataFound;
-                }
-                else
-                {
-                    statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<ItemMaster>();
-                }
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                statusCode.Code = (int)HttpStatusCode.InternalServerError;
-                statusCode.Error = new Error();
-                statusCode.Data = new List<ItemMaster>();
-                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
-                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
-            }
-            return statusCode;
-        }
-        public StatusCode GetLocation(LocationMaster locationMaster)
-        {
-            StatusCode statusCode = new StatusCode();
-            try
-            {
-                statusCode.Code = (int)HttpStatusCode.OK;
-                var locationList = rp_GlobalValidation.GetLocation(locationMaster, connectionString);
-                if (locationList?.Count > 0)
-                {
-                    statusCode.Data = locationList;
-                    statusCode.Message = MessageResources.DataFound;
-                }
-                else
-                {
-                    statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<LocationMaster>();
-                }
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                statusCode.Code = (int)HttpStatusCode.InternalServerError;
-                statusCode.Error = new Error();
-                statusCode.Data = new List<ItemMaster>();
-                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
-                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
-            }
-            return statusCode;
-        }
-        public StatusCode GetPallet(string palletName, int type, int dataFlag,int Unallocated,decimal itemmasterid, string batchno, string companyMasterId, string branchGodownMasterId)
-        {
-            StatusCode statusCode = new StatusCode();
-            try
-            {
-                statusCode.Code = (int)HttpStatusCode.OK;
-                var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, itemmasterid, batchno, companyMasterId,branchGodownMasterId, connectionString);
-                if(Unallocated == 1)
-                {
-                    PalletMaster oPalletMaster = new PalletMaster();
-                    oPalletMaster.PalletMasterId = -1;
-                    oPalletMaster.PalletName = "Unalloted";
-                    oPalletMaster.LocationName = "Unalloted";
-                    oPalletMaster.LocationMasterId = -1;
-                    oPalletMaster.PrevLocationName = "";
-                    palletList.Add(oPalletMaster);
-                }         
-
-                if (palletList?.Count > 0)
-                {
-                    statusCode.Data = palletList;
-                    statusCode.Message = MessageResources.DataFound;
-                }
-                else
-                {
-                    statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<PalletMaster>();
-                }
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                statusCode.Code = (int)HttpStatusCode.InternalServerError;
-                statusCode.Error = new Error();
-                statusCode.Data = new List<PalletMaster>();
-                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
-                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
-            }
-            return statusCode;
-        }
-        public StatusCode GetPartyName(string partyAccountName, int type)
-        {
-            StatusCode statusCode = new StatusCode();
-            try
-            {
-                statusCode.Code = (int)HttpStatusCode.OK;
-                var palletList = rp_GlobalValidation.GetPartyName(partyAccountName, type, connectionString);
-                if (palletList?.Count > 0)
-                {
-                    statusCode.Data = palletList;
-                    statusCode.Message = MessageResources.DataFound;
-                }
-                else
-                {
-                    statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<AccountMaster>();
-                }
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                statusCode.Code = (int)HttpStatusCode.InternalServerError;
-                statusCode.Error = new Error();
-                statusCode.Data = new List<AccountMaster>();
-                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
-                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
-            }
-            return statusCode;
-        }
-
-        //public static List<DropDownKeyValue> GetAccountType(string searchTerm, string type,bool isSelectedAdd=true,string selecttype="A")
-        //{
-        //    List<DropDownKeyValue> dropDownKeyValue = new List<DropDownKeyValue>();
-        //    if(isSelectedAdd)
-        //    {
-        //        dropDownKeyValue.Add(new DropDownKeyValue
-        //        {
-        //            DisplayName = "Select",
-        //            DisplayName1 = "",
-        //            Value = "0",
-        //        });
-        //    }
-        //    char[] charArr = type.ToCharArray();
-        //    foreach (char ch in charArr) // Add loop for two type user in one dropdown NISARGI
-        //    {
-        //        BLLAccountMaster bLLAccountMaster = new BLLAccountMaster();
-        //        var result = bLLAccountMaster.GetAccountByType(searchTerm, ch.ToString(), selecttype);
-        //        if (result.Code == (int)HttpStatusCode.OK)
-        //        {
-        //            var categoryMaster = result.Data as List<AccountMaster>;
-        //            dropDownKeyValue.AddRange(categoryMaster.Select(c => new DropDownKeyValue { Value = c.AccountMasterId.ToString(), DisplayName = String.Format("{0}-{1}", c.AccountName, c.CityName) }).ToList());
-        //        }
-        //    }
-
-
-        //    return dropDownKeyValue;
-        //}
+        #endregion
 
         #region DeleteCheckValidation
         public static StatusCode CheckMasterValidation(string tableName, string ignoreTablelist, decimal referenceId)
@@ -408,15 +260,12 @@ namespace WMS.BLL.Common
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
-                //statusCode.Data = new UserRoleDetails();
                 statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
                 statusCode.Error.Message = e.Message;
                 return statusCode;
             }
             return statusCode;
-        }
-
-       
+        }       
         public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId,int yearId,string documentDate)
         {
             StatusCode statusCode = new StatusCode();
@@ -454,6 +303,7 @@ namespace WMS.BLL.Common
         }
         #endregion
 
+        #region Extra Method
         public static ModelStateDictionary ValidateModel(ModelStateDictionary modelState, List<string> removeAttr)
         {
 
@@ -464,7 +314,6 @@ namespace WMS.BLL.Common
 
             return modelState;
         }
-
         public static string ProcessPassword(string stringToProcess, CryptographicMode processMode)
         {
             string strResultString = string.Empty;
@@ -498,6 +347,166 @@ namespace WMS.BLL.Common
                 throw new Exception(ex.Message, ex);
             }
         }
+        #endregion
+
+        #region Data Get
+        public StatusCode GetItem(string itemname, int type)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var itemList = rp_GlobalValidation.GetItem(itemname, type, connectionString);
+                if (itemList?.Count > 0)
+                {
+                    statusCode.Data = itemList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<ItemMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<ItemMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetLocation(LocationMaster locationMaster)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var locationList = rp_GlobalValidation.GetLocation(locationMaster, connectionString);
+                if (locationList?.Count > 0)
+                {
+                    statusCode.Data = locationList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<LocationMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<ItemMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetPallet(string palletName, int type, int dataFlag, int Unallocated, decimal itemmasterid, string batchno, string companyMasterId, string branchGodownMasterId)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var palletList = rp_GlobalValidation.GetPallet(palletName, type, dataFlag, itemmasterid, batchno, companyMasterId, branchGodownMasterId, connectionString);
+                if (Unallocated == 1)
+                {
+                    PalletMaster oPalletMaster = new PalletMaster();
+                    oPalletMaster.PalletMasterId = -1;
+                    oPalletMaster.PalletName = "Unalloted";
+                    oPalletMaster.LocationName = "Unalloted";
+                    oPalletMaster.LocationMasterId = -1;
+                    oPalletMaster.PrevLocationName = "";
+                    palletList.Add(oPalletMaster);
+                }
+
+                if (palletList?.Count > 0)
+                {
+                    statusCode.Data = palletList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<PalletMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<PalletMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetPartyName(string partyAccountName, int type)
+        {
+            StatusCode statusCode = new StatusCode();
+            try
+            {
+                statusCode.Code = (int)HttpStatusCode.OK;
+                var palletList = rp_GlobalValidation.GetPartyName(partyAccountName, type, connectionString);
+                if (palletList?.Count > 0)
+                {
+                    statusCode.Data = palletList;
+                    statusCode.Message = MessageResources.DataFound;
+                }
+                else
+                {
+                    statusCode.Message = MessageResources.DataNotFound;
+                    statusCode.Data = new List<AccountMaster>();
+                }
+            }
+            catch (Exception e)
+            {
+                ExceptionLog.WriteErrorLog(e);
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Error = new Error();
+                statusCode.Data = new List<AccountMaster>();
+                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+            }
+            return statusCode;
+        }
+        public StatusCode GetGlobalDetailsData(short formId, string palletMasterId, string itemName = "", int distinct = 0, string companyMasterId = "0", string branchGodownMasterId = "0", string fromdate = "", string batchno = "")
+		{
+			StatusCode statusCode = new StatusCode();
+			try
+			{
+				statusCode.Code = (int)HttpStatusCode.OK;
+				var globalList = rp_GlobalValidation.GetGlobalDetailsData(formId,palletMasterId, itemName, distinct, companyMasterId, branchGodownMasterId, fromdate, batchno, connectionString);
+				if (globalList?.Count > 0)
+				{
+					statusCode.Data = globalList;
+					statusCode.Message = MessageResources.DataFound;
+				}
+				else
+				{
+					statusCode.Message = MessageResources.DataNotFound;
+					statusCode.Data = new List<GlobalDetailList>();
+				}
+			}
+			catch (Exception e)
+			{
+				ExceptionLog.WriteErrorLog(e);
+				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+				statusCode.Error = new Error();
+				statusCode.Data = new List<GlobalDetailList>();
+				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
+				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
+			}
+			return statusCode;
+		}
+        #endregion
 
     }
 }

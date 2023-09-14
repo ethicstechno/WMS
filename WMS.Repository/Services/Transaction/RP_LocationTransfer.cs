@@ -16,6 +16,7 @@ namespace WMS.Repository.Services.Transaction
 {
     public class RP_LocationTransfer : IRP_LocationTransfer
     {
+        #region Member
         private readonly SqlDbConnection context;
         public RP_LocationTransfer()
         {
@@ -24,7 +25,8 @@ namespace WMS.Repository.Services.Transaction
         public RP_LocationTransfer(SqlDbConnection _context)
         {
             context = _context;
-        }       
+        }
+        #endregion
         public bool DeleteLocationTransfer(decimal locationTransferId, string connectionString)
         {
             bool returnValue = false;
@@ -101,35 +103,6 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<LocationTransferList>();
         }
-
-        public List<ItemTransferDetails> GetLocationTransferDetailsData(string palletMasterId,string itemName, int distinct, string companyMasterId, string branchGodownMasterId,string fromdate, string batchno,string connectionString)
-        {
-
-            try
-            {
-                DataTable dtLocationTransfer = new DataTable();
-                Parameter parameter = new Parameter();
-                parameter.CommandText = "WMS_LocationTransferDetailsDataGet";
-                parameter.CommandType = CommandType.StoredProcedure;
-                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
-                parameter.AddParam("@itemName", itemName);
-                parameter.AddParam("@distinct", distinct);
-                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
-                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
-                parameter.AddParam("@fromdate", Helpers.GetDate(fromdate).ToString("yyyy-MM-dd"));
-                parameter.AddParam("@batchno", batchno);
-                context.FillDataTable(connectionString, dtLocationTransfer, parameter);
-                return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                throw;
-
-            }
-            return new List<ItemTransferDetails>();
-        }
-
         public DataSet GetLocationTransferDetails(decimal locationTransferId, string connectionString)
         {
             try
@@ -183,7 +156,7 @@ namespace WMS.Repository.Services.Transaction
             return locationTransfer.LocationTransferId ;
 
         }
-        public decimal InsertUpdateLocationTransferDetails(ItemTransferDetails locationTransferDetails, string connectionString)
+        public decimal InsertUpdateLocationTransferDetails(GlobalDetailList locationTransferDetails, string connectionString)
         {
             try
             {

@@ -22,21 +22,20 @@ namespace WMS.BLL.Transaction
 {
     public class BLLItemConvert
     {
-		
+        #region Member
         IRP_ItemConvert rp_ItemConvert;
         private readonly string connectionString = Helpers.ConnectionString;
         public BLLItemConvert()
         {
-            rp_ItemConvert = new RP_ItemConvert();
-			
+            rp_ItemConvert = new RP_ItemConvert();			
 			connectionString = Helpers.ConnectionString;
         }
         public BLLItemConvert(SqlDbConnection context)
         {
-            rp_ItemConvert = new RP_ItemConvert(context);
-			
+            rp_ItemConvert = new RP_ItemConvert(context);			
 		}
-		public StatusCode InsertUpdate(ItemConvert itemConvert)
+        #endregion 
+        public StatusCode InsertUpdate(ItemConvert itemConvert)
 		{
             int TransID;
             TransID = 0;
@@ -146,7 +145,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsItemConvertDetails.Tables[1].Rows.Count>0)
                         {
-							order.ItemTransferDetails = dsItemConvertDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+							order.ItemTransferDetails = dsItemConvertDetails.Tables[1].ConvertToList<GlobalDetailList>();
                         }
 					}
 					if(itemConvertId>0)

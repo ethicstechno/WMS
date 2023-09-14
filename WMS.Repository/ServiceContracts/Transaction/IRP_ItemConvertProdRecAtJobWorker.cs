@@ -14,10 +14,10 @@ namespace WMS.Repository.ServiceContracts.Transaction
     {
         List<ItemConvertProdRecAtJobWorkerList> GetItemConvertProdRecAtJobWorker(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateItemConvertProdRecAtJobWorker(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker, int TransID, string connetionString);
-        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(ItemTransferDetails itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString);
-        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(ItemTransferDetails itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString);
+        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString);
+        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString);
         DataSet GetItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerId, string connecionString);
         bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString);
         bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString);
-       }
+    }
 }

@@ -21,21 +21,20 @@ namespace WMS.BLL.Transaction
 {
     public class BLLLocationTransfer
     {
-		
+        #region Member
         IRP_LocationTransfer rp_LocationTransfer;
         private readonly string connectionString = Helpers.ConnectionString;
         public BLLLocationTransfer()
         {
-            rp_LocationTransfer = new RP_LocationTransfer();
-			
+            rp_LocationTransfer = new RP_LocationTransfer();			
 			connectionString = Helpers.ConnectionString;
         }
         public BLLLocationTransfer(SqlDbConnection context)
         {
-            rp_LocationTransfer = new RP_LocationTransfer(context);
-			
+            rp_LocationTransfer = new RP_LocationTransfer(context);			
 		}
-		public StatusCode InsertUpdate(LocationTransfer locationTransfer)
+        #endregion
+        public StatusCode InsertUpdate(LocationTransfer locationTransfer)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -105,36 +104,7 @@ namespace WMS.BLL.Transaction
 				statusCode.Error.Message = Helpers.GetExceptionMessage(e);
 			}
 			return statusCode;
-		}
-        public StatusCode GetLocationTransferDetailsData(string palletMasterId,string itemName = "",int distinct =0, string companyMasterId = "0", string branchGodownMasterId="0",string fromdate = "",string batchno = "")
-        {
-            StatusCode statusCode = new StatusCode();
-            try
-            {
-                statusCode.Code = (int)HttpStatusCode.OK;
-                var companyList = rp_LocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, distinct,companyMasterId,branchGodownMasterId, fromdate, batchno ,connectionString);
-                if (companyList?.Count > 0)
-                {
-                    statusCode.Data = companyList;
-                    statusCode.Message = MessageResources.DataFound;
-                }
-                else
-                {
-                    statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<ItemTransferDetails>();
-                }
-            }
-            catch (Exception e)
-            {
-                ExceptionLog.WriteErrorLog(e);
-                statusCode.Code = (int)HttpStatusCode.InternalServerError;
-                statusCode.Error = new Error();
-                statusCode.Data = new List<ItemTransferDetails>();
-                statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
-                statusCode.Error.Message = Helpers.GetExceptionMessage(e);
-            }
-            return statusCode;
-        }
+		}        
         public StatusCode GetLocationTransferById(decimal locationTransferId)
         {
 			StatusCode statusCode = new StatusCode();
@@ -157,7 +127,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsLocationTransferDetails.Tables[1].Rows.Count>0)
                         {
-							order.ItemTransferDetails = dsLocationTransferDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+							order.ItemTransferDetails = dsLocationTransferDetails.Tables[1].ConvertToList<GlobalDetailList>();
                         }
 					}
 					if(locationTransferId>0)

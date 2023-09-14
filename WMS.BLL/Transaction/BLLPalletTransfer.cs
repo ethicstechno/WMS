@@ -21,13 +21,12 @@ namespace WMS.BLL.Transaction
 {
     public class BLLPalletTransfer
     {
-		
+        #region Member
         IRP_PalletTransfer rp_PalletTransfer;
         private readonly string connectionString = Helpers.ConnectionString;
         public BLLPalletTransfer()
         {
-            rp_PalletTransfer = new RP_PalletTransfer();
-			
+            rp_PalletTransfer = new RP_PalletTransfer();			
 			connectionString = Helpers.ConnectionString;
         }
         public BLLPalletTransfer(SqlDbConnection context)
@@ -35,7 +34,8 @@ namespace WMS.BLL.Transaction
             rp_PalletTransfer = new RP_PalletTransfer(context);
 			
 		}
-		public StatusCode InsertUpdate(PalletTransfer palletTransfer)
+        #endregion
+        public StatusCode InsertUpdate(PalletTransfer palletTransfer)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -129,7 +129,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsPalletTransferDetails.Tables[1].Rows.Count>0)
                         {
-							order.ItemTransferDetails = dsPalletTransferDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+							order.ItemTransferDetails = dsPalletTransferDetails.Tables[1].ConvertToList<GlobalDetailList>();
                         }
 					}
 					if(palletTransferId>0)

@@ -10,7 +10,6 @@ using WMS.Model.Global;
 
 namespace WMS.Model.Tansaction
 {
-
     public class ItemConvertProdRecAtJobWorkerList
     {
         public decimal ItemConvertProdRecAtJobWorkerId { get; set; }
@@ -36,8 +35,7 @@ namespace WMS.Model.Tansaction
         public string BranchGodownName { get; set; } = string.Empty;
         [DisplayName("Godown")]
         public string GodownName { get; set; }
-        public decimal GodownMasterId { get; set; }
-     
+        public decimal GodownMasterId { get; set; }     
         [DisplayName("From Pallet")]
         public string FromPalletName { get; set; }
         public decimal FromPalletMasterId { get; set; }
@@ -46,19 +44,16 @@ namespace WMS.Model.Tansaction
         public decimal ToPalletMasterId { get; set; }
         [DisplayName(" ")]
         public string PrevLocationName { get; set; } 
-
         [DisplayName("From Location")]
         public string FromLocationName { get; set; }
         public decimal FromLocationMasterId { get; set; }
-
         [DisplayName("To Location")]
         public string ToLocationName { get; set; }
         public decimal ToLocationMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
-        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-       // public List<ItemConvertProdRecAtJobWorkerDetails> ItemConvertProdRecAtJobWorkerDetails { get; set; } = new List<ItemConvertProdRecAtJobWorkerDetails> { new ItemConvertProdRecAtJobWorkerDetails() };
-        public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
+        public List<GlobalDetailList> ItemTransferDetails { get; set; }
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
         [DisplayName("Item Name")]
@@ -66,7 +61,5 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterIdHeader { get; set; }
         [DisplayName("Batch No")]
         public string BatchNoHeader { get; set; }
-    }
-
-    
+    }    
 }

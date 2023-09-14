@@ -10,7 +10,6 @@ using WMS.Model.Global;
 
 namespace WMS.Model.Tansaction
 {
-
     public class PalletTransferList
     {
         public decimal PalletTransferId { get; set; }
@@ -54,9 +53,8 @@ namespace WMS.Model.Tansaction
         public decimal ToLocationMasterId { get; set; }
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
-        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-       // public List<PalletTransferDetails> PalletTransferDetails { get; set; } = new List<PalletTransferDetails> { new PalletTransferDetails() };
-        public List<ItemTransferDetails> ItemTransferDetails { get; set; } //= new List<ItemTransferDetails> { new ItemTransferDetails() };
+        public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);  
+        public List<GlobalDetailList> ItemTransferDetails { get; set; } 
         public bool EditMode { get; set; } = false;
         [DisplayName("Item")]
         public string ItemNameMain { get; set; }
@@ -67,7 +65,5 @@ namespace WMS.Model.Tansaction
         public decimal ItemMasterIdHeader { get; set; }
         [DisplayName("Batch No")]
         public string BatchNoHeader { get; set; }
-    }
-
-    
+    }    
 }

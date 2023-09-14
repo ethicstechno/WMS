@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using WMS.Model.Common;
 using WMS.Model.Global;
 using WMS.Model.Master;
+using WMS.Model.Tansaction;
 
 namespace WMS.Repository.ServiceContracts.Global
 {
@@ -23,5 +24,7 @@ namespace WMS.Repository.ServiceContracts.Global
         public List<Dropdown> GetDropDown(string type, string searchcretiria,string flag, string connectionString);
         public DataTable AutoGenerateCode(short formId, string connectionString);
         public void MasterCodeInsertUpdate(short formId, string code, string connectionString);
-    }
+
+		List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, string fromdate, string batchno, string connectionString);
+	}
 }

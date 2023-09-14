@@ -15,6 +15,7 @@ namespace WMS.Repository.Services.Transaction
 {
     public class RP_ItemConvert : IRP_ItemConvert
     {
+        #region Member
         private readonly SqlDbConnection context;
         public RP_ItemConvert()
         {
@@ -23,7 +24,8 @@ namespace WMS.Repository.Services.Transaction
         public RP_ItemConvert(SqlDbConnection _context)
         {
             context = _context;
-        }       
+        }
+        #endregion
         public bool DeleteItemConvert(decimal itemConvertId, string connectionString)
         {
             bool returnValue = false;
@@ -161,7 +163,7 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertDetails(ItemTransferDetails itemConvertDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connectionString)
         {
             try
             {
@@ -209,8 +211,7 @@ namespace WMS.Repository.Services.Transaction
             }
             //return itemConvertDetails.ItemConvertDetailsId;
         }
-
-        public decimal InsertUpdateItemConvertDetailsMunimDb(ItemTransferDetails itemConvertDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertDetailsMunimDb(GlobalDetailList itemConvertDetails, int TransID, string connectionString)
         {
             try
             {

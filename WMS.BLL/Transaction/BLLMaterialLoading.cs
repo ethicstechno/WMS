@@ -21,7 +21,7 @@ namespace WMS.BLL.Transaction
 {
     public class BLLMaterialLoading
     {
-		
+        #region Member
         IRP_MaterialLoading rp_MaterialLoading;
         private readonly string connectionString = Helpers.ConnectionString;
         public BLLMaterialLoading()
@@ -35,7 +35,8 @@ namespace WMS.BLL.Transaction
             rp_MaterialLoading = new RP_MaterialLoading(context);
 			
 		}
-		public StatusCode InsertUpdate(MaterialLoading itemConvert)
+        #endregion
+        public StatusCode InsertUpdate(MaterialLoading itemConvert)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -144,7 +145,7 @@ namespace WMS.BLL.Transaction
                     {
                         if (dsMaterialLoadingDetails.Tables[1].Rows.Count > 0)
                         {
-                            order.ItemTransferDetails = dsMaterialLoadingDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+                            order.ItemTransferDetails = dsMaterialLoadingDetails.Tables[1].ConvertToList<GlobalDetailList>();
                         }
                     }
 					if (dsMaterialLoadingDetails != null && dsMaterialLoadingDetails.Tables.Count > 2 && order.ItemTransferDetails != null)
@@ -188,7 +189,7 @@ namespace WMS.BLL.Transaction
                 else
                 {
                     statusCode.Message = MessageResources.DataNotFound;
-                    statusCode.Data = new List<ItemTransferDetails>();
+                    statusCode.Data = new List<GlobalDetailList>();
                 }
             }
             catch (Exception e)
@@ -196,13 +197,12 @@ namespace WMS.BLL.Transaction
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
-                statusCode.Data = new List<ItemTransferDetails>();
+                statusCode.Data = new List<GlobalDetailList>();
                 statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
                 statusCode.Error.Message = Helpers.GetExceptionMessage(e);
             }
             return statusCode;
         }
-
         public StatusCode GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,string materialLoadingId)
         {
             StatusCode statusCode = new StatusCode();
@@ -231,8 +231,7 @@ namespace WMS.BLL.Transaction
                 statusCode.Error.Message = Helpers.GetExceptionMessage(e);
             }
             return statusCode;
-        }
-        
+        }        
         public StatusCode DeleteMaterialLoading(decimal materialLoadingId = 0)
 		{
 			StatusCode statusCode = new StatusCode();

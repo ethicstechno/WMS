@@ -147,6 +147,28 @@ BEGIN
 		AND I.CompanyMasterId = @companyMasterId
 		AND I.BranchGodownMasterId = @branchGodownMasterId
 		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
+
+	Insert Into #tmpPallet
+		Select Distinct 0,PalletMasterId,LocationMasterId,S.ProdRecAtJobWorkerId As ReferenceId, 
+		'ProdRecAtJobWorker' As ReferenceTable,s.EntryDateTime, 0 
+		From ProdRecAtJobWorker S
+		Inner Join ProdRecAtJobWorkerDetails Sd on s.ProdRecAtJobWorkerId = sd.ProdRecAtJobWorkerId  
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End)) 
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
+		AND S.CompanyMasterId = @companyMasterId
+		AND S.BranchGodownMasterId = @branchGodownMasterId
+		AND Sd.PendingQuantity > 0
+
+		Insert Into #tmpPallet
+		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertProdRecAtJobWorkerId As ReferenceId,
+		'ItemConvertProdRecAtJobWorker' As ReferenceTable, i.EntryDateTime, 0 
+		from ItemConvertProdRecAtJobWorker I
+		Inner Join ItemConvertProdRecAtJobWorkerDetails Id on i.ItemConvertProdRecAtJobWorkerId = Id.ItemConvertProdRecAtJobWorkerId 
+		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End))  
+		AND (BatchNo = @batchno  OR 1 = (Case when len(@batchno)=0 then 1 Else 0 End)) 
+		AND I.CompanyMasterId = @companyMasterId
+		AND I.BranchGodownMasterId = @branchGodownMasterId
+		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
 	
 	
 	--select * from #tmpPallet
@@ -197,6 +219,14 @@ BEGIN
 						Set @PrevLFieldName = 'FromLocationMasterId'
 					End
 				Else If @referenceTable = 'ItemConvert'
+					Begin
+						Set @PrevLFieldName = 'FromLocationMasterId'
+					End
+				Else If @referenceTable = 'ProdRecAtJobWorker'
+					Begin
+						Set @PrevLFieldName = 'LocationMasterId'
+					End
+				Else If @referenceTable = 'ItemConvertProdRecAtJobWorker'
 					Begin
 						Set @PrevLFieldName = 'FromLocationMasterId'
 					End

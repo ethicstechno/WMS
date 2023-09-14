@@ -58,10 +58,10 @@ namespace WMS.Web.Controllers
         [HttpGet]
         public IActionResult GetItemConvertDetails(string palletMasterId,string itemname, string fromdate,string batchno)
         {
-            BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
-            #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), fromdate, batchno);
-            return PartialView("~/Views/ItemConvert/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
+			BLLCommonAttribute bllCommonAttribute = new BLLCommonAttribute();
+			#region Data Table Client Side Processing
+			var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId, palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), fromdate, batchno);
+            return PartialView("~/Views/ItemConvert/_ItemDetails.cshtml", model.Data as List<GlobalDetailList>);
             #endregion
         }
         [HttpPost]
@@ -70,7 +70,7 @@ namespace WMS.Web.Controllers
             StatusCode statusCode = new StatusCode();
             try
             {
-                model.YearId = this.GetFinancialYearDatewise(model.DocumentDate);// this.YearId;
+                model.YearId = this.GetFinancialYearDatewise(model.DocumentDate);
                 model.EntryUserMasterId = this.UserMasterID;
                 model.CompanyMasterId = this.CompanyMasterId;
                 model.BranchGodownMasterId = this.BranchGodownMasterId;
@@ -97,9 +97,7 @@ namespace WMS.Web.Controllers
             StatusCode statusCode = new StatusCode();
             statusCode = bllItemConvert.DeleteItemConvertDetails(Id);
             return Json(statusCode);
-        }
-     
-      
+        } 
 
         #region Public
         public void Init()
@@ -112,7 +110,6 @@ namespace WMS.Web.Controllers
             ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
 
         }
-
         #endregion
     }
 }

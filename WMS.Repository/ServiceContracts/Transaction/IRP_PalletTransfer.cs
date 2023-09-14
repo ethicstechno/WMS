@@ -13,9 +13,9 @@ namespace WMS.Repository.ServiceContracts.Transaction
     {
         List<PalletTransferList> GetPalletTransfer(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromLocationMasterId, string toLocationMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdatePalletTransfer(PalletTransfer palletTransfer, string connetionString);
-        decimal InsertUpdatePalletTransferDetails(ItemTransferDetails palletTransferDetails, string connetionString);
+        decimal InsertUpdatePalletTransferDetails(GlobalDetailList palletTransferDetails, string connetionString);
         DataSet GetPalletTransferDetails(decimal palletTransferId, string connecionString);
         bool DeletePalletTransfer(decimal palletTransferId, string connectionString);
         bool DeletePalletTransferDetails(decimal palletTransferDetailsId, string connectionString);
-       }
+    }
 }

@@ -1,4 +1,4 @@
-﻿@model List<WMS.Model.Tansaction.ItemTransferDetails>;
+﻿@model List<WMS.Model.Global.GlobalDetailList>;
 <style>
     .alltr {
         background-color: #7c60ef !important;
@@ -128,8 +128,6 @@
         DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         wms.MaterialLoading.Init();
-        //wms.helper.GridHelper.init({ id: 'dtMaterialItemDetails', actionIndex: 9, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
-
     });
 
     function EditRow(this1) {

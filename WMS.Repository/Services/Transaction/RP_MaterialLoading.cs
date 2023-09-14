@@ -16,6 +16,7 @@ namespace WMS.Repository.Services.Transaction
 {
     public class RP_MaterialLoading : IRP_MaterialLoading
     {
+        #region Member
         private readonly SqlDbConnection context;
         public RP_MaterialLoading()
         {
@@ -24,7 +25,8 @@ namespace WMS.Repository.Services.Transaction
         public RP_MaterialLoading(SqlDbConnection _context)
         {
             context = _context;
-        }       
+        }
+        #endregion
         public bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString)
         {
             bool returnValue = false;
@@ -124,7 +126,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialLoadingList>();
         }
-        public List<ItemTransferDetails> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
+        public List<GlobalDetailList> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string companyMasterId, string branchGodownMasterId, string connectionString)
         {
 
             try
@@ -141,7 +143,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
                 parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtLocationTransfer, parameter);
-                return dtLocationTransfer.ConvertToList<ItemTransferDetails>();
+                return dtLocationTransfer.ConvertToList<GlobalDetailList>();
             }
             catch (Exception e)
             {
@@ -149,7 +151,7 @@ namespace WMS.Repository.Services.Transaction
                 throw;
 
             }
-            return new List<ItemTransferDetails>();
+            return new List<GlobalDetailList>();
         }
         public List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara, string materialLoadingId, string connectionString)
         {
@@ -183,8 +185,6 @@ namespace WMS.Repository.Services.Transaction
             }
             return new List<MaterialAdviceLoadingList>();
         }
-
-
         public DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connectionString)
         {
             try
@@ -237,7 +237,7 @@ namespace WMS.Repository.Services.Transaction
             return materialLoading.MaterialLoadingId ;
 
         }
-        public decimal InsertUpdateMaterialLoadingDetails(ItemTransferDetails materialLoadingDetails, string connectionString)
+        public decimal InsertUpdateMaterialLoadingDetails(GlobalDetailList materialLoadingDetails, string connectionString)
         {
             try
             {

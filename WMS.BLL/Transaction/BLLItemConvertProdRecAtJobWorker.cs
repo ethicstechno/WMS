@@ -22,21 +22,20 @@ namespace WMS.BLL.Transaction
 {
     public class BLLItemConvertProdRecAtJobWorker
     {
-		
+        #region Member
         IRP_ItemConvertProdRecAtJobWorker rp_ItemConvertProdRecAtJobWorker;
         private readonly string connectionString = Helpers.ConnectionString;
         public BLLItemConvertProdRecAtJobWorker()
         {
-            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker();
-			
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker();			
 			connectionString = Helpers.ConnectionString;
         }
         public BLLItemConvertProdRecAtJobWorker(SqlDbConnection context)
         {
-            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
-			
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);			
 		}
-		public StatusCode InsertUpdate(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker)
+        #endregion
+        public StatusCode InsertUpdate(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker)
 		{
             int TransID;
             TransID = 0;
@@ -145,7 +144,7 @@ namespace WMS.BLL.Transaction
 					{
 						if (dsItemConvertProdRecAtJobWorkerDetails.Tables[1].Rows.Count>0)
                         {
-							order.ItemTransferDetails = dsItemConvertProdRecAtJobWorkerDetails.Tables[1].ConvertToList<ItemTransferDetails>();
+							order.ItemTransferDetails = dsItemConvertProdRecAtJobWorkerDetails.Tables[1].ConvertToList<GlobalDetailList>();
                         }
 					}
 					if(itemConvertProdRecAtJobWorkerId>0)

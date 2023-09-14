@@ -65,19 +65,17 @@ namespace WMS.Web.Controllers
         [HttpGet]
         public IActionResult GetMaterialLoadingItem(string palletMasterId, string itemName,int distinct)
         {
-            BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
-            #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemName, distinct,this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
-           return Json((model.Data as List<ItemTransferDetails>).ToList());
+			BLLCommonAttribute bllCommonAttribute = new BLLCommonAttribute();
+			#region Data Table Client Side Processing
+			var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId, palletMasterId, itemName, distinct,this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
+           return Json((model.Data as List<GlobalDetailList>).ToList());
             #endregion
         }
         [HttpGet]
         public IActionResult GetMaterialLoadingDetails(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId)
         {
             #region Data Table Client Side Processing
-            List<ItemTransferDetails> list = new List<ItemTransferDetails>();
-            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
-           
+            var model = bllMaterialLoading.GetMaterialLoadingDetailsData(accountMasterId, docNo, fromDate, toDate, categoryMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());           
             return PartialView("~/Views/MaterialLoading/_ItemDetails.cshtml", model.Data);
             #endregion
         }
@@ -166,8 +164,6 @@ namespace WMS.Web.Controllers
             return Json(statusCode);
         }
      
-      
-
         #region Public
         public void Init()
         {

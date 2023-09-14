@@ -17,10 +17,8 @@ namespace WMS.Web.Controllers
         #region Ctor
         BLLPalletTransfer bllPalletTransfer;
         public PalletTransferController(IHostingEnvironment hostingEnvironment, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
-        {
-           
+        {           
             bllPalletTransfer = new BLLPalletTransfer();
-            //bllItemMaster = new BLLItemMaster();
             Helpers.hostingEnvironment = hostingEnvironment;
             this.FormId = (int)FormModeId.PalletTransfer;
         }
@@ -58,16 +56,10 @@ namespace WMS.Web.Controllers
         [HttpGet]
         public IActionResult GetPalletTransferDetails(string palletMasterId,string itemname,string batchno)
         {
-            BLLLocationTransfer bllLocationTransfer = new BLLLocationTransfer();
+            BLLCommonAttribute bllCommonAttribute = new BLLCommonAttribute();
             #region Data Table Client Side Processing
-            var model = bllLocationTransfer.GetLocationTransferDetailsData(palletMasterId, itemname, 0, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString(),"", batchno);
-            //List<ItemTransferDetails> list = model.Data as List<ItemTransferDetails>;
-            //if (model.Data != null)
-            //{
-               
-            //    list.ForEach(x => x.Quantity = 0);
-            //}
-            return PartialView("~/Views/PalletTransfer/_ItemDetails.cshtml", model.Data as List<ItemTransferDetails>);
+            var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId,palletMasterId, itemname, 0, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString(),"", batchno);           
+            return PartialView("~/Views/PalletTransfer/_ItemDetails.cshtml", model.Data as List<GlobalDetailList>);
             #endregion
         }
         [HttpPost]
@@ -105,8 +97,6 @@ namespace WMS.Web.Controllers
             return Json(statusCode);
         }
      
-      
-
         #region Public
         public void Init()
         {

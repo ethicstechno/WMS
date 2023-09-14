@@ -15,6 +15,7 @@ namespace WMS.Repository.Services.Transaction
 {
     public class RP_ItemConvertProdRecAtJobWorker : IRP_ItemConvertProdRecAtJobWorker
     {
+        #region Member
         private readonly SqlDbConnection context;
         public RP_ItemConvertProdRecAtJobWorker()
         {
@@ -23,7 +24,8 @@ namespace WMS.Repository.Services.Transaction
         public RP_ItemConvertProdRecAtJobWorker(SqlDbConnection _context)
         {
             context = _context;
-        }       
+        }
+        #endregion
         public bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString)
         {
             bool returnValue = false;
@@ -161,7 +163,7 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(ItemTransferDetails itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
         {
             try
             {
@@ -209,8 +211,7 @@ namespace WMS.Repository.Services.Transaction
             }
             //return itemConvertProdRecAtJobWorkerDetails.ItemConvertProdRecAtJobWorkerDetailsId;
         }
-
-        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(ItemTransferDetails itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
         {
             try
             {
