@@ -133,8 +133,7 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-	print 'else';
-	print @inwardQuantity
+
 	UPDATE itemConvertProdRecAtJobWorkerDetails
 		SET
 			Quantity = @quantity,
@@ -149,7 +148,7 @@ BEGIN
 			--DivisionMasterId = @divisionMasterId
 			WHERE itemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId  	
 
-		UPDATE itemConvertProdRecAtJobWorkerDetails
+	UPDATE itemConvertProdRecAtJobWorkerDetails
 		SET
 			Quantity = @inwardQuantity,
 			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
@@ -162,37 +161,64 @@ BEGIN
 			--DocumentType = @documentType,
 			--DivisionMasterId = @divisionMasterId
 			WHERE  ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId	
-			set @returnValue = @itemConvertProdRecAtJobWorkerDetailsId
+	
+	SET @returnValue = @itemConvertProdRecAtJobWorkerDetailsId
 			
 	END
 	
 		IF @returnValue > 0
 		BEGIN  
-			IF @documentType = 'StockReceipt'
-			BEGIN
-				UPDATE StockReceiptDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE StockReceiptDetailsId = @documentDetailsId
-			END
-			ELSE IF @documentType = 'LocationTransfer'
-			BEGIN
-				UPDATE LocationTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE LocationTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'PalletTransfer'
-			BEGIN
-				UPDATE PalletTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE PalletTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			 IF  @documentType = 'ItemConvertProdRecAtJobWorker'
 			BEGIN
 				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId -- OR ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+
 				IF @itemConvertProdRecAtJobWorkerDetailsId > 0
-					Begin
-						UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-						WHERE ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
-					End
+				BEGIN
+					UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+					WHERE ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				END
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
 			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE
+			BEGIN
+
+			DECLARE @sqlString NVARCHAR(max) =''
+				SET @sqlString = '
+				UPDATE  '+@documentType+'Details 
+				SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+				WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+				PRINT @sqlString
+				EXEC (@sqlString)
+
+				DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+				DECLARE @XX INT = 0
+
+				SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+				EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+				IF(@tmpPndQty)<0
+				BEGIN 					
+					RAISERROR('stock is used by other users please reselect it!',16,3);				
+				END	
+			END
+
+			
 		END
 
 	RETURN @returnValue

@@ -103,9 +103,11 @@
                             <td>
                                 @Html.TextBoxFor(model => Model[i].BatchNo, new { @id = "hdnBatchNo_" + i.ToString(), @class = "form-control clspopbatchno", @readonly = true })
                             </td>
-                                <td>@Html.TextBoxFor(model => Model[i].PalletName, new { @id = "txtPalletName_" + i.ToString(), @class = "form-control clspalletname", @readonly = true })
+                            <td>
+                                @Html.TextBoxFor(model => Model[i].PalletName, new { @id = "txtPalletName_" + i.ToString(), @class = "form-control clspoppalletname", @readonly = true })
                                 </td>
-                                <td>@Html.TextBoxFor(model => Model[i].LocationName, new { @id = "txtLocationName_" + i.ToString(), @class = "form-control clslocationname", @readonly = true })
+                            <td>
+                                @Html.TextBoxFor(model => Model[i].LocationName, new { @id = "txtLocationName_" + i.ToString(), @class = "form-control clspoplocationname", @readonly = true })
                                 </td>
                             @*<td></td>*@
                             </tr>

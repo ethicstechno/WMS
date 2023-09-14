@@ -168,22 +168,7 @@ BEGIN
 	
 		IF @returnValue > 0
 		BEGIN  
-			IF @documentType = 'StockReceipt'
-			BEGIN
-				UPDATE StockReceiptDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE StockReceiptDetailsId = @documentDetailsId
-			END
-			ELSE IF @documentType = 'LocationTransfer'
-			BEGIN
-				UPDATE LocationTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE LocationTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'PalletTransfer'
-			BEGIN
-				UPDATE PalletTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
-				WHERE PalletTransferDetailsId = @documentDetailsId
-			END
-			ELSE IF  @documentType = 'ItemConvert'
+			IF  @documentType = 'ItemConvert'
 			BEGIN
 				UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 				WHERE ItemConvertDetailsId = @documentDetailsId -- OR ParentItemConvertDetailsId = @itemConvertDetailsId
@@ -192,6 +177,45 @@ BEGIN
 						UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
 						WHERE ParentItemConvertDetailsId = @documentDetailsId				
 					End
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE  IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+				OR ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE
+			BEGIN
+
+				DECLARE @sqlString NVARCHAR(max) =''
+				SET @sqlString = '
+				UPDATE  '+@documentType+'Details 
+				SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+				WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+				PRINT @sqlString
+				EXEC (@sqlString)
+
+				DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+				DECLARE @XX INT = 0
+
+				SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+				EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+				IF(@tmpPndQty)<0
+				BEGIN 					
+					RAISERROR('stock is used by other users please reselect it!',16,3);				
+				END	
 			END
 		END
 

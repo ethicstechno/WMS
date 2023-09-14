@@ -171,3 +171,9 @@ ALTER TABLE WMS..StockReceipt ADD PartyAccountMasterId numeric(18, 0) DEFAULT 0
 --WMS_PalletGlobalGet
 --WMS_LocationTransferDetailsDataGet to WMS_GlobalDetailsDataGet
 DROP PROCEDURE WMS_LocationTransferDetailsDataGet 
+
+--WMS_ItemConvertDetailsInsertUpdate
+--WMS_PalletTransferDetailsInsertUpdate
+--WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+--WMS_LocationTransferDetailsInsertUpdate
+--WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
