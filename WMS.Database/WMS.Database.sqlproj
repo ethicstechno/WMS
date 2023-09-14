@@ -171,9 +171,6 @@
     <None Include="StoreProcedure\Global\WMS_PalletGlobalGet.sql" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="StoreProcedure\Transaction\LocationTransfer\WMS_LocationTransferDetailsDataGet.sql" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="StoreProcedure\Global\ERP_CheckMasterDeleteValidation.sql" />
     <None Include="Function\WMSF_Split.sql" />
   </ItemGroup>
