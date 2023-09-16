@@ -46,7 +46,7 @@ VALUES('/1/3/',14,'Report','Report','',1,'','','fa fa-user-secret','',1,0)
 -------------------------------------------------------------- 13/09/2023 ---------------------------------------------------------------------------
 
 INSERT INTO MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
-VALUES('/1/2/6/',15,'Production Receipt At Job Worker','Production Receipt At Job Worker','',7,'ProdRecAtJobWorker','','','',1,0)
+VALUES('/1/2/6/',15,'Prod Rec At Job Worker','Prod Rec At Job Worker','',7,'ProdRecAtJobWorker','','','',1,0)
 
 INSERT INTO MenuMaster(MenuHierarchy,FormId,MenuText,MenuDescription,NavigationUrl,ParentId,Controller,Action,Class,ImageSrc,DisplayRank,DeActivated) 
-VALUES('/1/2/7/',16,'Item Covert Prod Rec At Job Worker','Item Covert Prod Rec At Job Worker','',7,'ItemConvertProdRecAtJobWorker','','','',1,0)
+VALUES('/1/2/7/',16,'Item Covert (PRAJW)','Item Covert (PRAJW)','',7,'ItemConvertProdRecAtJobWorker','','','',1,0)

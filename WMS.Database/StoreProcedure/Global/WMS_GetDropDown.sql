@@ -91,13 +91,13 @@ BEGIN
 	BEGIN
 		IF @flag = 'StockReceipt'
 		BEGIN
-			SELECT TOP 5 AccountName AS Name,AccountMasterId AS Id 
+			SELECT AccountName AS Name,AccountMasterId AS Id 
 			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
 			ORDER BY AccountName
 		END
 		IF @flag = 'ProdRecAtJobWorker'
 		BEGIN
-			SELECT TOP 5 AccountName AS Name,AccountMasterId AS Id 
+			SELECT AccountName AS Name,AccountMasterId AS Id 
 			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' 
 			ORDER BY AccountName
 		END

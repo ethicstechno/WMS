@@ -162,7 +162,7 @@
             ReferanceType: $(tr).find('.clsreferancetype').val(),
             MaterialLoadingDetailsId : materialloadingdetailsid,
             MaterialAdviceLoadingList: objArrayDetailsPalletLink,
-
+            CategoryMasterId: wms.helper.GetNumericValue('ddlCategory')
         };   
         var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId');
         var salesAdviceId = wms.helper.GetNumericValue('hdnSalesAdviceId');
