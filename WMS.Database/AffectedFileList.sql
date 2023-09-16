@@ -177,3 +177,5 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 --WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 --WMS_LocationTransferDetailsInsertUpdate
 --WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+
+---WMS_StockReceiptGet re run this sp

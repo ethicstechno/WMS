@@ -140,7 +140,12 @@ wms.MaterialLoading = (function () {
         }
          //------------------------------------------------------------------------------------- ONCE ADD IN ARRAY AFTER CHECK IN ARRAY MULTIPLE OR NOT 
         if (ArrayDetailsPalletLink.length > 0) {
-            salesAdviceId = parseFloat(ArrayDetailsPalletLink[0].SalesAdviceId)
+            for (let i in ArrayDetailsPalletLink) {
+                if (parseFloat(ArrayDetailsPalletLink[i].BreakageQty) > 0 || parseFloat(ArrayDetailsPalletLink[i].LodingQty) > 0) {
+                    salesAdviceId = parseFloat(ArrayDetailsPalletLink[i].SalesAdviceId)
+                }
+            }
+           
         }      
         if (salesAdviceId > 0) {
             if (salesAdviceId != popupSalesAdviceId && popupSalesAdviceId > 0) {
@@ -533,7 +538,7 @@ wms.MaterialLoading = (function () {
             $("#divDetails").append(response);
             dataTable();
             var tr = $('#dtMaterialItemDetails').DataTable().row(':first').nodes().to$();
-            if (tr != '') {
+            if (tr.length > 0) {
                 $("#txtFromDate").prop('disabled', true);
                 $("#txtToDate").prop('disabled', true);
                 $("#txtDocNo").prop('disabled', true);
@@ -1004,6 +1009,21 @@ wms.MaterialLoading = (function () {
 
         
         var params = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+
+        $(params).each(function (index, val) {
+            if (parseFloat($('td .clsprebreakageqty', this).val()) > 0 && parseFloat($('td .clsprebreakageqty', this).val()) > parseFloat($('td .clsbreakageqty', this).text())) {
+                isValidRow = false;
+                rowMessage.push('Please enter a breakage quantity less than last enter breakage quantity At th Row ' + (index + 1));
+                return;
+            }
+            if (!isValidRow) {
+                return;
+            }
+        });
+        if (!isValidRow) {
+            wms.dialog.ShowToaster(DialogType.Error, rowMessage.join(','));
+            return;
+        }
         var count = 0;
         $(params).each(function (index, val)
         {
@@ -1057,7 +1077,6 @@ wms.MaterialLoading = (function () {
             ItemTransferDetails: materialLoadingDetails,
 
         };
-        debugger;
         wms.ajax.jsonPost(MaterialLoadingSaveURL, { 'model': materialLoading },
             function (response) {
                 if (response.code == 200) {

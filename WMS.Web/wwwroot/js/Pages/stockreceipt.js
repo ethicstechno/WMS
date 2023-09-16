@@ -302,7 +302,7 @@ wms.StockReceipt = (function () {
                 if (wms.helper.GetNumericValue('hdnStockReceiptId') > 0)
                     $("#txtLocationName").focus();
                 else
-                    $("#ddlDivision").focus();
+                    $("#ddlPartyAccount").focus();
             }
         });
     }

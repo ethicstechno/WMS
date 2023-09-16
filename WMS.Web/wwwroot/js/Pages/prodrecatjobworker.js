@@ -266,7 +266,7 @@ wms.ProdRecAtJobWorker = (function () {
                 if (wms.helper.GetNumericValue('hdnProdRecAtJobWorkerId') > 0)
                     $("#txtLocationName").focus();
                 else
-                    $("#ddlDivision").focus();
+                    $("#ddlPartyAccount").focus();
             }
         });
     }

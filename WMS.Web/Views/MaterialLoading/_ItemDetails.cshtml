@@ -104,6 +104,7 @@
                             </td>
                             <td class="alnright">
                                 <span class="clsbreakageqty @tdclassname"> @Model[i].BreakageQty </span>
+                                @Html.HiddenFor(model=>Model[i].BreakageQty,new {@id="hdnBreakageQty_"+i.ToString(),@class="clsprebreakageqty"})
                             </td>
                             <td>
                                 <button type="button" id="btnEdit" onclick="EditRow(this);" class="btn btn-sm btn-info" style="margin-left: 3px;">
