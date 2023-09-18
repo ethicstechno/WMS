@@ -179,3 +179,8 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 --WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
 
 ---WMS_StockReceiptGet re run this sp
+-----------------------------------------------------------HV/ 18/09/2023 ---------------------------------------------------------------------------
+-- WMS_MunimStockTransferInsertUpdate.sql
+-- WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate
+-- WMS_MunimProdRecAtJobWorkerInsertUpdate
+-- WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate

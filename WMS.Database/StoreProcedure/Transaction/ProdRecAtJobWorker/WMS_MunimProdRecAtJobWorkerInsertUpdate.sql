@@ -10,7 +10,7 @@ GO
 * PROCEDURE	: WMS_MunimProdRecAtJobWorkerInsertUpdate 
 * PURPOSE	: For InsertUpdate the ProdRecAtJobWorker recordsin Munim003 database
 * REMARKS	: 
-* CREATED ON: 13.09.2023
+* CREATED ON: 14.09.2023
 * AUTHOR	: NISARGI PATEL
 ********************************************************************/
 SET ANSI_NULLS ON
@@ -104,26 +104,26 @@ BEGIN
 	SET @yearId = (SELECT TOP 1 YearId FROM #WMS_CompanyWiseYearId WHERE CompanyMasterId = @companyMasterId AND YearId IS NOT NULL)
 		
 	-- Start check for Stock Receipt Exists or not
-	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.ProdRecAtJobWorker AS M2SR WHERE M2SR.CompanyMasterId = @companyMasterId 
-				AND M2SR.DivisionMasterId = @divisionMasterId AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
-				AND M2SR.CategoryMasterId = @categoryMasterId AND M2SR.DocumentDate = @documentDate 
+	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.ProdRecAtJobWorker AS PRJW WHERE PRJW.CompanyMasterId = @companyMasterId 
+				AND PRJW.DivisionMasterId = @divisionMasterId AND PRJW.BranchGodownMasterId = @branchGodownMasterId 
+				AND PRJW.CategoryMasterId = @categoryMasterId AND PRJW.DocumentDate = @documentDate 
 			)
 	BEGIN
 		
-		-- set stock receipt id
+		-- set product receipt jobworker id
 		SET @mProdRecAtJobWorkerId = 
 				(	SELECT 
-					TOP 1 M2SR.ProdRecAtJobWorkerId 
+					TOP 1 PRJW.ProdRecAtJobWorkerId 
 					FROM 
-					Munim003.dbo.ProdRecAtJobWorker AS M2SR 
+					Munim003.dbo.ProdRecAtJobWorker AS PRJW 
 					WHERE 
-						M2SR.CompanyMasterId = @companyMasterId 
-					AND M2SR.DivisionMasterId = @divisionMasterId 
-					AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
-					AND M2SR.CategoryMasterId = @categoryMasterId 
-					AND M2SR.DocumentDate = @documentDate 
-					AND M2SR.YearId = @yearId  
-					ORDER BY M2SR.ProdRecAtJobWorkerId DESC
+						PRJW.CompanyMasterId = @companyMasterId 
+					AND PRJW.DivisionMasterId = @divisionMasterId 
+					AND PRJW.BranchGodownMasterId = @branchGodownMasterId 
+					AND PRJW.CategoryMasterId = @categoryMasterId 
+					AND PRJW.DocumentDate = @documentDate 
+					AND PRJW.YearId = @yearId  
+					ORDER BY PRJW.ProdRecAtJobWorkerId DESC
 				)
 			
 	END
@@ -140,14 +140,14 @@ BEGIN
 		)
 		
 		-- set condition for get maximum document number
-		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''213'' ')
+		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''375'' ')
 		
 		INSERT INTO #WMS_MaxDocumentNo
 		EXEC Munim003..CMSP_GetMaxDocumentNo @maxNumberColumn = 'DocumentNo', @tableName = 'ProdRecAtJobWorker',@condition = @condition
 
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
-		-- Add new record in Stock Receipt
+		-- Add new record in Prod. Receipt at Jobworker
 		INSERT INTO Munim003.dbo.ProdRecAtJobWorker 
 		(
 			CompanyMasterId,
@@ -196,7 +196,7 @@ BEGIN
 			'1.0.0',
 			@transactionCurrencySetupId,
 			@rateCalculationFormula,
-			213--,1
+			375--,1
 		)
 
 		-- set new id
@@ -204,16 +204,16 @@ BEGIN
 		
 	END
 	
-	-- Start check for Stock Receipt Details Exists or not
+	-- Start check for Prod. Receipt Details Exists or not
 	IF (@addNewReceipt = 0)	
 	BEGIN
 		
-		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS M2SRD 
-					INNER JOIN Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS M2SRBD
-					ON M2SRD.ProdRecAtJobWorkerDetailsId = M2SRBD.ProdRecAtJobWorkerDetailsId
-					AND M2SRD.ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-					AND M2SRD.ItemMasterId = @itemMasterId
-					AND M2SRBD.BatchNo = @batchNo
+		IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS PRJWD 
+					INNER JOIN Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS PRJWBD
+					ON PRJWD.ProdRecAtJobWorkerDetailsId = PRJWBD.ProdRecAtJobWorkerDetailsId
+					AND PRJWD.ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
+					AND PRJWD.ItemMasterId = @itemMasterId
+					AND PRJWBD.BatchNo = @batchNo
 				)
 		BEGIN
 
@@ -222,14 +222,14 @@ BEGIN
 			If @prodRecAtJobWorkerDetailsId = 0
 				Begin
 					Select TOP 1 @mprodRecAtJobWorkerBatchDetailsStockId = prodRecAtJobWorkerBatchDetailsStockId 
-					FROM Munim003.dbo.ProdRecAtJobWorkerDetails SRD 
-					Inner Join Munim003.dbo.ProdRecAtJobWorkerBatchDetails SRBD 
-						ON SRD.ProdRecAtJobWorkerDetailsId = SRBD.ProdRecAtJobWorkerDetailsId
+					FROM Munim003.dbo.ProdRecAtJobWorkerDetails PRD 
+					Inner Join Munim003.dbo.ProdRecAtJobWorkerBatchDetails PRBD 
+						ON PRD.ProdRecAtJobWorkerDetailsId = PRBD.ProdRecAtJobWorkerDetailsId
 					Inner Join Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock SRBDS 
-						ON SRBD.ProdRecAtJobWorkerBatchDetailsId = SRBDS.ProdRecAtJobWorkerBatchDetailsId
+						ON PRBD.ProdRecAtJobWorkerBatchDetailsId = SRBDS.ProdRecAtJobWorkerBatchDetailsId
 						AND SRBDS.ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-						AND SRD.ItemMasterId = @itemMasterId
-						AND SRBD.BatchNo = @batchNo
+						AND PRD.ItemMasterId = @itemMasterId
+						AND PRBD.BatchNo = @batchNo
 				END
 
 		END
@@ -283,7 +283,7 @@ BEGIN
 			'U'
 		)
 
-		-- set add ne Stock Receipt Details Id
+		-- set add new Prod. Receipt Details Id
 		SET @mProdRecAtJobWorkerDetailsId = @@IDENTITY
 		-- Add new Batch Details record
 		INSERT INTO  Munim003.dbo.ProdRecAtJobWorkerBatchDetails
@@ -326,7 +326,7 @@ BEGIN
 			100
 		)
 
-		-- set add ne Stock Receipt Details Id
+		-- set add new Prod. Receipt Batch Details Id
 		SET @mProdRecAtJobWorkerBatchDetailsId = @@IDENTITY
 		-- Add new Batch Details Stock record
 		INSERT INTO  Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock
@@ -404,20 +404,10 @@ BEGIN
 			FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock 
 			WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mprodRecAtJobWorkerBatchDetailsStockId
 
-		/*
-		-- set stock receipt details id
-		SET @mProdRecAtJobWorkerDetailsId = ( SELECT TOP 1 M2SRD.ProdRecAtJobWorkerDetailsId 
-									FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS M2SRD 
-									INNER JOIN Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS M2SRBD
-									ON M2SRD.ProdRecAtJobWorkerDetailsId = M2SRBD.ProdRecAtJobWorkerDetailsId
-									AND M2SRD.ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-									AND M2SRD.ItemMasterId = @itemMasterId
-									AND M2SRBD.BatchNo = @batchNo )
-		*/
 		-- set transaction mode
-		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
-									FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS M2SRD
-									WHERE M2SRD.ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId )
+		SET @transactionMode = ( SELECT TOP 1 PRJWD.TransactionMode 
+									FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS PRJWD
+									WHERE PRJWD.ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId )
 		
 		-- update stock receipt batch details record
 		UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetails 
@@ -427,38 +417,25 @@ BEGIN
 			ItemAmount = (( Quantity + @quantity ) * Rate),
 			Remarks = @remarks,
 			PassQuantity = ( Quantity + @quantity )
-			,GodownMasterId = @godownMasterId				-- HV/01.09.2023
+			,GodownMasterId = @godownMasterId				
 		WHERE ProdRecAtJobWorkerBatchDetailsId = @mProdRecAtJobWorkerBatchDetailsId
 		AND BatchNo = @batchNo
 
-		/*
-		-- set stock receipt batch details id
-		SET @mProdRecAtJobWorkerBatchDetailsId = (SELECT TOP 1 ProdRecAtJobWorkerBatchDetailsId 
-											FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails  
-											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
-											AND BatchNo = @batchNo )
-		*/
-		-- update stock receipt batch details stock record
+		-- update prod. receipt batch details stock record
 		UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock 
 		SET PassQuantity = ( PassQuantity + @quantity ),
 			UnitQuantity = ( PassQuantity + @quantity ),
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
 			AvailableQuantity = ( PassQuantity + @quantity )
-			,GodownMasterId = @godownMasterId					-- HV/01.09.2023
+			,GodownMasterId = @godownMasterId					
 		WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mProdRecAtJobWorkerBatchDetailsStockId
-		/*
-		SELECT @mProdRecAtJobWorkerBatchDetailsStockId = ProdRecAtJobWorkerBatchDetailsStockId
-		FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock
-		WHERE ProdRecAtJobWorkerBatchDetailsId = @mProdRecAtJobWorkerBatchDetailsId
-		*/
 		-- set total batch quantity to receipt details
 		SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0)
 											FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails  
-											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
-											--AND BatchNo = @batchNo
+											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId											
 										)
 
-		-- update Stock Receipt Details
+		-- update Prod. Receipt Details
 		UPDATE Munim003.dbo.ProdRecAtJobWorkerDetails 
 		SET Quantity = @mTotalDetailsQuantity,
 			UnitQuantity = @mTotalDetailsQuantity,
@@ -471,7 +448,7 @@ BEGIN
 											FROM Munim003.dbo.ProdRecAtJobWorkerDetails  
 											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId)
 	
-		-- update Stock Receipt data
+		-- update Prod. Receipt data
 		UPDATE Munim003.dbo.ProdRecAtJobWorker 
 		SET GrossAmount = @mTotalItemAmount
 		WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId

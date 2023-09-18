@@ -120,7 +120,7 @@ BEGIN
 		@inwardUnit,
 		@inwardBatchNo,
 		@iReferanceBatchDetailsStockId,
-		'StockTransfer',
+		'ProdRecAtJobWorker',
 		'I',
 		@returnValue,
 		@remarks,
@@ -155,7 +155,7 @@ BEGIN
 			Unit= @inwardUnit,
 			BatchNo = @inwardBatchNo,
 			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
-			ReferanceType = 'StockTransfer',			-- @referanceType,
+			ReferanceType = 'ProdRecAtJobWorker',			-- @referanceType,
 			Remarks = @remarks
 			--DocumentDetailsId = @documentDetailsId,
 			--DocumentType = @documentType,

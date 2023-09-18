@@ -38,7 +38,30 @@ AS
 BEGIN
 		
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	---- Changed by Nitin 16/09/23
 
+	Create Table #TempMunimIWRef
+	(
+	 DivisionMasterId numeric (18,0)
+	,GodownMasterId numeric (18,0)
+	)
+	
+	Declare @SQLQuery varchar (max)
+	Set @SQLQuery=(
+					'
+					Insert Into #TempMunimIWRef
+					Select 
+						 H.DivisionMasterId
+						,BDS.GodownMasterId 
+					From Munim003..'+@referanceType+'BatchDetailsStock BDS
+					Inner Join  Munim003..'+@referanceType+' H on BDS.'+@referanceType+'Id=H.'+@referanceType+'Id
+				    Where
+				    '+@referanceType+'BatchDetailsStockId='+Convert(varchar(20),@referanceBatchDetailsStockId)+''	
+				  )
+	Print (@SQLQuery)
+	Exec  (@SQLQuery)	
+
+	---- Changed by Nitin 16/09/23
 	-- declare local variable
 	DECLARE @companyMasterId NUMERIC(18, 0) = 0
 	DECLARE	@branchGodownMasterId NUMERIC(18, 0) = 0
@@ -155,6 +178,7 @@ BEGIN
 				INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
 					ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
 				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
+				AND M2SR.DivisionMasterId=@divisionMasterId ----Changed by Nitin 16/09/23
 			)
 	BEGIN
 		
@@ -226,6 +250,7 @@ BEGIN
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
 		--SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
+		SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM #TempMunimIWRef ORDER BY 1 DESC)   ----Changed by Nitin 16/09/23
 		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
 	
 		-- Add new record in Stock Transfer - Header
@@ -312,10 +337,11 @@ BEGIN
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
 							AND IC.ItemConvertId = @itemConvertId )
 
-	SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
-							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId
-							AND IC.ItemConvertId = @itemConvertId )
-	
+	--SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
+	--						INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId
+	--						AND IC.ItemConvertId = @itemConvertId )
+	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef) ----Changed by Nitin 16/09/23
+
 	print 'add inward'
 	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
 	--print @m
