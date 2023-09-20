@@ -184,3 +184,7 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 -- WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate
 -- WMS_MunimProdRecAtJobWorkerInsertUpdate
 -- WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+-----------------------------------------------------------HV/ 20/09/2023 ---------------------------------------------------------------------------
+-- WMS_ItemConvertProdRecAtJobWorkerDelete
+-- WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
+-- WMS_ItemConvertProdRecAtJobWorkerDetailsGet

@@ -10,7 +10,7 @@ GO
 * PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerDetailsDelete  14,0
 * PURPOSE	: For delete the user records 
 * REMARKS	: 
-* CREATED ON: 13.09.2023
+* CREATED ON: 13.09.2023 -- HV/18.09.2023
 * AUTHOR	: NISARGI PATEL
 ********************************************************************/
 SET ANSI_NULLS ON
@@ -34,26 +34,26 @@ BEGIN
 	DECLARE @documentType VARCHAR(50);
 	DECLARE @documentDetailsId NUMERIC(18,0);
 	DECLARE @sqlString NVARCHAR(max) =''
-	DECLARE @inStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
-	DECLARE @outStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @inProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
 	DECLARE @outReferanceType varchar(100)
 	DECLARE @outQuantity DECIMAL(18,3) = 0
-	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
-	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerBatchDetailsId DECIMAL(18,0) = 0
 
 	IF EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorkerDetails  WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerDetailsId =@itemConvertProdRecAtJobWorkerDetailsId)
 	BEGIN
 		/*
-		SELECT @inStockTransferBatchDetailsStockId = 
+		SELECT @inProdRecAtJobWorkerBatchDetailsStockId = 
 		ReferanceBatchDetailsStockId FROM ItemConvertProdRecAtJobWorkerDetails 
 		WHERE ItemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId AND TransactionType = 'I'
 		*/
-		SELECT @inStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+		SELECT @inProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId
 		FROM ItemConvertProdRecAtJobWorkerDetails
 		Where ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
 		AND TransactionType = 'I'
 
-		SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
+		SELECT @outProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId 
 		,@outReferanceType = ReferanceType
 		,@outQuantity = Quantity
 		,@documentType = DocumentType
@@ -62,33 +62,33 @@ BEGIN
 		WHERE ItemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId AND TransactionType = 'O'
 		
 		SELECT 
-		@mStockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
-		FROM Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
-		WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+		@mProdRecAtJobWorkerBatchDetailsId = PRJWBDS.ProdRecAtJobWorkerBatchDetailsId
+		FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock AS PRJWBDS 
+		WHERE PRJWBDS.ProdRecAtJobWorkerBatchDetailsStockId = @inProdRecAtJobWorkerBatchDetailsStockId
 			
 		SELECT 
-		@mStockTransferDetailsId = M2SRBD.StockTransferDetailsId
-		FROM Munim003.dbo.StockTransferBatchDetails AS M2SRBD				
-		WHERE M2SRBD.StockTransferBatchDetailsID = @mStockTransferBatchDetailsId
+		@mProdRecAtJobWorkerDetailsId = PRJWBD.ProdRecAtJobWorkerDetailsId
+		FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS PRJWBD				
+		WHERE PRJWBD.ProdRecAtJobWorkerBatchDetailsID = @mProdRecAtJobWorkerBatchDetailsId
 
-		--SELECT @mstockTransferDetailsId
+		--SELECT @mProdRecAtJobWorkerDetailsId
 		
-		IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
+		IF @inProdRecAtJobWorkerBatchDetailsStockId > 0 and @outProdRecAtJobWorkerBatchDetailsStockId > 0
 		BEGIN						
-			-- Update availableQty in Munim  StockReceipt/StockTransfer 
+			-- Update availableQty in Munim  ProdRecAtJobWorker 
 			SET @sqlString = 
 			'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
 			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
-			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outProdRecAtJobWorkerBatchDetailsStockId)
 
 			Print (@sqlString)
 			Exec  (@sqlString)
-			-- Delete From Munim  StockTransfer 
-			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferDetailsId = @mstockTransferDetailsId
-			DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferDetailsId = @mstockTransferDetailsId
-			DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferDetailsId = @mstockTransferDetailsId
-			DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferDetailsId = @mstockTransferDetailsId
-			DELETE FROM Munim003..StockTransferDetails WHERE StockTransferDetailsId = @mstockTransferDetailsId
+			-- Delete From Munim  ProdRecAtJobWorker 
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
 		END
 		-- Update PendingQty in WMS ( From DocumentType & ID )
 			SET @sqlString = '
