@@ -129,8 +129,30 @@ BEGIN
 		ON IC.ItemConvertId = ICD.ItemConvertId
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
 		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
-		WHERE ParentItemConvertDetailsId > 0
+		AND ICD.Transactiontype='I'	
+		AND ICD.PendingQuantity > 0   
 		
+		INSERT INTO #tmp
+		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity AS Quantity
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SR.PalletMasterId,SR.LocationMasterId,'',''
+		,ProdRecAtJobWorkerDetailsId,'ProdRecAtJobWorker',SR.DivisionMasterId
+		FROM ProdRecAtJobWorker SR
+		INNER JOIN ProdRecAtJobWorkerDetails SRD
+		ON SRD.ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId
+		AND (SR.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		
+		INSERT INTO #tmp
+		SELECT ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
+		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,IC.ToPalletMasterId,IC.ToLocationMasterId,'',''
+		,ItemConvertProdRecAtJobWorkerDetailsId,'ItemConvertProdRecAtJobWorker',ICD.DivisionMasterId
+		FROM ItemConvertProdRecAtJobWorker IC
+		INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD on IC.ItemConvertProdRecAtJobWorkerId=ICD.ItemConvertProdRecAtJobWorkerId 
+		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
+		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		AND ICD.Transactiontype='I'	
+		AND ICD.PendingQuantity > 0 
+
 
 		--SELECT * FROM #tmp
 		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
@@ -187,6 +209,35 @@ BEGIN
 		INNER JOIN ItemConvertDetails PD
 		ON P.DocumentDetailsId = PD.ItemConvertDetailsId 
 		AND P.DocumentType = 'ItemConvert'  AND PD.Transactiontype = 'I'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ProdRecAtJobWorkerDetails PD
+		ON P.DocumentDetailsId = PD.ProdRecAtJobWorkerDetailsId 
+		AND P.DocumentType = 'ProdRecAtJobWorker'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo,SUM(ISNULL(P.LodingQty,0)) +  SUM(ISNULL(P.BreakageQty,0)) AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ItemConvertProdRecAtJobWorkerDetails PD
+		ON P.DocumentDetailsId = PD.ItemConvertProdRecAtJobWorkerDetailsId 
+		AND P.DocumentType = 'ItemConvertProdRecAtJobWorker'  AND PD.Transactiontype = 'I'
 		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
 		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
 		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId

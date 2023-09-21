@@ -107,7 +107,7 @@
             <div class="col-lg-2 col-sm-4">*@
                 <div class="form-group">
                     @Html.LabelFor(model=>model.ToLocationName,new {@class="lable-control"}) <label class="color_red"> *</label>
-                    @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control" })
+                    @Html.TextBoxFor(model => model.ToLocationName, new {@id="txtToLocationName" ,@class = "form-control tolocationsearch" })
                     @Html.HiddenFor(model => model.ToLocationMasterId, new {@id="hdnToLocationMasterId" })
                 </div>
             </div>

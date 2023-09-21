@@ -308,6 +308,54 @@ wms.PalletTransfer = (function () {
                 }
 
             },
+            change: function (e, i) {
+                if (i.item == null) {
+                    wms.helper.SetValue('txtToPalletName', "");
+                    wms.helper.SetValue('hdnToPalletMasterId', 0);                    
+                    wms.helper.SetValue('hdnToLocationMasterId', 0);
+                    wms.helper.SetValue('txtToLocationName', "");                    
+                }
+                else {
+                    wms.helper.SetValue('txtToPalletName', i.item.label);
+                    wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
+                    if (i.item.locationMasterId == 0) {
+                        wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                        wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                    }
+                    else {
+                        wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                        wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                    }
+                }
+            },
+            minLength: 1
+        })
+        $(".tolocationsearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'locationName': request.term, 'type': 1 })
+                wms.ajax.jsonGet(PalletTransferLocationURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.locationName,
+                            val: item.locationMasterId,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                wms.helper.SetValue('txtToLocationName', i.item.label);
+                wms.helper.SetValue('hdnToLocationMasterId', i.item.val);
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    wms.helper.SetValue('txtToLocationName',"");
+                    wms.helper.SetValue('hdnToLocationMasterId',0);
+                } else {
+                    wms.helper.SetValue('txtToLocationName', i.item.label);
+                    wms.helper.SetValue('hdnToLocationMasterId', i.item.val);
+                }
+            },
             minLength: 1
         })
         $(".itemsearch").autocomplete({

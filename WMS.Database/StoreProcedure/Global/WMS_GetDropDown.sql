@@ -22,9 +22,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE WMS_GetDropDown(	
+	@formId SMALLINT,
 	@type VARCHAR(50),
-	@searchcretiria NVARCHAR(100) = '',
-	@flag NVARCHAR(50) = ''
+	@searchcretiria NVARCHAR(100) = ''
+	
 )
 
 WITH ENCRYPTION
@@ -71,9 +72,20 @@ BEGIN
 	END
 	ELSE IF @type = 'CategoryMaster'
 	BEGIN
+	IF @formId = 8 --'StockReceipt'
+		BEGIN
 			SELECT CategoryName AS Name,CategoryMasterId AS Id 
 			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG'
 			ORDER BY CategoryName
+		END
+		IF @formId = 15 --'ProdRecAtJobWorker'
+		BEGIN
+			SELECT CategoryName AS Name,CategoryMasterId AS Id 
+			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 375 --and CategoryName='FG'
+			ORDER BY CategoryName
+		END
+
+			
 	END
 	ELSE IF @type = 'SalesAdviceCategoryMaster'
 	BEGIN
@@ -89,13 +101,13 @@ BEGIN
 	END
 	ELSE IF @type = 'PartyAccountMaster'
 	BEGIN
-		IF @flag = 'StockReceipt'
+		IF @formId = 8 --'StockReceipt'
 		BEGIN
 			SELECT AccountName AS Name,AccountMasterId AS Id 
 			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' AND AccountMasterId = 4411
 			ORDER BY AccountName
 		END
-		IF @flag = 'ProdRecAtJobWorker'
+		IF @formId = 15 --'ProdRecAtJobWorker'
 		BEGIN
 			SELECT AccountName AS Name,AccountMasterId AS Id 
 			FROM Munim003..AccountMaster WHERE AccountIdentification = 'C' 

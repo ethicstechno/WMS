@@ -188,3 +188,9 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 -- WMS_ItemConvertProdRecAtJobWorkerDelete
 -- WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
 -- WMS_ItemConvertProdRecAtJobWorkerDetailsGet
+
+------------------------------------------------------NISARGI 20/09/2023 ---------------------------
+--WMS_GetDropDown
+------------------------------------------------------NISARGI 21/09/2023 ---------------------------
+--WMS_MaterialLoadingAdviceDetailsDataGet
+--WMS_GetDropDown

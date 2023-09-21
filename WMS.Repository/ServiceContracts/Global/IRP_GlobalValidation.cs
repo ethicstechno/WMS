@@ -21,7 +21,7 @@ namespace WMS.Repository.ServiceContracts.Global
         int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId, int yearId, string connectionString);
         int DuplicateRecordFound(string desc, string type, string connectionString);
         DataTable DuplicateFound(string desc, string type, string connectionString);
-        public List<Dropdown> GetDropDown(string type, string searchcretiria,string flag, string connectionString);
+        public List<Dropdown> GetDropDown(short formId, string type, string searchcretiria, string connectionString);
         public DataTable AutoGenerateCode(short formId, string connectionString);
         public void MasterCodeInsertUpdate(short formId, string code, string connectionString);
 
