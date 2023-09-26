@@ -260,6 +260,27 @@ wms.ItemConvert = (function () {
                     $("#txtToLocationName").prop('disabled', false);
                 }
             },
+            change: function (e, i) {
+                if (i.item == null) {
+                    wms.helper.SetValue('txtToPalletName', "");
+                    wms.helper.SetValue('hdnToPalletMasterId', 0);
+                    wms.helper.SetValue('hdnToLocationMasterId', 0);
+                    wms.helper.SetValue('txtToLocationName', "");
+                    $("#txtToLocationName").prop('disabled', false);
+                }
+                else {
+                    wms.helper.SetValue('txtToPalletName', i.item.label);
+                    wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
+                    wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                    wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                    if (i.item.locationMasterId > 0) {
+                        $("#txtToLocationName").prop('disabled', true);
+                    }
+                    else {
+                        $("#txtToLocationName").prop('disabled', false);
+                    }
+                }
+            },
             minLength: 1
         })
         $(".tolocationsearch").autocomplete({

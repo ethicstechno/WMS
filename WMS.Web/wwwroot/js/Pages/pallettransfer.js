@@ -297,15 +297,9 @@ wms.PalletTransfer = (function () {
             },
             select: function (e, i) {
                 wms.helper.SetValue('txtToPalletName', i.item.label);
-                wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                //if (i.item.locationMasterId == 0) {
-                //    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                //    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
-                //}
-                //else {
-                    wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
-                    wms.helper.SetValue('txtToLocationName', i.item.locationName);
-                //}
+                wms.helper.SetValue('hdnToPalletMasterId', i.item.val);               
+                wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                wms.helper.SetValue('txtToLocationName', i.item.locationName);               
                 if (i.item.locationMasterId > 0) {
                     $("#txtToLocationName").prop('disabled', true);
                 }
@@ -318,19 +312,14 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('txtToPalletName', "");
                     wms.helper.SetValue('hdnToPalletMasterId', 0);                    
                     wms.helper.SetValue('hdnToLocationMasterId', 0);
-                    wms.helper.SetValue('txtToLocationName', "");                    
+                    wms.helper.SetValue('txtToLocationName', "");  
+                    $("#txtToLocationName").prop('disabled', false);
                 }
                 else {
                     wms.helper.SetValue('txtToPalletName', i.item.label);
                     wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                    //if (i.item.locationMasterId == 0) {
-                    //    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                    //    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
-                    //}
-                    //else {
-                        wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
-                        wms.helper.SetValue('txtToLocationName', i.item.locationName);
-                    //}
+                    wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                    wms.helper.SetValue('txtToLocationName', i.item.locationName);
                     if (i.item.locationMasterId > 0) {
                         $("#txtToLocationName").prop('disabled', true);
                     }
