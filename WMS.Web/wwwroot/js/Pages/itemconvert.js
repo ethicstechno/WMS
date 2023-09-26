@@ -6,6 +6,7 @@ var ItemConvertPalletURL = '';
 var ItemConvertItemURL = '';
 var ItemConvertSaveURL = '';
 var ItemConvertDetailsDataURL = '';
+var ItemConvertLocationURL = '';
 var CompanyMasterId = 0;
 var BranchGodownMasterId = 0;
 var CompanyName = '';
@@ -63,7 +64,7 @@ wms.ItemConvert = (function () {
        
         $("#txtDocumentNo").prop('disabled', true);
         $("#txtFromLocationName").prop('disabled', true);
-        $("#txtToLocationName").prop('disabled', true);
+       // $("#txtToLocationName").prop('disabled', true);
         $("#btnItemConvertSubmit").off('click').on('click', function () {
             wms.ItemConvert.SaveDetails();
         });
@@ -250,18 +251,45 @@ wms.ItemConvert = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtToPalletName', i.item.label);
                 wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                if (i.item.locationMasterId == 0) {
-                    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
+                wms.helper.SetValue('txtToLocationName', i.item.locationName);                
+                if (i.item.locationMasterId > 0) {
+                    $("#txtToLocationName").prop('disabled', true);
                 }
                 else {
-                    wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
-                    wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                    $("#txtToLocationName").prop('disabled', false);
                 }
             },
             minLength: 1
         })
-        
+        $(".tolocationsearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'locationName': request.term, 'type': 1 })
+                wms.ajax.jsonGet(ItemConvertLocationURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.locationName,
+                            val: item.locationMasterId,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                wms.helper.SetValue('txtToLocationName', i.item.label);
+                wms.helper.SetValue('hdnToLocationMasterId', i.item.val);
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    wms.helper.SetValue('txtToLocationName', "");
+                    wms.helper.SetValue('hdnToLocationMasterId', 0);
+                } else {
+                    wms.helper.SetValue('txtToLocationName', i.item.label);
+                    wms.helper.SetValue('hdnToLocationMasterId', i.item.val);
+                }
+            },
+            minLength: 1
+        })
         //$(".itemsearch").autocomplete({
         //    maxShowItems: 10,
         //    source: function (request, response) {
@@ -680,14 +708,14 @@ wms.ItemConvert = (function () {
             wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
                 if (result.length > 0) {
                     wms.helper.SetValue('hdnToPalletMasterId', result[0].palletMasterId);
-                    wms.helper.SetValue('txtToPalletName', result[0].palletName);
-                    if (result[0].locationMasterId == 0) {
-                        wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                        wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                    wms.helper.SetValue('txtToPalletName', result[0].palletName);                    
+                    wms.helper.SetValue('txtToLocationName', result[0].locationName);
+                    wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
+                    if (result[0].locationMasterId > 0) {
+                        $("#txtToLocationName").prop('disabled', true);
                     }
                     else {
-                        wms.helper.SetValue('txtToLocationName', result[0].locationName);
-                        wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
+                        $("#txtToLocationName").prop('disabled', false);
                     }
                 }
                 else {
@@ -695,6 +723,7 @@ wms.ItemConvert = (function () {
                     wms.helper.SetValue('hdnToLocationMasterId', 0);
                     wms.helper.SetValue('hdnToPalletMasterId', 0);
                     wms.helper.SetValue('txtToPalletName', '');
+                    $("#txtToLocationName").prop('disabled', false);
                 }
 
             }, function (error) { })

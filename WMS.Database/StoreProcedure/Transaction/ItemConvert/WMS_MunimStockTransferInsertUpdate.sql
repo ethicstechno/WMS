@@ -118,8 +118,8 @@ BEGIN
 	FROM ItemConvert
 	WHERE ItemConvertId = @itemConvertId
 
-	SET @manufacturingDate = @documentDate
-	SET	@expiryDate = @documentDate
+	--SET @manufacturingDate = @documentDate
+	--SET	@expiryDate = @documentDate
 
 	-- set value for @inwardStockTransferBatchDetailsStockId from WMS database	in edit mode
 	If @itemConvertDetailsId = 0  -- Add mode for multiple items

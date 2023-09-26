@@ -194,3 +194,5 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 ------------------------------------------------------NISARGI 21/09/2023 ---------------------------
 --WMS_MaterialLoadingAdviceDetailsDataGet
 --WMS_GetDropDown
+
+--WMS_MunimStockTransferInsertUpdate  manu and expiry date set as null

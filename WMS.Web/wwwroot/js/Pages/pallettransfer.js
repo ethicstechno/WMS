@@ -298,15 +298,20 @@ wms.PalletTransfer = (function () {
             select: function (e, i) {
                 wms.helper.SetValue('txtToPalletName', i.item.label);
                 wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                if (i.item.locationMasterId == 0) {
-                    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
-                }
-                else {
+                //if (i.item.locationMasterId == 0) {
+                //    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                //    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                //}
+                //else {
                     wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
                     wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                //}
+                if (i.item.locationMasterId > 0) {
+                    $("#txtToLocationName").prop('disabled', true);
                 }
-
+                else {
+                    $("#txtToLocationName").prop('disabled', false);
+                }
             },
             change: function (e, i) {
                 if (i.item == null) {
@@ -318,13 +323,19 @@ wms.PalletTransfer = (function () {
                 else {
                     wms.helper.SetValue('txtToPalletName', i.item.label);
                     wms.helper.SetValue('hdnToPalletMasterId', i.item.val);
-                    if (i.item.locationMasterId == 0) {
-                        wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                        wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
-                    }
-                    else {
+                    //if (i.item.locationMasterId == 0) {
+                    //    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                    //    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                    //}
+                    //else {
                         wms.helper.SetValue('hdnToLocationMasterId', i.item.locationMasterId);
                         wms.helper.SetValue('txtToLocationName', i.item.locationName);
+                    //}
+                    if (i.item.locationMasterId > 0) {
+                        $("#txtToLocationName").prop('disabled', true);
+                    }
+                    else {
+                        $("#txtToLocationName").prop('disabled', false);
                     }
                 }
             },
@@ -800,13 +811,19 @@ wms.PalletTransfer = (function () {
                 if (result.length > 0) {
                     wms.helper.SetValue('hdnToPalletMasterId', result[0].palletMasterId);
                     wms.helper.SetValue('txtToPalletName', result[0].palletName);
-                    if (result[0].locationMasterId == 0) {
-                        wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
-                        wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
-                    }
-                    else {
+                    //if (result[0].locationMasterId == 0) {
+                    //    wms.helper.SetValue('hdnToLocationMasterId', wms.helper.GetNumericValue('hdnFromLocationMasterId'));
+                    //    wms.helper.SetValue('txtToLocationName', wms.helper.GetString('txtFromLocationName'));
+                    //}
+                    //else {
                         wms.helper.SetValue('txtToLocationName', result[0].locationName);
                         wms.helper.SetValue('hdnToLocationMasterId', result[0].locationMasterId);
+                    //}
+                    if (result[0].locationMasterId > 0) {
+                        $("#txtToLocationName").prop('disabled', true);
+                    }
+                    else {
+                        $("#txtToLocationName").prop('disabled', false);
                     }
 
                 }
@@ -815,6 +832,7 @@ wms.PalletTransfer = (function () {
                     wms.helper.SetValue('hdnToLocationMasterId', 0);
                     wms.helper.SetValue('hdnToPalletMasterId', 0);
                     wms.helper.SetValue('txtToPalletName', '');
+                    $("#txtToLocationName").prop('disabled', false);
                 }
 
             }, function (error) { })
