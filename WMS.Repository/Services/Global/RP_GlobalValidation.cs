@@ -119,7 +119,7 @@ namespace WMS.Repository.Services.Global
             }
             return new DataTable();
         }
-        public List<Dropdown> GetDropDown(short formId, string type, string searchcretiria, string connectionString)
+        public List<Dropdown> GetDropDown(short formId,decimal userMasterId, string type, string searchcretiria, string connectionString)
         {
             try
             {
@@ -128,6 +128,7 @@ namespace WMS.Repository.Services.Global
                 parameter.CommandText = "WMS_GetDropDown";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@formId", formId, DbType.Int16);
+                parameter.AddParam("@userMasterId", userMasterId);
                 parameter.AddParam("@type", type);
                 parameter.AddParam("@searchcretiria", searchcretiria);
                 context.FillDataTable(connectionString, dtDatatable, parameter);

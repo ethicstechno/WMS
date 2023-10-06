@@ -203,3 +203,6 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 --WMS_MunimStockTransferInsertUpdate
 --WMS_GlobalDetailsDataGet
 --WMS_PalletTransferDetailsInsertUpdate
+
+------------------------------------------------------NISARGI 06/10/2023 ---------------------------
+--WMS_GetDropDown

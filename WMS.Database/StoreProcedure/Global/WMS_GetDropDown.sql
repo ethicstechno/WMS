@@ -23,6 +23,7 @@ GO
 
 CREATE PROCEDURE WMS_GetDropDown(	
 	@formId SMALLINT,
+	@userMasterId NUMERIC(18,0),
 	@type VARCHAR(50),
 	@searchcretiria NVARCHAR(100) = ''
 	

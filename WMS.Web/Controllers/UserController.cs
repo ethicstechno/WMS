@@ -154,11 +154,11 @@ namespace WMS.Web.Controllers
                 DisplayName1 = "",
                 Value = "0",
             });
-            ViewBag.UserRole = BLLCommonAttribute.GetDropDown(DropDownType.UserRole.ToString(),"", true,this.FormId).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(), "", true, this.FormId).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true, this.FormId).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true, this.FormId).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
-            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "And BranchGodownMasterId =" + BranchGodownMasterId, true, this.FormId).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.UserRole = BLLCommonAttribute.GetDropDown(DropDownType.UserRole.ToString(),"", true,this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.AccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.AccountMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.CompanyMaster = BLLCommonAttribute.GetDropDown(DropDownType.CompanyMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.BranchGodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.BranchGodownMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.GodownMaster = BLLCommonAttribute.GetDropDown(DropDownType.GodownMaster.ToString(), "And BranchGodownMasterId =" + BranchGodownMasterId, true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
         #endregion
     }
