@@ -252,8 +252,7 @@ wms.StockReceipt = (function () {
                             return;
                         }
                         else {
-                            //$(result).find('.clspalletdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnPalletMasterId'));//////////////////NISS
-                           // $("#" + $($(result)).find(".clsitemmasterid")[0].id).val('90909');
+                           
                             $("#tbody").append(result);                           
                             var tr = $("#tbody").html();
                             if ($($(tr)[0]).closest('tr').html() == undefined) {
@@ -261,11 +260,14 @@ wms.StockReceipt = (function () {
                             }                            
                             //table.row.add($(result)[0]).draw();
                             wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 8, rowFunc: Init, addBtn: false, deleteBtn: true })
-                            //var currentrow = $(result)[0];
-                            //document.getElementById($(currentrow).find(".clsquantity").attr('id')).focus();
-                            wms.helper.SetValue('txtItemNameMain', '');
+                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             //$("#livestream_scanner").modal('hide');
+                            var tr = $('#tbody tr:last'); 
+                            $(tr).find('.clspalletdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnPalletMasterId'));
+                            $(tr).find('.clspalletdetailsearch').val(wms.helper.GetString('txtPalletName'));
+                            $(tr).find('.clslocationdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnLocationMasterId'));
+                            $(tr).find('.clslocationdetailsearch').val(wms.helper.GetString('txtLocationName'));
                             changeEvent();
                         }
 

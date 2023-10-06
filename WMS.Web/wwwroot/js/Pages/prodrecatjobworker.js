@@ -250,6 +250,11 @@ wms.ProdRecAtJobWorker = (function () {
                             wms.helper.GridHelper.init({ id: 'dtProdRecAtJobWorkerDetails', actionIndex: 8, rowFunc: Init, addBtn: false, deleteBtn: true })
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
+                            var tr = $('#tbody tr:last');
+                            $(tr).find('.clspalletdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnPalletMasterId'));
+                            $(tr).find('.clspalletdetailsearch').val(wms.helper.GetString('txtPalletName'));
+                            $(tr).find('.clslocationdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnLocationMasterId'));
+                            $(tr).find('.clslocationdetailsearch').val(wms.helper.GetString('txtLocationName'));
                             changeEvent();
                         }
 
