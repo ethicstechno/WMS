@@ -87,12 +87,12 @@ BEGIN
 		INSERT INTO #tmp  
 		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity 
 		AS Quantity
-		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SR.PalletMasterId,SR.LocationMasterId,'',''
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SR.LocationMasterId,'',''
 		,StockReceiptDetailsId,'StockReceipt',SR.DivisionMasterId
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
 		ON SRD.StockReceiptId = SR.StockReceiptId 
-		AND (SR.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (SRD.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 		
 		INSERT INTO #tmp  
@@ -134,12 +134,12 @@ BEGIN
 		
 		INSERT INTO #tmp
 		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity AS Quantity
-		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SR.PalletMasterId,SR.LocationMasterId,'',''
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SR.LocationMasterId,'',''
 		,ProdRecAtJobWorkerDetailsId,'ProdRecAtJobWorker',SR.DivisionMasterId
 		FROM ProdRecAtJobWorker SR
 		INNER JOIN ProdRecAtJobWorkerDetails SRD
 		ON SRD.ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId
-		AND (SR.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND (SRD.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
 		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
 		
 		INSERT INTO #tmp

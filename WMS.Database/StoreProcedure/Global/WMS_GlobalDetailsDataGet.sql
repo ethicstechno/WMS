@@ -150,7 +150,7 @@ BEGIN
 			FROM StockReceipt SR
 			INNER JOIN StockReceiptDetails SRD
 			ON SRD.StockReceiptId = SR.StockReceiptId 
-			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			AND (SRD.PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))   -- DETAIL COMPARE
 			AND SRD.PendingQuantity > 0
 			AND SR.CompanyMasterId = @companyMasterId
 			AND SR.BranchGodownMasterId = @branchGodownMasterId
@@ -166,7 +166,7 @@ BEGIN
 			FROM LocationTransfer LT
 			INNER JOIN LocationTransferDetails LTD
 			ON LT.LocationTransferId = LTD.LocationTransferId 
-			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
+			AND (LT.PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND LTD.PendingQuantity > 0
 			AND LT.CompanyMasterId = @companyMasterId
 			AND LT.BranchGodownMasterId = @branchGodownMasterId
@@ -182,7 +182,7 @@ BEGIN
 			FROM PalletTransfer PT
 			INNER JOIN PalletTransferDetails PTD
 			ON PTD.PalletTransferId = PT.PalletTransferId 
-			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			AND (PT.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
 			AND PTD.PendingQuantity > 0
 			AND PT.CompanyMasterId = @companyMasterId
 			AND PT.BranchGodownMasterId = @branchGodownMasterId
@@ -198,7 +198,7 @@ BEGIN
 			FROM ItemConvert IC
 			INNER JOIN ItemConvertDetails ICD3 on IC.ItemConvertId=ICD3.ItemConvertId AND ICD3.Transactiontype='I'			
 			WHERE ICD3.PendingQuantity > 0 
-			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
+			AND (IC.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId
 			AND (IC.DocumentDate <= @fromdate OR 1 = (CASE WHEN @fromdate = '' THEN 1 ELSE 0 END))
@@ -213,7 +213,7 @@ BEGIN
 			FROM ProdRecAtJobWorker SR
 			INNER JOIN ProdRecAtJobWorkerDetails SRD
 			ON SRD.ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId 
-			AND (PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  
+			AND (SRD.PalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))  -- DETAIL TABLE COMPARE
 			AND SRD.PendingQuantity > 0
 			AND SR.CompanyMasterId = @companyMasterId
 			AND SR.BranchGodownMasterId = @branchGodownMasterId
@@ -230,7 +230,7 @@ BEGIN
 			INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD3 on IC.ItemConvertProdRecAtJobWorkerId=ICD3.ItemConvertProdRecAtJobWorkerId 
 			AND ICD3.Transactiontype='I'			
 			WHERE ICD3.PendingQuantity > 0 
-			AND (ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
+			AND (IC.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId
 			AND (IC.DocumentDate <= @fromdate OR 1 = (CASE WHEN @fromdate = '' THEN 1 ELSE 0 END))

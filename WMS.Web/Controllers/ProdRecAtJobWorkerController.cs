@@ -60,6 +60,7 @@ namespace WMS.Web.Controllers
             }
             ProdRecAtJobWorker prodRecAtJobWorker = new ProdRecAtJobWorker();
             prodRecAtJobWorker.ProdRecAtJobWorkerDetails = list;
+            ViewBag.BatchStatus = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             return PartialView("~/Views/ProdRecAtJobWorker/_ItemDetails.cshtml", list);
             #endregion
         }
@@ -117,6 +118,7 @@ namespace WMS.Web.Controllers
             ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", false, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.PartyAccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.PartyAccountMaster.ToString(), "", false, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.BatchStatus = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
 
         #endregion

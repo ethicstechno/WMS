@@ -206,3 +206,29 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 
 ------------------------------------------------------NISARGI 06/10/2023 ---------------------------
 --WMS_GetDropDown
+
+WMS_GlobalDetailsDataGet
+WMS_PalletGlobalGet
+WMS_StockReceiptDetailsInsertUpdate
+
+ALTER TABLE WMS..StockReceiptDetails ADD PalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..StockReceiptDetails ADD LocationMasterId numeric(18, 0) 
+ALTER TABLE WMS..StockReceiptDetails ADD BatchStatus VARCHAR(25) 
+
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_PalletMasterId]  DEFAULT ((0)) FOR [PalletMasterId]
+GO
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_LocationMasterId]  DEFAULT ((0)) FOR [LocationMasterId]
+GO
+ALTER TABLE [dbo].[StockReceiptDetails] ADD  CONSTRAINT [DF_StockReceiptDetails_BatchStatus]  DEFAULT (space((0))) FOR [BatchStatus]
+GO
+
+ALTER TABLE WMS..ProdRecAtJobWorkerDetails ADD PalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..ProdRecAtJobWorkerDetails ADD LocationMasterId numeric(18, 0) 
+ALTER TABLE WMS..ProdRecAtJobWorkerDetails ADD BatchStatus VARCHAR(25) 
+
+ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ProdRecAtJobWorkerDetails_PalletMasterId]  DEFAULT ((0)) FOR [PalletMasterId]
+GO
+ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ProdRecAtJobWorkerDetails_LocationMasterId]  DEFAULT ((0)) FOR [LocationMasterId]
+GO
+ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ProdRecAtJobWorkerDetails_BatchStatus]  DEFAULT (space((0))) FOR [BatchStatus]
+GO

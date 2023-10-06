@@ -57,7 +57,8 @@ BEGIN
 	WHERE SR.StockReceiptId = @stockReceiptId
 
 	
-	SELECT DISTINCT ISNULL(SOD.PendingQuantity,0) - ISNULL(MUsedQuantity,0) AS PendingQuantity,
+	SELECT DISTINCT ISNULL(LM.LocationName,'') LocationName,
+	ISNULL(PM.PalletName,'') PalletName,ISNULL(SOD.PendingQuantity,0) - ISNULL(MUsedQuantity,0) AS PendingQuantity,
 	SOD.*,IM.ItemName,SOD.Quantity AS PreQuantity,
 	CASE WHEN ISNULL(MUsedQuantity,0) > 0 THEN ISNULL(MUsedQuantity,0) ELSE 
 	SOD.Quantity - SOD.PendingQuantity END AS UsedQuantity
@@ -72,6 +73,8 @@ BEGIN
 	GROUP BY SRBDS.StockReceiptBatchDetailsStockId
 	)TMP
 	ON TMP.StockReceiptBatchDetailsStockId = SOD.ReferanceBatchDetailsStockId 
+	LEFT JOIN LocationMaster LM ON SOD.LocationMasterId = LM.LocationMasterId
+	LEFT JOIN PalletMaster PM ON SOD.PalletMasterId = PM.PalletMasterId
 	WHERE StockReceiptId = @stockReceiptId 
 
 	

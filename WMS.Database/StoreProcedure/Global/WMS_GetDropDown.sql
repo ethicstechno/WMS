@@ -115,7 +115,12 @@ BEGIN
 			ORDER BY AccountName
 		END
 	END
-
+	ELSE IF @type = 'BatchStatus'
+	BEGIN
+			SELECT 'CLEAR' AS Name,'CLEAR' AS Id 
+			UNION
+			SELECT 'HOLD' AS Name,'HOLD' AS Id 
+	END
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF

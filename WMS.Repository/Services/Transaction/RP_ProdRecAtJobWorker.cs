@@ -175,6 +175,9 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@remarks", prodRecAtJobWorkerDetails.Remarks);
                 parameter.AddParam("@divisionMasterId", prodRecAtJobWorkerDetails.DivisionMasterId, DbType.Decimal);
                 parameter.AddParam("@partyAccountMasterId", prodRecAtJobWorkerDetails.PartyAccountMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", prodRecAtJobWorkerDetails.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", prodRecAtJobWorkerDetails.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@batchStatus", prodRecAtJobWorkerDetails.BatchStatus);
                 parameter.AddParam("@godownMasterId", prodRecAtJobWorkerDetails.GodownMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);

@@ -97,6 +97,15 @@ namespace WMS.BLL.Common
                     dropDownKeyValue.AddRange(division.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
                 }
             }
+            else if (type == DropDownType.BatchStatus.ToString())
+            {
+                var result = rp_GlobalValidation.GetDropDown(formId, userMasterId, type, searchcretiria, connectionString);
+                if (result != null)
+                {
+                    var batchStatus = result as List<Dropdown>;
+                    dropDownKeyValue.AddRange(batchStatus.Select(o => new DropDownKeyValue { DisplayName = o.Name, Value = o.Id.ToString() }).ToList());
+                }
+            }
             else if (type == DropDownType.AccountMaster.ToString())
             {
                 var result = rp_GlobalValidation.GetDropDown(formId, userMasterId, type, searchcretiria, connectionString);

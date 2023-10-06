@@ -77,6 +77,11 @@ namespace WMS.Model.Tansaction
         public decimal DivisionMasterId { get; set; }
         public decimal GodownMasterId { get; set; }
         public decimal PartyAccountMasterId { get; set; }
+        public string PalletName { get; set; }
+        public decimal PalletMasterId { get; set; }
+        public string LocationName { get; set; }
+        public decimal LocationMasterId { get; set; }
+        public string BatchStatus { get; set; }
     }
   
 }

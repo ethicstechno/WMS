@@ -39,7 +39,7 @@ namespace WMS.Helper
         DivisionMaster = 7,
         SalesAdviceCategoryMaster = 8,
         PartyAccountMaster = 9,
-
+        BatchStatus= 10,
     }
    
     public enum ReportName

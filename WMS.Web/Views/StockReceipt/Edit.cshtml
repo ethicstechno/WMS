@@ -57,7 +57,7 @@
                     </div>
                 <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
-                            @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) <label class="color_red"> *</label>
+                            @Html.LabelFor(model=>model.PalletName,new {@class="lable-control"}) 
                             <button type="button" id="btnScanPallet" class="btn btn-primary" style="padding: 0px 4px;">
                                 <i class="fa fa-qrcode"></i>
                             </button>
@@ -71,7 +71,7 @@
                     </div>
                 <div class="col-lg-2 col-sm-4">
                         <div class="form-group">
-                            @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"})  <label class="color_red"> *</label>
+                            @Html.LabelFor(model=>model.LocationName,new {@class="lable-control"}) 
                             <button type="button" id="btnScanLocation" class="btn btn-primary" style="padding: 0px 4px;">
                                 <i class="fa fa-qrcode"></i>
                             </button>
@@ -123,6 +123,9 @@
                                             <th style="min-width:120px;max-width:120px">BatchNo</th>
                                             <th style="min-width:80px;max-width:80px">Qty</th>
                                             <th style="min-width:80px;max-width:80px">Unit</th>
+                                            <th style="min-width:120px;max-width:120px">Pallet Name</th>
+                                            <th style="min-width:120px;max-width:120px">Location Name</th>
+                                            <th style="min-width:80px;max-width:80px">Batch Status</th>
                                             <th style="min-width:250px">Remarks</th>
                                             <th style="width:5px">Action</th>
                                             </tr>

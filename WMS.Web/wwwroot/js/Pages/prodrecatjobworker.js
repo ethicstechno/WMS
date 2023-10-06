@@ -247,7 +247,7 @@ wms.ProdRecAtJobWorker = (function () {
                             $("#tbody").append(result);
                            
                             var tr = $("#tbody").html();
-                            wms.helper.GridHelper.init({ id: 'dtProdRecAtJobWorkerDetails', actionIndex: 5, rowFunc: Init, addBtn: false, deleteBtn: true })
+                            wms.helper.GridHelper.init({ id: 'dtProdRecAtJobWorkerDetails', actionIndex: 8, rowFunc: Init, addBtn: false, deleteBtn: true })
                             wms.helper.SetValue('txtItemNameMain', '');
                             wms.helper.SetValue('hdnItemMasterIdMain', '0');
                             changeEvent();
@@ -255,6 +255,57 @@ wms.ProdRecAtJobWorker = (function () {
 
                     }
                 })
+            },
+            minLength: 1
+        })
+        $(".clslocationdetailsearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'locationName': request.term, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
+                wms.ajax.jsonGet(ProdRecAtJobWorkerLocationURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.locationName,
+                            val: item.locationMasterId,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtLocationName_' + selectedId, i.item.label);
+                wms.helper.SetValue('hdnLocationMasterId_' + selectedId, i.item.val);
+            },
+            minLength: 1
+        })
+        $(".clspalletdetailsearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
+                wms.ajax.jsonGet(ProdRecAtJobWorkerPalletURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.palletName,
+                            val: item.palletMasterId,
+                            locationName: item.locationName,
+                            locationMasterId: item.locationMasterId,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtPalletName_' + selectedId, i.item.label);
+                wms.helper.SetValue('hdnPalletMasterId_' + selectedId, i.item.val);
+                wms.helper.SetValue('txtLocationName_' + selectedId, i.item.locationName);
+                wms.helper.SetValue('hdnLocationMasterId_' + selectedId, i.item.locationMasterId);
+
+                if (i.item.locationMasterId > 0) {
+                    $("#txtLocationName_" + selectedId).prop('disabled', true);
+                }
+                else {
+                    $("#txtLocationName_" + selectedId).prop('disabled', false);
+                }
             },
             minLength: 1
         })
@@ -565,18 +616,18 @@ wms.ProdRecAtJobWorker = (function () {
             return;
         }
 
-        if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
-            return;
-        }
+        //if (wms.helper.GetNumericValue('hdnPalletMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Pallet");
+        //    return;
+        //}
         if (wms.helper.GetNumericValue('ddlCategory') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Category");
             return;
         }
-        if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
-            return;
-        }
+        //if (wms.helper.GetNumericValue('hdnLocationMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter Location");
+        //    return;
+        //}
         if (wms.helper.GetNumericValue('ddlDivision') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Division");
             return;
@@ -605,7 +656,16 @@ wms.ProdRecAtJobWorker = (function () {
                 rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
                 return;
             }
-
+            if (parseFloat($('td .clspalletdetailmasteridsearch', this).val()) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter Pallet Name At th Row ' + (row + 1));
+                return;
+            }
+            if (parseFloat($('td .clslocationdetailmasteridsearch', this).val()) == 0) {
+                isValidRow = false;
+                rowMessage.push('Please enter Location Name At th Row ' + (row + 1));
+                return;
+            }
             if (parseFloat($('td .clsprodrecatjobworkerdetailsid', this).val()) > 0 &&
                 parseFloat($('td .clsusedquantity', this).val()) > parseFloat($('td .clsquantity', this).val())) {
                 isValidRow = false;
@@ -635,7 +695,10 @@ wms.ProdRecAtJobWorker = (function () {
                 Unit: $('td .clsunit', this).text().trim(),
                 BatchNo: $('td .clsbatchNo', this).val(),
                 Remarks: $('td .clsremark', this).val(),
-                DivisionMasterId: wms.helper.GetNumericValue('ddlDivision')
+                DivisionMasterId: wms.helper.GetNumericValue('ddlDivision'),
+                PalletMasterId: $('td .clspalletdetailmasteridsearch', this).val(),
+                LocationMasterId: $('td .clslocationdetailmasteridsearch', this).val(),
+                BatchStatus: $('td .clsddlBatchStatus', this).val(),
             })
         })
 

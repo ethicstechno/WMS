@@ -54,6 +54,25 @@
                     </span>
                 </td>
                 <td>
+                    @Html.TextBoxFor(model=>Model[i].PalletName,new{@id="txtPalletName_"+i.ToString(),@class="form-control clspalletdetailsearch",@style="float: left;width: 75%;"})
+                    <button type="button" id="btnScanPalletDetail_@i.ToString()" class="btn btn-primary btnclspalletdetailsearch" style="padding: 0 3px;margin-left: 5PX;max-width: 20px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.HiddenFor(model=>Model[i].PalletMasterId,new {@id="hdnPalletMasterId_"+i.ToString(),@class="clspalletdetailmasteridsearch"})
+                </td>
+                <td>
+                    @Html.TextBoxFor(model=>Model[i].LocationName,new{@id="txtLocationName_"+i.ToString(),@class="form-control clslocationdetailsearch",@style="float: left;width: 75%;"})
+                    <button type="button" id="btnScanLocationDetail_@i.ToString()" class="btn btn-primary btnclslocationdetailsearch" style="padding: 0 3px;margin-left: 5PX;max-width: 20px;">
+                        <i class="fa fa-qrcode"></i>
+                    </button>
+                    @Html.HiddenFor(model=>Model[i].LocationMasterId,new {@id="hdnLocationMasterId_"+i.ToString(),@class="clslocationdetailmasteridsearch"})
+                </td>
+                <td>
+                    @Html.DropDownListFor(model=>model[i].BatchStatus,new SelectList(ViewBag.BatchStatus,"Value","DisplayName",Model[i].BatchStatus),new {@id = "ddlBatchStatus", @class = "form-control basic-select2 clsddlBatchStatus"})
+
+                </td>
+
+                <td>
                     @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark"})
                 </td>
                 <td>
@@ -78,7 +97,7 @@
         var notallow = false;
         DeleteStockReceiptItemDetails = '@Url.Action("DeleteStockReceiptDetails", "StockReceipt", new { area = "" })';
         wms.StockReceipt.Init();
-        wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtStockReceiptDetails', actionIndex: 8, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         @*$("#dtStockReceiptDetails").on("keydown", ".clsremark", function (e) {
             if (e.keyCode == 9) {
                 debugger;
@@ -106,9 +125,9 @@
                 else
                 {
                     setFocusToTextBox(tx.id);
-                }       
+                }
 
-
+                
 
             var pendingquantity = parseFloat($(this).find('.clspendingquantity').val());
             var quantity = parseFloat($(this).find('.clsquantity').val());
@@ -116,9 +135,17 @@
             if (salesorderdetailsid > 0) {
                 if (pendingquantity == quantity) {
                     $(this).find('#btnRemove').removeAttr('disabled');
+                    $(this).find('.clspalletdetailsearch').removeAttr('disabled');
+                    $(this).find('.clslocationdetailsearch').removeAttr('disabled');
+                    $(this).find('.btnclspalletdetailsearch').removeAttr('disabled');
+                    $(this).find('.btnclslocationdetailsearch').removeAttr('disabled');
                 }
                 else {
                     $(this).find('#btnRemove').attr('disabled', true);
+                    $(this).find('.clspalletdetailsearch').attr('disabled', true);
+                    $(this).find('.clslocationdetailsearch').attr('disabled', true);
+                    $(this).find('.btnclspalletdetailsearch').attr('disabled', true);
+                    $(this).find('.btnclslocationdetailsearch').attr('disabled', true);
                 }
             }
         });

@@ -107,7 +107,7 @@ BEGIN
 	-- From StockReceipt/Location/Pallet/ItemConvert
 	print(len(@batchno))
 	Insert Into #tmpPallet
-		Select Distinct 0,PalletMasterId,LocationMasterId,S.StockReceiptId As ReferenceId, 
+		Select Distinct 0,SD.PalletMasterId,S.LocationMasterId,S.StockReceiptId As ReferenceId, 
 		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
 		From StockReceipt S
 		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId 
@@ -118,7 +118,7 @@ BEGIN
 		AND Sd.PendingQuantity > 0
 
 	Insert Into #tmpPallet
-		Select Distinct 0,PalletMasterId,ToLocationMasterId,L.LocationTransferId As ReferenceId, 
+		Select Distinct 0,L.PalletMasterId,L.ToLocationMasterId,L.LocationTransferId As ReferenceId, 
 		'LocationTransfer' As ReferenceTable,L.EntryDateTime, 0  
 		From LocationTransfer L
 		Inner Join LocationTransferDetails Ld on L.LocationTransferId = Ld.LocationTransferId 
@@ -128,7 +128,7 @@ BEGIN
 		AND L.BranchGodownMasterId = @branchGodownMasterId
 		AND  Ld.PendingQuantity > 0
 	Insert Into #tmpPallet
-		select Distinct 0,ToPalletMasterId,ToLocationMasterId,P.PalletTransferId As ReferenceId,
+		select Distinct 0,P.ToPalletMasterId,P.ToLocationMasterId,P.PalletTransferId As ReferenceId,
 		'PalletTransfer' As ReferenceTable, p.EntryDateTime, 0 
 		from PalletTransfer P
 		Inner Join PalletTransferDetails Pd on P.PalletTransferId = Pd.PalletTransferId 
@@ -138,7 +138,7 @@ BEGIN
 		AND P.BranchGodownMasterId = @branchGodownMasterId
 		AND  Pd.PendingQuantity > 0
 	Insert Into #tmpPallet
-		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertId As ReferenceId,
+		select Distinct 0,I.ToPalletMasterId,I.ToLocationMasterId,I.ItemConvertId As ReferenceId,
 		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
 		from ItemConvert I
 		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId 
@@ -149,7 +149,7 @@ BEGIN
 		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
 
 	Insert Into #tmpPallet
-		Select Distinct 0,PalletMasterId,LocationMasterId,S.ProdRecAtJobWorkerId As ReferenceId, 
+		Select Distinct 0,SD.PalletMasterId,S.LocationMasterId,S.ProdRecAtJobWorkerId As ReferenceId, 
 		'ProdRecAtJobWorker' As ReferenceTable,s.EntryDateTime, 0 
 		From ProdRecAtJobWorker S
 		Inner Join ProdRecAtJobWorkerDetails Sd on s.ProdRecAtJobWorkerId = sd.ProdRecAtJobWorkerId  
@@ -160,7 +160,7 @@ BEGIN
 		AND Sd.PendingQuantity > 0
 
 		Insert Into #tmpPallet
-		select Distinct 0,ToPalletMasterId,ToLocationMasterId,I.ItemConvertProdRecAtJobWorkerId As ReferenceId,
+		select Distinct 0,I.ToPalletMasterId,I.ToLocationMasterId,I.ItemConvertProdRecAtJobWorkerId As ReferenceId,
 		'ItemConvertProdRecAtJobWorker' As ReferenceTable, i.EntryDateTime, 0 
 		from ItemConvertProdRecAtJobWorker I
 		Inner Join ItemConvertProdRecAtJobWorkerDetails Id on i.ItemConvertProdRecAtJobWorkerId = Id.ItemConvertProdRecAtJobWorkerId 

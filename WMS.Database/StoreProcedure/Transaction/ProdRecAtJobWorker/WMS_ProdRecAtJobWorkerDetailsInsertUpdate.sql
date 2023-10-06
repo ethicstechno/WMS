@@ -36,6 +36,9 @@ CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDetailsInsertUpdate]
 	@divisionMasterId NUMERIC(18,0),
 	@godownMasterId NUMERIC(18,0),
 	@partyAccountMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@batchStatus VARCHAR(25),
 	@returnValue NUMERIC(18,0) OUT
 )
 WITH ENCRYPTION
@@ -63,7 +66,10 @@ BEGIN
 		ReferanceBatchDetailsStockId,
 		ReferanceType,
 		Remarks,
-		DivisionMasterId
+		DivisionMasterId,
+		PalletMasterId,
+		LocationMasterId,
+		BatchStatus
 		)
 		VALUES
 		(
@@ -76,7 +82,10 @@ BEGIN
 		@referanceBatchDetailsStockId,
 		@referanceType,
 		@remarks,
-		@divisionMasterId
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@batchStatus
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -112,7 +121,10 @@ BEGIN
 			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
 			ReferanceType = @referanceType,
 			Remarks = @remarks,
-			DivisionMasterId = @divisionMasterId
+			DivisionMasterId = @divisionMasterId,
+			PalletMasterId=@palletMasterId,
+			LocationMasterId=@locationMasterId,
+			BatchStatus=@batchStatus
 			WHERE ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId			
 
 			set @returnValue = @prodRecAtJobWorkerDetailsId
