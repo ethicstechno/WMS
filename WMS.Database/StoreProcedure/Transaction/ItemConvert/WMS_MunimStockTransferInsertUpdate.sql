@@ -38,6 +38,7 @@ AS
 BEGIN
 		
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
 	---- Changed by Nitin 16/09/23
 
 	Create Table #TempMunimIWRef
@@ -62,6 +63,7 @@ BEGIN
 	Exec  (@SQLQuery)	
 
 	---- Changed by Nitin 16/09/23
+
 	-- declare local variable
 	DECLARE @companyMasterId NUMERIC(18, 0) = 0
 	DECLARE	@branchGodownMasterId NUMERIC(18, 0) = 0
@@ -118,8 +120,8 @@ BEGIN
 	FROM ItemConvert
 	WHERE ItemConvertId = @itemConvertId
 
-	--SET @manufacturingDate = @documentDate
-	--SET	@expiryDate = @documentDate
+	SET @manufacturingDate = null
+	SET	@expiryDate = null
 
 	-- set value for @inwardStockTransferBatchDetailsStockId from WMS database	in edit mode
 	If @itemConvertDetailsId = 0  -- Add mode for multiple items
@@ -178,7 +180,7 @@ BEGIN
 				INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
 					ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
 				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
-				AND M2SR.DivisionMasterId=@divisionMasterId ----Changed by Nitin 16/09/23
+				AND M2SR.DivisionMasterId=@divisionMasterId
 			)
 	BEGIN
 		
@@ -250,7 +252,6 @@ BEGIN
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
 		--SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
-		SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM #TempMunimIWRef ORDER BY 1 DESC)   ----Changed by Nitin 16/09/23
 		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
 	
 		-- Add new record in Stock Transfer - Header
@@ -337,11 +338,8 @@ BEGIN
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
 							AND IC.ItemConvertId = @itemConvertId )
 
-	--SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
-	--						INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId
-	--						AND IC.ItemConvertId = @itemConvertId )
-	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef) ----Changed by Nitin 16/09/23
-
+	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef)
+	
 	print 'add inward'
 	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
 	--print @m

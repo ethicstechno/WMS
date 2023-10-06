@@ -25,7 +25,6 @@ CREATE PROCEDURE [WMS_PalletTransferDelete]
 )
 WITH ENCRYPTION
 AS
-
 BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
@@ -40,6 +39,9 @@ BEGIN
 		FROM PalletTransferDetails
 		WHERE palletTransferId=@palletTransferId
 		
+		If len(@documentType)>0   ----Change by Nitin 190923
+		Begin
+		
 		SET @sqlString = '
 		UPDATE TD SET 
 		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
@@ -49,6 +51,8 @@ BEGIN
 		WHERE LTD.PalletTransferId =' + CONVERT(VARCHAR(18), @palletTransferId)
 		PRINT @sqlString
 		EXEC (@sqlString)
+		
+		End
 
 		DELETE FROM PalletTransferDetails where palletTransferId=@palletTransferId
 		DELETE FROM PalletTransfer where palletTransferId=@palletTransferId
@@ -61,3 +65,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

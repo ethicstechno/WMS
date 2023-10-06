@@ -78,29 +78,64 @@ BEGIN
 	IF(@palletMasterId = -1)
 	BEGIN
 
+		Insert Into #tmpPallet
 		SELECT
-		ItemMasterId,
-		ItemName,
-		ItemCode,
-		0 AS ToItemMasterId,
-		'' AS ToItemName,
-		AllowableQuantity AS PendingQuantity,
-		Unit,
-		BatchNo,
-		BatchNo AS InwardBatchNo,
-		AllowableQuantity AS Quantity,
-		UniqueBatchDetailsStockId as ReferanceBatchDetailsStockId,
-		REPLACE(TableName,'BatchDetails','') AS ReferanceType,
-		0 AS DocumentDetailsId,
-		'' AS DocumentType 
-		from Munim003..CMView_StockInwardBatchDetails 
-		where AllowableQuantity > 0 
-		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM StockReceiptDetails)
-		AND UniqueBatchDetailsStockId NOT IN (SELECT ReferanceBatchDetailsStockId FROM PalletTransferDetails)
-		AND  REPLACE(TableName,'BatchDetails','')  IN (SELECT ReferanceType FROM PalletTransferDetails)
-		AND CompanyMasterId = @companyMasterId
-		AND BranchGodownMasterId = @branchGodownMasterId
-		AND (ItemName like   @itemName  OR ItemCode like @itemName )
+			 V.DivisionMasterId
+			,V.ItemMasterId
+			,0 AS ToItemMasterId
+			,V.AllowableQuantity AS PendingQuantity
+			,V.AllowableQuantity AS Quantity
+			,V.Unit
+			,V.BatchNo
+			,V.BatchNo AS InwardBatchNo
+			,0 AS DocumentDetailsId 
+			,'' AS DocumentType
+			,V.UniqueBatchDetailsStockId AS ReferanceBatchDetailsStockId
+			,Replace(V.TableName,'BatchDetails','') AS ReferanceType	
+		From Munim003..CMView_StockInwardBatchDetails V
+		Left Join (		
+						Select ReferanceBatchDetailsStockId as ReferenceId,ReferanceType+'BatchDetails' as ReferanceType From StockReceiptDetails 
+						Union All 
+						Select ReferanceBatchDetailsStockId as ReferenceId,ReferanceType+'BatchDetails' as ReferanceType From PalletTransferDetails Where DocumentType='' --Change by Nitin 190923
+						Union All
+						Select ReferanceBatchDetailsStockId as ReferenceId,ReferanceType+'BatchDetails' as ReferanceType From ItemConvertDetails where TransactionType='I'
+						
+				  ) as X on V.TableName=X.ReferanceType and V.UniqueBatchDetailsStockId=X.ReferenceId
+		where V.AllowableQuantity > 0 
+		--AND V.TableName Not In ('StockReceiptBatchDetails')
+		AND V.CompanyMasterId = @companyMasterId
+		AND V.BranchGodownMasterId = @branchGodownMasterId
+		AND V.ItemCode Like 'FG%' 
+		AND (V.ItemName like  Replace(@itemName,'''','')  OR ItemCode like Replace(@itemName,'''','') )
+		AND X.ReferenceId Is Null
+		AND V.BatchNo like Replace(@batchno,'''','') 
+		
+		Set @sqlQuery = '
+						Select 
+							 DivisionMasterId
+							,T.ItemMasterId
+							,ToItemMasterId
+							,IM.ItemName
+							,IM.ItemCode
+							,'''' As ToItemName
+							,Quantity
+							,PendingQuantity
+							,T.Unit
+							,T.BatchNo
+							,InwardBatchNo
+							,DocumentDetailsId
+							,DocumentType
+							,ReferanceBatchDetailsStockId
+							,ReferanceType
+						From #tmpPallet T
+						INNER JOIN Munim003..ItemMaster IM
+							ON T.ItemMasterId = IM.ItemMasterId
+							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
+							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
+						'
+		PRINT @sqlQuery
+		EXEC (@sqlQuery)
+		
 
 	END
 	ELSE

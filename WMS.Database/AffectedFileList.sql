@@ -196,3 +196,10 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 --WMS_GetDropDown
 
 --WMS_MunimStockTransferInsertUpdate  manu and expiry date set as null
+
+------------------------------------------------------------change by nitin sir 23/09/2023
+--WMS_PalletTransferDetailsDelete
+--WMS_PalletTransferDelete
+--WMS_MunimStockTransferInsertUpdate
+--WMS_GlobalDetailsDataGet
+--WMS_PalletTransferDetailsInsertUpdate

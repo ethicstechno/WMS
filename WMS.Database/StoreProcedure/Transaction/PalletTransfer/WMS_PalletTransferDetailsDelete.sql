@@ -42,6 +42,9 @@ BEGIN
 		FROM PalletTransferDetails
 		WHERE PalletTransferDetailsId=@palletTransferDetailsId
 		
+		If len(@documentType)>0 ---Change by Nitin 190923
+		Begin
+		
 			SET @sqlString = '
 			UPDATE TD SET 
 			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
@@ -51,6 +54,8 @@ BEGIN
 			WHERE LTD.PalletTransferDetailsId =' + CONVERT(VARCHAR(18), @palletTransferDetailsId)
 			PRINT @sqlString
 			EXEC (@sqlString)
+			
+		End
 		
 
 		DELETE FROM PalletTransferDetails where PalletTransferDetailsId=@palletTransferDetailsId
@@ -63,3 +68,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

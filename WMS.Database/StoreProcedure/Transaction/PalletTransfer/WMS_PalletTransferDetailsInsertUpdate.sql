@@ -104,8 +104,7 @@ BEGIN
 
 			set @returnValue = @palletTransferDetailsId
 	END
-	
-		IF @returnValue > 0
+	IF @returnValue > 0
 		BEGIN  
 			
 			IF  @documentType = 'ItemConvertProdRecAtJobWorker'
@@ -132,25 +131,33 @@ BEGIN
 			END
 			ELSE
 			BEGIN
-			DECLARE @sqlString NVARCHAR(max) =''
-				SET @sqlString = '
-				UPDATE  '+@documentType+'Details 
-				SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
-				WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
-				PRINT @sqlString
-				EXEC (@sqlString)
+				
+				If @documentType<>'' ---Change by Nitin 190923
+				Begin
+				
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					PRINT @sqlString
+					EXEC (@sqlString)
 
-				DECLARE @tmpPndQty DECIMAL(18,3) = 0			
-				DECLARE @XX INT = 0
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
 
-				SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
 
-				EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
 
-				IF(@tmpPndQty)<0
-				BEGIN 					
-					RAISERROR('stock is used by other users please reselect it!',16,3);				
-				END	
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+				
+				End
+				
+				
 			END
 			--IF @documentType = 'StockReceipt'
 			--BEGIN
