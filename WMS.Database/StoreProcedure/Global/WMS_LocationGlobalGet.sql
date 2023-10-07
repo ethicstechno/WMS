@@ -64,13 +64,14 @@ BEGIN
 	DECLARE @IsExist int = 0
 
 
-		SELECT @IsExist = (1) FROM StockReceipt  WHERE PalletMasterId = @palletMasterId
+		SELECT @IsExist = (1) FROM StockReceiptDetails  WHERE PalletMasterId = @palletMasterId -- add for location not search
  
  
-		 IF(@IsExist = 1)
+		 IF(@IsExist = 1 and @palletMasterId > 0)
 		 BEGIN
 			 SET @sqlQuery=  'SELECT DISTINCT LM.*,GM.GodownName 
-			 FROM StockReceipt SR
+			 FROM StockReceiptdetails SR
+
 			 LEFT JOIN LocationMaster LM
 			 ON SR.LocationMasterId = LM.LocationMasterId
 			 LEFT JOIN Munim003..GodownMaster AS GM

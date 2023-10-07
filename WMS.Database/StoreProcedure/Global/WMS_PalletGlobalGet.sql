@@ -107,8 +107,8 @@ BEGIN
 	-- From StockReceipt/Location/Pallet/ItemConvert
 	print(len(@batchno))
 	Insert Into #tmpPallet
-		Select Distinct 0,SD.PalletMasterId,S.LocationMasterId,S.StockReceiptId As ReferenceId, 
-		'StockReceipt' As ReferenceTable,s.EntryDateTime, 0 
+		Select Distinct 0,SD.PalletMasterId,SD.LocationMasterId,SD.StockReceiptDetailsId As ReferenceId, 
+		'StockReceiptDetails' As ReferenceTable,s.EntryDateTime, 0 
 		From StockReceipt S
 		Inner Join StockReceiptDetails Sd on s.StockReceiptId = sd.StockReceiptId 
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End)) 
@@ -149,8 +149,8 @@ BEGIN
 		AND  Id.PendingQuantity > 0 and id.TransactionType = 'I'
 
 	Insert Into #tmpPallet
-		Select Distinct 0,SD.PalletMasterId,S.LocationMasterId,S.ProdRecAtJobWorkerId As ReferenceId, 
-		'ProdRecAtJobWorker' As ReferenceTable,s.EntryDateTime, 0 
+		Select Distinct 0,SD.PalletMasterId,SD.LocationMasterId,SD.ProdRecAtJobWorkerDetailsId As ReferenceId, 
+		'ProdRecAtJobWorkerDetails' As ReferenceTable,s.EntryDateTime, 0 
 		From ProdRecAtJobWorker S
 		Inner Join ProdRecAtJobWorkerDetails Sd on s.ProdRecAtJobWorkerId = sd.ProdRecAtJobWorkerId  
 		AND (ItemMasterId = @itemmasterid  OR 1 = (Case when @itemmasterid=0 then 1 Else 0 End)) 
@@ -172,6 +172,7 @@ BEGIN
 	
 	
 	--select * from #tmpPallet
+	--ORDER BY PalletMasterId
 	-------- Update the SrNo -- for Get Last Entry of Pallet
 	Update T
 	Set Srno = P.PSrNo
@@ -206,7 +207,7 @@ BEGIN
 					Begin
 						Set @PrevLFieldName = ''
 					End
-				If @referenceTable = 'StockReceipt'
+				If @referenceTable = 'StockReceiptDetails'
 					Begin
 						Set @PrevLFieldName = 'LocationMasterId'
 					End
@@ -222,7 +223,7 @@ BEGIN
 					Begin
 						Set @PrevLFieldName = 'FromLocationMasterId'
 					End
-				Else If @referenceTable = 'ProdRecAtJobWorker'
+				Else If @referenceTable = 'ProdRecAtJobWorkerDetails'
 					Begin
 						Set @PrevLFieldName = 'LocationMasterId'
 					End

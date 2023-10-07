@@ -207,9 +207,9 @@ DROP PROCEDURE WMS_LocationTransferDetailsDataGet
 ------------------------------------------------------NISARGI 06/10/2023 ---------------------------
 --WMS_GetDropDown
 
-WMS_GlobalDetailsDataGet
-WMS_PalletGlobalGet
-WMS_StockReceiptDetailsInsertUpdate
+--WMS_GlobalDetailsDataGet
+--WMS_PalletGlobalGet
+--WMS_StockReceiptDetailsInsertUpdate
 
 ALTER TABLE WMS..StockReceiptDetails ADD PalletMasterId numeric(18, 0) 
 ALTER TABLE WMS..StockReceiptDetails ADD LocationMasterId numeric(18, 0) 
@@ -254,3 +254,7 @@ Where ISNull(SRD.PalletMasterId,0) = 0
 --WMS_ItemConvertProdRecAtJobWorkerDetailsGet
 --WMS_ItemConvertDetailsGet
 --WMS_GlobalDetailsDataGet
+
+ALTER TABLE WMS..UserMaster ADD RestrictedDivisionMasterId VARCHAR(25) 
+ALTER TABLE [dbo].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_RestrictedDivisionMasterId]  DEFAULT (((0))) FOR [RestrictedDivisionMasterId]
+GO

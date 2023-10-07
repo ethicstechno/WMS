@@ -266,8 +266,19 @@ wms.StockReceipt = (function () {
                             var tr = $('#tbody tr:last'); 
                             $(tr).find('.clspalletdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnPalletMasterId'));
                             $(tr).find('.clspalletdetailsearch').val(wms.helper.GetString('txtPalletName'));
-                            $(tr).find('.clslocationdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnLocationMasterId'));
-                            $(tr).find('.clslocationdetailsearch').val(wms.helper.GetString('txtLocationName'));
+                            isExist = false;
+                            $('#tbody tr').each(function (row) {
+                                if ($('td .clspalletdetailmasteridsearch', this).val() == wms.helper.GetNumericValue('hdnPalletMasterId') && $('td .clslocationdetailmasteridsearch', this).val() > 0 && $('td .clslocationdetailmasteridsearch', this).val() != wms.helper.GetNumericValue('hdnLocationMasterId')) {
+                                    isExist = true;
+                                }
+
+                            });
+
+                            if (!isExist) {
+                                $(tr).find('.clslocationdetailmasteridsearch').val(wms.helper.GetNumericValue('hdnLocationMasterId'));
+                                $(tr).find('.clslocationdetailsearch').val(wms.helper.GetString('txtLocationName'));
+                            }
+
                             changeEvent();
                         }
 
@@ -279,7 +290,12 @@ wms.StockReceipt = (function () {
         $(".clslocationdetailsearch").autocomplete({
             maxShowItems: 10,
             source: function (request, response) {
-                var param = $.param({ 'locationName': request.term, 'palletMasterId': wms.helper.GetNumericValue('hdnPalletMasterId'), 'type': 1 })
+                var tr = $(this.element).closest('tr')[0];
+                if ($(tr).find(".clspalletdetailmasteridsearch").val() == 0) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select Pallet Name");
+                    return;
+                }
+                var param = $.param({ 'locationName': request.term, 'palletMasterId': $(tr).find(".clspalletdetailmasteridsearch").val(), 'type': 1 })
                 wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
                     response($.map(result, function (item) {
                         return {
@@ -291,8 +307,29 @@ wms.StockReceipt = (function () {
             },
             select: function (e, i) {
                 var selectedId = this.id.split('_')[1];
-                wms.helper.SetValue('txtLocationName_' + selectedId, i.item.label);
-                wms.helper.SetValue('hdnLocationMasterId_' + selectedId, i.item.val);
+                var palletName = $('#txtPalletName_' + selectedId).val();
+                var palletMasterId = $('#hdnPalletMasterId_' + selectedId).val();
+                var locationName = "";
+                isExist = false;
+                $('#tbody tr').each(function (row) {
+                    if ($('td .clspalletdetailmasteridsearch', this).val() == palletMasterId && $('td .clslocationdetailmasteridsearch', this).val() > 0 && $('td .clslocationdetailmasteridsearch', this).val() != i.item.val) {
+                        isExist = true;
+                        locationName = $('td .clslocationdetailsearch', this).val();
+                    }
+
+                });
+
+                if (isExist) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select Location Name as " + locationName);
+                    wms.helper.SetValue('txtLocationName_' + selectedId, '');
+                    wms.helper.SetValue('hdnLocationMasterId_' + selectedId, '0');
+                    $(this).val("");
+                    return false;
+
+                } else {
+                    wms.helper.SetValue('txtLocationName_' + selectedId, i.item.label);
+                    wms.helper.SetValue('hdnLocationMasterId_' + selectedId, i.item.val);
+                }
             },
             minLength: 1
         })
@@ -523,6 +560,73 @@ wms.StockReceipt = (function () {
                 if (result.length > 0) {
                     wms.helper.SetValue('txtLocationNameMain', result[0].locationName);
                     wms.helper.SetValue('hdnLocationMasterIdMain', result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtLocationNameMain', '');
+                    wms.helper.SetValue('hdnLocationMasterIdMain', 0);
+                }
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'palletdetailsearch') {
+            $("#livestream_scanner").modal('hide');
+            var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
+            wms.ajax.jsonGet(StockReceiptPalletURL + "?" + param, function (result) {
+                var id = $(this.element).prop("id");
+                var selectedId = id.split('_')[1];
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtPalletName_' + selectedId, result[0].palletName);
+                    wms.helper.SetValue('hdnPalletMasterId_' + selectedId, result[0].palletMasterId);
+                    wms.helper.SetValue('txtLocationName_' + selectedId, result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterId_' + selectedId, result[0].locationMasterId);
+                }
+                else {
+                    wms.helper.SetValue('txtPalletName_' + selectedId, '');
+                    wms.helper.SetValue('hdnPalletMasterId_' + selectedId, 0);
+                    wms.helper.SetValue('txtLocationName_' + selectedId, '');
+                    wms.helper.SetValue('hdnLocationMasterId_' + selectedId, 0);
+                }                
+
+            }, function (error) { })
+        }
+        else if (bindevent === 'locationdetailsearch') {
+            $("#livestream_scanner").modal('hide');
+            var tr = $(this.element).closest('tr')[0];
+            if ($(tr).find(".clspalletdetailmasteridsearch").val() == 0) {
+                wms.dialog.ShowToaster(DialogType.Error, "Please Select Pallet Name");
+                return;
+            }
+            var param = $.param({ 'locationName': decodedText, 'palletMasterId': $(tr).find(".clspalletdetailmasteridsearch").val(), 'type': 1 })
+            wms.ajax.jsonGet(StockReceiptLocationURL + "?" + param, function (result) {
+                if (result.length > 0) {
+                    wms.helper.SetValue('txtLocationNameMain', result[0].locationName);
+                    wms.helper.SetValue('hdnLocationMasterIdMain', result[0].locationMasterId);
+
+                    var id = $(this.element).prop("id");
+                    var selectedId = id.split('_')[1];
+                    var palletMasterId = $('#hdnPalletMasterId_' + selectedId).val();
+                    var locationName = "";
+                    isExist = false;
+                    $('#tbody tr').each(function (row) {
+                        if ($('td .clspalletdetailmasteridsearch', this).val() == palletMasterId && $('td .clslocationdetailmasteridsearch', this).val() > 0 && $('td .clslocationdetailmasteridsearch', this).val() != result[0].locationMasterId) {
+                            isExist = true;
+                            locationName = $('td .clslocationdetailsearch', this).val();
+                        }
+
+                    });
+
+                    if (isExist) {
+                        wms.dialog.ShowToaster(DialogType.Error, "Please Select Location Name as " + locationName);
+                        wms.helper.SetValue('txtLocationName_' + selectedId, '');
+                        wms.helper.SetValue('hdnLocationMasterId_' + selectedId, '0');
+                        $(this).val("");
+                        return false;
+
+                    } else {
+                        wms.helper.SetValue('txtLocationName_' + selectedId, result[0].locationName);
+                        wms.helper.SetValue('hdnLocationMasterId_' + selectedId, result[0].locationMasterId);
+                    }
+
                 }
                 else {
                     wms.helper.SetValue('txtLocationNameMain', '');
