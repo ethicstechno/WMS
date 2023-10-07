@@ -486,13 +486,13 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }
-        public StatusCode GetGlobalDetailsData(short formId, string palletMasterId, string itemName = "", int distinct = 0, string companyMasterId = "0", string branchGodownMasterId = "0", string fromdate = "", string batchno = "")
+        public StatusCode GetGlobalDetailsData(short formId, string palletMasterId, string itemName = "", int distinct = 0, string companyMasterId = "0", string branchGodownMasterId = "0",decimal usermasterid = 0, string fromdate = "", string batchno = "")
 		{
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var globalList = rp_GlobalValidation.GetGlobalDetailsData(formId,palletMasterId, itemName, distinct, companyMasterId, branchGodownMasterId, fromdate, batchno, connectionString);
+				var globalList = rp_GlobalValidation.GetGlobalDetailsData(formId,palletMasterId, itemName, distinct, companyMasterId, branchGodownMasterId, usermasterid, fromdate, batchno, connectionString);
 				if (globalList?.Count > 0)
 				{
 					statusCode.Data = globalList;

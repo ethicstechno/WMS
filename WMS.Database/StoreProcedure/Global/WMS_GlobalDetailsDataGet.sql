@@ -28,6 +28,7 @@ CREATE PROCEDURE [WMS_GlobalDetailsDataGet]
 	@distinct int = 0,
 	@companyMasterId NUMERIC(18,0),
 	@branchGodownMasterId NUMERIC(18,0),
+	@usermasterid NUMERIC(18,0)=0,
 	@fromdate VARCHAR(18) = '',
 	@batchno NVARCHAR(50)=''
 )

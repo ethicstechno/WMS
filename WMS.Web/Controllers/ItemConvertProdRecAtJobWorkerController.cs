@@ -58,7 +58,7 @@ namespace WMS.Web.Controllers
         {
 			BLLCommonAttribute bllCommonAttribute = new BLLCommonAttribute();
 			#region Data Table Client Side Processing
-			var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId, palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), fromdate, batchno);
+			var model = bllCommonAttribute.GetGlobalDetailsData(this.FormId, palletMasterId, itemname, 0,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString(), this.UserMasterID, fromdate, batchno);
             return PartialView("~/Views/ItemConvertProdRecAtJobWorker/_ItemDetails.cshtml", model.Data as List<GlobalDetailList>);
             #endregion
         }

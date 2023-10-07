@@ -25,6 +25,6 @@ namespace WMS.Repository.ServiceContracts.Global
         public DataTable AutoGenerateCode(short formId, string connectionString);
         public void MasterCodeInsertUpdate(short formId, string code, string connectionString);
 
-		List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, string fromdate, string batchno, string connectionString);
+		List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, decimal usermasterid, string fromdate, string batchno, string connectionString);
 	}
 }

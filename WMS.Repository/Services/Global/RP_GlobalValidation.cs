@@ -258,7 +258,7 @@ namespace WMS.Repository.Services.Global
             return new List<AccountMaster>();
         }
 
-		public List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, string fromdate, string batchno, string connectionString)
+		public List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, decimal usermasterid, string fromdate, string batchno, string connectionString)
 		{
 
 			try
@@ -273,7 +273,8 @@ namespace WMS.Repository.Services.Global
 				parameter.AddParam("@distinct", distinct);
 				parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
 				parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
-				parameter.AddParam("@fromdate", Helpers.GetDate(fromdate).ToString("yyyy-MM-dd"));
+                parameter.AddParam("@usermasterid", usermasterid, DbType.Decimal);
+                parameter.AddParam("@fromdate", Helpers.GetDate(fromdate).ToString("yyyy-MM-dd"));
 				parameter.AddParam("@batchno", batchno);
 				context.FillDataTable(connectionString, dtGlobalDetailList, parameter);
 				return dtGlobalDetailList.ConvertToList<GlobalDetailList>();
