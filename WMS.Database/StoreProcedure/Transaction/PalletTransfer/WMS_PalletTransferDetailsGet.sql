@@ -55,7 +55,7 @@ BEGIN
 	
 	SELECT 
 	DISTINCT 
-	 Isnull((PreTable.PendingQuantity + PTD.Quantity),0) AS PendingQuantity
+	DM.DivisionName,ISNULL((PreTable.PendingQuantity + PTD.Quantity),0) AS PendingQuantity
 	,PTD.*
 	,IM.ItemName
 	,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
@@ -63,6 +63,8 @@ BEGIN
 	FROM PalletTransferDetails PTD
 	INNER JOIN	Munim003..ItemMaster IM 
 	ON PTD.ItemMasterId=IM.ItemMasterId
+	INNER JOIN Munim003..DivisionMaster DM
+	ON PTD.DivisionMasterId = DM.DivisionMasterId
 	LEFT JOIN 
 	(
 		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType 

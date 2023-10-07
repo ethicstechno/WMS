@@ -14,6 +14,7 @@
                     <th style="min-width:58px" class="alnright">IW Qty</th>
                     <th style="min-width:54px">IW Unit</th>
                     <th style="min-width:75px">IW BatchNo</th>
+                    <th style="min-width:110px">Division Name</th>
                     <th style="min-width:250px">Remarks</th>
                     <th>Action</th>
                 </tr>
@@ -60,6 +61,7 @@
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo",@style="width:85px"})
                             </td>
+                            <td><span id="txtDivisionName">@Model[i].DivisionName</span></td>
                             <td>
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark fullwidth"})
                             </td>
@@ -81,10 +83,10 @@
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
         if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 11, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         }
         else{
-             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 10, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 11, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
         }
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');

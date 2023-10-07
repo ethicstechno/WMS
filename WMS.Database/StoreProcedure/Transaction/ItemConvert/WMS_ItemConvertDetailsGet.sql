@@ -66,6 +66,7 @@ BEGIN
 	ICD.DocumentDetailsId,
 	ICD.DocumentType,
 	ICD.DivisionMasterId,
+	DM.DivisionName,
 	ICD.Remarks,
 	(PreTable.PendingQuantity + ICD.Quantity) AS PendingQuantity,
 	PreTable.PendingQuantity AS PreDocumentPendingQuantity,
@@ -77,8 +78,10 @@ BEGIN
 	ICD2.Quantity AS InwardQuantity,
 	ICD2.Unit AS InwardUnit
 	FROM ItemConvert SR With (Nolock)
-	LEFT JOIN  ItemConvertDetails ICD
+	INNER JOIN  ItemConvertDetails ICD
 	ON SR.ItemConvertId=ICD.ItemConvertId AND ICD.Transactiontype='O'
+	INNER JOIN Munim003..DivisionMaster DM
+	ON ICD.DivisionMasterId = DM.DivisionMasterId
 	LEFT JOIN Munim003..ItemMaster IM
 	ON ICD.ItemMasterId = IM.ItemMasterId 
 	LEFT JOIN  ItemConvertDetails ICD2

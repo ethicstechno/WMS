@@ -232,3 +232,25 @@ ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ProdRecAtJobWo
 GO
 ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ProdRecAtJobWorkerDetails_BatchStatus]  DEFAULT (space((0))) FOR [BatchStatus]
 GO
+
+----------------------
+Update SRD 
+Set SRD.PalletMasterId = sr.PalletMasterId
+,srd.LocationMasterId = sr.LocationMasterId
+From StockReceiptDetails SRD 
+Inner Join StockReceipt SR On SR.StockReceiptId = srd.StockReceiptId
+Where ISNull(SRD.PalletMasterId,0) = 0
+
+Update SRD 
+Set SRD.PalletMasterId = sr.PalletMasterId
+,srd.LocationMasterId = sr.LocationMasterId
+From ProdRecAtJobWorkerDetails SRD 
+Inner Join ProdRecAtJobWorker SR On SR.ProdRecAtJobWorkerId = srd.ProdRecAtJobWorkerId
+Where ISNull(SRD.PalletMasterId,0) = 0
+------------------------------------------------------NISARGI 07/10/2023 ---------------------------
+
+--WMS_PalletTransferDetailsGet
+--WMS_LocationTransferDetailsGet
+--WMS_ItemConvertProdRecAtJobWorkerDetailsGet
+--WMS_ItemConvertDetailsGet
+--WMS_GlobalDetailsDataGet

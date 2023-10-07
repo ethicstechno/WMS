@@ -111,8 +111,8 @@ BEGIN
 		AND V.BatchNo like Replace(@batchno,'''','') 
 		
 		Set @sqlQuery = '
-						Select 
-							 DivisionMasterId
+						SELECT 
+							 T.DivisionMasterId
 							,T.ItemMasterId
 							,ToItemMasterId
 							,IM.ItemName
@@ -127,11 +127,14 @@ BEGIN
 							,DocumentType
 							,ReferanceBatchDetailsStockId
 							,ReferanceType
-						From #tmpPallet T
-						INNER JOIN Munim003..ItemMaster IM
+							,DM.DivisionName
+							FROM #tmpPallet T
+							INNER JOIN Munim003..ItemMaster IM
 							ON T.ItemMasterId = IM.ItemMasterId
 							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
+							INNER JOIN Munim003..DivisionMaster DM
+							ON T.DivisionMasterId = DM.DivisionMasterId
 						'
 		PRINT @sqlQuery
 		EXEC (@sqlQuery)
@@ -240,7 +243,7 @@ BEGIN
 			IF @distinct = 0 
 				Begin
 					Set @sqlQuery = '
-						Select DivisionMasterId,T.ItemMasterId,ToItemMasterId,
+						Select T.DivisionMasterId,DM.DivisionName,T.ItemMasterId,ToItemMasterId,
 						IM.ItemName,IM.ItemCode,'''' As ToItemName,
 						Quantity,PendingQuantity,T.Unit,T.BatchNo,InwardBatchNo,
 						DocumentDetailsId,DocumentType,
@@ -250,6 +253,8 @@ BEGIN
 							ON T.ItemMasterId = IM.ItemMasterId
 							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
+						INNER JOIN Munim003..DivisionMaster DM
+						ON T.DivisionMasterId = DM.DivisionMasterId
 						'
 					END
 			Else

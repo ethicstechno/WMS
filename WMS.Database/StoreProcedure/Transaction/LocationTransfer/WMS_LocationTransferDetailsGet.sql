@@ -56,8 +56,10 @@ BEGIN
 	
 	SELECT DISTINCT (PreTable.PendingQuantity + LTD.Quantity) AS PendingQuantity,LTD.*,IM.ItemName ,
 	LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
-	LTD.Quantity AS PreQuantity
+	LTD.Quantity AS PreQuantity,DM.DivisionName
 	FROM LocationTransferDetails LTD
+	INNER JOIN Munim003..DivisionMaster DM
+	ON LTD.DivisionMasterId = DM.DivisionMasterId
 	INNER JOIN	Munim003..ItemMaster IM 
 	ON LTD.ItemMasterId=IM.ItemMasterId	
 	LEFT JOIN 

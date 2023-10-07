@@ -9,6 +9,7 @@
                     <th style="min-width:70px">Available Quantity </th>
                     <th style="min-width:68px">Unit</th>
                     <th style="min-width:110px">BatchNo</th>
+                    <th style="min-width:110px">Division Name</th>
                     <th style="min-width:250px">Remarks</th>
                     @*  <th>Action</th>*@
                 </tr>
@@ -43,7 +44,9 @@
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].BatchNo,new{@id="txtBatchNo_"+i.ToString(),@class="form-control",@readonly=true})
                             </td>
-
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].DivisionName,new{@id="txtDivisionName_"+i.ToString(),@class="form-control",@readonly=true})
+                            </td>
                             <td>
                                 @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control"})
                             </td>
@@ -64,7 +67,7 @@
         var notallow = false;
         DeleteLocationTransferItemDetails = '@Url.Action("DeleteLocationTransferDetails", "LocationTransfer", new { area = "" })';
         wms.LocationTransfer.Init();
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 5, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 6, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
 
     });
 

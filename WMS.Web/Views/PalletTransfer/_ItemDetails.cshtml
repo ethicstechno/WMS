@@ -10,6 +10,7 @@
                     <th style="min-width:70px" class="alnright"> Quantity </th>
                     <th style="min-width:68px">Unit</th>
                     <th style="min-width:110px">BatchNo</th>
+                    <th style="min-width:110px">Division Name</th>
                     <th style="min-width:250px">Remarks</th>
                     @*<th>Action</th>*@
                 </tr>
@@ -46,6 +47,7 @@
                             </td>
                             <td><span id="txtUnit">@Model[i].Unit</span></td>
                             <td><span id="txtBatchNo">@Model[i].BatchNo</span></td>
+                            <td><span id="txtDivisionName">@Model[i].DivisionName</span></td>
                             <td> @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks",@class="form-control fullwidth"})</td>
                           @*  <td></td>*@
                         </tr>
