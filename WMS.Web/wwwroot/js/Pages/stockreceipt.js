@@ -590,7 +590,7 @@ wms.StockReceipt = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'locationdetailsearch') {
-            var selectedId = setID.replace("txtPalletName_", "");
+            var selectedId = setID.replace("txtLocationName_", "");
             $("#livestream_scanner").modal('hide');
             var tr = $(this.element).closest('tr')[0];
             if ($(tr).find(".clspalletdetailmasteridsearch").val() == 0) {

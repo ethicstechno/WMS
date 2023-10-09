@@ -104,14 +104,14 @@
             }
         });*@
             $(".btnclspalletdetailsearch").off('click').on('click', function () {
-                var fieldName = $(this).closest('tr').find('.toitemsearch').attr('id');
+                var fieldName = $(this).closest('tr').find('.clspalletdetailsearch').attr('id');
                 $("#livestream_scanner").modal('show');
-                wms.StockReceipt.QrcodeScanner(fieldName, 'palletdetailsearch');
+                wms.ProdRecAtJobWorker.QrcodeScanner(fieldName, 'palletdetailsearch');
             })
         $(".btnclslocationdetailsearch").off('click').on('click', function () {
-            var fieldName = $(this).closest('tr').find('.toitemsearch').attr('id');
+            var fieldName = $(this).closest('tr').find('.clslocationdetailsearch').attr('id');
             $("#livestream_scanner").modal('show');
-            wms.StockReceipt.QrcodeScanner(fieldName, 'locationdetailsearch');
+            wms.ProdRecAtJobWorker.QrcodeScanner(fieldName, 'locationdetailsearch');
         })
     });
 
