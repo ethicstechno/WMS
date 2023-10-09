@@ -132,8 +132,8 @@ BEGIN
 			ELSE
 			BEGIN
 				
-				If @documentType<>'' ---Change by Nitin 190923
-				Begin
+				IF @documentType<>'' ---Change by Nitin 190923
+				BEGIN
 				
 					DECLARE @sqlString NVARCHAR(max) =''
 					SET @sqlString = '
@@ -155,7 +155,7 @@ BEGIN
 						RAISERROR('stock is used by other users please reselect it!',16,3);				
 					END	
 				
-				End
+				END
 				
 				
 			END

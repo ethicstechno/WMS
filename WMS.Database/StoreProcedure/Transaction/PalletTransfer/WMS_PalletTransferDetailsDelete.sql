@@ -42,8 +42,8 @@ BEGIN
 		FROM PalletTransferDetails
 		WHERE PalletTransferDetailsId=@palletTransferDetailsId
 		
-		If len(@documentType)>0 ---Change by Nitin 190923
-		Begin
+		IF LEN(@documentType)>0 ---Change by Nitin 190923
+		BEGIN
 		
 			SET @sqlString = '
 			UPDATE TD SET 
@@ -55,7 +55,7 @@ BEGIN
 			PRINT @sqlString
 			EXEC (@sqlString)
 			
-		End
+		END
 		
 
 		DELETE FROM PalletTransferDetails where PalletTransferDetailsId=@palletTransferDetailsId

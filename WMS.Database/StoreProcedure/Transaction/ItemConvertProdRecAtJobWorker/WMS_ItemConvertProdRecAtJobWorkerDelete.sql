@@ -131,16 +131,18 @@ BEGIN
 		DELETE FROM Munim003..ProdRecAtJobWorker WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
 
 		-- Update PendingQty in WMS ( From DocumentType & ID )
-		SET @sqlString = '
-		UPDATE TD SET 
-		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
-		FROM '+@documentType+'Details TD
-		INNER JOIN ItemConvertProdRecAtJobWorkerDetails LTD
-		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-		WHERE LTD.ItemConvertProdRecAtJobWorkerId =' + CONVERT(VARCHAR(18), @itemConvertProdRecAtJobWorkerId)
-		PRINT @sqlString
-		EXEC (@sqlString)
-		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertProdRecAtJobWorkerDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertProdRecAtJobWorkerId =' + CONVERT(VARCHAR(18), @itemConvertProdRecAtJobWorkerId)
+			PRINT @sqlString
+			EXEC (@sqlString)
+		END
 		-- Delete From WMS ItemConvertProdRecAtJobWorker/ItemConvertProdRecAtJobWorkerDetails
 		DELETE FROM ItemConvertProdRecAtJobWorkerDetails where itemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId
 		DELETE FROM ItemConvertProdRecAtJobWorker where itemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId

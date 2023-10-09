@@ -131,16 +131,18 @@ BEGIN
 		DELETE FROM Munim003..StockTransfer WHERE StockTransferId = @mstockTransferId
 
 		-- Update PendingQty in WMS ( From DocumentType & ID )
-		SET @sqlString = '
-		UPDATE TD SET 
-		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
-		FROM '+@documentType+'Details TD
-		INNER JOIN ItemConvertDetails LTD
-		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-		WHERE LTD.ItemConvertId =' + CONVERT(VARCHAR(18), @itemConvertId)
-		PRINT @sqlString
-		EXEC (@sqlString)
-		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertId =' + CONVERT(VARCHAR(18), @itemConvertId)
+			PRINT @sqlString
+			EXEC (@sqlString)
+		END
 		-- Delete From WMS ItemConvert/ItemConvertDetails
 		DELETE FROM ItemConvertDetails where itemConvertId=@itemConvertId
 		DELETE FROM ItemConvert where itemConvertId=@itemConvertId

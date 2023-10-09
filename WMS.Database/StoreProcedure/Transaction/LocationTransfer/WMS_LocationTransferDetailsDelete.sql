@@ -44,16 +44,19 @@ BEGIN
 		SELECT @documentType = DocumentType
 		FROM LocationTransferDetails
 		WHERE LocationTransferDetailsId=@locationTransferDetailsId
-
-		SET @sqlString = '
-		UPDATE TD SET 
-		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
-		FROM '+@documentType+'Details TD
-		INNER JOIN LocationTransferDetails LTD
-		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-		WHERE LTD.LocationTransferDetailsId =' + CONVERT(VARCHAR(18), @locationTransferDetailsId)
-		PRINT @sqlString
-		EXEC (@sqlString)
+		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN LocationTransferDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.LocationTransferDetailsId =' + CONVERT(VARCHAR(18), @locationTransferDetailsId)
+			PRINT @sqlString
+			EXEC (@sqlString)
+		END
 
 		DELETE FROM LocationTransferDetails WHERE LocationTransferDetailsId=@locationTransferDetailsId
 

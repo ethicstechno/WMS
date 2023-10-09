@@ -57,20 +57,24 @@ BEGIN
 			SELECT  @documentType = DocumentType 
 			FROM #TMP WHERE Id = @Counter
 
-			SET @sqlString = '
-			UPDATE TD SET 
-			TD.PendingQuantity = (TD.PendingQuantity + LTD.QTY)
-			FROM '+@documentType+'Details TD
-			INNER JOIN (
-			SELECT MaterialLoadingId,DocumentDetailsId,SUM(LodingQty + BreakageQty) AS QTY FROM
-			MaterialLoadingDetailsPalletLink 
-			GROUP BY DocumentDetailsId,MaterialLoadingId
-			) AS LTD
-			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-			WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
+			IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+			BEGIN
 
-			PRINT @sqlString
-			EXEC (@sqlString)
+				SET @sqlString = '
+				UPDATE TD SET 
+				TD.PendingQuantity = (TD.PendingQuantity + LTD.QTY)
+				FROM '+@documentType+'Details TD
+				INNER JOIN (
+				SELECT MaterialLoadingId,DocumentDetailsId,SUM(LodingQty + BreakageQty) AS QTY FROM
+				MaterialLoadingDetailsPalletLink 
+				GROUP BY DocumentDetailsId,MaterialLoadingId
+				) AS LTD
+				ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+				WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
+
+				PRINT @sqlString
+				EXEC (@sqlString)
+			END
 			SET @Counter  = @Counter  + 1
 		END
 

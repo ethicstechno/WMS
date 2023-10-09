@@ -35,7 +35,7 @@ namespace WMS.BLL.Common
         #endregion
 
         #region DropDown
-        public static StatusCode GetSearchType(string type,string searchcretiria = "", bool isSelectedAdd = true)
+        public static StatusCode GetSearchType(string type,string searchcretiria = "", bool isSelectedAdd = true,short formId = 0,decimal usermasterId = 0)
         {
             StatusCode statusCode = new StatusCode();
             List<DropDownKeyValue> drops = new List<DropDownKeyValue>();
@@ -47,7 +47,7 @@ namespace WMS.BLL.Common
                 case DropDownType.AccountMaster:
                 case DropDownType.CompanyMaster:
                 case DropDownType.UserRole:
-                    drops = GetDropDown(type, searchcretiria, isSelectedAdd);
+                    drops = GetDropDown(type, searchcretiria, isSelectedAdd, formId, usermasterId);
                     break;
 
             }

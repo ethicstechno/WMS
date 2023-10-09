@@ -197,25 +197,29 @@ BEGIN
 			ELSE
 			BEGIN
 
-			DECLARE @sqlString NVARCHAR(max) =''
-				SET @sqlString = '
-				UPDATE  '+@documentType+'Details 
-				SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
-				WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
-				PRINT @sqlString
-				EXEC (@sqlString)
+				IF @documentType<>'' ---CHANGE BY NISARGI 09102023
+				BEGIN
 
-				DECLARE @tmpPndQty DECIMAL(18,3) = 0			
-				DECLARE @XX INT = 0
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					PRINT @sqlString
+					EXEC (@sqlString)
 
-				SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
 
-				EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
 
-				IF(@tmpPndQty)<0
-				BEGIN 					
-					RAISERROR('stock is used by other users please reselect it!',16,3);				
-				END	
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+				END
 			END
 
 			

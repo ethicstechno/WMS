@@ -258,3 +258,17 @@ Where ISNull(SRD.PalletMasterId,0) = 0
 ALTER TABLE WMS..UserMaster ADD RestrictedDivisionMasterId VARCHAR(25) 
 ALTER TABLE [dbo].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_RestrictedDivisionMasterId]  DEFAULT (((0))) FOR [RestrictedDivisionMasterId]
 GO
+
+------------------------------------------------------NISARGI 09/10/2023 ---------------------------
+--WMS_MaterialLoadingAdviceDetailsDelete
+--WMS_MaterialLoadingDelete
+--WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+--WMS_LocationTransferDelete
+--WMS_LocationTransferDetailsDelete
+--WMS_LocationTransferDetailsInsertUpdate
+--WMS_ItemConvertProdRecAtJobWorkerDelete
+--WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
+--WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+--WMS_ItemConvertDelete
+--WMS_ItemConvertDetailsDelete
+--WMS_ItemConvertDetailsInsertUpdate

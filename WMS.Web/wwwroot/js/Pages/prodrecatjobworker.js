@@ -547,10 +547,11 @@ wms.ProdRecAtJobWorker = (function () {
         }
         else if (bindevent === 'palletdetailsearch') {
             $("#livestream_scanner").modal('hide');
+            var selectedId = setID.replace("txtPalletName_", "");
             var param = $.param({ 'palletName': decodedText, 'type': 1, 'dataFlag': 0 })
             wms.ajax.jsonGet(ProdRecAtJobWorkerPalletURL + "?" + param, function (result) {
                 var id = $(this.element).prop("id");
-                var selectedId = id.split('_')[1];
+               
                 if (result.length > 0) {
                     wms.helper.SetValue('txtPalletName_' + selectedId, result[0].palletName);
                     wms.helper.SetValue('hdnPalletMasterId_' + selectedId, result[0].palletMasterId);
@@ -567,6 +568,7 @@ wms.ProdRecAtJobWorker = (function () {
             }, function (error) { })
         }
         else if (bindevent === 'locationdetailsearch') {
+            var selectedId = setID.replace("txtPalletName_", "");
             $("#livestream_scanner").modal('hide');
             var tr = $(this.element).closest('tr')[0];
             if ($(tr).find(".clspalletdetailmasteridsearch").val() == 0) {
@@ -579,8 +581,7 @@ wms.ProdRecAtJobWorker = (function () {
                     wms.helper.SetValue('txtLocationNameMain', result[0].locationName);
                     wms.helper.SetValue('hdnLocationMasterIdMain', result[0].locationMasterId);
 
-                    var id = $(this.element).prop("id");
-                    var selectedId = id.split('_')[1];
+                   
                     var palletMasterId = $('#hdnPalletMasterId_' + selectedId).val();
                     var locationName = "";
                     isExist = false;
@@ -606,8 +607,8 @@ wms.ProdRecAtJobWorker = (function () {
 
                 }
                 else {
-                    wms.helper.SetValue('txtLocationNameMain', '');
-                    wms.helper.SetValue('hdnLocationMasterIdMain', 0);
+                    wms.helper.SetValue('txtLocationName_' + selectedId, '');
+                    wms.helper.SetValue('hdnLocationMasterId_' + selectedId, '0');
                 }
 
             }, function (error) { })

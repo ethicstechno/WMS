@@ -42,7 +42,8 @@ BEGIN
 		FROM MaterialLoadingDetailsPalletLink
 		WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
 		
-		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
 			SET @sqlString = '
 			UPDATE TD SET 
 			TD.PendingQuantity = (TD.PendingQuantity + LTD.LodingQty + LTD.BreakageQty)
@@ -52,7 +53,7 @@ BEGIN
 			WHERE LTD.MaterialLoadingDetailsPalletLinkId =' + CONVERT(VARCHAR(18), @materialLoadingDetailsPalletLinkId)
 			PRINT @sqlString
 			EXEC (@sqlString)
-		
+		END
 			DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
 
 		SET @returnValue=1

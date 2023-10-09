@@ -23,7 +23,7 @@ namespace WMS.Web.Controllers.Common
         [HttpGet]
         public IActionResult DropDownByJson(string type, string searchcretiria, bool isSelectedAdd = true)
         {
-            var result = BLLCommonAttribute.GetSearchType(type, searchcretiria, isSelectedAdd);
+            var result = BLLCommonAttribute.GetSearchType(type, searchcretiria, isSelectedAdd,this.FormId,this.UserMasterID);
             return Json(result);
         }
         //[HttpGet]
