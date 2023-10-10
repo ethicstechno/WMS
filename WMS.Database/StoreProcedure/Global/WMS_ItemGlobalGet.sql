@@ -61,7 +61,10 @@ BEGIN
 	SET @sqlQuery=  '
 	SELECT TOP 100 *
 	FROM Munim003..ItemMaster
-	WHERE ItemName like  '+ @Itemname +' OR
+	WHERE 
+	ItemCode Like ''FG%'' and
+	ItemMasterId Not in (Select RestrictedObjectId From Munim003..RestrictionMaster where RestrictFormId=22 and FormId=12)
+	ItemName like  '+ @Itemname +' OR
 	ItemCode like  '+ @Itemname +''
 	print @sqlQuery
 		EXEC (@sqlQuery  + @conditionQuery)

@@ -272,3 +272,7 @@ GO
 --WMS_ItemConvertDelete
 --WMS_ItemConvertDetailsDelete
 --WMS_ItemConvertDetailsInsertUpdate
+
+
+--WMS_ItemGlobalGet NITIN SIR
+--WMS_MunimStockReceiptInsertUpdate NITIN SIR

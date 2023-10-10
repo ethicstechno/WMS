@@ -445,7 +445,7 @@ BEGIN
 		SET PassQuantity = ( PassQuantity + @quantity ),
 			UnitQuantity = ( PassQuantity + @quantity ),
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
-			AvailableQuantity = ( PassQuantity + @quantity )
+			AvailableQuantity = ( AvailableQuantity + @quantity )
 			,GodownMasterId = @godownMasterId					-- HV/01.09.2023
 		WHERE StockReceiptBatchDetailsStockId = @mStockReceiptBatchDetailsStockId
 		/*
