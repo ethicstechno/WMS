@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
@@ -71,9 +72,17 @@ namespace WMS.BLL.Master
             try
             {
                 var obj = irp_UserMaster.GetUserObj(userMasterId, connectionString);
-
+                List<int> DivisionMasterId = new List<int>();
                 if (obj != null)
                 {
+                    string s = obj.RestrictedDivisionMasterId;
+                    string[] DivisionMaster = s.Split(',');
+                    for (int i = 0; i < DivisionMaster.Length; i++)
+                    {
+                        DivisionMaster[i] = DivisionMaster[i].Trim();
+                        DivisionMasterId.Add(Convert.ToInt32(DivisionMaster[i]));
+                    }
+                    obj.DivisionMasterId = DivisionMasterId;
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.DataFound;
                     statusCode.Data = obj;
@@ -106,7 +115,6 @@ namespace WMS.BLL.Master
             try
             {
                 var userDuplicateFound = iRP_GlobalValidation.DuplicateFound(userMaster.UserName, "UserMaster", connectionString);
-
                 if (userDuplicateFound.Rows.Count > 0)
                 {
                     var records = userDuplicateFound.ConvertToList<UserMaster>();
@@ -120,10 +128,24 @@ namespace WMS.BLL.Master
                         return statusCode;
                     }
                 }
-
                 irp_UserMaster = new RP_UserMaster(dbConnection);
                 dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
-
+                string divisionmasterid = "";
+                for (int i = 0; i < userMaster.DivisionMasterId.Count; i++)
+                {
+                    if (userMaster.DivisionMasterId[i].ToString() != "0")
+                    { 
+                        if (divisionmasterid == "")
+                        {
+                            divisionmasterid = userMaster.DivisionMasterId[i].ToString();
+                        }
+                        else
+                        {            
+                            divisionmasterid = divisionmasterid + "," + userMaster.DivisionMasterId[i].ToString();
+                        }
+                    }
+                }
+                userMaster.RestrictedDivisionMasterId = divisionmasterid;
                 userMaster.UserMasterId = irp_UserMaster.InsertUpdate(userMaster, connectionString);
                 dbConnection.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;

@@ -36,6 +36,9 @@ namespace WMS.Model.Master
         [DisplayName("Godown Name")]
         public decimal GodownMasterId { get; set; } = 0;
         public string GodownName { get; set; } = string.Empty;
+        [DisplayName("Division Name")]
+        public List<int> DivisionMasterId { get; set; } = new List<int>();
+        public string RestrictedDivisionMasterId { get; set; } = string.Empty;
     }
     public class UserMasters
     {

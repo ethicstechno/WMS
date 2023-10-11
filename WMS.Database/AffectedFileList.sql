@@ -276,3 +276,5 @@ GO
 
 --WMS_ItemGlobalGet NITIN SIR
 --WMS_MunimStockReceiptInsertUpdate NITIN SIR
+
+--WMS_UserMasterInsertUpdate pavan 11/10/2023

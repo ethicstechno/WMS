@@ -72,6 +72,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@companyMasterId", userMaster.CompanyMasterId, DbType.Decimal);
                 parameter.AddParam("@branchGodownMasterId", userMaster.BranchGodownMasterId, DbType.Decimal);
                 parameter.AddParam("@godownMasterId", userMaster.GodownMasterId, DbType.Decimal);
+                parameter.AddParam("@restrictedDivisionMasterId", (string.IsNullOrEmpty(userMaster.RestrictedDivisionMasterId) ? "0" : userMaster.RestrictedDivisionMasterId), DbType.Decimal);
                 parameter.AddParam("@entryUserMasterId", userMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", userMaster.EntryVersion);
                 parameter.AddParam("@deActivated", userMaster.DeActivated);

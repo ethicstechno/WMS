@@ -15,6 +15,8 @@ GO
 * REMARKS	: 
 * CREATED ON: 17.04.2023
 * AUTHOR	:Nisargi Patel
+* Modified By : Pavan Chauhan 
+* Modified On : 10.10.2023
 ********************************************************************/
 
 SET ANSI_NULLS ON
@@ -33,6 +35,7 @@ CREATE PROCEDURE WMS_UserMasterInsertUpdate
 	@companyMasterId NUMERIC(18,0),
 	@branchGodownMasterId NUMERIC(18,0),
 	@godownMasterId NUMERIC(18,0),
+	@restrictedDivisionMasterId VARCHAR(25), -- pavan 20231010
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@deActivated BIT,
@@ -58,6 +61,7 @@ BEGIN
 			,CompanyMasterId
 			,BranchGodownMasterId
 			,GodownMasterId
+			,RestrictedDivisionMasterId -- pavan 20231010
 			,EntryUserMasterId
 			,EntryDateTime
 			,EntryVersion
@@ -71,6 +75,7 @@ BEGIN
 			,@companyMasterId
 			,@branchGodownMasterId
 			,@godownMasterId
+			,@restrictedDivisionMasterId -- pavan 20231010
 			,@entryUserMasterId
 			,GETDATE()
 			,@entryVersion
@@ -90,6 +95,7 @@ BEGIN
 			,CompanyMasterId = @companyMasterId
 			,BranchGodownMasterId = @branchGodownMasterId
 			,GodownMasterId = @godownMasterId
+			,RestrictedDivisionMasterId = @restrictedDivisionMasterId -- pavan 20231010
 			,EditUserMasterId = @entryUserMasterId
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion

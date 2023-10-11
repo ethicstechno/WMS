@@ -78,6 +78,14 @@
                     </div>
                 </div>
             </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DivisionMasterId, new { @class = "control-label " })
+                        @Html.ListBoxFor(model=>model.DivisionMasterId,new MultiSelectList(ViewBag.DivisionMaster,"Value","DisplayName",Model.DivisionMasterId),new { @multiple = "multiple",@class = "form-control basic-select2", @id ="ddlDivisionMaster"})
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -91,5 +99,6 @@
     $(document).ready(function(){
        UserMasterGodownMasterURL = '@Url.Action("DropDownByJson", "Common", new { area = "" })';
        wms.UserMaster.Init();
+        $('#ddlDivisionMaster').multiselect();
     })
 </script>
