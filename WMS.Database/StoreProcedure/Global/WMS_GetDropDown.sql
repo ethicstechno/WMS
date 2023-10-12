@@ -37,6 +37,8 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @sqlString VARCHAR(MAX)=''
+	Declare @RestrictedDivisionMasterId varchar (1000)
+	Select @RestrictedDivisionMasterId=RestrictedDivisionMasterId From UserMaster Where UserMasterId=@userMasterId
 
 
 	IF @type = 'GodownMaster'
@@ -96,9 +98,27 @@ BEGIN
 	END
 	ELSE IF @type = 'DivisionMaster'
 	BEGIN
+		If @formId<>3
+		Begin
+		
+			SET @sqlString = '
+			SELECT DivisionName AS Name,DivisionMasterId AS Id 
+			FROM Munim003..DivisionMaster Where DivisionMasterId not in ('+@RestrictedDivisionMasterId+')
+			ORDER BY DivisionName'
+			Print (@sqlString)
+			Exec  (@sqlString)
+			
+		End
+		Else
+		Begin
+			SET @sqlString = '
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 
 			FROM Munim003..DivisionMaster 
-			ORDER BY DivisionName
+			ORDER BY DivisionName'
+			Print (@sqlString)
+			Exec  (@sqlString)
+		End
+		
 	END
 	ELSE IF @type = 'PartyAccountMaster'
 	BEGIN

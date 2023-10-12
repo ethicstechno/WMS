@@ -107,6 +107,7 @@ BEGIN
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.ProdRecAtJobWorker AS PRJW WHERE PRJW.CompanyMasterId = @companyMasterId 
 				AND PRJW.DivisionMasterId = @divisionMasterId AND PRJW.BranchGodownMasterId = @branchGodownMasterId 
 				AND PRJW.CategoryMasterId = @categoryMasterId AND PRJW.DocumentDate = @documentDate 
+				AND PRJW.PartyAccountMasterId = @partyAccountMasterId   ----Change by Nitin 21092023
 			)
 	BEGIN
 		
@@ -122,7 +123,8 @@ BEGIN
 					AND PRJW.BranchGodownMasterId = @branchGodownMasterId 
 					AND PRJW.CategoryMasterId = @categoryMasterId 
 					AND PRJW.DocumentDate = @documentDate 
-					AND PRJW.YearId = @yearId  
+					AND PRJW.YearId = @yearId 
+					AND PRJW.PartyAccountMasterId = @partyAccountMasterId    ----Change by Nitin 21092023
 					ORDER BY PRJW.ProdRecAtJobWorkerId DESC
 				)
 			
@@ -303,7 +305,8 @@ BEGIN
 			QCRequired,
 			PassQuantity,
 			Remarks,
-			Purity
+			Purity,
+			RateperQuantity   ----Change by Nitin 21092023
 
 		)
 		VALUES
@@ -323,7 +326,8 @@ BEGIN
 			'N',
 			@quantity,
 			@remarks,
-			100
+			100,
+			1
 		)
 
 		-- set add new Prod. Receipt Batch Details Id
@@ -426,7 +430,7 @@ BEGIN
 		SET PassQuantity = ( PassQuantity + @quantity ),
 			UnitQuantity = ( PassQuantity + @quantity ),
 			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity + @quantity )) ELSE ( ( PassQuantity + @quantity ) / ConversionFactor) END),
-			AvailableQuantity = ( PassQuantity + @quantity )
+			AvailableQuantity = ( AvailableQuantity + @quantity )
 			,GodownMasterId = @godownMasterId					
 		WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mProdRecAtJobWorkerBatchDetailsStockId
 		-- set total batch quantity to receipt details

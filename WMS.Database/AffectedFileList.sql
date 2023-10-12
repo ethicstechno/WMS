@@ -278,3 +278,6 @@ GO
 --WMS_MunimStockReceiptInsertUpdate NITIN SIR
 
 --WMS_UserMasterInsertUpdate pavan 11/10/2023
+--WMS_GetDropDown nitinsir
+--WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate nitinsir
+--WMS_MunimProdRecAtJobWorkerInsertUpdate nitinsir

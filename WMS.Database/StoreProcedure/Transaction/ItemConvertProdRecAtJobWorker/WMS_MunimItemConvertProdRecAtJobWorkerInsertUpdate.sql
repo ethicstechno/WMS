@@ -44,6 +44,8 @@ BEGIN
 	(
 	 DivisionMasterId numeric (18,0)
 	,GodownMasterId numeric (18,0)
+	,CategoryMasterId numeric (18,0)
+	,PartyAccountMasterId numeric (18,0)
 	)
 	
 	Declare @SQLQuery varchar (max)
@@ -53,6 +55,8 @@ BEGIN
 					Select 
 						 H.DivisionMasterId
 						,BDS.GodownMasterId 
+						,H.CategoryMasterId
+						,H.PartyAccountMasterId
 					From Munim003..'+@referanceType+'BatchDetailsStock BDS
 					Inner Join  Munim003..'+@referanceType+' H on BDS.'+@referanceType+'Id=H.'+@referanceType+'Id
 				    Where
@@ -71,6 +75,7 @@ BEGIN
 	DECLARE	@godownMasterIdInward NUMERIC(18, 0) = 0 
 	DECLARE	@godownMasterIdOutward NUMERIC(18, 0) = 0
 	DECLARE	@mProdRecAtJobworkerId NUMERIC(18, 0) = 0
+	Declare @PartyAccountMasterId numeric (18,0) = 0
 	DECLARE	@addNewTransferInward BIT = 0
 	DECLARE	@addNewTransferOutward BIT = 0
 	DECLARE	@addNewTransferHeader BIT = 0			
@@ -235,6 +240,10 @@ BEGIN
 		SET @addNewTransferHeader = 1
 		SET @addNewTransferOutward = 1
 		SET @addNewTransferInward = 1
+		
+		SELECT TOP 1 @divisionMasterId=DivisionMasterId,@categoryMasterId=CategoryMasterId,@PartyAccountMasterId=PartyAccountMasterId  FROM #TempMunimIWRef   ----Changed by Nitin 16/09/23
+		--SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.ProdRecAtJobworker ORDER BY 1 DESC)
+		
 		-- Get maximum document no
 		CREATE TABLE #WMS_MaxDocumentNo 
 		(
@@ -242,15 +251,14 @@ BEGIN
 		)
 		
 		-- set condition for get maximum document number
-		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''375'' ')
+		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''375'' ')
 		
 		INSERT INTO #WMS_MaxDocumentNo
 		EXEC Munim003..CMSP_GetMaxDocumentNo @maxNumberColumn = 'DocumentNo', @tableName = 'ProdRecAtJobworker',@condition = @condition
 
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
-		SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM #TempMunimIWRef ORDER BY 1 DESC)   ----Changed by Nitin 16/09/23
-		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.ProdRecAtJobworker ORDER BY 1 DESC)
+
 	
 		-- Add new record in Stock Transfer - Header
 		INSERT INTO Munim003.dbo.ProdRecAtJobworker 
@@ -259,6 +267,7 @@ BEGIN
 			DivisionMasterId,
 			BranchGodownMasterId,
 			CategoryMasterId,
+			PartyAccountMasterId,
 			CommonSerialId,
 			LoginDetailsTransactionId,
 			TransactionCurrencySetupId,
@@ -293,6 +302,7 @@ BEGIN
 			@divisionMasterId,
 			@branchGodownMasterId,
 			@categoryMasterId,
+			@PartyAccountMasterId,
 			0,
 			0,
 			@transactionCurrencySetupId,
@@ -316,7 +326,7 @@ BEGIN
 			'1.0.0',			
 			@rateCalculationFormula,
 			1,
-			274,
+			375,
 			0,
 			0
 			
