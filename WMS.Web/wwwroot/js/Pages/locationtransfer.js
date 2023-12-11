@@ -270,12 +270,38 @@ wms.LocationTransfer = (function () {
             'drawCallback': function () {
                 commonfunction();
             },
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // converting to interger to find total
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // computing column Total of the complete result 
+
+                var totalQuantity = api
+                    .column(5)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+
+                // Update footer by showing the total with the reference of the column index 
+                $(api.column(0).footer()).html('Total');
+                $(api.column(5).footer()).html(parseFloat(totalQuantity).toFixed(3));
+
+            },
             "columns": [
                 { "data": "documentNo", "name": "documentNo", "autoWidth": true },
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
                 { "data": "fromLocationName", "name": "fromLocationName", "autoWidth": true },
                 { "data": "toLocationName", "name": "toLocationName", "autoWidth": true },
                 { "data": "palletName", "name": "palletName", "autoWidth": true },
+                { "data": "totalQuantity", "name": "totalQuantity", "width": "50px", "className": "numeric" },
                 /*{ "data": "itemName", "name": "itemName", "autoWidth": true },        */
                 {
                     "className": "text-center",

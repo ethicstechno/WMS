@@ -113,6 +113,7 @@
             $("#livestream_scanner").modal('show');
             wms.ProdRecAtJobWorker.QrcodeScanner(fieldName, 'locationdetailsearch');
         })
+        footersum();
     });
 
 
@@ -180,8 +181,9 @@
                         function () {
                             wms.ajax.jsonGet(DeleteProdRecAtJobWorkerItemDetails + "?id=" + prodRecAtJobWorkerDetailsId,
                                 function (response) {
-                                    if (response.code == "200") {
+                                    if (response.code == "200") {                                    
                                         row.remove();
+                                        footersum();
                                         swal({
                                             title: "Completed!",
                                             text: response.message,
@@ -208,6 +210,7 @@
                 return false;
             }
             //return true;
+            footersum();
         }
         
         
@@ -222,6 +225,19 @@
                 $("#ddlDivision").focus();
         }
     });
+    $("#dtProdRecAtJobWorkerDetails").on("change", ".clsquantity", function (e) {
+        footersum();
+    });
+    $('#tbody').on('click', function () {
+        footersum();
+    })
+    function footersum() {
+        var footersumqty = 0;
+        $('#tbody tr').each(function (row) {
+            footersumqty += parseFloat($('td .clsquantity', this).val());
+        });
+        $('#footerQty').text(footersumqty);
+    }
     @*$("#dtProdRecAtJobWorkerDetails").on("change", ".clsremark", function () {
         debugger;
         setFocusToTextBox("txtItemNameMain");

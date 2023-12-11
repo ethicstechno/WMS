@@ -25,11 +25,13 @@ CREATE PROCEDURE [WMS_ProdRecAtJobWorkerGet]
 	@Fromdate date='2023-05-01',
 	@todate date='2023-05-30',
 	@categorymasterId NUMERIC(18,0)=0,
-	@locationMasterId NUMERIC(18,0)=0,
-	@palletMasterId NUMERIC(18,0)=0,
-	@itemMasterId NUMERIC(18,0)=0,
+	--@locationMasterId NUMERIC(18,0)=0,
+	--@palletMasterId NUMERIC(18,0)=0,
+	--@itemMasterId NUMERIC(18,0)=0,
 	@companyMasterId NUMERIC(18,0)=0,
-	@branchGodownMasterId NUMERIC(18,0)=0
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@divisionMasterId NUMERIC(18,0)=0,
+	@partyAccountMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -48,7 +50,11 @@ BEGIN
 		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		DM.DivisionName,
 		LM.LocationName,PM.PalletName,--IM.ItemName,
-		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity	 	
+		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		,GM.GodownName AS BranchName
+		,GM1.GodownName
+		,AM.AccountName AS PartyAccountName
+		,(SELECT SUM(Quantity) FROM ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId) AS TotalQuantity	 	
 		FROM ProdRecAtJobWorker SR With (Nolock)
 		LEFT JOIN  ( 
 		SELECT  
@@ -76,6 +82,12 @@ BEGIN
 		ON SR.CategoryMasterId = CM.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster DM
 		ON SR.DivisionMasterId = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1
+		ON  SR.GodownMasterId = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM 
+		ON  SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE 
 		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
 		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
@@ -87,15 +99,25 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
 		END
-		IF @locationMasterId > 0
+	--IF @locationMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		--END
+		--IF @palletMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		--END
+		IF @divisionMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		AND SR.DivisionMasterId = ' +  CONVERT(VARCHAR(18),@divisionMasterId) 
 		END
-		IF @palletMasterId > 0
+		IF @partyAccountMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		AND SR.PartyAccountMasterId = ' +  CONVERT(VARCHAR(18),@partyAccountMasterId) 
 		END
 		--IF @itemMasterId > 0
 		--BEGIN
@@ -111,6 +133,3 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
-
-				   
-		

@@ -48,6 +48,7 @@ BEGIN
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
 		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,--IM.ItemName,
 		SR1.UsedQuantity
+		,(SELECT SUM(Quantity) FROM PalletTransferDetails WHERE PalletTransferId = SR.PalletTransferId) AS TotalQuantity	
 		FROM PalletTransfer SR With (Nolock)
 		--LEFT JOIN PalletTransferDetails SRD
 		--ON SR.PalletTransferId = SRD.PalletTransferId
@@ -110,6 +111,3 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
-
-				   
-		

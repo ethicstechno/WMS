@@ -22,6 +22,10 @@ namespace WMS.Model.Tansaction
         public string PalletName { get; set; }
         public string ItemName { get; set; }
         public decimal UsedQuantity { get; set; }
+        public string BranchName { get; set; }
+        public string GodownName { get; set; }
+        public string PartyAccountName { get; set; }
+        public string TotalQuantity { get; set; }
 
     }
     public class StockReceipt : BaseEntryUser
@@ -56,7 +60,10 @@ namespace WMS.Model.Tansaction
         public decimal UsedQuantity { get; set; }
         [DisplayName("Party Name")]
         public decimal PartyAccountMasterId { get; set; }
-    }
+
+        public string FromDate { get; set; } //NISARGI 07 12 2023
+		public string ToDate { get; set; }//NISARGI 07 12 2023
+	}
 
     public class StockReceiptDetails
     {

@@ -116,6 +116,17 @@
                 }
             </tbody>
             <tfoot>
+                <tr>
+                    <th>Total</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th class="numeric" id="footerAdviceQty"></th>
+                    <th class="numeric" id="footerLodingQty"></th>
+                    <th class="numeric" id="footerBreakageQty"></th>
+                    <th></th>
+                </tr>
             </tfoot>
         </table>
     </div>
@@ -129,6 +140,7 @@
         DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         wms.MaterialLoading.Init();
+        footerSum();
     });
 
     function EditRow(this1) {
@@ -188,13 +200,14 @@
     }
 
     function Init() {
+        console.log("nis mat");
         wms.MaterialLoading.AutoComplete();
         commonfunction();
         $("#tbody tr").each(function (row) {
             if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
                 $(this).find('#txtToItemname_' + row).attr('disabled', true);
             }
-            var adviceqty = parseFloat($(this).find('.adviceqty').val());
+            var adviceqty = parseFloat($(this).find('.clsadviceqty').val());
             var quantity = parseFloat($(this).find('.quantity').val());
             if (adviceqty == quantity) {
                 $(this).find('#btnRemove').removeAttr('disabled');
@@ -255,7 +268,20 @@
         }
     }
 
-  
+    function footerSum(){
+        var footersumlodingqty = 0;
+        var footersumbreakageqty = 0;
+        var footersumadviceqty = 0;
+        var params2 = $('#dtMaterialItemDetails').DataTable().$('input[type="text"]').closest('tr');
+        $(params2).each(function (index2, val2) {
+            footersumadviceqty += parseFloat($(val2).find(".clsadviceqty").text());
+            footersumlodingqty += parseFloat($(val2).find(".clslodingqty").text());
+            footersumbreakageqty += parseFloat($(val2).find(".clsbreakageqty").text());
+        });
+        $('#footerLodingQty').text(footersumlodingqty);
+        $('#footerBreakageQty').text(footersumbreakageqty);
+        $('#footerAdviceQty').text(footersumadviceqty);
+    }
 
     $('#dtAdviseItemDetails').on('input', 'input', function () {
         if(parseFloat($('#txtPopadviceqty').val()) < parseFloat($('#txtPopLodingQty').val()) + parseFloat($('#txtPopBreakageQty').val()))

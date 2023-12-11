@@ -46,6 +46,7 @@ BEGIN
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,--IM.ItemName,
 		SR1.UsedQuantity
+		,(SELECT SUM(Quantity) FROM LocationTransferDetails WHERE LocationTransferId = SR.LocationTransferId) AS TotalQuantity
 		FROM LocationTransfer SR With (Nolock)
 		--LEFT JOIN LocationTransferDetails SRD
 		--ON SR.LocationTransferId = SRD.LocationTransferId

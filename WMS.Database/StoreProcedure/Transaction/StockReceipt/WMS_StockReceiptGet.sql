@@ -14,6 +14,7 @@ GO
 * REMARKS	: 
 * CREATED ON: 21.04.2023
 * AUTHOR	:Nisargi Patel
+exec WMS_StockReceiptGet @fromdate=N'2023-10-01',@todate=N'2023-12-07',@categorymasterId=N'0',@locationMasterId=N'0',@palletMasterId=N'0',@itemMasterId=default,@companyMasterId=N'1',@branchGodownMasterId=N'9',@divisionMasterId=N'13',@partyAccountMasterId=N'0'
 ********************************************************************/
 SET ANSI_NULLS ON
 GO
@@ -25,11 +26,13 @@ CREATE PROCEDURE [WMS_StockReceiptGet]
 	@Fromdate date='2023-05-01',
 	@todate date='2023-05-30',
 	@categorymasterId NUMERIC(18,0)=0,
-	@locationMasterId NUMERIC(18,0)=0,
-	@palletMasterId NUMERIC(18,0)=0,
-	@itemMasterId NUMERIC(18,0)=0,
+	--@locationMasterId NUMERIC(18,0)=0,
+	--@palletMasterId NUMERIC(18,0)=0,
+	--@itemMasterId NUMERIC(18,0)=0,
 	@companyMasterId NUMERIC(18,0)=0,
-	@branchGodownMasterId NUMERIC(18,0)=0
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@divisionMasterId NUMERIC(18,0)=0,
+	@partyAccountMasterId NUMERIC(18,0)=0
 )
 WITH ENCRYPTION
 AS
@@ -42,30 +45,36 @@ BEGIN
 
 	SET @sqlString = '
 		SELECT 
+		SR.DivisionMasterId,
 		SR.DocumentNo AS DocNo,
 		SR.StockReceiptId,
 		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
 		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		DM.DivisionName,
 		LM.LocationName,PM.PalletName,--IM.ItemName,
-		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity	 	
-		FROM StockReceipt SR With (Nolock)
+		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		,GM.GodownName AS BranchName
+		,GM1.GodownName
+		,AM.AccountName AS PartyAccountName
+		,(SELECT SUM(Quantity) FROM StockReceiptDetails WHERE StockReceiptId = SR.StockReceiptId) AS TotalQuantity
+		FROM 
+		StockReceipt SR With (Nolock)
 		LEFT JOIN  ( 
-		SELECT  
-		case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
-		ISNULL(SUM(SRD.Quantity),0) - ISNULL(SUM(SRD.PendingQuantity),0) end 
-		AS UsedQuantity
-		,SRD.StockReceiptId
-		FROM StockReceiptDetails SRD
-		LEFT JOIN (
-		SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
-		FROM Munim003..StockReceiptBatchDetails SRBD
-		INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
-		ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
-		GROUP BY SRBDS.StockReceiptBatchDetailsStockId
-		)TMP
-		ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
-		GROUP BY StockReceiptId
+			SELECT  
+			case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
+			ISNULL(SUM(SRD.Quantity),0) - ISNULL(SUM(SRD.PendingQuantity),0) end 
+			AS UsedQuantity
+			,SRD.StockReceiptId		
+			FROM StockReceiptDetails SRD
+				LEFT JOIN (
+				SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
+				FROM Munim003..StockReceiptBatchDetails SRBD
+				INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
+				ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+				GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+				)TMP
+			ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
+			GROUP BY StockReceiptId
 		)SR1
 		ON SR1.StockReceiptId = SR.StockReceiptId
 		LEFT JOIN LocationMaster LM
@@ -76,6 +85,12 @@ BEGIN
 		ON SR.CategoryMasterId = CM.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster DM
 		ON SR.DivisionMasterId = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1
+		ON  SR.GodownMasterId = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM 
+		ON  SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE 
 		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
 		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
@@ -87,15 +102,25 @@ BEGIN
 		SET @sqlString = @sqlString + '
 		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
 		END
-		IF @locationMasterId > 0
+		--IF @locationMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		--END
+		--IF @palletMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		--END
+		IF @divisionMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		AND SR.DivisionMasterId = ' +  CONVERT(VARCHAR(18),@divisionMasterId) 
 		END
-		IF @palletMasterId > 0
+		IF @partyAccountMasterId > 0
 		BEGIN
 		SET @sqlString = @sqlString + '
-		AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		AND SR.PartyAccountMasterId = ' +  CONVERT(VARCHAR(18),@partyAccountMasterId) 
 		END
 		--IF @itemMasterId > 0
 		--BEGIN
@@ -111,6 +136,3 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
-
-				   
-		

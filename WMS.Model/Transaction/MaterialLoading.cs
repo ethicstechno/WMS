@@ -25,7 +25,8 @@ namespace WMS.Model.Tansaction
         public decimal TotalAdviceQty { get; set; }// NISARGI 19/08/2023
         public decimal TotalLodingQty { get; set; }// NISARGI 19/08/2023        
         public decimal TotalBreakageQty { get; set; }// NISARGI 19/08/2023
-
+        public string BranchName { get; set; }
+        public string DivisionName { get; set; }
     }
     public class MaterialLoading : BaseEntryUser
     {

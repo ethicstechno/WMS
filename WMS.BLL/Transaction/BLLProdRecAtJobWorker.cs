@@ -79,13 +79,13 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }
-		public StatusCode GetProdRecAtJobWorker(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId,  string companyMasterId, string branchGodownMasterId)
+		public StatusCode GetProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker)
         {
 			StatusCode statusCode = new StatusCode();
 			try
 			{
 				statusCode.Code = (int)HttpStatusCode.OK;
-				var companyList = rp_ProdRecAtJobWorker.GetProdRecAtJobWorker(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId,companyMasterId,branchGodownMasterId, connectionString);
+				var companyList = rp_ProdRecAtJobWorker.GetProdRecAtJobWorker(prodRecAtJobWorker, connectionString);
 				if (companyList?.Count > 0)
 				{
 					statusCode.Data = companyList;

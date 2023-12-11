@@ -160,12 +160,15 @@ wms.MaterialLoading = (function () {
         }
         var loadingqtygrid = 0;
         var breakageqtygrid = 0;
+        var footersumlodingqty = 0;
+        var footersumbreakageqty = 0;
         if (count == 0) {
             $('#modalUnAllocated').modal('hide');
             $(params).each(function (index, val) {
                 //  if ((parseFloat($(val).find(".clspoplodingqty").val()) > 0 || parseFloat($(val).find(".clspopbreakageqty").val()) > 0) || parseFloat($(val).find(".clspopmaterialloadingid").val()) > 0) { 
 
                 $(params2).each(function (index2, val2) {
+                    console.log("mat nis 2");
                     if ($(val).find(".clspopsalesadvicedetailscalculationid").val() == $(val2).find(".clssalesadvicedetailscalculationid").val()) {
                         var tr = $(val2)[0];
                         var result = [];
@@ -250,9 +253,15 @@ wms.MaterialLoading = (function () {
                                 $(val2).find('span').removeClass('alltd')
                             });
                         }
-                    }
+                    }                
                 });
             });
+            $(params2).each(function (index2, val2) {
+                footersumlodingqty += parseFloat($(val2).find(".clslodingqty").text());
+                footersumbreakageqty += parseFloat($(val2).find(".clsbreakageqty").text());
+            });
+            $('#footerLodingQty').text(footersumlodingqty);
+            $('#footerBreakageQty').text(footersumbreakageqty);
         }
         else {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Same Advice");      
@@ -482,25 +491,68 @@ wms.MaterialLoading = (function () {
             'drawCallback': function () {
                 commonfunction();
             },
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // converting to interger to find total
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // computing column Total of the complete result 
+
+                var totalAdviceQty = api
+                    .column(7)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+                var totalLodingQty = api
+                    .column(8)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+                var totalBreakageQty = api
+                    .column(9)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+
+                // Update footer by showing the total with the reference of the column index 
+                $(api.column(0).footer()).html('Total');
+                $(api.column(7).footer()).html(parseFloat(totalAdviceQty).toFixed(3));
+                $(api.column(8).footer()).html(parseFloat(totalLodingQty).toFixed(3));
+                $(api.column(9).footer()).html(parseFloat(totalBreakageQty).toFixed(3));
+
+            },
             "columns": [
-                { "data": "documentNo", "name": "documentNo", "autoWidth": true },
-                { "data": "documentDate", "name": "Date", "autoWidth": true },
-                { "data": "adviceNo", "name": "adviceNo", "autoWidth": true },
-                { "data": "adviceDate", "name": "adviceDate", "autoWidth": true },
+                { "data": "documentNo", "name": "documentNo", "width": "40px" },
+                { "data": "documentDate", "name": "Date", "width": "50px" },
+                { "data": "adviceNo", "name": "adviceNo", "width": "80px" },
+                { "data": "adviceDate", "name": "adviceDate", "width": "50px" },
+                { "data": "branchName", "name": "branchName", "autoWidth": true },
+                { "data": "divisionName", "name": "divisionName", "autoWidth": true },
                 { "data": "accountName", "name": "accountName", "autoWidth": true },
-                { "data": "totalAdviceQty", "name": "totalAdviceQty", "autoWidth": true },
-                { "data": "totalLodingQty", "name": "totalLodingQty", "autoWidth": true },
-                { "data": "totalBreakageQty", "name": "totalBreakageQty", "autoWidth": true },
+                { "data": "totalAdviceQty", "name": "totalAdviceQty", "width": "86px", "className": "numeric" },
+                { "data": "totalLodingQty", "name": "totalLodingQty", "width": "86px", "className": "numeric" },
+                { "data": "totalBreakageQty", "name": "totalBreakageQty", "width": "92px", "className": "numeric" },
                 {
                     "className": "text-center",
                     "orderable": false,
+                    "width": "50px",
                     "render": function (data, type, full, meta) { return '<div><a class="btn btn-sm btn-info allowEdit" href="' + MaterialLoadingEditURL + '/' + full.materialLoadingId + '"><i class="fa fa-pencil-square-o"></i></a></div>'; }
                 },
                 {
                     "className": "text-center",
                     "orderable": false,
                     data: null,
-                    render: function (data, type, row) {
+                    "width": "50px",
+                    "render": function (data, type, row) {
                         if (row.usedQuantity == 0)
                             return "<div><a href='#' class='btn  btn-sm btn-danger allowDelete' onclick=wms.MaterialLoading.DeleteData('" + row.materialLoadingId + "'); ><i class='fa fa-ban'></i></a></div>";
                         else

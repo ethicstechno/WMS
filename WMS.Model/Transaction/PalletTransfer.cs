@@ -21,6 +21,7 @@ namespace WMS.Model.Tansaction
         public string ToLocationName { get; set; }
         public string ItemName { get; set; }
         public decimal UsedQuantity { get; set; }
+        public string TotalQuantity { get; set; }
 
     }
     public class PalletTransfer : BaseEntryUser

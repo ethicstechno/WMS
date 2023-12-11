@@ -395,11 +395,45 @@ wms.ItemConvertProdRecAtJobWorker = (function () {
             'drawCallback': function () {
                 commonfunction();
             },
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // converting to interger to find total
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // computing column Total of the complete result 
+
+                var totalOWQuantity = api
+                    .column(4)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+                var totalIWQuantity = api
+                    .column(5)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+
+                // Update footer by showing the total with the reference of the column index 
+                $(api.column(0).footer()).html('Total');
+                $(api.column(4).footer()).html(parseFloat(totalOWQuantity).toFixed(3));
+                $(api.column(5).footer()).html(parseFloat(totalIWQuantity).toFixed(3));
+
+            },
             "columns": [
                 { "data": "documentNo", "name": "documentNo", "autoWidth": true },
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
                 { "data": "fromPalletName", "name": "fromPalletName", "autoWidth": true },
                 { "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
+                { "data": "totalOWQuantity", "name": "totalOWQuantity", "autoWidth": true, "className": "numeric" },
+                { "data": "totalIWQuantity", "name": "totalIWQuantity", "autoWidth": true, "className": "numeric" },    
                 //{ "data": "fromItemName", "name": "fromItemName", "autoWidth": true },
                 //{ "data": "toItemName", "name": "toItemName", "autoWidth": true },
                 {

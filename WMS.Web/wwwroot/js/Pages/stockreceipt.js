@@ -375,6 +375,7 @@ wms.StockReceipt = (function () {
                     $("#ddlPartyAccount").focus();
             }
         });
+       
     }
     ////////////////////////////////// Scanner code start
     var qrStopCodeScanner = function () {
@@ -658,7 +659,9 @@ wms.StockReceipt = (function () {
             "categorymasterId": wms.helper.GetString('ddlCategory'),
             "locationMasterId": wms.helper.GetString('hdnLocationMasterIdMain'),
             "palletMasterId": wms.helper.GetString('hdnPalletMasterIdMain'),
-            "itemMasterId": wms.helper.GetString('hdnItemMasterIdMain')
+            "itemMasterId": wms.helper.GetString('hdnItemMasterIdMain'),
+            "divisionMasterId": wms.helper.GetString('ddlDivisionMaster'),
+            "partyAccountMasterId": wms.helper.GetString('ddlPartyAccountMaster'),
         })
 
         StockReceiptDetails = $("#tblStockReceipt").DataTable({
@@ -680,6 +683,7 @@ wms.StockReceipt = (function () {
                 "type": "get",
                 "datatype": "json",
                 "dataSrc": function (json) {
+                    console.log(json);
                     return json;
                 }
             },
@@ -689,17 +693,45 @@ wms.StockReceipt = (function () {
             'drawCallback': function () {
                 commonfunction();
             },
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // converting to interger to find total
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // computing column Total of the complete result 
+
+                var totalQuantity = api
+                    .column(7)
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+
+                // Update footer by showing the total with the reference of the column index 
+                $(api.column(1).footer()).html('Total');
+                $(api.column(7).footer()).html(parseFloat(totalQuantity).toFixed(3));
+                
+            },
             "columns": [
-                { "data": "docNo", "name": "docNo", "autoWidth": true },
-                { "data": "documentNo", "name": "documentNo", "autoWidth": true },
-                { "data": "documentDate", "name": "Date", "autoWidth": true },
+                { "data": "docNo", "name": "docNo", "width": "50px" },
+                { "data": "documentNo", "name": "documentNo", "width": "50px" },
+                { "data": "documentDate", "name": "Date", "width": "50px" },
+                { "data": "branchName", "name": "branchName", "autoWidth": true },
                 { "data": "divisionName", "name": "divisionName", "autoWidth": true },
-                { "data": "locationName", "name": "locationName", "autoWidth": true },
-                { "data": "palletName", "name": "palletName", "autoWidth": true },
+                { "data": "partyAccountName", "name": "partyAccountName", "autoWidth": true },
+                { "data": "godownName", "name": "godownName", "autoWidth": true },
+                { "data": "totalQuantity", "name": "totalQuantity", "width": "50px", "className": "numeric" },
                 /*   { "data": "itemName", "name": "itemName", "autoWidth": true },*/
                 {
                     "className": "text-center",
                     "orderable": false,
+                    "width": "50px",
                     "render": function (data, type, full, meta) {
                         return '<div><a class="btn btn-sm btn-info allowEdit" href="' + StockReceiptEditURL + '/' + full.stockReceiptId + '"><i class="fa fa-pencil-square-o"></i></a></div>';
                     }
@@ -707,8 +739,9 @@ wms.StockReceipt = (function () {
                 {
                     "className": "text-center",
                     "orderable": false,
+                    "width": "50px",
                     data: null,
-                    render: function (data, type, row) {
+                    "render": function (data, type, row) {
                         if (row.usedQuantity == 0)
                             return "<div><a href='#' class='btn  btn-sm btn-danger allowDelete' onclick=wms.StockReceipt.DeleteData('" + row.stockReceiptId + "'); ><i class='fa fa-ban'></i></a></div>";
                         else

@@ -134,6 +134,16 @@
                                             @await Html.PartialAsync("_ItemDetails",Model.StockReceiptDetails)
                                         </tbody>
                                         <tfoot>
+                                        <tr style="font-size:13px">
+                                            <th style="min-width:500px">Total</th>
+                                            <th style="min-width:120px;max-width:120px"></th>
+                                            <th style="min-width:100px;max-width:100px" id="footerQty" class="numeric"></th>
+                                            <th style="min-width:60px;max-width:60px"></th>
+                                            <th style="min-width:120px;max-width:120px"></th>
+                                            <th style="min-width:120px;max-width:120px"></th>
+                                            <th style="min-width:80px;max-width:80px"></th>
+                                            <th style="min-width:250px"></th>
+                                            <th style="width:5px"></th>
                                         </tfoot>
                                     </table>
                                 </div>
@@ -280,9 +290,9 @@
         //        })
         //    }
         //})
-      
+        
     });
-    
+   
     function changebuttons() 
     {
 

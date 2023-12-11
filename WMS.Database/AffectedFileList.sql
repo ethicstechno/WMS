@@ -281,3 +281,11 @@ GO
 --WMS_GetDropDown nitinsir
 --WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate nitinsir
 --WMS_MunimProdRecAtJobWorkerInsertUpdate nitinsir
+------------------------------------------------------NISARGI 07/12/2023 ---------------------------
+--WMS_StockReceiptGet
+--WMS_ProdRecAtJobWorkerGet
+--WMS_PalletTransferGet
+--WMS_MaterialLoadingGet
+--WMS_LocationTransferGet
+--WMS_ItemConvertProdRecAtJobWorkerGet
+--WMS_ItemConvertGet

@@ -22,6 +22,8 @@ namespace WMS.Model.Tansaction
         public string FromItemName { get; set; }
         public string ToItemName { get; set; }
         public decimal UsedQuantity { get; set; }
+        public decimal TotalIWQuantity { get; set; } //09/12/2023 NISARGI
+        public decimal TotalOWQuantity { get; set; }//09/12/2023 NISARGI
 
     }
     public class ItemConvert : BaseEntryUser

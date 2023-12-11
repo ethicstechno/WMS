@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<StockReceiptList> GetStockReceipt(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId,  string connectionString)
+        public List<StockReceiptList> GetStockReceipt(StockReceipt stockReceipt, string connectionString)
         {
 
             try
@@ -81,15 +81,15 @@ namespace WMS.Repository.Services.Transaction
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_StockReceiptGet";
                 parameter.CommandType = CommandType.StoredProcedure;
-                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
-                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
-                parameter.AddParam("@categorymasterId", categorymasterId, DbType.Decimal);
-                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
-                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
-                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
-                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
-                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
-                context.FillDataTable(connectionString, dtStockReceipt, parameter);
+                parameter.AddParam("@fromdate", Helpers.GetDate(stockReceipt.FromDate).ToString("yyyy-MM-dd"),DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(stockReceipt.ToDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@categorymasterId", stockReceipt.CategoryMasterId, DbType.Decimal);
+               // parameter.AddParam("@itemMasterId", stockReceipt.ItemMasterIdMain, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", stockReceipt.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", stockReceipt.BranchGodownMasterId, DbType.Decimal);
+				parameter.AddParam("@divisionMasterId", stockReceipt.DivisionMasterId, DbType.Decimal);
+				parameter.AddParam("@partyAccountMasterId", stockReceipt.PartyAccountMasterId, DbType.Decimal);
+				context.FillDataTable(connectionString, dtStockReceipt, parameter);
                 return dtStockReceipt.ConvertToList<StockReceiptList>();
             }
             catch (Exception e)

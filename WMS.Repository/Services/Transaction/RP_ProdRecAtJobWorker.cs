@@ -72,7 +72,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public List<ProdRecAtJobWorkerList> GetProdRecAtJobWorker(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId, string companyMasterId, string branchGodownMasterId,  string connectionString)
+        public List<ProdRecAtJobWorkerList> GetProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker,  string connectionString)
         {
 
             try
@@ -81,14 +81,14 @@ namespace WMS.Repository.Services.Transaction
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_ProdRecAtJobWorkerGet";
                 parameter.CommandType = CommandType.StoredProcedure;
-                parameter.AddParam("@fromdate", Helpers.GetDate(formdate).ToString("yyyy-MM-dd"),DbType.Date);
-                parameter.AddParam("@todate", Helpers.GetDate(todate).ToString("yyyy-MM-dd"), DbType.Date);
-                parameter.AddParam("@categorymasterId", categorymasterId, DbType.Decimal);
-                parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
-                parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
-                parameter.AddParam("@itemMasterId", itemMasterId, DbType.Decimal);
-                parameter.AddParam("@companyMasterId", companyMasterId, DbType.Decimal);
-                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@fromdate", Helpers.GetDate(prodRecAtJobWorker.FromDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@todate", Helpers.GetDate(prodRecAtJobWorker.ToDate).ToString("yyyy-MM-dd"), DbType.Date);
+                parameter.AddParam("@categorymasterId", prodRecAtJobWorker.CategoryMasterId, DbType.Decimal);
+                // parameter.AddParam("@itemMasterId", prodRecAtJobWorker.ItemMasterIdMain, DbType.Decimal);
+                parameter.AddParam("@companyMasterId", prodRecAtJobWorker.CompanyMasterId, DbType.Decimal);
+                parameter.AddParam("@branchGodownMasterId", prodRecAtJobWorker.BranchGodownMasterId, DbType.Decimal);
+                parameter.AddParam("@divisionMasterId", prodRecAtJobWorker.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@partyAccountMasterId", prodRecAtJobWorker.PartyAccountMasterId, DbType.Decimal);
                 context.FillDataTable(connectionString, dtProdRecAtJobWorker, parameter);
                 return dtProdRecAtJobWorker.ConvertToList<ProdRecAtJobWorkerList>();
             }

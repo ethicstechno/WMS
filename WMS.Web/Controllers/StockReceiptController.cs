@@ -34,10 +34,20 @@ namespace WMS.Web.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult Details(string formdate, string todate, string categorymasterId, string locationMasterId, string palletMasterId, string itemMasterId)
+        public IActionResult Details(string formdate, string todate, string categorymasterId,string itemMasterId,string divisionMasterId,string partyAccountMasterId)
         {
-            #region Data Table Client Side Processing
-            var model = bllStockReceipt.GetStockReceipt(formdate, todate, categorymasterId, locationMasterId, palletMasterId, itemMasterId,this.CompanyMasterId.ToString(),this.BranchGodownMasterId.ToString());
+			#region Data Table Client Side Processing
+			StockReceipt stockReceipt = new StockReceipt();
+			stockReceipt.FromDate = formdate;
+            stockReceipt.ToDate = todate;
+            stockReceipt.CategoryMasterId = categorymasterId.ToDecimal();
+			stockReceipt.ItemMasterIdMain = itemMasterId.ToDecimal();
+			stockReceipt.DivisionMasterId = divisionMasterId.ToDecimal();
+			stockReceipt.PartyAccountMasterId = partyAccountMasterId.ToDecimal();
+			stockReceipt.CompanyMasterId = this.CompanyMasterId;
+			stockReceipt.BranchGodownMasterId = this.BranchGodownMasterId;
+		
+			var model = bllStockReceipt.GetStockReceipt(stockReceipt);
             return Json(model.Data);
             #endregion
         }
@@ -125,6 +135,7 @@ namespace WMS.Web.Controllers
             ViewBag.CategoryMaster = BLLCommonAttribute.GetDropDown(DropDownType.CategoryMaster.ToString(), "", false, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.DivisionMaster = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.PartyAccountMaster = BLLCommonAttribute.GetDropDown(DropDownType.PartyAccountMaster.ToString(), "", false, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
+            ViewBag.PartyAccountMasterMain = BLLCommonAttribute.GetDropDown(DropDownType.PartyAccountMaster.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
             ViewBag.BatchStatus = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, this.FormId, this.UserMasterID).Select(o => new { DisplayName = o.DisplayName, Value = o.Value });
         }
 
