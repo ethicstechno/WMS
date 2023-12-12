@@ -56,6 +56,11 @@ namespace WMS.Model.Global
 			public decimal AdviceQty { get; set; } = 0;
 			public decimal BreakageQty { get; set; } = 0;
 			public decimal LodingQty { get; set; } = 0;
-			public List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLink { get; set; }
+			public decimal ToPalletMasterId { get; set; } // 12/12/2023 NISARGI
+			public decimal ToLocationMasterId { get; set; } // 12/12/2023 NISARGI
+			public string ToPalletName { get; set; } // 12/12/2023 NISARGI
+			public string LocationName { get; set; } // 12/12/2023 NISARGI
+			public string ToLocationName { get; set; } // 12/12/2023 NISARGI
+        public List<MaterialLoadingDetailsPalletLink> MaterialLoadingDetailsPalletLink { get; set; }
 		}	
 }

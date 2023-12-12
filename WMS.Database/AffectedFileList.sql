@@ -289,3 +289,8 @@ GO
 --WMS_LocationTransferGet
 --WMS_ItemConvertProdRecAtJobWorkerGet
 --WMS_ItemConvertGet
+------------------------------------------------------NISARGI 12/12/2023 ---------------------------
+WMS_GlobalDetailsDataGet
+WMS_ItemConvertDetailsInsertUpdate
+WMS_ItemConvertGet
+WMS_ItemConvertDetailsGet

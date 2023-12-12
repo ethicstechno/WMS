@@ -71,6 +71,20 @@
                 }
             </tbody>
             <tfoot>
+                <tr>
+                    <th style="min-width:390px;"></th>
+                    <th style="min-width:58px" class="alnright"></th>
+                    <th style="min-width:390px;"></th>
+                    <th style="min-width:58px" class="numeric" id="footerOWQty">OW Qty</th>
+                    <th style="min-width:54px"></th>
+                    <th style="min-width:75px"></th>
+                    <th style="min-width:58px" class="numeric" id="footerIWQty">IW Qty</th>
+                    <th style="min-width:54px"></th>
+                    <th style="min-width:75px"></th>
+                    <th style="min-width:110px"></th>
+                    <th style="min-width:250px"></th>
+                    <th></th>
+                </tr>
             </tfoot>
         </table>
     </div>
@@ -94,8 +108,27 @@
             wms.ItemConvertProdRecAtJobWorker.QrcodeScanner(fieldName, 'itemDetail');
         })
         wms.ItemConvertProdRecAtJobWorker.ChangePopup();
+        footersum();
     });
-
+    $('#tbody').on('click', function () {
+        footersum();
+    })
+    $("#dtItemDetails").on("change", ".quantity", function (e) {
+        footersum();
+    });
+    $("#dtItemDetails").on("change", ".clsinwardquantity", function (e) {
+        footersum();
+    });
+    function footersum() {
+        var footerowqty = 0;
+        var footeriwqty = 0;
+        $('#tbody tr').each(function (row) {
+            footerowqty += parseFloat($('td .quantity', this).val());
+            footeriwqty += parseFloat($('td .clsinwardquantity', this).val());
+        });
+        $('#footerOWQty').text(footerowqty);
+        $('#footerIWQty').text(footeriwqty);
+    }
 
     function Init() {
         wms.ItemConvertProdRecAtJobWorker.AutoComplete();
@@ -141,6 +174,7 @@
                             function (response) {
                                 if (response.code == "200") {
                                     row.remove();
+                                    footersum();
                                     swal({
                                         title: "Completed!",
                                         text: response.message,

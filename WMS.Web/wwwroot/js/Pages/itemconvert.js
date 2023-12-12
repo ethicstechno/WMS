@@ -26,15 +26,21 @@ wms.ItemConvert = (function () {
             $("#btnScanToPallet").prop('disabled', true);    
             $("#btnScanItemHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
+            $("#txtToItemNameHeader").prop('disabled', true);
             $("#txtBatchNoHeader").prop('disabled', true);
+            $("#txtToPalletName").prop('disabled', true);
+            $("#txtToLocationName").prop('disabled', true);
         } else if (editMode) {
             $("#txtDocumentDate").prop('disabled', true);
             $("#btnScanPallet").prop('disabled', true);
             $("#txtFromPalletName").prop('disabled', true);
             $("#btnSearchDetail").prop('disabled', true);
             $("#btnScanItemHeader").prop('disabled', true);
+            $("#txtToItemNameHeader").prop('disabled', true);
             $("#txtItemNameHeader").prop('disabled', true);
             $("#txtBatchNoHeader").prop('disabled', true);
+            $("#txtToPalletName").prop('disabled', true);
+            $("#txtToLocationName").prop('disabled', true);
         }
         wms.helper.SetValue('hdnCompanyMasterId', CompanyMasterId);
         wms.helper.SetValue('hdnBranchGodownMasterId', BranchGodownMasterId);
@@ -44,9 +50,9 @@ wms.ItemConvert = (function () {
             loadGrid();
         })
 
-        //$("#btnSearchDetail").off('click').on('click', function () {
-        //    loadDetailsGrid();
-        //})
+        $("#btnSearchDetail").off('click').on('click', function () {
+            loadDetailsGrid();
+        })
         loadGrid();
         autoComplete();
         $("#ddlCategory").on('change', function () {
@@ -87,6 +93,10 @@ wms.ItemConvert = (function () {
         $("#btnScanItemHeader").off('click').on('click', function () {
             $("#livestream_scanner").modal('show');
             wms.PalletTransfer.QrcodeScanner('txtItemNameHeader', 'itemHeader');
+        })
+        $("#btnScanToItemHeader").off('click').on('click', function () {
+            $("#livestream_scanner").modal('show');
+            wms.PalletTransfer.QrcodeScanner('txtToItemNameHeader', 'toitemHeader');
         })
     }
     var getDocumentNo = function () {
@@ -199,7 +209,7 @@ wms.ItemConvert = (function () {
                 wms.helper.SetValue('txtFromLocationName', i.item.locationName);
                 wms.helper.SetText('lblPrevLocationName', 'Prev Location: ' + i.item.prevLocationName);
                 $("#divDetails").empty();
-                loadDetailsGrid();
+                //loadDetailsGrid();
             },
             minLength: 1
         })
@@ -229,6 +239,40 @@ wms.ItemConvert = (function () {
                 } else {
                     $("#hdnItemMasterIdHeader").val(i.item.val);
                     $("#txtItemNameHeader").val(i.item.label);
+                }
+            },
+            minLength: 1
+        });
+        $(".toitemheadersearch").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'itemname': request.term, 'type': 1 })
+                wms.ajax.jsonGet(ItemConvertItemURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.itemName,
+                            val: item.itemMasterId,
+                            unit: item.unit
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtToItemNameHeader', i.item.label);
+                wms.helper.SetValue('hdnToItemMasterIdHeader', i.item.val);
+                wms.helper.SetValue('hdnToItemUnitHeader', i.item.unit);
+
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    $("#hdnToItemMasterIdHeader").val("0");
+                    $("#txtToItemNameHeader").val("");
+                    $("#hdnToItemUnitHeader").val("");
+                } else {
+                    $("#hdnToItemMasterIdHeader").val(i.item.val);
+                    $("#txtToItemNameHeader").val(i.item.label);
+                    $("#hdnToItemUnitHeader").val(i.item.unit);
                 }
             },
             minLength: 1
@@ -358,6 +402,119 @@ wms.ItemConvert = (function () {
             },
             minLength: 1
         })
+        $(".topalletsearchdetails").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var param = $.param({ 'palletName': request.term, 'type': 1, 'dataFlag': 0 })
+                wms.ajax.jsonGet(ItemConvertPalletURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.palletName,
+                            val: item.palletMasterId,
+                            locationMasterId: item.locationMasterId,
+                            locationName: item.locationName,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                wms.helper.SetValue('txtToPalletName_' + selectedId, i.item.label);
+                wms.helper.SetValue('hdnToPalletMasterId_' + selectedId, i.item.val);
+                wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, i.item.locationMasterId);
+                wms.helper.SetValue('txtToLocationName_' + selectedId, i.item.locationName);
+                if (i.item.locationMasterId > 0) {
+                    $("#txtToLocationName_" + selectedId).prop('disabled', true);
+                }
+                else {
+                    $("#txtToLocationName_" + selectedId).prop('disabled', false);
+                }
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    var selectedId = this.id.split('_')[1];
+                    wms.helper.SetValue('txtToPalletName_' + selectedId,"");
+                    wms.helper.SetValue('hdnToPalletMasterId_' + selectedId,0);
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, 0);
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, "");
+                    $("#txtToLocationName_" + selectedId).prop('disabled', false);
+                }
+                else {
+                    var selectedId = this.id.split('_')[1];
+                    wms.helper.SetValue('txtToPalletName_' + selectedId, i.item.label);
+                    wms.helper.SetValue('hdnToPalletMasterId_' + selectedId, i.item.val);
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, i.item.locationMasterId);
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, i.item.locationName);
+                    if (i.item.locationMasterId > 0) {
+                        $("#txtToLocationName_" + selectedId).prop('disabled', true);
+                    }
+                    else {
+                        $("#txtToLocationName_" + selectedId).prop('disabled', false);
+                    }
+                }
+            },
+            minLength: 1
+        })
+        $(".tolocationsearchdetails").autocomplete({
+            maxShowItems: 10,
+            source: function (request, response) {
+                var tr = $(this.element).closest('tr')[0];
+                if ($(tr).find(".clstopalletsearchdetails").val() == 0) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select Pallet Name");
+                    return;
+                }
+                var param = $.param({ 'locationName': request.term, 'palletMasterId': $(tr).find(".clstopalletsearchdetails").val(), 'type': 1 })
+                wms.ajax.jsonGet(ItemConvertLocationURL + "?" + param, function (result) {
+                    response($.map(result, function (item) {
+                        return {
+                            label: item.locationName,
+                            val: item.locationMasterId,
+                        };
+                    }))
+                }, function (error) { })
+            },
+            select: function (e, i) {
+                var selectedId = this.id.split('_')[1];
+                var palletName = $('#txtToPalletName_' + selectedId).val();
+                var palletMasterId = $('#hdnToPalletMasterId_' + selectedId).val();
+                var locationName = "";
+                isExist = false;
+                $('#tbody tr').each(function (row) {
+                    if ($('td .clstopalletsearchdetails', this).val() == palletMasterId && $('td .clstolocationmasteriddetails', this).val() > 0 && $('td .clstolocationmasteriddetails', this).val() != i.item.val) {
+                        isExist = true;
+                        locationName = $('td .tolocationsearchdetails', this).val();
+                    }
+
+                });
+
+                if (isExist) {
+                    wms.dialog.ShowToaster(DialogType.Error, "Please Select Location Name as " + locationName);
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, '');
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, '0');
+                    $(this).val("");
+                    return false;
+
+                } else {
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, i.item.label);
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, i.item.val);
+                }
+                //wms.helper.SetValue('txtToLocationName_' + selectedId, i.item.label);
+                //wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, i.item.val);
+            },
+            change: function (e, i) {
+                if (i.item == null) {
+                    var selectedId = this.id.split('_')[1];
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, "");
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, 0);
+                } else {
+                    var selectedId = this.id.split('_')[1];
+                    wms.helper.SetValue('txtToLocationName_' + selectedId, i.item.label);
+                    wms.helper.SetValue('hdnToLocationMasterId_' + selectedId, i.item.val);
+                }
+            },
+            minLength: 1
+        })
+
     }
 
     var loadGrid = function () {
@@ -409,13 +566,13 @@ wms.ItemConvert = (function () {
                 // computing column Total of the complete result 
 
                 var totalOWQuantity = api
-                    .column(4)
+                    .column(3)
                     .data()
                     .reduce(function (a, b) {
                         return intVal(a) + intVal(b);
                     }, 0);
                 var totalIWQuantity = api
-                    .column(5)
+                    .column(4)
                     .data()
                     .reduce(function (a, b) {
                         return intVal(a) + intVal(b);
@@ -423,15 +580,16 @@ wms.ItemConvert = (function () {
 
                 // Update footer by showing the total with the reference of the column index 
                 $(api.column(0).footer()).html('Total');
-                $(api.column(4).footer()).html(parseFloat(totalOWQuantity).toFixed(3));
-                $(api.column(5).footer()).html(parseFloat(totalIWQuantity).toFixed(3));
+                $(api.column(3).footer()).html(parseFloat(totalOWQuantity).toFixed(3));
+                $(api.column(4).footer()).html(parseFloat(totalIWQuantity).toFixed(3));
 
             },
             "columns": [
                 { "data": "documentNo", "name": "documentNo", "autoWidth": true },
                 { "data": "documentDate", "name": "Date", "autoWidth": true },
-                { "data": "fromPalletName", "name": "fromPalletName", "autoWidth": true },
-                { "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
+                { "data": "branchName", "name": "branchName", "autoWidth": true },
+                //{ "data": "fromPalletName", "name": "fromPalletName", "autoWidth": true },
+                //{ "data": "toPalletName", "name": "toPalletName", "autoWidth": true },
                 { "data": "totalOWQuantity", "name": "totalOWQuantity", "autoWidth": true, "className": "numeric" },       
                 { "data": "totalIWQuantity", "name": "totalIWQuantity", "autoWidth": true, "className": "numeric" },                
                 //{ "data": "fromItemName", "name": "fromItemName", "autoWidth": true },
@@ -459,8 +617,8 @@ wms.ItemConvert = (function () {
   
     var loadDetailsGrid = function () {
         setIds();
-        if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+        if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0 && wms.helper.GetNumericValue('hdnItemMasterIdHeader') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Item OR From Pallet");
             return;
         }
         var param = $.param({
@@ -480,12 +638,29 @@ wms.ItemConvert = (function () {
                 $("#btnScanItemHeader").prop('disabled', true);
                 $("#txtItemNameHeader").prop('disabled', true);
                 $("#txtBatchNoHeader").prop('disabled', true);
+                autosetvalue();
             }
 
         }, function (error) {
             wms.dialog.ShowToaster(DialogType.Error, error);
         })
 
+
+    }
+    function autosetvalue() {
+            var params = $('#dtItemDetails').DataTable().$('input[type="text"]').closest('tr');
+            $(params).each(function (index, val) {
+                $(this).find('.toitemsearch').val($('#txtToItemNameHeader').val());
+                $(this).find('.clstoitemmasterid').val(parseInt($('#hdnToItemMasterIdHeader').val()));
+                $(this).find('.clsinwardunit').text($('#hdnToItemUnitHeader').val());
+
+                $(this).find('.topalletsearchdetails').val($('#txtToPalletName').val());
+                $(this).find('.clstopalletsearchdetails').val(parseInt($('#hdnToPalletMasterId').val()));
+
+                $(this).find('.tolocationsearchdetails').val($('#txtToLocationName').val());
+                $(this).find('.clstolocationmasteriddetails').val(parseInt($('#hdnToLocationMasterId').val()));
+            });
+       
 
     }
     var dataTable = function () {
@@ -567,12 +742,17 @@ wms.ItemConvert = (function () {
         var rowMessage = [];
         var count = 0
         $('#tbody tr').each(function (row) {
-            if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
+            if (parseFloat($('td .clsinwardquantity', this).val()) > 0) {
                 count = count + 1
 
                 if (parseFloat($('td .quantity', this).val()) == 0) {
                     isValidRow = false;
                     rowMessage.push('Please enter a quantity greater than 0 At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .clstoitemmasterid', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please select Toitem name At th Row ' + (row + 1));
                     return;
                 }
                 if (parseFloat($('td .clsinwardquantity', this).val()) == 0) {
@@ -583,6 +763,16 @@ wms.ItemConvert = (function () {
                 if ($('td .clsinwardBatchNo', this).val().trim() == '') {
                     isValidRow = false;
                     rowMessage.push('Please enter a Inward BatchNo At th Row ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .clstopalletsearchdetails', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please select topallet ' + (row + 1));
+                    return;
+                }
+                if (parseFloat($('td .clstolocationmasteriddetails', this).val()) == 0) {
+                    isValidRow = false;
+                    rowMessage.push('Please select tolocation  ' + (row + 1));
                     return;
                 }
                 //if (wms.helper.GetNumericValue('txtPendingQuantity_' + row) > wms.helper.GetNumericValue('txtQuantity_' + row)) {
@@ -628,7 +818,7 @@ wms.ItemConvert = (function () {
       
         $('#tbody tr').each(function (row) {
             var uniqueId = parseInt($(this).attr('data-row-id'));
-            if (parseFloat($('td .clstoitemmasterid', this).val()) > 0) {
+            if (parseFloat($('td .clsinwardquantity', this).val()) > 0) {
             itemConvertDetails.push({
                 ItemConvertDetailsId: $('td .itemconvertdetailsid', this).val(),
                 ItemConvertId: $('td .itemconvertid', this).val(), 
@@ -650,6 +840,10 @@ wms.ItemConvert = (function () {
                 InwardBatchNo: $('td .clsinwardBatchNo', this).val(), 
                 Remarks: $('td .clsremark', this).val(), 
                 DivisionMasterId: $('td .clsdivisionmasterid', this).val(), 
+                PalletMasterId: $('td .clspalletmasteriddetails', this).val(),
+                LocationMasterId: $('td .clslocationmasteriddetails', this).val(), 
+                ToPalletMasterId: $('td .clstopalletsearchdetails', this).val(), 
+                ToLocationMasterId: $('td .clstolocationmasteriddetails', this).val(), 
             })
             }
         })
@@ -828,6 +1022,26 @@ wms.ItemConvert = (function () {
                         wms.helper.SetValue('txtItemNameHeader', '');
                         wms.helper.SetValue('hdnItemMasterIdHeader', 0);
                         wms.helper.SetValue('txtBatchNoHeader', '');
+                    }
+
+                })
+            }
+        }
+        else if (bindevent === 'toitemHeader') {
+            var itemName = decodedText;
+            itemName.trim().length
+            var itemCode = itemName.slice(0, 10).trim();
+            var itemBatch = itemName.substr(10, 40).trim();
+            if (itemCode.length == 10) {
+                var param = $.param({ 'itemname': itemCode, 'type': 1 })
+                wms.ajax.htmlGet(ItemConvertItemURL + "?" + param, function (result) {
+                    if (result.length > 0) {
+                        wms.helper.SetValue('txtToItemNameHeader', result[0].itemName);
+                        wms.helper.SetValue('hdnToItemMasterIdHeader', result[0].itemMasterId);
+                    }
+                    else {
+                        wms.helper.SetValue('txtToItemNameHeader', '');
+                        wms.helper.SetValue('hdnToItemMasterIdHeader', 0);
                     }
 
                 })

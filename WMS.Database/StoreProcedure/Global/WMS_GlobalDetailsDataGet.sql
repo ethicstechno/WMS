@@ -61,6 +61,8 @@ BEGIN
 	
 	Create Table #tmpPallet
 	(
+		PalletMasterId numeric(18,0),
+		LocationMasterId numeric(18,0),
 		DivisionMasterId numeric(18,0),
 		ItemMasterId numeric(18,0),
 		ToItemMasterId numeric(18,0),
@@ -80,7 +82,9 @@ BEGIN
 	BEGIN
 
 		Insert Into #tmpPallet
-		SELECT
+		SELECT 
+			0 AS PalletMasterId,
+			0 AS LocationMasterId,
 			 V.DivisionMasterId
 			,V.ItemMasterId
 			,0 AS ToItemMasterId
@@ -147,7 +151,7 @@ BEGIN
 
 		
 			INSERT INTO #tmpPallet
-			SELECT SRD.DivisionMasterId,SRD.ItemMasterId,0 AS ToItemMasterId,
+			SELECT SRD.PalletMasterId,SRD.LocationMasterId,SRD.DivisionMasterId,SRD.ItemMasterId,0 AS ToItemMasterId,
 			SRD.PendingQuantity,SRD.PendingQuantity  AS Quantity,SRD.Unit,SRD.BatchNo,SRD.BatchNo AS InwardBatchNo,
 			SRD.StockReceiptDetailsId,'StockReceipt' AS DocumentType,
 			SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType		
@@ -163,7 +167,7 @@ BEGIN
 			AND(SRD.ReferanceType != 'ProdRecAtJobWorker' OR 1=(Case when @formId=11 then 0 Else 1 End))
 			
 			INSERT INTO #tmpPallet
-			SELECT LTD.DivisionMasterId,LTD.ItemMasterId,0 AS ToItemMasterId,
+			SELECT LT.PalletMasterId,LT.ToLocationMasterId,LTD.DivisionMasterId,LTD.ItemMasterId,0 AS ToItemMasterId,
 			LTD.PendingQuantity,LTD.PendingQuantity AS Quantity,LTD.Unit,LTD.BatchNo,LTD.BatchNo AS InwardBatchNo,
 			LTD.LocationTransferDetailsId,'LocationTransfer' AS DocumentType, 
 			LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType
@@ -179,7 +183,7 @@ BEGIN
 			AND(LTD.ReferanceType != 'ProdRecAtJobWorker' OR 1=(Case when @formId=11 then 0 Else 1 End))
 
 			INSERT INTO #tmpPallet
-			SELECT PTD.DivisionMasterId,PTD.ItemMasterId,0 AS ToItemMasterId,
+			SELECT PT.ToPalletMasterId,PT.ToLocationMasterId,PTD.DivisionMasterId,PTD.ItemMasterId,0 AS ToItemMasterId,
 			PTD.PendingQuantity,PTD.PendingQuantity AS Quantity,PTD.Unit,PTD.BatchNo,PTD.BatchNo AS InwardBatchNo,
 			PTD.PalletTransferDetailsId,'PalletTransfer' AS DocumentType, 
 			PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType
@@ -195,7 +199,7 @@ BEGIN
 			AND(PTD.ReferanceType != 'ProdRecAtJobWorker' OR 1=(Case when @formId=11 then 0 Else 1 End))
 
 			INSERT INTO #tmpPallet
-			SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
+			SELECT ICD3.ToPalletMasterId,ICD3.ToLocationMasterId,ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
 			ICD3.PendingQuantity,ICD3.PendingQuantity AS Quantity,ICD3.Unit,ICD3.BatchNo,ICD3.BatchNo AS InwardBatchNo,
 			ICD3.ItemConvertDetailsId AS DocumentDetailsId,'ItemConvert' AS DocumentType,  
 			ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType	
@@ -210,7 +214,7 @@ BEGIN
 			AND(ICD3.ReferanceType != 'ProdRecAtJobWorker' OR 1=(Case when @formId=11 then 0 Else 1 End))
 
 			INSERT INTO #tmpPallet
-			SELECT SRD.DivisionMasterId,SRD.ItemMasterId,0 AS ToItemMasterId,
+			SELECT SRD.PalletMasterId,SRD.LocationMasterId,SRD.DivisionMasterId,SRD.ItemMasterId,0 AS ToItemMasterId,
 			SRD.PendingQuantity,SRD.PendingQuantity  AS Quantity,SRD.Unit,SRD.BatchNo,SRD.BatchNo AS InwardBatchNo,
 			SRD.ProdRecAtJobWorkerDetailsId,'ProdRecAtJobWorker' AS DocumentType,
 			SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType		
@@ -226,7 +230,7 @@ BEGIN
 			AND(SRD.ReferanceType != 'ProdRecAtJobWorker' OR 1=(Case when @formId=11 then 0 Else 1 End))
 
 			INSERT INTO #tmpPallet
-			SELECT ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
+			SELECT ICD3.ToPalletMasterId,ICD3.ToLocationMasterId,ICD3.DivisionMasterId,ICD3.ItemMasterId,0 AS ToItemMasterId,
 			ICD3.PendingQuantity,ICD3.PendingQuantity AS Quantity,ICD3.Unit,ICD3.BatchNo,ICD3.BatchNo AS InwardBatchNo,
 			ICD3.ParentItemConvertProdRecAtJobWorkerDetailsId AS DocumentDetailsId,'ItemConvertProdRecAtJobWorker' AS DocumentType,  
 			ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType	
@@ -244,7 +248,7 @@ BEGIN
 			IF @distinct = 0 
 				Begin
 					Set @sqlQuery = '
-						Select T.DivisionMasterId,DM.DivisionName,T.ItemMasterId,ToItemMasterId,
+						Select LM.LocationName,PM.PalletName,T.PalletMasterId,T.LocationMasterId,T.DivisionMasterId,DM.DivisionName,T.ItemMasterId,ToItemMasterId,
 						IM.ItemName,IM.ItemCode,'''' As ToItemName,
 						Quantity,PendingQuantity,T.Unit,T.BatchNo,InwardBatchNo,
 						DocumentDetailsId,DocumentType,
@@ -256,6 +260,10 @@ BEGIN
 							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 						INNER JOIN Munim003..DivisionMaster DM
 						ON T.DivisionMasterId = DM.DivisionMasterId
+						INNER JOIN LocationMaster LM
+						ON T.LocationMasterId = LM.LocationMasterId
+						INNER JOIN PalletMaster PM
+						ON T.PalletMasterId = PM.PalletMasterId
 						'
 					END
 			Else

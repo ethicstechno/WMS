@@ -236,7 +236,7 @@
         $('#tbody tr').each(function (row) {
             footersumqty += parseFloat($('td .clsquantity', this).val());
         });
-        $('#footerQty').text(footersumqty);
+        $('#footerQty').text(parseFloat(footersumqty).toFixed(3));
     }
     @*$("#dtProdRecAtJobWorkerDetails").on("change", ".clsremark", function () {
         debugger;

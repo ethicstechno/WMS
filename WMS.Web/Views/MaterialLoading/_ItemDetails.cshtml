@@ -140,7 +140,7 @@
         DeleteMaterialLoadingItemDetails = '@Url.Action("DeleteMaterialLoadingDetails", "MaterialLoading", new { area = "" })';
         MaterialLoadingItemDataURL = '@Url.Action("GetMaterialLoadingItem", "MaterialLoading", new { area = "" })';
         wms.MaterialLoading.Init();
-        footerSum();
+        footersum();
     });
 
     function EditRow(this1) {
@@ -268,7 +268,7 @@
         }
     }
 
-    function footerSum(){
+    function footersum(){
         var footersumlodingqty = 0;
         var footersumbreakageqty = 0;
         var footersumadviceqty = 0;
@@ -278,9 +278,9 @@
             footersumlodingqty += parseFloat($(val2).find(".clslodingqty").text());
             footersumbreakageqty += parseFloat($(val2).find(".clsbreakageqty").text());
         });
-        $('#footerLodingQty').text(footersumlodingqty);
-        $('#footerBreakageQty').text(footersumbreakageqty);
-        $('#footerAdviceQty').text(footersumadviceqty);
+        $('#footerLodingQty').text(parseFloat(footersumlodingqty).toFixed(3));
+        $('#footerBreakageQty').text(parseFloat(footersumbreakageqty).toFixed(3));
+        $('#footerAdviceQty').text(parseFloat(footersumadviceqty).toFixed(3));
     }
 
     $('#dtAdviseItemDetails').on('input', 'input', function () {

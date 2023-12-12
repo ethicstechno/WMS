@@ -21,6 +21,7 @@ namespace WMS.Model.Tansaction
         public string ToLocationName { get; set; }
         public string FromItemName { get; set; }
         public string ToItemName { get; set; }
+        public string BranchName { get; set; }
         public decimal UsedQuantity { get; set; }
         public decimal TotalIWQuantity { get; set; } //09/12/2023 NISARGI
         public decimal TotalOWQuantity { get; set; }//09/12/2023 NISARGI
@@ -60,9 +61,14 @@ namespace WMS.Model.Tansaction
         public List<GlobalDetailList> ItemTransferDetails { get; set; }
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
-        [DisplayName("Item Name")]
+        [DisplayName("From Item Name")]
         public string ItemNameHeader { get; set; }
         public decimal ItemMasterIdHeader { get; set; }
+        [DisplayName("To Item Name")]
+        public string ToItemNameHeader { get; set; }
+        public decimal ToItemMasterIdHeader { get; set; }
+        public string ToItemUnitHeader { get; set; }
+
         [DisplayName("Batch No")]
         public string BatchNoHeader { get; set; }
     }    

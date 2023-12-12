@@ -531,16 +531,16 @@ wms.MaterialLoading = (function () {
 
             },
             "columns": [
-                { "data": "documentNo", "name": "documentNo", "width": "40px" },
+                { "data": "documentNo", "name": "documentNo", "width": "20px" },
                 { "data": "documentDate", "name": "Date", "width": "50px" },
                 { "data": "adviceNo", "name": "adviceNo", "width": "80px" },
                 { "data": "adviceDate", "name": "adviceDate", "width": "50px" },
                 { "data": "branchName", "name": "branchName", "autoWidth": true },
-                { "data": "divisionName", "name": "divisionName", "autoWidth": true },
+                { "data": "divisionName", "name": "divisionName", "width": "50px" },
                 { "data": "accountName", "name": "accountName", "autoWidth": true },
-                { "data": "totalAdviceQty", "name": "totalAdviceQty", "width": "86px", "className": "numeric" },
-                { "data": "totalLodingQty", "name": "totalLodingQty", "width": "86px", "className": "numeric" },
-                { "data": "totalBreakageQty", "name": "totalBreakageQty", "width": "92px", "className": "numeric" },
+                { "data": "totalAdviceQty", "name": "totalAdviceQty", "width": "50px", "className": "numeric" },
+                { "data": "totalLodingQty", "name": "totalLodingQty", "width": "50px", "className": "numeric" },
+                { "data": "totalBreakageQty", "name": "totalBreakageQty", "width": "50px", "className": "numeric" },
                 {
                     "className": "text-center",
                     "orderable": false,

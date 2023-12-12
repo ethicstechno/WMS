@@ -76,12 +76,24 @@ BEGIN
 	ICD.Quantity AS PreQuantity,
 	ICD2.BatchNo AS InwardBatchNo,
 	ICD2.Quantity AS InwardQuantity,
-	ICD2.Unit AS InwardUnit
+	ICD2.Unit AS InwardUnit,
+	ISNULL(LM.LocationName,'') LocationName,
+	ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') PalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,
+	ICD.FromLocationMasterId AS LocationMasterId,
+	ICD.ToLocationMasterId,
+	ICD.FromPalletMasterId AS PalletMasterId,
+	ICD.ToPalletMasterId
 	FROM ItemConvert SR With (Nolock)
 	INNER JOIN  ItemConvertDetails ICD
 	ON SR.ItemConvertId=ICD.ItemConvertId AND ICD.Transactiontype='O'
 	INNER JOIN Munim003..DivisionMaster DM
 	ON ICD.DivisionMasterId = DM.DivisionMasterId
+	LEFT JOIN LocationMaster LM ON ICD.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON ICD.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON ICD.FromPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON ICD.ToPalletMasterId = PM1.PalletMasterId
 	LEFT JOIN Munim003..ItemMaster IM
 	ON ICD.ItemMasterId = IM.ItemMasterId 
 	LEFT JOIN  ItemConvertDetails ICD2

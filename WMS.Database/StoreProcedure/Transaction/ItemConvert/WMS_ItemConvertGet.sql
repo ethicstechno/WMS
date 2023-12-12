@@ -50,6 +50,7 @@ BEGIN
 		SR1.UsedQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''O'' AND ItemConvertId = SR.ItemConvertId) AS TotalOWQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''I'' AND ItemConvertId = SR.ItemConvertId) AS TotalIWQuantity
+		,GM.GodownName AS BranchName
 		FROM ItemConvert SR With (Nolock)
 		LEFT JOIN  ( 
 		SELECT  
@@ -67,6 +68,8 @@ BEGIN
 		ON SR.FromPalletMasterId = PM.PalletMasterId
 		LEFT JOIN PalletMaster PM1
 		ON SR.ToPalletMasterId = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
 		--LEFT JOIN Munim003..ItemMaster IM
 		--ON SRD.FromItemMasterId = IM.ItemMasterId
 		--LEFT JOIN Munim003..ItemMaster IM1
