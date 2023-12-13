@@ -50,6 +50,7 @@ BEGIN
 		SR1.UsedQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertProdRecAtJobWorkerDetails WHERE TransactionType = ''O'' AND ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId) AS TotalOWQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertProdRecAtJobWorkerDetails WHERE TransactionType = ''I'' AND ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId) AS TotalIWQuantity
+		,GM.GodownName AS BranchName
 		FROM ItemConvertProdRecAtJobWorker SR With (Nolock)		
 		LEFT JOIN  ( 
 		SELECT  
@@ -61,6 +62,8 @@ BEGIN
 		ON SR1.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
 		LEFT JOIN LocationMaster LM
 		ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
 		LEFT JOIN LocationMaster LM1
 		ON SR.ToLocationMasterId = LM1.LocationMasterId
 		LEFT JOIN PalletMaster PM

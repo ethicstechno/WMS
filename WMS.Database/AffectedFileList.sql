@@ -290,7 +290,11 @@ GO
 --WMS_ItemConvertProdRecAtJobWorkerGet
 --WMS_ItemConvertGet
 ------------------------------------------------------NISARGI 12/12/2023 ---------------------------
-WMS_GlobalDetailsDataGet
-WMS_ItemConvertDetailsInsertUpdate
-WMS_ItemConvertGet
-WMS_ItemConvertDetailsGet
+--WMS_GlobalDetailsDataGet
+--WMS_ItemConvertDetailsInsertUpdate
+--WMS_ItemConvertGet
+--WMS_ItemConvertDetailsGet
+------------------------------------------------------NISARGI 13/12/2023 ---------------------------
+--WMS_ItemConvertProdRecAtJobWorkerGet
+--WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+--WMS_ItemConvertProdRecAtJobWorkerDetailsGet

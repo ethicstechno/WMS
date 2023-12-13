@@ -5,17 +5,23 @@
         <table id="dtItemDetails" class="table">
             <thead>
                 <tr>
-                    <th style="min-width:390px;">From Item Name</th>
-                    <th style="min-width:58px" class="alnright">Available Qty </th>
-                    <th style="min-width:390px;">To Item Name</th>
-                    <th style="min-width:58px" class="alnright">OW Qty</th>
-                    <th style="min-width:54px">OW Unit</th>
-                    <th style="min-width:75px">OW BatchNo</th>
-                    <th style="min-width:58px" class="alnright">IW Qty</th>
-                    <th style="min-width:54px">IW Unit</th>
-                    <th style="min-width:75px">IW BatchNo</th>
-                    <th style="min-width:110px">Division Name</th>
-                    <th style="min-width:250px">Remarks</th>
+
+                    <th style="min-width:310px;">From Item Name</th>
+                    <th class="alnright">Stock Qty </th>
+                    <th style="min-width:340px;">To Item Name</th>
+                    <th class="alnright">OW Qty</th>
+                    <th>OW Unit</th>
+                    <th>OW BatchNo</th>
+                    <th class="alnright">IW Qty</th>
+                    <th>IW Unit</th>
+                    <th>IW BatchNo</th>
+
+                    <th>From Pallet</th>
+                    <th>From Location</th>
+                    <th>To Pallet</th>
+                    <th>To Location</th>
+                    <th>Division Name</th>
+                    <th>Remarks</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -25,6 +31,7 @@
                     @for (var i = 0; i < Model.Count; i++)
                     {
                         <tr>
+
                             <td>
                                 <span class="clsitemname">@Html.DisplayFor(model=>Model[i].ItemName,new {@class="form-control fullwidth",@readonly=true })</span>
                                 @Html.HiddenFor(model=>Model[i].ItemConvertProdRecAtJobWorkerDetailsId,new {@id="hdnItemConvertProdRecAtJobWorkerDetailsId_"+i.ToString(),@class="itemconvertprodrecatjobworkerdetailsid"})
@@ -46,7 +53,7 @@
                                 <button type="button" id="btnScan" class="btn btn-primary btnScan" style="float: left;padding: 1px 5px;margin-right: 1%">
                                     <i class="fa fa-qrcode"></i>
                                 </button>
-                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 325px;" })
+                                @Html.TextBoxFor(model=>Model[i].ToItemName,new{@id="txtToItemname_"+i.ToString(),@class="form-control toitemsearch", @style="width: 295px;" })
                                 @Html.HiddenFor(model=>Model[i].ToItemMasterId,new {@id="hdnToItemMasterId_"+i.ToString(),@class="clstoitemmasterid"})
                             </td>
                             <td class="alnright">
@@ -61,28 +68,50 @@
                             <td>
                                 @Html.TextBoxFor(model=>Model[i].InwardBatchNo,new{@id="txtInwardBatchNo_"+i.ToString(),@class="form-control clsinwardBatchNo",@style="width:85px"})
                             </td>
+
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].PalletName,new{@id="txtPalletName_"+i.ToString(),@class="form-control palletsearchdetails", @style="width: 90px;" ,@readonly=true})
+                                @Html.HiddenFor(model=>Model[i].PalletMasterId,new {@id="hdnPalletMasterId_"+i.ToString(),@class="clspalletmasteriddetails"})
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].LocationName,new{@id="txtLocationName_"+i.ToString(),@class="form-control locationsearchdetails", @style="width: 90px;",@readonly=true })
+                                @Html.HiddenFor(model=>Model[i].LocationMasterId,new {@id="hdnLocationMasterId_"+i.ToString(),@class="clslocationmasteriddetails"})
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].ToPalletName,new{@id="txtToPalletName_"+i.ToString(),@class="form-control topalletsearchdetails", @style="width: 90px;" })
+                                @Html.HiddenFor(model=>Model[i].ToPalletMasterId,new {@id="hdnToPalletMasterId_"+i.ToString(),@class="clstopalletsearchdetails"})
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(model=>Model[i].ToLocationName,new{@id="txtToLocationName_"+i.ToString(),@class="form-control tolocationsearchdetails", @style="width: 90px;" })
+                                @Html.HiddenFor(model=>Model[i].ToLocationMasterId,new {@id="hdnToLocationMasterId_"+i.ToString(),@class="clstolocationmasteriddetails"})
+                            </td>
                             <td><span id="txtDivisionName">@Model[i].DivisionName</span></td>
                             <td>
-                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark fullwidth"})
+                                @Html.TextAreaFor(model=>Model[i].Remarks,new{@id="txtRemarks_"+i.ToString(),@class="form-control clsremark", @style="width: 250px;"})
                             </td>
                             <td>  </td>
                         </tr>
                     }
                 }
             </tbody>
-            <tfoot>
+            <tfoot>                
                 <tr>
-                    <th style="min-width:390px;"></th>
-                    <th style="min-width:58px" class="alnright"></th>
-                    <th style="min-width:390px;"></th>
-                    <th style="min-width:58px" class="numeric" id="footerOWQty">OW Qty</th>
-                    <th style="min-width:54px"></th>
-                    <th style="min-width:75px"></th>
-                    <th style="min-width:58px" class="numeric" id="footerIWQty">IW Qty</th>
-                    <th style="min-width:54px"></th>
-                    <th style="min-width:75px"></th>
-                    <th style="min-width:110px"></th>
-                    <th style="min-width:250px"></th>
+
+                    <th></th>
+                    <th class="alnright"></th>
+                    <th></th>
+                    <th class="numeric" id="footerOWQty">OW Qty</th>
+                    <th></th>
+                    <th></th>
+                    <th class="numeric" id="footerIWQty">IW Qty</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
                     <th></th>
                 </tr>
             </tfoot>
@@ -97,10 +126,10 @@
         DeleteItemConvertProdRecAtJobWorkerItemDetails = '@Url.Action("DeleteItemConvertProdRecAtJobWorkerDetails", "ItemConvertProdRecAtJobWorker", new { area = "" })';
         wms.ItemConvertProdRecAtJobWorker.Init();
         if (parseFloat($(this).find('.itemconvertprodrecatjobworkerdetailsid').val()) > 0) {
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 11, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 16, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         }
         else{
-             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 11, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 16, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
         }
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
@@ -109,6 +138,7 @@
         })
         wms.ItemConvertProdRecAtJobWorker.ChangePopup();
         footersum();
+
     });
     $('#tbody').on('click', function () {
         footersum();
@@ -123,11 +153,11 @@
         var footerowqty = 0;
         var footeriwqty = 0;
         $('#tbody tr').each(function (row) {
-            footerowqty += parseFloat($('td .quantity', this).val());
+            footerowqty += parseFloat($(this).find('.clsinwardquantity').val()) > 0 ? parseFloat($(this).find('.quantity').val()) : 0;
             footeriwqty += parseFloat($('td .clsinwardquantity', this).val());
         });
-        $('#footerOWQty').text(footerowqty);
-        $('#footerIWQty').text(footeriwqty);
+        $('#footerOWQty').text(parseFloat(footerowqty).toFixed(3));
+        $('#footerIWQty').text(parseFloat(footeriwqty).toFixed(3));
     }
 
     function Init() {
@@ -145,11 +175,15 @@
                 $(this).find('#txtInwardBatchNo_' + row).attr('disabled', false);
                 $(this).find('#txtQuantity_' + row).attr('disabled', false);
                 $(this).find('#btnRemove').removeAttr('disabled');
+                $(this).find('#txtToPalletName_' + row).attr('disabled', false);
+                $(this).find('#txtToLocationName_' + row).attr('disabled', false);
             }
             else {
                 $(this).find('#txtInwardBatchNo_' + row).attr('disabled', true);
                 $(this).find('#txtQuantity_' + row).attr('disabled', true);
                 $(this).find('#btnRemove').attr('disabled', true);
+                $(this).find('#txtToPalletName_' + row).attr('disabled', true);
+                $(this).find('#txtToLocationName_' + row).attr('disabled', true);
             }
         });
         if ($(this)[0].id === 'btnRemove') {

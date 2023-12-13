@@ -40,6 +40,10 @@ CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate]
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
 	@divisionMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
 	@iReferanceBatchDetailsStockId NUMERIC(18,0),
 	@returnValue NUMERIC(18,0) OUT
 )
@@ -71,7 +75,12 @@ BEGIN
 		Remarks,
 		DocumentDetailsId,
 		DocumentType,
-		DivisionMasterId
+		DivisionMasterId,
+		DivisionMasterId,
+		FromPalletMasterId,
+		FromLocationMasterId,
+		ToPalletMasterId,
+		ToLocationMasterId
 		)
 		VALUES
 		(
@@ -88,7 +97,11 @@ BEGIN
 		@remarks,
 		@documentDetailsId,
 		@documentType,
-		@divisionMasterId
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@toPalletMasterId,
+		@toLocationMasterId
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -109,7 +122,11 @@ BEGIN
 		Remarks,
 		DocumentDetailsId,
 		DocumentType,
-		DivisionMasterId
+		DivisionMasterId,
+		FromPalletMasterId,
+		FromLocationMasterId,
+		ToPalletMasterId,
+		ToLocationMasterId
 		)
 		VALUES
 		(
@@ -126,7 +143,11 @@ BEGIN
 		@remarks,
 		@documentDetailsId,
 		@documentType,
-		@divisionMasterId
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@toPalletMasterId,
+		@toLocationMasterId
 		)
 		SET @InwardId = @@IDENTITY
 		
@@ -142,7 +163,11 @@ BEGIN
 			BatchNo = @batchNo,
 			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
 			ReferanceType = @referanceType,
-			Remarks = @remarks
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
 			--DocumentDetailsId = @documentDetailsId,
 			--DocumentType = @documentType,
 			--DivisionMasterId = @divisionMasterId
@@ -156,7 +181,11 @@ BEGIN
 			BatchNo = @inwardBatchNo,
 			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
 			ReferanceType = 'ProdRecAtJobWorker',			-- @referanceType,
-			Remarks = @remarks
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
 			--DocumentDetailsId = @documentDetailsId,
 			--DocumentType = @documentType,
 			--DivisionMasterId = @divisionMasterId

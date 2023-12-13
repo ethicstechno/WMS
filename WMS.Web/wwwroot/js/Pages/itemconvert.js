@@ -721,22 +721,22 @@ wms.ItemConvert = (function () {
             wms.dialog.ShowToaster(DialogType.Error, "Please Select Document Date");
             return;
         }
-        if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
-            return;
-        }
-        if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
-            return;
-        }
-        if (wms.helper.GetNumericValue('hdnToPalletMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter To Pallet");
-            return;
-        }
-        if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
-            return;
-        }       
+        //if (wms.helper.GetNumericValue('hdnFromPalletMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter From Pallet");
+        //    return;
+        //}
+        //if (wms.helper.GetNumericValue('hdnFromLocationMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter FromLocation");
+        //    return;
+        //}
+        //if (wms.helper.GetNumericValue('hdnToPalletMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter To Pallet");
+        //    return;
+        //}
+        //if (wms.helper.GetNumericValue('hdnToLocationMasterId') == 0) {
+        //    wms.dialog.ShowToaster(DialogType.Error, "Please Enter ToLocation");
+        //    return;
+        //}       
         
         var isValidRow = true;
         var rowMessage = [];

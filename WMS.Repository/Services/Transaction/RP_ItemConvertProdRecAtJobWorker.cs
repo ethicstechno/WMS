@@ -189,6 +189,10 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDetailsId", itemConvertProdRecAtJobWorkerDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", itemConvertProdRecAtJobWorkerDetails.DocumentType);
                 parameter.AddParam("@divisionMasterId", itemConvertProdRecAtJobWorkerDetails.DivisionMasterId, DbType.Decimal);
+                parameter.AddParam("@palletMasterId", itemConvertProdRecAtJobWorkerDetails.PalletMasterId, DbType.Decimal);
+                parameter.AddParam("@locationMasterId", itemConvertProdRecAtJobWorkerDetails.LocationMasterId, DbType.Decimal);
+                parameter.AddParam("@toPalletMasterId", itemConvertProdRecAtJobWorkerDetails.ToPalletMasterId, DbType.Decimal);
+                parameter.AddParam("@toLocationMasterId", itemConvertProdRecAtJobWorkerDetails.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertProdRecAtJobWorkerDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
