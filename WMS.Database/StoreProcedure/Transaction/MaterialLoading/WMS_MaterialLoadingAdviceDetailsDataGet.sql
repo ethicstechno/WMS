@@ -122,13 +122,13 @@ BEGIN
 		INSERT INTO #tmp  
 		SELECT  ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity  
 		AS Quantity,
-		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,IC.ToPalletMasterId,IC.ToLocationMasterId,'',''
+		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.ToPalletMasterId,ICD.ToLocationMasterId,'',''
 		,ItemConvertDetailsId,'ItemConvert',ICD.DivisionMasterId
 		FROM ItemConvert IC
 		INNER JOIN ItemConvertDetails  ICD 
 		ON IC.ItemConvertId = ICD.ItemConvertId
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
-		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		AND (ICD.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
 		AND ICD.Transactiontype='I'	
 		AND ICD.PendingQuantity > 0   
 		
@@ -144,12 +144,12 @@ BEGIN
 		
 		INSERT INTO #tmp
 		SELECT ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
-		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,IC.ToPalletMasterId,IC.ToLocationMasterId,'',''
+		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.ToPalletMasterId,ICD.ToLocationMasterId,'',''
 		,ItemConvertProdRecAtJobWorkerDetailsId,'ItemConvertProdRecAtJobWorker',ICD.DivisionMasterId
 		FROM ItemConvertProdRecAtJobWorker IC
 		INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD on IC.ItemConvertProdRecAtJobWorkerId=ICD.ItemConvertProdRecAtJobWorkerId 
 		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
-		AND (IC.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		AND (ICD.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
 		AND ICD.Transactiontype='I'	
 		AND ICD.PendingQuantity > 0 
 

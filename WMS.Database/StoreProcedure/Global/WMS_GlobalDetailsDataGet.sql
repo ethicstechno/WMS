@@ -206,7 +206,7 @@ BEGIN
 			FROM ItemConvert IC
 			INNER JOIN ItemConvertDetails ICD3 on IC.ItemConvertId=ICD3.ItemConvertId AND ICD3.Transactiontype='I'			
 			WHERE ICD3.PendingQuantity > 0 
-			AND (IC.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
+			AND (ICD3.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId
 			AND (IC.DocumentDate <= @fromdate OR 1 = (CASE WHEN @fromdate = '' THEN 1 ELSE 0 END))
@@ -238,7 +238,7 @@ BEGIN
 			INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD3 on IC.ItemConvertProdRecAtJobWorkerId=ICD3.ItemConvertProdRecAtJobWorkerId 
 			AND ICD3.Transactiontype='I'			
 			WHERE ICD3.PendingQuantity > 0 
-			AND (IC.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
+			AND (ICD3.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId
 			AND (IC.DocumentDate <= @fromdate OR 1 = (CASE WHEN @fromdate = '' THEN 1 ELSE 0 END))

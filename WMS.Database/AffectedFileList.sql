@@ -298,3 +298,56 @@ GO
 --WMS_ItemConvertProdRecAtJobWorkerGet
 --WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
 --WMS_ItemConvertProdRecAtJobWorkerDetailsGet
+
+ALTER TABLE WMS..ItemConvertDetails ADD FromPalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertDetails ADD FromLocationMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertDetails ADD ToPalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertDetails ADD ToLocationMasterId numeric(18, 0) 
+
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_FromPalletMasterId]  DEFAULT ((0)) FOR [FromPalletMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_FromLocationMasterId]  DEFAULT ((0)) FOR [FromLocationMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_ToPalletMasterId]  DEFAULT ((0)) FOR [ToPalletMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertDetails] ADD  CONSTRAINT [DF_ItemConvertDetails_ToLocationMasterId]  DEFAULT ((0)) FOR [ToLocationMasterId]
+GO
+
+
+UPDATE ICD 
+SET ICD.FromPalletMasterId = I.FromPalletMasterId,
+ICD.ToPalletMasterId  = I.ToPalletMasterId,
+ICD.FromLocationMasterId  = I.FromLocationMasterId,
+ICD.ToLocationMasterId  = I.ToLocationMasterId
+FROM ItemConvert I
+INNER JOIN ItemConvertDetails ICD
+ON I.ItemConvertId = ICD.ItemConvertId
+
+
+ALTER TABLE WMS..ItemConvertProdRecAtJobWorkerDetails ADD FromPalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertProdRecAtJobWorkerDetails ADD FromLocationMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertProdRecAtJobWorkerDetails ADD ToPalletMasterId numeric(18, 0) 
+ALTER TABLE WMS..ItemConvertProdRecAtJobWorkerDetails ADD ToLocationMasterId numeric(18, 0) 
+
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerDetails_FromPalletMasterId]  DEFAULT ((0)) FOR [FromPalletMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerDetails_FromLocationMasterId]  DEFAULT ((0)) FOR [FromLocationMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerDetails_ToPalletMasterId]  DEFAULT ((0)) FOR [ToPalletMasterId]
+GO
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD  CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerDetails_ToLocationMasterId]  DEFAULT ((0)) FOR [ToLocationMasterId]
+GO
+
+
+UPDATE ICD 
+SET ICD.FromPalletMasterId = I.FromPalletMasterId,
+ICD.ToPalletMasterId  = I.ToPalletMasterId,
+ICD.FromLocationMasterId  = I.FromLocationMasterId,
+ICD.ToLocationMasterId  = I.ToLocationMasterId
+FROM ItemConvertProdRecAtJobWorker I
+INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD
+ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
+
+--WMS_PalletGlobalGet
+--WMS_GlobalDetailsDataGet
+--WMS_MaterialLoadingAdviceDetailsDataGet

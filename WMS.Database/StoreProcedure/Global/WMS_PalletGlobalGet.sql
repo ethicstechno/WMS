@@ -138,7 +138,7 @@ BEGIN
 		AND P.BranchGodownMasterId = @branchGodownMasterId
 		AND  Pd.PendingQuantity > 0
 	Insert Into #tmpPallet
-		select Distinct 0,I.ToPalletMasterId,I.ToLocationMasterId,I.ItemConvertId As ReferenceId,
+		select Distinct 0,Id.ToPalletMasterId,Id.ToLocationMasterId,I.ItemConvertId As ReferenceId,
 		'ItemConvert' As ReferenceTable, i.EntryDateTime, 0 
 		from ItemConvert I
 		Inner Join ItemConvertDetails Id on i.ItemConvertId = Id.ItemConvertId 
@@ -160,7 +160,7 @@ BEGIN
 		AND Sd.PendingQuantity > 0
 
 		Insert Into #tmpPallet
-		select Distinct 0,I.ToPalletMasterId,I.ToLocationMasterId,I.ItemConvertProdRecAtJobWorkerId As ReferenceId,
+		select Distinct 0,Id.ToPalletMasterId,Id.ToLocationMasterId,I.ItemConvertProdRecAtJobWorkerId As ReferenceId,
 		'ItemConvertProdRecAtJobWorker' As ReferenceTable, i.EntryDateTime, 0 
 		from ItemConvertProdRecAtJobWorker I
 		Inner Join ItemConvertProdRecAtJobWorkerDetails Id on i.ItemConvertProdRecAtJobWorkerId = Id.ItemConvertProdRecAtJobWorkerId 
