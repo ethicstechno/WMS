@@ -57,6 +57,7 @@ BEGIN
 	DECLARE	@return_value NUMERIC(18,0)
 	DECLARE @InwardId NUMERIC(18,0) = 0
 	DECLARE @itemConvertDetailsId1  NUMERIC(18,0) = 0
+	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertDetails WITH(NOLOCK) WHERE ItemConvertDetailsId = @itemConvertDetailsId)
 	BEGIN
 
@@ -105,7 +106,6 @@ BEGIN
 
 		SET @returnValue = @@IDENTITY
 
-
 		INSERT INTO ItemConvertDetails 
 		(
 		ItemConvertId,
@@ -149,13 +149,39 @@ BEGIN
 		@toLocationMasterId
 		)
 		SET @InwardId = @@IDENTITY
-		
+
+		EXEC @return_value = [WMS_MunimStockTransferInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertId = @itemConvertId,
+		@itemConvertDetailsId = @itemConvertDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
+		UPDATE ItemConvertDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockTransfer'
+		WHERE ItemConvertDetailsId = @InwardId
+
 	END
 	ELSE
 	BEGIN
 	print 'else';
-	print @inwardQuantity
-	UPDATE itemConvertDetails
+	
+		SELECT @InwardId = itemConvertDetailsId,@inwardPreviousQty = Quantity 
+		FROM itemConvertDetails
+		WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId
+
+		UPDATE itemConvertDetails
 		SET
 			Quantity = @quantity,
 			PendingQuantity = @quantity - (quantity - PendingQuantity),
@@ -179,14 +205,37 @@ BEGIN
 			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
 			Unit= @inwardUnit,
 			BatchNo = @inwardBatchNo,
-			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
+			--ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
 			ReferanceType = 'StockTransfer',			-- @referanceType,
-			Remarks = @remarks
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
 			--DocumentDetailsId = @documentDetailsId,
 			--DocumentType = @documentType,
 			--DivisionMasterId = @divisionMasterId
 			WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId	
 			set @returnValue = @itemConvertDetailsId
+
+			EXEC @return_value = [WMS_MunimStockTransferInsertUpdate]
+			@referanceType = @referanceType,
+			@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			@itemConvertId = @itemConvertId,
+			@itemConvertDetailsId = @itemConvertDetailsId,
+			@itemMasterIdInward = @toItemMasterId,
+			@itemMasterIdOutaward = @itemMasterId,
+			@quantity = @quantity,
+			@inwardQuantity = @inwardQuantity,
+			@previousQuantity = @preQuantity,
+			@unit = @unit,
+			@inwardUnit =@inwardUnit,
+			@batchNo = @batchNo,
+			@inwardBatchNo = @inwardBatchNo,
+			@divisionMasterId =@divisionMasterId,
+			@remarks = @remarks,
+			@inwardId = @InwardId,
+			@inwardPreviousQty = @inwardPreviousQty
 			
 	END
 	

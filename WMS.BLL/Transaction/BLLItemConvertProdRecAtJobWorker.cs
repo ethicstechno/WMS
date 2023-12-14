@@ -51,14 +51,13 @@ namespace WMS.BLL.Transaction
                     {
                         ArrayList arrayList = new ArrayList();
                         item.ItemConvertProdRecAtJobWorkerId = itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId;
-                        item.IreferanceBatchDetailsStockId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(item, TransID, connectionString);
-                        if (item.IreferanceBatchDetailsStockId > 0) {
+                        
 							item.ItemConvertProdRecAtJobWorkerDetailsId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetails(item, TransID, connectionString);
 							if (item.Quantity<=0)
 							{
 								rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(item.ItemConvertProdRecAtJobWorkerDetailsId, connectionString);
 							}
-                        }
+                      
                     }
                 }
 				if (itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId>0)

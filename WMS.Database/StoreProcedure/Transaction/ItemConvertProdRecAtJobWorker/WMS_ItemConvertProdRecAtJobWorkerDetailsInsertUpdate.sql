@@ -57,6 +57,7 @@ BEGIN
 	DECLARE	@return_value NUMERIC(18,0)
 	DECLARE @InwardId NUMERIC(18,0) = 0
 	DECLARE @itemConvertProdRecAtJobWorkerDetailsId1  NUMERIC(18,0) = 0
+	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId)
 	BEGIN
 
@@ -75,7 +76,6 @@ BEGIN
 		Remarks,
 		DocumentDetailsId,
 		DocumentType,
-		DivisionMasterId,
 		DivisionMasterId,
 		FromPalletMasterId,
 		FromLocationMasterId,
@@ -150,10 +150,37 @@ BEGIN
 		@toLocationMasterId
 		)
 		SET @InwardId = @@IDENTITY
+
+		EXEC @return_value = [WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId,
+		@itemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
+		UPDATE ItemConvertProdRecAtJobWorkerDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='ProdRecAtJobWorker'
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId = @InwardId
+		
 		
 	END
 	ELSE
 	BEGIN
+
+		SELECT @InwardId = itemConvertProdRecAtJobWorkerDetailsId,@inwardPreviousQty = Quantity  
+		FROM itemConvertProdRecAtJobWorkerDetails
+		WHERE  ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId	
 
 	UPDATE itemConvertProdRecAtJobWorkerDetails
 		SET
@@ -179,7 +206,7 @@ BEGIN
 			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
 			Unit= @inwardUnit,
 			BatchNo = @inwardBatchNo,
-			ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
+			--ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
 			ReferanceType = 'ProdRecAtJobWorker',			-- @referanceType,
 			Remarks = @remarks,
 			FromPalletMasterId = @palletMasterId,
@@ -191,6 +218,27 @@ BEGIN
 			--DivisionMasterId = @divisionMasterId
 			WHERE  ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId	
 	
+	
+
+		EXEC @return_value = [WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId,
+		@itemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
 	SET @returnValue = @itemConvertProdRecAtJobWorkerDetailsId
 			
 	END

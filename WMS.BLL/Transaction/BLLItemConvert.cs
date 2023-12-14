@@ -52,14 +52,11 @@ namespace WMS.BLL.Transaction
                     {
                         ArrayList arrayList = new ArrayList();
                         item.ItemConvertId = itemConvert.ItemConvertId;
-                        item.IreferanceBatchDetailsStockId = rp_ItemConvert.InsertUpdateItemConvertDetailsMunimDb(item, TransID, connectionString);
-                        if (item.IreferanceBatchDetailsStockId > 0) {
-							item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
-							if (item.Quantity<=0)
-							{
-								rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
-							}
-                        }
+                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
+						if (item.Quantity<=0)
+						{
+							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
+						}
                     }
                 }
 				if (itemConvert.ItemConvertId>0)

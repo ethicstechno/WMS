@@ -30,7 +30,9 @@ CREATE PROCEDURE WMS_MunimStockTransferInsertUpdate
 	@inwardBatchNo VARCHAR(10),
 	@divisionMasterId NUMERIC(18,0),
 	@remarks VARCHAR(250),
-	@returnValue NUMERIC(18,0) OUT
+	@inwardId NUMERIC(18,0),
+	@inwardPreviousQty NUMERIC(18,0)
+	--@returnValue NUMERIC(18,0) OUT
 )
 
 WITH ENCRYPTION
@@ -105,7 +107,7 @@ BEGIN
 
 	DECLARE @inwardStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
 	DECLARE @inwardAvailableQty Decimal(18, 3) = 0 
-	DECLARE @inwardPreviousQty Decimal(18, 3) = 0		-- For Edit Mode (Already Saved Qty for Inward )
+--	DECLARE @inwardPreviousQty Decimal(18, 3) = 0		-- For Edit Mode (Already Saved Qty for Inward )
 	-- DECLARE @outwardStockTransferBatchDetailsStockId NUMERIC(18, 0) = 0 
 
 	Declare @SqlStr As nvarchar(max) = ''
@@ -122,7 +124,7 @@ BEGIN
 
 	SET @manufacturingDate = null
 	SET	@expiryDate = null
-
+	
 	-- set value for @inwardStockTransferBatchDetailsStockId from WMS database	in edit mode
 	If @itemConvertDetailsId = 0  -- Add mode for multiple items
 		Begin
@@ -134,7 +136,7 @@ BEGIN
 	Else		-- For Edit Mode -- get from WMS DetailsID
 		Begin
 			SELECT @inwardStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
-			,@inwardPreviousQty = Quantity
+			--,@inwardPreviousQty = Quantity
 			FROM ItemConvertDetails
 			WHERE ItemConvertId = @itemConvertId
 			AND ParentItemConvertDetailsId = @itemConvertDetailsId
@@ -173,7 +175,7 @@ BEGIN
 	-- EXEC Munim003..CMSP_GetCompanyWiseYearId
 	
 	SET @yearId = (SELECT TOP 1 YearId FROM #WMS_CompanyWiseYearId WHERE CompanyMasterId = @companyMasterId AND YearId IS NOT NULL)
-		
+	
 	-- Start check for Stock Transfer Exists or not (Edit mode & Add mode for Multiple ITems)
 	IF EXISTS ( SELECT TOP 1 1 
 				FROM Munim003.dbo.StockTransfer AS M2SR 
@@ -334,9 +336,9 @@ BEGIN
 		
 	END
 	
-	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvert IC
+	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvertDetails IC
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
-							AND IC.ItemConvertId = @itemConvertId )
+							AND IC.ItemConvertDetailsId = @inwardId )
 
 	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef)
 	
@@ -627,7 +629,6 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-
 		-- UPDATE DATA	
 		print convert(varchar(50), @mStockTransferBatchDetailsId) + ' : StockTransferBatchDetailsId ' +
 					convert(varchar(50),@mStockTransferDetailsId) + ' : StockTransferDetailsId ' +
@@ -1102,7 +1103,7 @@ BEGIN
 		print 'successfully update outward'
 	END
 	
-	SET @returnValue =  ISNULL(@inwardStockTransferBatchDetailsStockId,0)
+	RETURN ISNULL(@inwardStockTransferBatchDetailsStockId,0)
 
 	IF OBJECT_ID(N'tempdb..#WMS_CompanyWiseYearId') IS NOT NULL
 	BEGIN

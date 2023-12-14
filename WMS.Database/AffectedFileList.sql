@@ -351,3 +351,10 @@ ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
 --WMS_PalletGlobalGet
 --WMS_GlobalDetailsDataGet
 --WMS_MaterialLoadingAdviceDetailsDataGet
+
+------------------------------------------------------NISARGI 14/12/2023 ---------------------------
+---WMS_MunimStockTransferInsertUpdate
+--WMS_ItemConvertDetailsInsertUpdate
+
+--WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+--WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate

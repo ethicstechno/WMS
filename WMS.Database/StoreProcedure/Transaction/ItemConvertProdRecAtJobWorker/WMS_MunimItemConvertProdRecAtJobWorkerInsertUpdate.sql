@@ -30,7 +30,9 @@ CREATE PROCEDURE WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate
 	@inwardBatchNo VARCHAR(10),
 	@divisionMasterId NUMERIC(18,0),
 	@remarks VARCHAR(250),
-	@returnValue NUMERIC(18,0) OUT
+	@inwardId NUMERIC(18,0),
+	@inwardPreviousQty NUMERIC(18,0)
+	--@returnValue NUMERIC(18,0) OUT
 )
 
 WITH ENCRYPTION
@@ -108,7 +110,7 @@ BEGIN
 
 	DECLARE @inwardStockBatchDetailsStockId NUMERIC(18, 0) = 010101 
 	DECLARE @inwardAvailableQty Decimal(18, 3) = 0 
-	DECLARE @inwardPreviousQty Decimal(18, 3) = 0		-- For Edit Mode (Already Saved Qty for Inward )
+	--DECLARE @inwardPreviousQty Decimal(18, 3) = 0		-- For Edit Mode (Already Saved Qty for Inward ) -- NISARGI  COMMENT
 	-- DECLARE @outwardProdRecAtJobworkerBatchDetailsStockId NUMERIC(18, 0) = 0 
 
 		Declare @SqlStr As nvarchar(max) = ''
@@ -137,7 +139,7 @@ BEGIN
 	Else		-- For Edit Mode -- get from WMS DetailsID
 		Begin
 			SELECT @inwardStockBatchDetailsStockId = ReferanceBatchDetailsStockId
-			,@inwardPreviousQty = Quantity
+			--,@inwardPreviousQty = Quantity -- NISARGI COMMENT
 			FROM ItemConvertProdRecAtJobWorkerDetails
 			WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
 			AND ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
@@ -337,9 +339,9 @@ BEGIN
 		
 	END
 	
-	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvertProdRecAtJobWorker IC
+	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvertProdRecAtJobWorkerDetails IC
 							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
-							AND IC.ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId )
+							AND IC.ItemConvertProdRecAtJobWorkerDetailsId = @inwardId )
 
 	--SET @godownMasterIdOutward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvertProdRecAtJobWorker IC
 	--						INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.FromLocationMasterId
@@ -629,7 +631,7 @@ BEGIN
 	END
 
 	
-	SET @returnValue =  ISNULL(@inwardStockBatchDetailsStockId,0)
+	RETURN ISNULL(@inwardStockBatchDetailsStockId,0)
 
 	IF OBJECT_ID(N'tempdb..#WMS_CompanyWiseYearId') IS NOT NULL
 	BEGIN
