@@ -62,9 +62,21 @@ BEGIN
 		Where TransactionType = 'O'
 		And ItemConvertId = @itemConvertId
 
-		
+		SELECT 
+		Distinct
+		STBDS.StockTransferId
+		Into #TempSTId
+		FROM ItemConvertDetails ICD
+		Inner Join Munim003..StockTransferBatchDetailsStock STBDS on ICD.ReferanceBatchDetailsStockId=STBDS.StockTransferBatchDetailsStockId and ICD.ReferanceType='StockTransfer'
+		Where ItemConvertId=@itemConvertId
+		AND TransactionType = 'I'
+
+
 		SET @l_Start = 1
 		SET @l_End = ( SELECT COUNT(1) FROM #RefBatchDetailsStock ) 
+
+
+
 		WHILE(@l_Start<=@l_End)     -- For Loop 
 			BEGIN
 				-- Reset Value after every Detail Record deleted in loop
@@ -121,14 +133,15 @@ BEGIN
 				SET @l_Start = @l_Start + 1
 			END -- For Loop 
 		-- Delete From Munim  StockTransfer Detail Tables
-		DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId = @mstockTransferId
-		DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId = @mstockTransferId
-		DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId = @mstockTransferId
-		DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId = @mstockTransferId
-		DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId = @mstockTransferId	
 
-		DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId = @mstockTransferId
-		DELETE FROM Munim003..StockTransfer WHERE StockTransferId = @mstockTransferId
+		DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+
+		DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransfer WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
 
 		-- Update PendingQty in WMS ( From DocumentType & ID )
 		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
@@ -150,7 +163,7 @@ BEGIN
 	END
 	RETURN @returnValue
 
-
+	DROP TABLE #TempSTId
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 

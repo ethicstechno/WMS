@@ -131,10 +131,12 @@ BEGIN
 	-- set value for @inwardStockBatchDetailsStockId from WMS database	in edit mode
 	If @itemConvertProdRecAtJobWorkerDetailsId = 0  -- Add mode for multiple items
 		Begin
-			SELECT @inwardStockBatchDetailsStockId = ReferanceBatchDetailsStockId
+			SELECT @inwardStockBatchDetailsStockId = Isnull(Max(ReferanceBatchDetailsStockId),0)
 			FROM ItemConvertProdRecAtJobWorkerDetails
 			WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
 			AND TransactionType = 'I'
+			AND DivisionMasterId = @DivisionMasterId	----Nitin 18/12/2023
+			and ReferanceBatchDetailsStockId>0			----Nitin 18/12/2023
 		End
 	Else		-- For Edit Mode -- get from WMS DetailsID
 		Begin

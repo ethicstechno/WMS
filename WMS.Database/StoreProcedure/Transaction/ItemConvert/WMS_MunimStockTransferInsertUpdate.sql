@@ -1,4 +1,4 @@
-use wms  --  29.08.2023
+use WMS  --  29.08.2023
 go
 
 SET ANSI_NULLS ON
@@ -128,10 +128,14 @@ BEGIN
 	-- set value for @inwardStockTransferBatchDetailsStockId from WMS database	in edit mode
 	If @itemConvertDetailsId = 0  -- Add mode for multiple items
 		Begin
-			SELECT @inwardStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+			SELECT @inwardStockTransferBatchDetailsStockId = Isnull(Max(ReferanceBatchDetailsStockId),0)
 			FROM ItemConvertDetails
-			WHERE ItemConvertId = @itemConvertId
+			WHERE 
+			ItemConvertId = @itemConvertId
 			AND TransactionType = 'I'
+			AND DivisionMasterId = @DivisionMasterId	----Nitin 18/12/2023
+			and ReferanceBatchDetailsStockId>0			----Nitin 18/12/2023
+
 		End
 	Else		-- For Edit Mode -- get from WMS DetailsID
 		Begin
@@ -142,8 +146,7 @@ BEGIN
 			AND ParentItemConvertDetailsId = @itemConvertDetailsId
 			AND TransactionType = 'I'
 		End
-	print 'InwardStockTransferBatchDetailsStockId : ' + convert(varchar(50), @inwardStockTransferBatchDetailsStockId ) 
-			+ 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
+	Print 'InwardStockTransferBatchDetailsStockId : ' + convert(varchar(50), @inwardStockTransferBatchDetailsStockId ) + 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
 
 	-- get transaction currency setup id
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
@@ -180,10 +183,10 @@ BEGIN
 	IF EXISTS ( SELECT TOP 1 1 
 				FROM Munim003.dbo.StockTransfer AS M2SR 
 				INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
-					ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
+				ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
 				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
 				AND M2SR.DivisionMasterId=@divisionMasterId
-			)
+			  )
 	BEGIN
 		
 		-- set stockTransfer id & stockTransferDetails id (Inward)  from WMS - ReferenceBatchDetailsStockId
@@ -246,16 +249,19 @@ BEGIN
 		)
 		
 		-- set condition for get maximum document number
-		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''274'' ')
+		--SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''274'' ')
 		
+		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
+				-- set condition for get maximum document number
+		SET @condition = ('CompanyMasterId = ''' + CONVERT(VARCHAR(18), @companyMasterId) + ''' and BranchGodownMasterId = ''' + CONVERT(VARCHAR(18), @branchGodownMasterId) + ''' and CategoryMasterId = ''' + CONVERT(VARCHAR(18), @categoryMasterId) + ''' and YearId = ''' + CONVERT(VARCHAR(18), @yearId) + ''' and SourceFormId = ''274'' ')
+
 		INSERT INTO #WMS_MaxDocumentNo
 		EXEC Munim003..CMSP_GetMaxDocumentNo @maxNumberColumn = 'DocumentNo', @tableName = 'StockTransfer',@condition = @condition
 
 		SET @documentNo = (SELECT DocumentNo FROM #WMS_MaxDocumentNo)
 		
 		--SET @divisionMasterId = (SELECT TOP 1 DivisionMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
-		SET @categoryMasterId = (SELECT TOP 1 CategoryMasterId FROM Munim003.dbo.StockTransfer ORDER BY 1 DESC)
-	
+
 		-- Add new record in Stock Transfer - Header
 		INSERT INTO Munim003.dbo.StockTransfer 
 		(			
@@ -337,13 +343,13 @@ BEGIN
 	END
 	
 	SET @godownMasterIdInward = (	SELECT TOP 1 LM.GodownMasterId FROM WMS..ItemConvertDetails IC
-							INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
-							AND IC.ItemConvertDetailsId = @inwardId )
+									INNER JOIN WMS..LocationMaster LM ON LM.LocationMasterId = IC.ToLocationMasterId 
+									AND IC.ItemConvertDetailsId = @inwardId )
 
 	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef)
 	
 	print 'add inward'
-	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
+	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)	
 	--print @m
 	IF (@addNewTransferInward = 1)
 	BEGIN

@@ -126,10 +126,10 @@
         DeleteItemConvertItemDetails = '@Url.Action("DeleteItemConvertDetails", "ItemConvert", new { area = "" })';
         wms.ItemConvert.Init();
         if (parseFloat($(this).find('.itemconvertdetailsid').val()) > 0) {
-        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 16, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
+        wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 15, rowFunc: Init, addBtn: notallow, deleteBtn: allow })
         }
         else{
-             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 16, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
+             wms.helper.GridHelper.init({ id: 'dtItemDetails', actionIndex: 15, rowFunc: Init, addBtn: notallow, deleteBtn: notallow })
         }
         $(".btnScan").off('click').on('click', function () {
             var fieldName = $(this).closest('tr').find('.toitemsearch ').attr('id');
@@ -189,7 +189,7 @@
         if ($(this)[0].id === 'btnRemove') {
             var row = $(this)[0].closest('tr');
             var rowIndex = $(row).attr('data-row-id');
-            if ($('#dtItemDetails tr').length - 1 <= 1) {
+            if ($("#tbody tr").length <= 1) {
                 wms.dialog.ShowToaster(DialogType.Error, "Do not delete all row in document");
             }
             else {

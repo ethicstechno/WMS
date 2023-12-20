@@ -358,3 +358,12 @@ ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
 
 --WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
 --WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate
+
+------------------------------------------------------NISARGI 20/12/2023 ---------------------------
+
+--WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate
+--WMS_ItemConvertProdRecAtJobWorkerDelete
+--WMS_MunimStockTransferInsertUpdate
+--WMS_ItemConvertDetailsInsertUpdate
+--WMS_ItemConvertDetailsDelete
+--WMS_ItemConvertDelete

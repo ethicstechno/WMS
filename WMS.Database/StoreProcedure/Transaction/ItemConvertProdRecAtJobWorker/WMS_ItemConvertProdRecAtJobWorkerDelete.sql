@@ -62,6 +62,15 @@ BEGIN
 		Where TransactionType = 'O'
 		And ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
 
+		SELECT 
+		Distinct 
+		STBDS.ProdRecAtJobWorkerID
+		Into #TempId
+		FROM ItemConvertProdRecAtJobWorkerDetails ICD
+		Inner Join Munim003..ProdRecAtJobWorkerBatchDetailsStock STBDS 
+		on ICD.ReferanceBatchDetailsStockId=STBDS.ProdRecAtJobworkerBatchDetailsStockId and ICD.ReferanceType='ProdRecAtJobWorker'
+		Where ItemConvertProdRecAtJobWorkerId=10029
+		AND TransactionType = 'I'
 		
 		SET @l_Start = 1
 		SET @l_End = ( SELECT COUNT(1) FROM #RefBatchDetailsStock ) 
@@ -121,14 +130,13 @@ BEGIN
 				SET @l_Start = @l_Start + 1
 			END -- For Loop 
 		-- Delete From Munim  ProdRecAtJobWorker Detail Tables
-		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-		DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-		DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId	
-
-		DELETE FROM Munim003..ProdRecAtJobWorkerUDF WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
-		DELETE FROM Munim003..ProdRecAtJobWorker WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)	
+		DELETE FROM Munim003..ProdRecAtJobWorkerUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorker WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
 
 		-- Update PendingQty in WMS ( From DocumentType & ID )
 		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
@@ -150,7 +158,7 @@ BEGIN
 	END
 	RETURN @returnValue
 
-
+	DROP TABLE #TempId
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 
