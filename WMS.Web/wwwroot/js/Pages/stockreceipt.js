@@ -707,7 +707,7 @@ wms.StockReceipt = (function () {
                 // computing column Total of the complete result 
 
                 var totalQuantity = api
-                    .column(7)
+                    .column(6)
                     .data()
                     .reduce(function (a, b) {
                         return intVal(a) + intVal(b);
@@ -715,7 +715,7 @@ wms.StockReceipt = (function () {
 
                 // Update footer by showing the total with the reference of the column index 
                 $(api.column(1).footer()).html('Total');
-                $(api.column(7).footer()).html(parseFloat(totalQuantity).toFixed(3));
+                $(api.column(6).footer()).html(parseFloat(totalQuantity).toFixed(3));
                 
             },
             "columns": [
@@ -725,7 +725,7 @@ wms.StockReceipt = (function () {
                 { "data": "branchName", "name": "branchName", "autoWidth": true },
                 { "data": "divisionName", "name": "divisionName", "autoWidth": true },
                 { "data": "partyAccountName", "name": "partyAccountName", "autoWidth": true },
-                { "data": "godownName", "name": "godownName", "autoWidth": true },
+               /* { "data": "godownName", "name": "godownName", "autoWidth": true },*/
                 { "data": "totalQuantity", "name": "totalQuantity", "width": "50px", "className": "numeric" },
                 /*   { "data": "itemName", "name": "itemName", "autoWidth": true },*/
                 {

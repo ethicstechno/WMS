@@ -367,3 +367,9 @@ ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
 --WMS_ItemConvertDetailsInsertUpdate
 --WMS_ItemConvertDetailsDelete
 --WMS_ItemConvertDelete
+
+----------------------------------------------------- release version  23/12/2023
+--WMS_ProdRecAtJobWorkerDetailsInsertUpdate -- send in skype 
+--WMS_StockReceiptDetailsInsertUpdate -- send in skype 
+-- stockrecerpit view
+-- projobworker  view

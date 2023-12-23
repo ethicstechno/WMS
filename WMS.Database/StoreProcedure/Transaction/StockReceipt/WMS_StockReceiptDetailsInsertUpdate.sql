@@ -52,6 +52,10 @@ BEGIN
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
+	
+	SELECT @godownMasterId = GodownMasterId -- set godown item location wise
+	FROM LocationMaster
+	WHERE LocationMasterId = @locationMasterId
 
 	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
 	BEGIN
