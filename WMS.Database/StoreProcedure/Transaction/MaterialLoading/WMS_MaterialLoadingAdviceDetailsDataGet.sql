@@ -87,7 +87,7 @@ BEGIN
 		INSERT INTO #tmp  
 		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity 
 		AS Quantity
-		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SR.LocationMasterId,'',''
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SRD.LocationMasterId,'',''
 		,StockReceiptDetailsId,'StockReceipt',SR.DivisionMasterId
 		FROM StockReceipt SR
 		INNER JOIN StockReceiptDetails SRD
@@ -134,7 +134,7 @@ BEGIN
 		
 		INSERT INTO #tmp
 		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity AS Quantity
-		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SR.LocationMasterId,'',''
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SRD.LocationMasterId,'',''
 		,ProdRecAtJobWorkerDetailsId,'ProdRecAtJobWorker',SR.DivisionMasterId
 		FROM ProdRecAtJobWorker SR
 		INNER JOIN ProdRecAtJobWorkerDetails SRD
