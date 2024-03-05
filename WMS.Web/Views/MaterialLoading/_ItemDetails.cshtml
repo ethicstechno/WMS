@@ -35,6 +35,8 @@
                     <th style="min-width:70px" class="alnright">Advice Qty</th>
                     <th style="min-width:70px" class="alnright">Loading Qty</th>
                     <th style="min-width:70px" class="alnright">Breakage Qty</th>
+                    <th style="min-width:68px">Short Close</th>
+                    <th style="min-width:68px">Short Close Qty</th>
                     <th style="">Edit</th>
                 </tr>
             </thead>
@@ -97,14 +99,22 @@
                                 <span class="clsunit @tdclassname"> @Model[i].Unit </span>
                             </td>
                             <td class="alnright">
-                                <span class="clsadviceqty @tdclassname">@Model[i].AdviceQty </span>
+                                <span class="clsadviceqty @tdclassname" id="lblAdviceQty_@i.ToString()">@Model[i].AdviceQty </span>
                             </td>
                             <td class="alnright">
-                                <span class="clslodingqty @tdclassname"> @Model[i].LodingQty </span>
+                                <span class="clslodingqty @tdclassname" id="lblLodingQty_@i.ToString()"> @Model[i].LodingQty </span>
                             </td>
                             <td class="alnright">
-                                <span class="clsbreakageqty @tdclassname"> @Model[i].BreakageQty </span>
+                                <span class="clsbreakageqty @tdclassname" id="lblBreakageQty_@i.ToString()"> @Model[i].BreakageQty </span>
                                 @Html.HiddenFor(model=>Model[i].BreakageQty,new {@id="hdnBreakageQty_"+i.ToString(),@class="clsprebreakageqty"})
+                            </td>
+                            <td>
+                                <div class="checkbox icheck">
+                                    @Html.CheckBoxFor(model => model[i].ShortClose, new { @id = "chkShortClose_"+i.ToString(), @class = "clsShortClose" })
+                                </div>
+                            </td>
+                            <td>
+                                <span class="clsshortcloseqty @tdclassname" id="lblShortCloseQty_@i.ToString()"> @Model[i].ShortCloseQty </span>
                             </td>
                             <td>
                                 <button type="button" id="btnEdit" onclick="EditRow(this);" class="btn btn-sm btn-info" style="margin-left: 3px;">
@@ -126,6 +136,8 @@
                     <th class="numeric" id="footerLodingQty"></th>
                     <th class="numeric" id="footerBreakageQty"></th>
                     <th></th>
+                    <th></th>
+                    <th></th>
                 </tr>
             </tfoot>
         </table>
@@ -142,7 +154,18 @@
         wms.MaterialLoading.Init();
         footersum();
     });
+    $(".clsShortClose").on('change', function () {
 
+        var index = this.Id.split('_')[1];
+        var shortcloseqty = 0;
+        var loadingqty = parseFloat($('#lblLodingQty_' + index).text());
+        var breakagedeqty = parseFloat($('#lblBreakageQty_' + index).text());
+        var adviceqty = parseFloat($('#lblAdviceQty_' + index).text());
+        if ($(this).prop("checked") && (loadingqty + breakagedeqty) > 0) {  
+            shortcloseqty = adviceqty - (loadingqty + breakagedeqty);
+        }        
+        $('#lblShortCloseQty_' + index).text(shortcloseqty);
+    })
     function EditRow(this1) {
         var materialloadingdetailsid =  $(this1).closest('tr').find('.clsmaterialloadingdetailsid').val()
         var objArrayDetailsPalletLink = [];
@@ -179,8 +202,9 @@
         var materialLoadingId = wms.helper.GetNumericValue('hdnMaterialLoadingId');
         var salesAdviceId = wms.helper.GetNumericValue('hdnSalesAdviceId');
          var salesadvicedetailscalculationid = $(this1).closest('tr').find('.clssalesadvicedetailscalculationid').val();
+        var shortcloseqty = $(this1).closest('tr').find('.clsshortcloseqty').text();
         wms.ajax.jsonPost(MaterialLoadingAdviceDetailsDataURL, { 'modelPara': materialLoading, 'salesadvicedetailscalculationid': salesadvicedetailscalculationid,
-            'materialLoadingId': materialLoadingId, 'salesAdviceId': salesAdviceId
+            'materialLoadingId': materialLoadingId, 'salesAdviceId': salesAdviceId, 'shortcloseqty': shortcloseqty
         }, function (response) {
             $('#divAdviceDetails').html('');
             if (response != null) 

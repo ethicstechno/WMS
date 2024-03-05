@@ -81,7 +81,7 @@ namespace WMS.Web.Controllers
         }
         
         [HttpPost]
-        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId,decimal salesAdviceId)
+        public IActionResult GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara,decimal salesadvicedetailscalculationid,string materialLoadingId,decimal salesAdviceId,decimal shortcloseqty)
         {
             #region Data Table Client Side Processing
             List<MaterialAdviceLoadingList> list = new List<MaterialAdviceLoadingList>();
@@ -124,7 +124,10 @@ namespace WMS.Web.Controllers
                 }
 
             }
-            
+            if(list != null && list.Count > 0)
+            {              
+                list = list.Select(c => { c.AdviceQty = Convert.ToDecimal(c.AdviceQty - shortcloseqty); return c; }).ToList();
+            }
             return PartialView("~/Views/MaterialLoading/_AdviseItemDetails.cshtml", list);
             #endregion
         }

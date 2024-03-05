@@ -1102,6 +1102,7 @@ wms.MaterialLoading = (function () {
                     DocumentDetailsId: $('td .clsdocumetdetailid', this).val(),
                     DocumentType: $('td .clsdocumenttype', this).val(),
                     DivisionMasterId: $('td .clsdivisionmasterid', this).val(),
+                    ShortCloseQty: $('td .clsshortcloseqty', this).text(),
                     SalesAdviceDetailsId: $('td .clssalesadvicedetailsid', this).val(),
                     SalesAdviceDetailsCalculationId: $('td .clssalesadvicedetailscalculationid', this).val(),
                     ItemName: $('td .clsitemsearch', this).val(),       

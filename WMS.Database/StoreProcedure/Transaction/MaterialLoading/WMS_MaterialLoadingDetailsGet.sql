@@ -69,7 +69,7 @@ BEGIN
 		,((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0))   AS AdviceQty,
 		 CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,AM.AccountName AS PartyAccountName
 		 ,CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,S.CategoryMasterId,SDC.ReferenceId AS ReferanceBatchDetailsStockId,
-		REPLACE(SDC.TableName,'BatchDetails','') AS ReferanceType
+		REPLACE(SDC.TableName,'BatchDetails','') AS ReferanceType,ShortCloseQty,CASE WHEN ShortCloseQty > 0 THEN 1 ELSE 0 END AS ShortClose
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetails SD
 		ON S.SalesAdviceId = SD.SalesAdviceId
@@ -78,10 +78,10 @@ BEGIN
 		AND DocumentDate<= @toDate AND DocumentDate > = @fromDate AND DocumentNo = @docNo 
 		LEFT JOIN 
 		(
-			SELECT MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId,SUM(LodingQty) AS LodingQty , SUM(BreakageQty) AS BreakageQty
+			SELECT MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId,SUM(LodingQty) AS LodingQty , SUM(BreakageQty) AS BreakageQty,ISNULL(ShortCloseQty,0) AS ShortCloseQty
 			FROM MaterialLoadingdetails
 			WHERE MaterialLoadingId = @materialLoadingId 
-			GROUP BY MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId
+			GROUP BY MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId,ShortCloseQty
 		) AS ML
 		ON SDC.SalesAdviceDetailsCalculationId = ML.SalesAdviceDetailsCalculationId
 		LEFT JOIN Munim003..ItemMaster I

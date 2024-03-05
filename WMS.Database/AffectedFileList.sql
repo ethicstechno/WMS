@@ -373,3 +373,6 @@ ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
 --WMS_StockReceiptDetailsInsertUpdate -- send in skype 
 -- stockrecerpit view
 -- projobworker  view
+
+---
+ALTER TABLE WMS..MaterialLoadingDetails ADD ShortCloseQty numeric(18, 3) DEFAULT 0

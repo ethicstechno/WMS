@@ -27,6 +27,7 @@ CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
 	@itemMasterId NUMERIC(18,0),
 	@lodingQty NUMERIC(18,3),
 	@breakageQty NUMERIC(18,3),
+	@shortCloseQty NUMERIC(18,3),
 	@unit VARCHAR(10),
 	@batchNo VARCHAR(10),
 	@salesAdviceDetailsId NUMERIC(18,0),
@@ -55,7 +56,8 @@ BEGIN
 		BatchNo,
 		SalesAdviceDetailsId,
 		SalesAdviceDetailsCalculationId,
-		DivisionMasterId
+		DivisionMasterId,
+		ShortCloseQty
 		)
 		VALUES
 		(
@@ -67,7 +69,8 @@ BEGIN
 		@batchNo,
 		@salesAdviceDetailsId,
 		@salesAdviceDetailsCalculationId,
-		@divisionMasterId
+		@divisionMasterId,
+		@shortCloseQty
 		)
 
 		SET @returnValue = @@IDENTITY
@@ -86,7 +89,8 @@ BEGIN
 			BatchNo = @batchNo,
 			SalesAdviceDetailsId = @salesAdviceDetailsId,
 			SalesAdviceDetailsCalculationId = @salesAdviceDetailsCalculationId,
-			DivisionMasterId = @divisionMasterId
+			DivisionMasterId = @divisionMasterId,
+			ShortCloseQty = @shortCloseQty
 			WHERE materialLoadingDetailsId=@materialLoadingDetailsId 	 	
 
 			set @returnValue = @materialLoadingDetailsId

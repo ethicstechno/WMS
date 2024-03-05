@@ -249,6 +249,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@itemMasterId", materialLoadingDetails.ItemMasterId,DbType.Decimal);
                 parameter.AddParam("@lodingQty", materialLoadingDetails.LodingQty, DbType.Decimal);
                 parameter.AddParam("@breakageQty", materialLoadingDetails.BreakageQty, DbType.Decimal);
+                parameter.AddParam("@shortCloseQty", materialLoadingDetails.ShortCloseQty, DbType.Decimal);
                 parameter.AddParam("@unit", materialLoadingDetails.Unit);
                 parameter.AddParam("@batchNo", materialLoadingDetails.BatchNo);
                 parameter.AddParam("@salesAdviceDetailsId", materialLoadingDetails.SalesAdviceDetailsId, DbType.Decimal);
