@@ -43,8 +43,9 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-                //context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-                context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
+				 rp_ItemConvert = new RP_ItemConvert(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+               // context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
@@ -61,15 +62,15 @@ namespace WMS.BLL.Transaction
                 }
 				if (itemConvert.ItemConvertId>0)
 				{
-                    //context.CommitTransaction();
-                    context.CommitTransaction(ref TransID);
+                    context.CommitTransaction();
+                    // context.CommitTransaction(ref TransID);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
 				else
                 {
-                    //context.RollbackTransaction();
-                    context.RollbackTransaction(ref TransID);
+                    context.RollbackTransaction();
+                    //context.RollbackTransaction(ref TransID);
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.RecordNotSave;
 				}
@@ -77,17 +78,17 @@ namespace WMS.BLL.Transaction
             }
 			catch (Exception e)
 			{
-                //context.RollbackTransaction();
-                context.RollbackTransaction(ref TransID);
+               context.RollbackTransaction();
+                //context.RollbackTransaction(ref TransID);
                 ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
                 throw;
             }
-            finally
-            {
-                context.Disconnect();
-            }
+            //finally
+            //{
+            //    context.Disconnect();
+            //}
             
         }
 		public StatusCode GetItemConvert(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId)

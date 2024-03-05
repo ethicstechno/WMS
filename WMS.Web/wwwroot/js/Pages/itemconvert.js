@@ -876,6 +876,9 @@ wms.ItemConvert = (function () {
                     wms.dialog.ShowToaster(DialogType.Success, response.message);
                     window.location.href = "/ItemConvert";
                 }
+                else if (response.code == 500 && response.error != null) {                   
+                        wms.dialog.ShowToaster(DialogType.Error, response.error.message);        
+                }
                 else {
                     wms.dialog.ShowToaster(DialogType.Error, response.message);
                 }

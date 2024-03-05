@@ -42,7 +42,8 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                rp_MaterialLoading = new RP_MaterialLoading(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				itemConvert.MaterialLoadingId = rp_MaterialLoading.InsertUpdateMaterialLoading(itemConvert,connectionString);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
@@ -90,6 +91,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
+				throw;
             }
             return statusCode;
         }

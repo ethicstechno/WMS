@@ -61,7 +61,7 @@ BEGIN
 				    Where
 				    '+@referanceType+'BatchDetailsStockId='+Convert(varchar(20),@referanceBatchDetailsStockId)+''	
 				  )
-	Print (@SQLQuery)
+	--Print (@SQLQuery)
 	Exec  (@SQLQuery)	
 
 	---- Changed by Nitin 16/09/23
@@ -146,7 +146,7 @@ BEGIN
 			AND ParentItemConvertDetailsId = @itemConvertDetailsId
 			AND TransactionType = 'I'
 		End
-	Print 'InwardStockTransferBatchDetailsStockId : ' + convert(varchar(50), @inwardStockTransferBatchDetailsStockId ) + 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
+	--Print 'InwardStockTransferBatchDetailsStockId : ' + convert(varchar(50), @inwardStockTransferBatchDetailsStockId ) + 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
 
 	-- get transaction currency setup id
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
@@ -348,8 +348,8 @@ BEGIN
 
 	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef)
 	
-	print 'add inward'
-	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)	
+	--print 'add inward'
+	--print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)	
 	--print @m
 	IF (@addNewTransferInward = 1)
 	BEGIN
@@ -631,14 +631,14 @@ BEGIN
 
 		END
 
-		print 'successfully add new record'
+		--print 'successfully add new record'
 	END
 	ELSE
 	BEGIN
 		-- UPDATE DATA	
-		print convert(varchar(50), @mStockTransferBatchDetailsId) + ' : StockTransferBatchDetailsId ' +
-					convert(varchar(50),@mStockTransferDetailsId) + ' : StockTransferDetailsId ' +
-					convert(varchar(50),@mStockTransferId) + ' : StockTransferId '
+		--print convert(varchar(50), @mStockTransferBatchDetailsId) + ' : StockTransferBatchDetailsId ' +
+		--			convert(varchar(50),@mStockTransferDetailsId) + ' : StockTransferDetailsId ' +
+		--			convert(varchar(50),@mStockTransferId) + ' : StockTransferId '
 					
 		-- set transaction mode
 		SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
@@ -673,7 +673,7 @@ BEGIN
 										FROM Munim003.dbo.StockTransferBatchDetails  
 										WHERE StockTransferDetailsId = @mStockTransferDetailsId
 										)
-		print 'TotalDetailsQuantity : ' + convert(varchar(50), @mTotalDetailsQuantity)
+		--print 'TotalDetailsQuantity : ' + convert(varchar(50), @mTotalDetailsQuantity)
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.StockTransferDetails 
 		SET Quantity = @mTotalDetailsQuantity,
@@ -719,10 +719,10 @@ BEGIN
 
 		END
 
-		print 'successfully update'
+		--print 'successfully update'
 	END
 
-	print 'add outward'
+	--print 'add outward'
 	IF (@addNewTransferOutward = 1)
 	BEGIN
 		
@@ -914,7 +914,7 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' )
 			WHERE ' + + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
-			Print (@SqlStr)
+			--Print (@SqlStr)
 			Exec  (@SqlStr)
 		
 		-- Do not Entry for Outward In Batch Details Stock record - Outward
@@ -1012,7 +1012,7 @@ BEGIN
 
 		END
 
-		print 'successfully add new record outward'
+		--print 'successfully add new record outward'
 	END
 	ELSE
 	BEGIN
@@ -1051,7 +1051,7 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' + ' + convert(varchar(50), @previousQuantity) + ')
 			WHERE ' + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
-			Print (@SqlStr)
+			--Print (@SqlStr)
 			Exec  (@SqlStr)
 		/* -- Entry Not Done for Outward in stock Transfer batch details stock 
 		   So Update not Required For Outward in StockTransferBatchDetailsStock   Table
@@ -1061,7 +1061,7 @@ BEGIN
 										FROM Munim003.dbo.StockTransferBatchDetails  
 										WHERE StockTransferDetailsId = @mOutwardStockTransferDetailsId
 										)
-	    print 'munim OutwardStockTransferDetailsId : ' + convert(varchar(50), @mOutwardStockTransferDetailsId)
+	    --print 'munim OutwardStockTransferDetailsId : ' + convert(varchar(50), @mOutwardStockTransferDetailsId)
 
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.StockTransferDetails 
@@ -1106,7 +1106,7 @@ BEGIN
 
 		END
 
-		print 'successfully update outward'
+		--print 'successfully update outward'
 	END
 	
 	RETURN ISNULL(@inwardStockTransferBatchDetailsStockId,0)

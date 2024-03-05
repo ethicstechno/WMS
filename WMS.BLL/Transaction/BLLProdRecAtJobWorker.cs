@@ -41,7 +41,8 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				prodRecAtJobWorker.ProdRecAtJobWorkerId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorker(prodRecAtJobWorker,connectionString);
 				if(prodRecAtJobWorker.ProdRecAtJobWorkerDetails!=null && prodRecAtJobWorker.ProdRecAtJobWorkerDetails.Count>0)
                 {
@@ -76,6 +77,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
+				throw;
             }
             return statusCode;
         }

@@ -107,7 +107,7 @@ namespace WMS.Web.Controllers
             {
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error.Code = "Exception";
-                statusCode.Error.Message = ex.Message + "\n" + ex.StackTrace;
+                statusCode.Error.Message = ex.Message;/* + "\n" + ex.StackTrace;*/
             }
             return Json(statusCode);
         }

@@ -64,7 +64,7 @@ BEGIN
 				    Where
 				    '+@referanceType+'BatchDetailsStockId='+Convert(varchar(20),@referanceBatchDetailsStockId)+''	
 				  )
-	Print (@SQLQuery)
+	--Print (@SQLQuery)
 	Exec  (@SQLQuery)	
 
 	---- Changed by Nitin 16/09/23
@@ -147,8 +147,8 @@ BEGIN
 			AND ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
 			AND TransactionType = 'I'
 		End
-	print 'InwardStockBatchDetailsStockId : ' + convert(varchar(50), @inwardStockBatchDetailsStockId ) 
-			+ 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
+	--print 'InwardStockBatchDetailsStockId : ' + convert(varchar(50), @inwardStockBatchDetailsStockId ) 
+	--		+ 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
 
 	-- get transaction currency setup id
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
@@ -351,8 +351,8 @@ BEGIN
 	
 	SET @godownMasterIdOutward = (Select Top 1 GodownMasterId From #TempMunimIWRef) ----Changed by Nitin 16/09/23
 
-	print 'add inward'
-	print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
+	--print 'add inward'
+	--print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)
 	--print @m
 	IF (@addNewTransferInward = 1)
 	BEGIN
@@ -499,15 +499,15 @@ BEGIN
 
 		END
 
-		print 'successfully add new record'
+		--print 'successfully add new record'
 	END
 	ELSE
 	BEGIN
 
 		-- UPDATE DATA	
-		print convert(varchar(50), @mProdRecAtJobworkerBatchDetailsId) + ' : ProdRecAtJobworkerBatchDetailsId ' +
-					convert(varchar(50),@mProdRecAtJobworkerDetailsId) + ' : ProdRecAtJobworkerDetailsId ' +
-					convert(varchar(50),@mProdRecAtJobworkerId) + ' : ProdRecAtJobworkerId '
+		--print convert(varchar(50), @mProdRecAtJobworkerBatchDetailsId) + ' : ProdRecAtJobworkerBatchDetailsId ' +
+		--			convert(varchar(50),@mProdRecAtJobworkerDetailsId) + ' : ProdRecAtJobworkerDetailsId ' +
+		--			convert(varchar(50),@mProdRecAtJobworkerId) + ' : ProdRecAtJobworkerId '
 					
 		-- set transaction mode
 		SET @transactionMode = ( SELECT TOP 1 PRJWD.TransactionMode 
@@ -542,7 +542,7 @@ BEGIN
 										FROM Munim003.dbo.ProdRecAtJobworkerBatchDetails  
 										WHERE ProdRecAtJobworkerDetailsId = @mProdRecAtJobworkerDetailsId
 										)
-		print 'TotalDetailsQuantity : ' + convert(varchar(50), @mTotalDetailsQuantity)
+		--print 'TotalDetailsQuantity : ' + convert(varchar(50), @mTotalDetailsQuantity)
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.ProdRecAtJobworkerDetails 
 		SET Quantity = @mTotalDetailsQuantity,
@@ -588,10 +588,10 @@ BEGIN
 
 		END
 
-		print 'successfully update'
+		--print 'successfully update'
 	END
 
-	print 'add outward'
+	--print 'add outward'
 	IF (@addNewTransferOutward = 1)
 	BEGIN
 		
@@ -608,10 +608,10 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' )
 			WHERE ' + + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
-			Print (@SqlStr)
+			--Print (@SqlStr)
 			Exec  (@SqlStr)
 		
-		print 'successfully updated record outward in case of  add mode'
+		--print 'successfully updated record outward in case of  add mode'
 	END
 	ELSE
 	BEGIN
@@ -629,7 +629,7 @@ BEGIN
 		/* -- Entry Not Done for Outward in prod.Rec.Jobworker table
 		   -- Update only Avl.Qty
 		*/
-		print 'successfully update outward in Edit mode'
+		--print 'successfully update outward in Edit mode'
 	END
 
 	

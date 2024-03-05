@@ -41,7 +41,8 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                rp_PalletTransfer = new RP_PalletTransfer(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString);
 				if(palletTransfer.ItemTransferDetails != null && palletTransfer.ItemTransferDetails.Count>0)
                 {
@@ -74,6 +75,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
+                throw;
             }
             return statusCode;
         }

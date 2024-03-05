@@ -40,7 +40,8 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
 			try
 			{
-				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                rp_LocationTransfer = new RP_LocationTransfer(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString);
 				if(locationTransfer.ItemTransferDetails != null && locationTransfer.ItemTransferDetails.Count>0)
                 {
@@ -73,6 +74,7 @@ namespace WMS.BLL.Transaction
 				ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
+                throw;
             }
             return statusCode;
         }

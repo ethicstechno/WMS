@@ -871,6 +871,8 @@ wms.ProdRecAtJobWorker = (function () {
                 if (response.code == 200) {
                     wms.dialog.ShowToaster(DialogType.Success, response.message);
                     window.location.href = "/ProdRecAtJobWorker";
+                } else if (response.code == 500 && response.error != null) {
+                    wms.dialog.ShowToaster(DialogType.Error, response.error.message);
                 }
                 else {
                     wms.dialog.ShowToaster(DialogType.Error, response.message);

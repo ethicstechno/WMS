@@ -175,7 +175,7 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-	print 'else';
+	--print 'else';
 	
 		SELECT @InwardId = itemConvertDetailsId,@inwardPreviousQty = Quantity 
 		FROM itemConvertDetails
@@ -278,7 +278,7 @@ BEGIN
 					UPDATE  '+@documentType+'Details 
 					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
 					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
-					PRINT @sqlString
+					--PRINT @sqlString
 					EXEC (@sqlString)
 
 					DECLARE @tmpPndQty DECIMAL(18,3) = 0			

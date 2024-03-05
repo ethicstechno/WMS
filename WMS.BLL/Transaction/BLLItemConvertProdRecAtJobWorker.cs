@@ -42,8 +42,10 @@ namespace WMS.BLL.Transaction
             SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
 			try
-			{                
-                context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
+			{
+                rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
+                //context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorker,TransID, connectionString);
 				if(itemConvertProdRecAtJobWorker.ItemTransferDetails != null && itemConvertProdRecAtJobWorker.ItemTransferDetails.Count>0)
                 {
@@ -62,15 +64,15 @@ namespace WMS.BLL.Transaction
                 }
 				if (itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId>0)
 				{
-                    //context.CommitTransaction();
-                    context.CommitTransaction(ref TransID);
+                    context.CommitTransaction();
+                    //context.CommitTransaction(ref TransID);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
 				else
                 {
-                    //context.RollbackTransaction();
-                    context.RollbackTransaction(ref TransID);
+                    context.RollbackTransaction();
+                    //context.RollbackTransaction(ref TransID);
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.RecordNotSave;
 				}
@@ -78,8 +80,8 @@ namespace WMS.BLL.Transaction
             }
 			catch (Exception e)
 			{
-                //context.RollbackTransaction();
-                context.RollbackTransaction(ref TransID);
+                context.RollbackTransaction();
+                //context.RollbackTransaction(ref TransID);
                 ExceptionLog.WriteErrorLog(e);
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Message = e.Message;
