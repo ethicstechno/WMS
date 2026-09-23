@@ -1,8 +1,4 @@
-﻿USE [WMS]
-GO
-
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemGlobalGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemGlobalGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemGlobalGet
@@ -33,8 +29,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	DECLARE @sqlQuery VARCHAR(MAX)=''
@@ -59,17 +54,24 @@ BEGIN
 	END
 
 	SET @sqlQuery=  '
-	SELECT TOP 100 *
+	SELECT TOP 100 --*
+	ItemMasterId
+	,ProductCode
+	,ItemCode
+	,(case when productcode<>''''  then ( ''('' + ProductCode+ '') '' + ItemName) else ItemName end) as  ItemName
+	,unit
 	FROM Munim003..ItemMaster
 	WHERE 
 	ItemCode Like ''FG%'' and
-	ItemMasterId Not in (Select RestrictedObjectId From Munim003..RestrictionMaster where RestrictFormId=22 and FormId=12)
+	ItemMasterId Not in (Select RestrictedObjectId From Munim003..RestrictionMaster where RestrictFormId=22 and FormId=12) and
 	ItemName like  '+ @Itemname +' OR
-	ItemCode like  '+ @Itemname +''
-	print @sqlQuery
-		EXEC (@sqlQuery  + @conditionQuery)
+	ItemCode like  '+ @Itemname +'
+	OR 	ProductCode like  '+ @Itemname +''
+	
+	EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
+
 
 END
+GO

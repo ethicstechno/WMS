@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDelete')
 BEGIN
 	DROP PROCEDURE WMS_PalletTransferDelete
 END
@@ -49,7 +46,7 @@ BEGIN
 		INNER JOIN PalletTransferDetails LTD
 		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 		WHERE LTD.PalletTransferId =' + CONVERT(VARCHAR(18), @palletTransferId)
-		PRINT @sqlString
+		
 		EXEC (@sqlString)
 		
 		END

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsInsertUpdate
@@ -52,10 +49,8 @@ BEGIN
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
-
-	SELECT @godownMasterId = GodownMasterId -- set godown item location wise
-	FROM LocationMaster
-	WHERE LocationMasterId = @locationMasterId
+	
+	Select @godownMasterId=GodownMasterId From LocationMaster Where LocationMasterId=@locationMasterId  ----Change by Nitin 19102023
 
 	IF NOT EXISTS (SELECT 1 FROM ProdRecAtJobWorkerDetails WITH(NOLOCK) WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId)
 	BEGIN
@@ -157,3 +152,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

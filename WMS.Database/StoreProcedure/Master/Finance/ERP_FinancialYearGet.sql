@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_FinancialYearGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_FinancialYearGet')
 BEGIN
 	
 	DROP PROCEDURE ERP_FinancialYearGet
@@ -26,8 +23,7 @@ WITH ENCRYPTION
 AS 
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON; 
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 		SELECT FinancialYearId,YearId, 
@@ -38,6 +34,6 @@ BEGIN
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

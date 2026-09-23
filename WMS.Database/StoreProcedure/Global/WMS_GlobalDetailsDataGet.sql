@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GlobalDetailsDataGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GlobalDetailsDataGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_GlobalDetailsDataGet
@@ -111,7 +108,7 @@ BEGIN
 		AND V.CompanyMasterId = @companyMasterId
 		AND V.BranchGodownMasterId = @branchGodownMasterId
 		AND V.ItemCode Like 'FG%' 
-		AND (V.ItemName like  Replace(@itemName,'''','')  OR ItemCode like Replace(@itemName,'''','') )
+		AND ((case when v.productcode<>''  then ( '(' + v.ProductCode+ ') ' + v.ItemName) else v.ItemName end) like  Replace(@itemName,'''','')  OR ItemCode like Replace(@itemName,'''','') )
 		AND X.ReferenceId Is Null
 		AND V.BatchNo like Replace(@batchno,'''','') 
 		
@@ -136,12 +133,12 @@ BEGIN
 							FROM #tmpPallet T
 							INNER JOIN Munim003..ItemMaster IM
 							ON T.ItemMasterId = IM.ItemMasterId
-							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
+							AND ((case when im.productcode<>''''  then ( ''('' + im.ProductCode+ '') '' + im.ItemName) else im.ItemName end) like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 							INNER JOIN Munim003..DivisionMaster DM
 							ON T.DivisionMasterId = DM.DivisionMasterId
 						'
-		PRINT @sqlQuery
+		
 		EXEC (@sqlQuery)
 		
 
@@ -249,14 +246,15 @@ BEGIN
 				Begin
 					Set @sqlQuery = '
 						Select LM.LocationName,PM.PalletName,T.PalletMasterId,T.LocationMasterId,T.DivisionMasterId,DM.DivisionName,T.ItemMasterId,ToItemMasterId,
-						IM.ItemName,IM.ItemCode,'''' As ToItemName,
+						(case when im.productcode<>''''  then ( ''('' + im.ProductCode+ '') '' + im.ItemName) else im.ItemName end) ItemName
+						,IM.ItemCode,'''' As ToItemName,
 						Quantity,PendingQuantity,T.Unit,T.BatchNo,InwardBatchNo,
 						DocumentDetailsId,DocumentType,
 						ReferanceBatchDetailsStockId,ReferanceType
 						From #tmpPallet T
 						INNER JOIN Munim003..ItemMaster IM
 							ON T.ItemMasterId = IM.ItemMasterId
-							AND (IM.ItemName like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
+							AND ((case when im.productcode<>''''  then ( ''('' + im.ProductCode+ '') '' + im.ItemName) else im.ItemName end) like  '+ @itemName +' OR IM.ItemCode like  '+ @itemName +')
 							AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 						INNER JOIN Munim003..DivisionMaster DM
 						ON T.DivisionMasterId = DM.DivisionMasterId
@@ -268,14 +266,16 @@ BEGIN
 					END
 			Else
 				Set @sqlQuery = '
-				Select Distinct T.ItemMasterId,IM.ItemName,IM.ItemCode
+				Select Distinct T.ItemMasterId
+				,(case when im.productcode<>''''  then ( ''('' + im.ProductCode+ '') '' + im.ItemName) else im.ItemName end) ItemName
+				,IM.ItemCode
 				From #tmpPallet T
 				INNER JOIN Munim003..ItemMaster IM
 					ON T.ItemMasterId = IM.ItemMasterId
-					AND (IM.ItemName LIKE '+ @itemName +' OR IM.ItemCode LIKE '+ @itemName +')
+					AND ((case when im.productcode<>''''  then ( ''('' + im.ProductCode+ '') '' + im.ItemName) else im.ItemName end) LIKE '+ @itemName +' OR IM.ItemCode LIKE '+ @itemName +')
 					AND (T.BatchNo LIKE '+ @batchno +' OR T.BatchNo LIKE '+ @batchno +')
 				'
-			PRINT @sqlQuery
+			
 			EXEC (@sqlQuery)
 
 		END
@@ -285,3 +285,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertInsertUpdate
@@ -97,7 +94,7 @@ BEGIN
 			EditVersion=@entryVersion,
 			EditDateTime=GETDATE(),
 			YearId = @yearId
-			WHERE ItemConvertId=@itemConvertId 
+			WHERE ItemConvertId=@itemConvertId
 
 			SET @returnValue = @itemConvertId
 
@@ -112,3 +109,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

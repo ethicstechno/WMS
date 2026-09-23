@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterObj')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterObj')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletMasterObj
@@ -31,13 +28,12 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 		SELECT * FROM PalletMaster WHERE PalletMasterId=@palletMasterId
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

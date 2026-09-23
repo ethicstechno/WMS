@@ -44,30 +44,30 @@ namespace WMS.BLL.Transaction
 			{
                 rp_MaterialLoading = new RP_MaterialLoading(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				itemConvert.MaterialLoadingId = rp_MaterialLoading.InsertUpdateMaterialLoading(itemConvert,connectionString);
+				itemConvert.MaterialLoadingId = rp_MaterialLoading.InsertUpdateMaterialLoading(itemConvert,connectionString, context);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in itemConvert.ItemTransferDetails)
                     {
 						item.MaterialLoadingId = itemConvert.MaterialLoadingId;
-						item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetails(item,connectionString); 
+						item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetails(item,connectionString, context); 
 						if(item.MaterialLoadingDetailsPalletLink != null) 
 						{ 
 							foreach (var item1 in item.MaterialLoadingDetailsPalletLink)
 							{
 								item1.MaterialLoadingId = item.MaterialLoadingId;
 								item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;
-                                item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString);
+                                item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString, context);
                                 if (item1.Quantity <= 0)
 								{
-									rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString);
+									rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString, context);
 								}
 								
 							}
                         }
                         if (item.LodingQty <= 0 &&  item.BreakageQty <=0 )
                         {
-                            rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString);
+                            rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString, context);
                         }
 
                     }
@@ -237,25 +237,31 @@ namespace WMS.BLL.Transaction
         public StatusCode DeleteMaterialLoading(decimal materialLoadingId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_MaterialLoading = new RP_MaterialLoading(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var materialLoading = rp_MaterialLoading.GetMaterialLoadingDetails(materialLoadingId, connectionString);
-				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString);
+				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(materialLoading), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new MaterialLoading();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -266,23 +272,29 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteMaterialLoadingDetails(decimal itemConvertDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_MaterialLoading = new RP_MaterialLoading(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_MaterialLoading.DeleteMaterialLoadingDetails(itemConvertDetailsId, connectionString);
+				bool result = rp_MaterialLoading.DeleteMaterialLoadingDetails(itemConvertDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = e.Message;

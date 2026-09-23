@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertGet
@@ -35,8 +32,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @sqlString NVARCHAR(max) =''
 
@@ -45,9 +41,10 @@ BEGIN
 		SR.ItemConvertId,
 		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
-		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName
 		--ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,
-		SR1.UsedQuantity
+		--SR1.UsedQuantity
+		,case when sr.DocumentDate> dt.DataLockTillDate then ISNULL(SR1.UsedQuantity,0) else (SELECT SUM(Quantity) FROM ItemConvertDetails where TransactionType = ''O'' AND ItemConvertId = SR.ItemConvertId) end AS UsedQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''O'' AND ItemConvertId = SR.ItemConvertId) AS TotalOWQuantity
 		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''I'' AND ItemConvertId = SR.ItemConvertId) AS TotalIWQuantity
 		,GM.GodownName AS BranchName
@@ -74,6 +71,9 @@ BEGIN
 		--ON SRD.FromItemMasterId = IM.ItemMasterId
 		--LEFT JOIN Munim003..ItemMaster IM1
 		--ON SRD.ToItemMasterId = IM1.ItemMasterId
+		left join (select min(DataLockTillDate)DataLockTillDate,BranchGodownMasterId,CompanyMasterId from Munim003..CategoryWiseDataLock
+		where CategoryMasterId=459 group by BranchGodownMasterId,CompanyMasterId)dt on dt.BranchGodownMasterId=sr.BranchGodownMasterId
+		and dt.CompanyMasterId=sr.CompanyMasterId 
 		WHERE 
 		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
 		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
@@ -103,14 +103,17 @@ BEGIN
 		
 	
 
-		PRINT @sqlString
+		
 		EXEC (@sqlString)
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+
+				   
+		
+GO
 
 				   
 		

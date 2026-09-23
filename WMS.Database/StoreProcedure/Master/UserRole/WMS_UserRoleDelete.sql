@@ -1,8 +1,4 @@
-﻿USE [WMS]
-GO
-
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDelete')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserRoleDelete
@@ -24,28 +20,30 @@ GO
 
 CREATE PROCEDURE WMS_UserRoleDelete
 (
-		@userRoleId NUMERIC(18,0),
-		@returnValue BIT out
+		@userRoleId numeric(18,0),
+		@returnValue bit out
 )
 WITH ENCRYPTION
 AS
 
 BEGIN
-
+	
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (SELECT 1 FROM UserRole  WITH(NOLOCK) WHERE UserRoleId=@userRoleId)
+	IF EXISTS (select 1 from UserRole  WITH(NOLOCK) where UserRoleId=@userRoleId)
 	BEGIN
-		DELETE FROM UserRoleDetails WHERE UserRoleId=@userRoleId
-		DELETE FROM UserRole WHERE UserRoleId=@userRoleId		
-		SET @returnValue=1	
+		DELETE FROM UserRoleDetails where UserRoleId=@userRoleId
+		DELETE FROM UserRole where UserRoleId=@userRoleId
+		
+		SET @returnValue=1
+	
 	END
 	RETURN @returnValue
-
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 
 END
+GO

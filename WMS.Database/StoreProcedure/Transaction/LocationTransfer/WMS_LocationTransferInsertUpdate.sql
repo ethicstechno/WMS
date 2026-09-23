@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationTransferInsertUpdate
@@ -108,3 +105,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

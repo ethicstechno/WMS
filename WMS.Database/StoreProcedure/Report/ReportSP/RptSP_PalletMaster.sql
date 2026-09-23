@@ -1,5 +1,3 @@
-USE [WMS]
-GO
 IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='RptSP_PalletMaster')
 BEGIN
 	
@@ -20,7 +18,8 @@ CREATE PROCEDURE [dbo].[RptSP_PalletMaster]
 AS 
 Begin
 
-	
+	SET NOCOUNT ON;   
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	  
 	Declare @SQLQuery varchar (Max)
 
@@ -29,10 +28,10 @@ Begin
 	Set @SQLQuery='
 		SELECT * FROM PalletMaster  WHERE 1=1 ' +@criteria
 
-	Print (@SQLQuery)
+	
 	Exec  (@SQLQuery)
 
-
+	SET NOCOUNT OFF
 
 	
 End

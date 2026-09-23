@@ -26,17 +26,21 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString)
+        public bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertProdRecAtJobWorkerId", itemConvertProdRecAtJobWorkerId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -50,17 +54,21 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString)
+        public bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertProdRecAtJobWorkerDetailsId", itemConvertProdRecAtJobWorkerDetailsId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -120,10 +128,14 @@ namespace WMS.Repository.Services.Transaction
                 throw;
             }
         }
-        public decimal InsertUpdateItemConvertProdRecAtJobWorker(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorker(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 //context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerInsertUpdate";
@@ -141,7 +153,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@entryUserMasterId", itemConvertProdRecAtJobWorker.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", itemConvertProdRecAtJobWorker.EntryVersion);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     //context.CommitTransaction(ref TransID);
@@ -163,10 +175,14 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 //context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate";
@@ -195,7 +211,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@toLocationMasterId", itemConvertProdRecAtJobWorkerDetails.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertProdRecAtJobWorkerDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     //context.CommitTransaction(ref TransID);
@@ -215,10 +231,14 @@ namespace WMS.Repository.Services.Transaction
             //}
             //return itemConvertProdRecAtJobWorkerDetails.ItemConvertProdRecAtJobWorkerDetailsId;
         }
-        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 context.BeginTransaction(connectionString, ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate";
@@ -239,7 +259,7 @@ namespace WMS.Repository.Services.Transaction
 				parameter.AddParam("@divisionMasterId", itemConvertProdRecAtJobWorkerDetails.DivisionMasterId, DbType.Decimal);
 				parameter.AddParam("@remarks", itemConvertProdRecAtJobWorkerDetails.Remarks);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     context.CommitTransaction(ref TransID);

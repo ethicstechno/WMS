@@ -57,10 +57,14 @@ namespace WMS.Repository.Services.Master
             }
             return new LocationMaster();
         }
-        public decimal InsertUpdate(LocationMaster locationMaster, string connectionString)
+        public decimal InsertUpdate(LocationMaster locationMaster, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_LocationMasterInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -73,7 +77,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@deActivated", locationMaster.DeActivated);
                 parameter.AddParam("@qrCodeURL", locationMaster.QRCodeUrl);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     locationMaster.LocationMasterId = Convert.ToDecimal(arrayList[0]);
@@ -85,8 +89,12 @@ namespace WMS.Repository.Services.Master
             }
             return locationMaster.LocationMasterId;
         }
-        public bool Delete(decimal locationMasterId, string connectionString)
+        public bool Delete(decimal locationMasterId, string connectionString, SqlDbConnection dbContext)
         {
+            if (dbContext == null)
+            {
+                dbContext = context;
+            }
             bool returnValue = false;
             try
             {
@@ -95,7 +103,7 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@locationMasterId", locationMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);

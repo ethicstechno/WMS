@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerInsertUpdate
@@ -112,3 +109,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

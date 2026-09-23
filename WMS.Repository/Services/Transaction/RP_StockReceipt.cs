@@ -24,17 +24,21 @@ namespace WMS.Repository.Services.Transaction
         {
             context = _context;
         }       
-        public bool DeleteStockReceipt(decimal stockReceiptId, string connectionString)
+        public bool DeleteStockReceipt(decimal stockReceiptId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_StockReceiptDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@stockReceiptId", stockReceiptId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -48,17 +52,21 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString)
+        public bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_StockReceiptDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@stockReceiptDetailsId", stockReceiptDetailsId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -118,10 +126,14 @@ namespace WMS.Repository.Services.Transaction
                 throw;
             }
         }
-        public decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connectionString)
+        public decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_StockReceiptInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -140,7 +152,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@entryUserMasterId", stockReceipt.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", stockReceipt.EntryVersion);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     stockReceipt.StockReceiptId = Convert.ToDecimal(arrayList[0]);
@@ -155,10 +167,14 @@ namespace WMS.Repository.Services.Transaction
             return stockReceipt.StockReceiptId ;
 
         }
-        public decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connectionString)
+        public decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_StockReceiptDetailsInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -180,7 +196,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@batchStatus", stockReceiptDetails.BatchStatus);
                 parameter.AddParam("@godownMasterId", stockReceiptDetails.GodownMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     stockReceiptDetails.StockReceiptDetailsId = Convert.ToDecimal(arrayList[0]);

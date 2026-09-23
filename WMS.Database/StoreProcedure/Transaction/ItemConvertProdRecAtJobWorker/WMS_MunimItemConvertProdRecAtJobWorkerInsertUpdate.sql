@@ -1,6 +1,3 @@
-use wms  --  18.09.2023
-go
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -39,7 +36,9 @@ WITH ENCRYPTION
 AS
 BEGIN
 		
-	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	SET NOCOUNT ON;
+    SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	---- Changed by Nitin 16/09/23
 
 	Create Table #TempMunimIWRef
@@ -147,8 +146,8 @@ BEGIN
 			AND ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
 			AND TransactionType = 'I'
 		End
-	--print 'InwardStockBatchDetailsStockId : ' + convert(varchar(50), @inwardStockBatchDetailsStockId ) 
-	--		+ 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
+	
+	--print 'InwardStockBatchDetailsStockId : ' + convert(varchar(50), @inwardStockBatchDetailsStockId ) + 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
 
 	-- get transaction currency setup id
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.CompanyMaster WHERE CompanyMasterId = @companyMasterId )
@@ -416,7 +415,8 @@ BEGIN
 			QCRequired,
 			PassQuantity,
 			Remarks,
-			Purity
+			Purity,
+			RateperQuantity
 
 		)
 		VALUES
@@ -436,7 +436,8 @@ BEGIN
 			'N',
 			@inwardQuantity,
 			@remarks,
-			100
+			100,
+			1
 		)
 		-- set add ne Stock Transfer Details Id
 		SET @mProdRecAtJobworkerBatchDetailsId = @@IDENTITY
@@ -543,6 +544,7 @@ BEGIN
 										WHERE ProdRecAtJobworkerDetailsId = @mProdRecAtJobworkerDetailsId
 										)
 		--print 'TotalDetailsQuantity : ' + convert(varchar(50), @mTotalDetailsQuantity)
+		
 		-- update Stock Transfer Details
 		UPDATE Munim003.dbo.ProdRecAtJobworkerDetails 
 		SET Quantity = @mTotalDetailsQuantity,
@@ -589,6 +591,7 @@ BEGIN
 		END
 
 		--print 'successfully update'
+		
 	END
 
 	--print 'add outward'
@@ -624,7 +627,7 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity - ' + convert(varchar(50), @quantity) + ' + ' + convert(varchar(50), @previousQuantity) + ')
 			WHERE ' + @referanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @referanceBatchDetailsStockId )
 
-			Print (@SqlStr)
+			--Print (@SqlStr)
 			Exec  (@SqlStr)
 		/* -- Entry Not Done for Outward in prod.Rec.Jobworker table
 		   -- Update only Avl.Qty
@@ -648,6 +651,9 @@ BEGIN
 		DROP TABLE #WMS_MaxDocumentNo
 
 	END
+
+	SET NOCOUNT OFF
+    SET XACT_ABORT OFF
 
 END
 GO

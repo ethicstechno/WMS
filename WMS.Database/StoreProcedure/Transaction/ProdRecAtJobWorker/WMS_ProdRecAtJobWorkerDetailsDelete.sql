@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsDelete
 END
@@ -137,3 +134,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangePassword')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangePassword')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserChangePassword
@@ -49,3 +46,5 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO
+

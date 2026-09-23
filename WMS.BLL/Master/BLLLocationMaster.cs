@@ -15,6 +15,7 @@ using WMS.Repository.ServiceContracts.Global;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Global;
 using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
 
 namespace WMS.BLL.Master
 {
@@ -101,7 +102,7 @@ namespace WMS.BLL.Master
 
         public StatusCode InsertUpdate(LocationMaster locationMaster)
         {
-            SqlDbConnection dbConnection = new SqlDbConnection();
+            SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
 
             try
@@ -122,25 +123,25 @@ namespace WMS.BLL.Master
                     }
                 }
 
-                irp_LocationMaster = new RP_LocationMaster(dbConnection);
-                dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                irp_LocationMaster = new RP_LocationMaster(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string qrCode = string.Empty;
                 if(!string.IsNullOrEmpty(locationMaster.LocationCode))
                 {
                     locationMaster.QRCodeUrl = Helpers.QRCodeGenerate(locationMaster.LocationCode,locationMaster.LocationName,"QRCode.png", FloderName.LocationMaster.ToString(), locationMaster.LocationCode, false);
                 }
-                locationMaster.LocationMasterId = irp_LocationMaster.InsertUpdate(locationMaster, connectionString);
+                locationMaster.LocationMasterId = irp_LocationMaster.InsertUpdate(locationMaster, connectionString,context);
                 if(locationMaster.LocationMasterId > 0)
                 {
-                    iRP_GlobalValidation.MasterCodeInsertUpdate(locationMaster.FormId, locationMaster.LocationCode, connectionString) ;
+                    iRP_GlobalValidation.MasterCodeInsertUpdate(locationMaster.FormId, locationMaster.LocationCode, connectionString, context) ;
                 }
-                dbConnection.CommitTransaction();
+                context.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
             {
-                dbConnection.RollbackTransaction();
+                context.RollbackTransaction();
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Message = e.Message;
@@ -152,7 +153,9 @@ namespace WMS.BLL.Master
         public StatusCode Delete(decimal locationMasterId)
         {
             StatusCode statusCode = new StatusCode();
-
+            SqlDbConnection context = new SqlDbConnection();
+            irp_LocationMaster = new RP_LocationMaster(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
                 var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("LocationMaster", "LocationMaster", locationMasterId);
@@ -164,21 +167,24 @@ namespace WMS.BLL.Master
                 }
 
                 var locationMaster = irp_LocationMaster.GetLocationObj(locationMasterId, connectionString);
-                bool response = irp_LocationMaster.Delete(locationMasterId, connectionString);
+                bool response = irp_LocationMaster.Delete(locationMasterId, connectionString, context);
                 if (response)
                 {
+                    context.CommitTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(locationMaster), this.ToString(), "Delete");
                 }
                 else
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
                     statusCode.Message = MessageResources.DataNotFound;
                 }
             }
             catch (Exception e)
             {
+                context.RollbackTransaction();
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new LocationMaster();

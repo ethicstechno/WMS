@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletTransferDetailsGet
@@ -29,8 +26,7 @@ AS
 
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
@@ -84,6 +80,6 @@ BEGIN
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

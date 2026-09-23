@@ -57,10 +57,14 @@ namespace WMS.Repository.Services.Master
             }
             return new UserMaster();
         }
-        public decimal InsertUpdate(UserMaster userMaster, string connectionString)
+        public decimal InsertUpdate(UserMaster userMaster, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserMasterInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -77,7 +81,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@entryVersion", userMaster.EntryVersion);
                 parameter.AddParam("@deActivated", userMaster.DeActivated);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     userMaster.UserMasterId = Convert.ToDecimal(arrayList[0]);
@@ -89,17 +93,21 @@ namespace WMS.Repository.Services.Master
             }
             return userMaster.UserMasterId;
         }
-        public bool Delete(decimal userMasterId, string connectionString)
+        public bool Delete(decimal userMasterId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserMasterDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userMasterId", userMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -112,18 +120,22 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-        public bool ChangePassword(decimal userMasterId, string newPassword, string connectionString)
+        public bool ChangePassword(decimal userMasterId, string newPassword, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserChangePassword";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userMasterId", userMasterId, DbType.Decimal);
                 parameter.AddParam("@newPassword", newPassword);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -136,18 +148,22 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-        public bool ChangeProfile(decimal userMasterId,string profilePic, string connectionString)
+        public bool ChangeProfile(decimal userMasterId,string profilePic, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserChangeProfile";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userMasterId", userMasterId, DbType.Decimal);
                 parameter.AddParam("@profilePic", profilePic);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);

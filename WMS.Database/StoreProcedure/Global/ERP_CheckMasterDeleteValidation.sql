@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_CheckMasterDeleteValidation')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_CheckMasterDeleteValidation')
 BEGIN
 	
 	DROP PROCEDURE WMS_CheckMasterDeleteValidation
@@ -23,10 +20,10 @@ GO
 
 CREATE  PROCEDURE WMS_CheckMasterDeleteValidation
 (
-	@tableName VARCHAR(MAX),
-	@ignoreTablelist VARCHAR(max),
-	@referenceId NUMERIC(18,0),
-	@returnValue NUMERIC(18,0) out
+	@tableName varchar(MAX),
+	@ignoreTablelist varchar(max),
+	@referenceId numeric(18,0),
+	@returnValue numeric(18,0) out
 )
 WITH ENCRYPTION
 AS
@@ -48,23 +45,23 @@ BEGIN
 	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
 	INNER JOIN sys.columns AS SC 
 	ON SC.object_id = ST.object_id
-	WHERE (SC.name like '%'+@tableName+'Id')
+	AND (SC.name like '%'+@tableName+'Id')
 	AND ST.type_desc = 'USER_TABLE' AND ST.Name not in (
 	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
 
-	DECLARE @NumberofRow INT= (SELECT COUNT(*) FROM #temp) 
+	DECLARE @NumberofRow INT= (select COUNT(*) from #temp) 
 	DECLARE @inirow INT=1;  
 
 
 	WHILE @inirow<= @NumberofRow  
 	BEGIN
 
-		DECLARE @table VARCHAR(MAX)=(SELECT TableName FROM #temp WHERE ID=@inirow)  
-		DECLARE @columName VARCHAR(MAX)=(SELECT ColumName FROM #temp WHERE ID=@inirow)  
+		DECLARE @table VARCHAR(MAX)=(select TableName from #temp where ID=@inirow)  
+		DECLARE @columName VARCHAR(MAX)=(select ColumName from #temp where ID=@inirow)  
 		DECLARE @sql NVARCHAR(MAX) = '';
 		SET @sql = @sql + 
-		'SELECT @Status = CASE WHEN Count(1) > 0 THEN '+ CONVERT(VARCHAR(18), 1)+' ELSE '+ CONVERT(VARCHAR(18), 0)+' END FROM '+@table+' WHERE '+ @columName + ' = ''' + CONVERT(VARCHAR(18), @referenceId)+''''
-		PRINT @sql
+		'SELECT @Status = CASE WHEN Count(1) > 0 THEN '+ convert(varchar(18), 1)+' ELSE '+ convert(varchar(18), 0)+' END FROM '+@table+' WHERE '+ @columName + ' = ''' + convert(varchar(18), @referenceId)+''''
+		--PRINT @sql
 		exec sp_executesql @sql,N'@Status int out', @returnValue out
 	
 		IF(@returnValue=1)
@@ -75,11 +72,14 @@ BEGIN
 		SET @inirow = @inirow + 1; 
 	END;
 
-	DROP TABLE IF EXISTS #temp
-
+	
+	IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+    DROP TABLE #temp
+    
 	RETURN @returnValue
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 
 END
+GO

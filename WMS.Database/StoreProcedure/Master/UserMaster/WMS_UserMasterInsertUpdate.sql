@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserMasterInsertUpdate
@@ -109,3 +106,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

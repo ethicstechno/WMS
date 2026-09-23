@@ -42,16 +42,16 @@ namespace WMS.BLL.Transaction
 			{
                 rp_LocationTransfer = new RP_LocationTransfer(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString);
+				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString, context);
 				if(locationTransfer.ItemTransferDetails != null && locationTransfer.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in locationTransfer.ItemTransferDetails)
                     {
 						item.LocationTransferId = locationTransfer.LocationTransferId;
-						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString);
+						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString, context);
                         if(item.Quantity<=0)
                         {
-							rp_LocationTransfer.DeleteLocationTransferDetails(item.LocationTransferDetailsId, connectionString);
+							rp_LocationTransfer.DeleteLocationTransferDetails(item.LocationTransferDetailsId, connectionString, context);
 						}
 					}
                 }
@@ -154,25 +154,31 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteLocationTransfer(decimal locationTransferId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_LocationTransfer = new RP_LocationTransfer(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var locationTransfer = rp_LocationTransfer.GetLocationTransferDetails(locationTransferId, connectionString);
-				bool result = rp_LocationTransfer.DeleteLocationTransfer(locationTransferId, connectionString);
+				bool result = rp_LocationTransfer.DeleteLocationTransfer(locationTransferId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(locationTransfer), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new LocationTransfer();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -183,22 +189,28 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteLocationTransferDetails(decimal locationTransferDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_LocationTransfer = new RP_LocationTransfer(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_LocationTransfer.DeleteLocationTransferDetails(locationTransferDetailsId, connectionString);
+				bool result = rp_LocationTransfer.DeleteLocationTransferDetails(locationTransferDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
+				context.RollbackTransaction();
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();

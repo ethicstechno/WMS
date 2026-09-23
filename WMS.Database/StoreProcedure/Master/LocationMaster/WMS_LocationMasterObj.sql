@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterObj')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterObj')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationMasterObj
@@ -31,13 +28,12 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 		SELECT * FROM LocationMaster WHERE LocationMasterId=@locationMasterId
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

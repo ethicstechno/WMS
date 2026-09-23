@@ -12,15 +12,15 @@ namespace WMS.Repository.ServiceContracts.Transaction
     public interface IRP_MaterialLoading
     {
         List<MaterialLoadingList> GetMaterialLoading(string formdate, string todate, string palletMasterId, string locationMasterId, string partyAccountMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
-        decimal InsertUpdateMaterialLoading(MaterialLoading itemConvert, string connetionString);
-        decimal InsertUpdateMaterialLoadingDetails(GlobalDetailList itemConvertDetails, string connetionString);
-        decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connetionString);
+        decimal InsertUpdateMaterialLoading(MaterialLoading itemConvert, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateMaterialLoadingDetails(GlobalDetailList itemConvertDetails, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connetionString, SqlDbConnection dbContext);
         List<GlobalDetailList> GetMaterialLoadingDetailsData(string accountMasterId, string docNo, string fromDate, string toDate,string categoryMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         List<MaterialAdviceLoadingList> GetMaterialLoadingAdviceDetails(GetPeraMaterialLoadingDetailsPalletLink modelPara, string materialLoadingId, string connectionString);
         
         DataSet GetMaterialLoadingDetails(decimal materialLoadingId, string connecionString);
-        bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString);
-        bool DeleteMaterialLoadingAdviceDetails(decimal materialLoadingDetailsPalletLinkId, string connectionString);
-        bool DeleteMaterialLoadingDetails(decimal materialLoadingDetailsId, string connectionString);
+        bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteMaterialLoadingAdviceDetails(decimal materialLoadingDetailsPalletLinkId, string connectionString,SqlDbConnection dbContext);
+        bool DeleteMaterialLoadingDetails(decimal materialLoadingDetailsId, string connectionString, SqlDbConnection dbContext);
     }
 }

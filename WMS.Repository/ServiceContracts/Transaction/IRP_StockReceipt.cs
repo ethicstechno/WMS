@@ -12,10 +12,10 @@ namespace WMS.Repository.ServiceContracts.Transaction
     public interface IRP_StockReceipt
     {
         List<StockReceiptList> GetStockReceipt(StockReceipt stockReceipt, string connectionString);
-        decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connetionString);
-        decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connetionString);
+        decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connetionString, SqlDbConnection dbContext);
         DataSet GetStockReceiptDetails(decimal stockReceiptId, string connecionString);
-        bool DeleteStockReceipt(decimal stockReceiptId, string connectionString);
-        bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString);
+        bool DeleteStockReceipt(decimal stockReceiptId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString, SqlDbConnection dbContext);
        }
 }

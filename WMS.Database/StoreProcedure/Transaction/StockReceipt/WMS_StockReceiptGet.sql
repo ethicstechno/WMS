@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_StockReceiptGet
@@ -38,8 +35,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @sqlString NVARCHAR(max) =''
 
@@ -51,8 +47,9 @@ BEGIN
 		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
 		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
 		DM.DivisionName,
-		LM.LocationName,PM.PalletName,--IM.ItemName,
-		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		LM.LocationName,PM.PalletName--IM.ItemName,
+		---ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		,case when sr.DocumentDate> dt.DataLockTillDate then ISNULL(SR1.UsedQuantity,0) else (SELECT SUM(Quantity) FROM StockReceiptDetails WHERE StockReceiptId = SR.StockReceiptId) end AS UsedQuantity
 		,GM.GodownName AS BranchName
 		,GM1.GodownName
 		,AM.AccountName AS PartyAccountName
@@ -91,6 +88,9 @@ BEGIN
 		ON  SR.GodownMasterId = GM1.GodownMasterId
 		LEFT JOIN Munim003..AccountMaster AM 
 		ON  SR.PartyAccountMasterId = AM.AccountMasterId
+		left join (select min(DataLockTillDate)DataLockTillDate,CategoryMasterId,BranchGodownMasterId,CompanyMasterId,DivisionMasterId from Munim003..CategoryWiseDataLock
+		group by CategoryMasterId,BranchGodownMasterId,CompanyMasterId,DivisionMasterId)dt on dt.BranchGodownMasterId=sr.BranchGodownMasterId
+		and dt.CompanyMasterId=sr.CompanyMasterId and dt.DivisionMasterId=sr.DivisionMasterId and dt.CategoryMasterId=sr.CategoryMasterId
 		WHERE 
 		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
 		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
@@ -128,11 +128,11 @@ BEGIN
 		--AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		--END
 		
-		PRINT @sqlString
+		
 		EXEC (@sqlString)
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

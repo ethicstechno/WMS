@@ -1,7 +1,3 @@
-USE [WMS]
-GO
-
-
 IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationGlobalGet')
 BEGIN
 	
@@ -36,8 +32,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	DECLARE @sqlQuery VARCHAR(MAX)=''
@@ -64,7 +59,7 @@ BEGIN
 	DECLARE @IsExist int = 0
 
 
-		SELECT @IsExist = (1) FROM StockReceiptDetails  WHERE PalletMasterId = @palletMasterId -- add for location not search
+		SELECT @IsExist = (1) FROM RptView_StockInwardDetails  WHERE PalletMasterId = @palletMasterId and AvailableQuantity>0 -- add for location not search
  
  
 		 IF(@IsExist = 1 and @palletMasterId > 0)
@@ -122,10 +117,11 @@ BEGIN
 	--ON LM.GodownMasterId = GM.GodownMasterId
 	--WHERE LM.LocationName like  '+ @locationname +' OR
 	--LM.LocationCode like  '+ @locationname +''
-		PRINT @sqlQuery
+		
 		EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
+
 
 END
+GO

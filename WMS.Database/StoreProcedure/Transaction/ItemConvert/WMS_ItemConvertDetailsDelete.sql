@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ItemConvertDetailsDelete
 END
@@ -88,7 +85,7 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
 			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
 
-			Print (@sqlString)
+			
 			Exec  (@sqlString)
 			-- Delete From Munim  StockTransfer 
 			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferDetailsId IN (SELECT StockTransferDetailsId FROM #TempId)
@@ -107,7 +104,7 @@ BEGIN
 			INNER JOIN ItemConvertDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
-			PRINT @sqlString
+		
 			EXEC (@sqlString)
 		END
 		-- Delete From WMS ItemConvertDetails
@@ -122,3 +119,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

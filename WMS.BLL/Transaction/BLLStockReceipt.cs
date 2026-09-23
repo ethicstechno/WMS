@@ -43,7 +43,7 @@ namespace WMS.BLL.Transaction
 			{
                 rp_StockReceipt = new RP_StockReceipt(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				stockReceipt.StockReceiptId = rp_StockReceipt.InsertUpdateStockReceipt(stockReceipt,connectionString);
+				stockReceipt.StockReceiptId = rp_StockReceipt.InsertUpdateStockReceipt(stockReceipt,connectionString, context);
 				if(stockReceipt.StockReceiptDetails!=null && stockReceipt.StockReceiptDetails.Count>0)
                 {
                     foreach (var item in stockReceipt.StockReceiptDetails)
@@ -51,10 +51,10 @@ namespace WMS.BLL.Transaction
 						item.StockReceiptId = stockReceipt.StockReceiptId;
 						item.GodownMasterId = stockReceipt.GodownMasterId;
 						item.PartyAccountMasterId = stockReceipt.PartyAccountMasterId;
-                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString);
+                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString, context);
                         if(item.Quantity<=0)
                         {
-							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString);
+							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString, context);
 						}
 					}
                 }
@@ -157,25 +157,31 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteStockReceipt(decimal stockReceiptId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_StockReceipt = new RP_StockReceipt(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var stockReceipt = rp_StockReceipt.GetStockReceiptDetails(stockReceiptId, connectionString);
-				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString);
+				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(stockReceipt), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new StockReceipt();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -186,23 +192,29 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteStockReceiptDetails(decimal stockReceiptDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_StockReceipt = new RP_StockReceipt(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_StockReceipt.DeleteStockReceiptDetails(stockReceiptDetailsId, connectionString);
+				bool result = rp_StockReceipt.DeleteStockReceiptDetails(stockReceiptDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = e.Message;

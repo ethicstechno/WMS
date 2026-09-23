@@ -1,8 +1,4 @@
-﻿USE [WMS]
-GO
-
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PartyAccountGlobalGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PartyAccountGlobalGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_PartyAccountGlobalGet
@@ -33,8 +29,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	DECLARE @sqlQuery VARCHAR(MAX)=''
@@ -64,10 +59,10 @@ BEGIN
 	WHERE AccountIdentification = ''D'' AND
 	(AccountName like  '+ @partyAccountName +' OR
 	AccountCode like  '+ @partyAccountName +')'
-	print @sqlQuery
+	
 		EXEC (@sqlQuery  + @conditionQuery)
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDelete')
 BEGIN
 	DROP PROCEDURE WMS_MaterialLoadingDelete
 END
@@ -72,7 +69,7 @@ BEGIN
 				ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 				WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
 
-				PRINT @sqlString
+				
 				EXEC (@sqlString)
 			END
 			SET @Counter  = @Counter  + 1
@@ -92,3 +89,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

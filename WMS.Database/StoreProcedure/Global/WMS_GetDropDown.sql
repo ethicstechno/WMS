@@ -1,6 +1,3 @@
-USE [WMS]
-GO
-
 IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetDropDown')
 BEGIN
 	
@@ -33,8 +30,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @sqlString VARCHAR(MAX)=''
 	Declare @RestrictedDivisionMasterId varchar (1000)
@@ -47,7 +43,7 @@ BEGIN
 			SELECT GodownMasterId AS Id,GodownName AS Name 
 			FROM Munim003..GodownMaster
 			WHERE Type = ''G'' And GodownLevel = 0 '+@searchcretiria+'  ORDER BY GodownName'
-			PRINT (@sqlString)
+			
 			EXEC (@sqlString)
 	END
 	ELSE IF @type = 'BranchGodownMaster'
@@ -77,9 +73,16 @@ BEGIN
 	BEGIN
 	IF @formId = 8 --'StockReceipt'
 		BEGIN
-			SELECT CategoryName AS Name,CategoryMasterId AS Id 
-			FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG'
-			ORDER BY CategoryName
+		SELECT CategoryName AS Name,CategoryMasterId AS Id 
+		FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG' and @userMasterId<>20
+		union all
+		SELECT CategoryName AS Name,CategoryMasterId AS Id 
+		FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG.' and @userMasterId=20
+		
+
+			--SELECT CategoryName AS Name,CategoryMasterId AS Id 
+			--FROM Munim003..CategoryMaster WHERE ApplicableFormId = 213 and CategoryName='FG'
+			--ORDER BY CategoryName
 		END
 		IF @formId = 15 --'ProdRecAtJobWorker'
 		BEGIN
@@ -104,8 +107,9 @@ BEGIN
 			SET @sqlString = '
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 
 			FROM Munim003..DivisionMaster Where DivisionMasterId not in ('+@RestrictedDivisionMasterId+')
+			and DivisionMasterId  in (1,9,18,19,20,22,24)
 			ORDER BY DivisionName'
-			Print (@sqlString)
+			
 			Exec  (@sqlString)
 			
 		End
@@ -113,9 +117,9 @@ BEGIN
 		Begin
 			SET @sqlString = '
 			SELECT DivisionName AS Name,DivisionMasterId AS Id 
-			FROM Munim003..DivisionMaster 
+			FROM Munim003..DivisionMaster where  DivisionMasterId  in (1,9,18,19,20,22,24)
 			ORDER BY DivisionName'
-			Print (@sqlString)
+			
 			Exec  (@sqlString)
 		End
 		
@@ -143,6 +147,7 @@ BEGIN
 	END
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
+
 
 END
+GO

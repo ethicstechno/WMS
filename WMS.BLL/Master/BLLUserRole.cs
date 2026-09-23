@@ -12,6 +12,7 @@ using WMS.Model.Master;
 using WMS.Repository;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
 
 namespace WMS.BLL.Master
 {
@@ -71,10 +72,10 @@ namespace WMS.BLL.Master
 				rp_UserRole = new RP_UserRole(context);
 				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
 				
-				userRole.UserRoleId = rp_UserRole.InsertUpdate(userRole, connectionString);
+				userRole.UserRoleId = rp_UserRole.InsertUpdate(userRole, connectionString, context);
 				if(userRole.UserRoleDetails.Count>0)
                 {
-					rp_UserRole.DeleteAllUserRoleDetails(userRole.UserRoleId, connectionString);
+					rp_UserRole.DeleteAllUserRoleDetails(userRole.UserRoleId, connectionString, context);
                     foreach (var item in userRole.UserRoleDetails.Where(o=>o.AllowView || o.AllowDelete || o.AllowRights || o.AllowAdd || o.AllowEdit).ToList())
                     {
 						if(item.ParentId == 0 || item.ParentId == 1)
@@ -84,7 +85,7 @@ namespace WMS.BLL.Master
 								continue;
                         }
 						item.UserRoleId = userRole.UserRoleId;
-						item.UserRoleDetailsId = rp_UserRole.InsertUpdate(item,connectionString);
+						item.UserRoleDetailsId = rp_UserRole.InsertUpdate(item,connectionString, context);
                     }
                 }
 				context.CommitTransaction();
@@ -137,10 +138,13 @@ namespace WMS.BLL.Master
 		public StatusCode Delete(decimal userRoleId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_UserRole = new RP_UserRole(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var userRole = rp_UserRole.GetUserRoleById(userRoleId, connectionString);
-				bool result = rp_UserRole.Delete(userRoleId, connectionString);
+				bool result = rp_UserRole.Delete(userRoleId, connectionString, context);
 				if (result)
 				{
 					statusCode.Code = (int)HttpStatusCode.OK;

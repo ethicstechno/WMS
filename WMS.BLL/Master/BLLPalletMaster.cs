@@ -15,6 +15,7 @@ using WMS.Repository.ServiceContracts.Global;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Global;
 using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
 
 namespace WMS.BLL.Master
 {
@@ -101,7 +102,7 @@ namespace WMS.BLL.Master
 
         public StatusCode InsertUpdate(PalletMaster palletMaster)
         {
-            SqlDbConnection dbConnection = new SqlDbConnection();
+            SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
 
             try
@@ -118,24 +119,24 @@ namespace WMS.BLL.Master
                         return statusCode;
                     }
                 }
-                irp_PalletMaster = new RP_PalletMaster(dbConnection);
-                dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                irp_PalletMaster = new RP_PalletMaster(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 if (!string.IsNullOrEmpty(palletMaster.PalletCode))
                 {
                     palletMaster.QRCodeUrl = Helpers.QRCodeGenerate(palletMaster.PalletCode, palletMaster.PalletName, "QRCode.png", FloderName.PalletMaster.ToString(), palletMaster.PalletCode, false);
                 }
-                palletMaster.PalletMasterId = irp_PalletMaster.InsertUpdate(palletMaster, connectionString);
+                palletMaster.PalletMasterId = irp_PalletMaster.InsertUpdate(palletMaster, connectionString, context);
                 if (palletMaster.PalletMasterId > 0)
                 {
-                    iRP_GlobalValidation.MasterCodeInsertUpdate(palletMaster.FormId, palletMaster.PalletCode,connectionString);
+                    iRP_GlobalValidation.MasterCodeInsertUpdate(palletMaster.FormId, palletMaster.PalletCode,connectionString, context);
                 }
-                dbConnection.CommitTransaction();
+                context.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
             {
-                dbConnection.RollbackTransaction();
+                context.RollbackTransaction();
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Message = e.Message;
@@ -147,6 +148,9 @@ namespace WMS.BLL.Master
         public StatusCode Delete(decimal palletMasterId)
         {
             StatusCode statusCode = new StatusCode();
+            SqlDbConnection context = new SqlDbConnection();
+            irp_PalletMaster = new RP_PalletMaster(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
                 var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("PalletMaster", "PalletMaster", palletMasterId);
@@ -158,21 +162,24 @@ namespace WMS.BLL.Master
                 }
 
                 var palletMaster = irp_PalletMaster.GetPalletObj(palletMasterId, connectionString);
-                bool response = irp_PalletMaster.Delete(palletMasterId, connectionString);
+                bool response = irp_PalletMaster.Delete(palletMasterId, connectionString, context);
                 if (response)
                 {
+                    context.CommitTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletMaster), this.ToString(), "Delete");
                 }
                 else
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
                     statusCode.Message = MessageResources.DataNotFound;
                 }
             }
             catch (Exception e)
             {
+                context.RollbackTransaction();
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new PalletMaster();

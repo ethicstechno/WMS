@@ -22,17 +22,21 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-        public bool Delete(decimal userRoleId, string connectionString)
+        public bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserRoleDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userRoleId", userRoleId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -45,17 +49,21 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-        public bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString)
+        public bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserRoleDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userRoleId", userRoleId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -103,10 +111,14 @@ namespace WMS.Repository.Services.Master
             }
             return new UserRole();
         }
-        public decimal InsertUpdate(UserRole userRole, string connectionString)
+        public decimal InsertUpdate(UserRole userRole, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserRoleInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -116,7 +128,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@entryUserMasterId", userRole.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", userRole.EntryVersion);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     userRole.UserRoleId = Convert.ToDecimal(arrayList[0]);
@@ -128,10 +140,14 @@ namespace WMS.Repository.Services.Master
             }
             return userRole.UserRoleId;
         }
-        public decimal InsertUpdate(UserRoleDetails userRole, string connectionString)
+        public decimal InsertUpdate(UserRoleDetails userRole, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_UserRoleDetailsInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -145,7 +161,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@allowView", userRole.AllowView, DbType.Boolean);
                 parameter.AddParam("@menuType", userRole.MenuType, DbType.Boolean);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     userRole.UserRoleDetailsId = Convert.ToDecimal(arrayList[0]);

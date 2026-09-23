@@ -15,6 +15,7 @@ using WMS.Repository.ServiceContracts.Global;
 using WMS.Repository.ServiceContracts.Master;
 using WMS.Repository.Services.Global;
 using WMS.Repository.Services.Master;
+using WMS.Repository.Services.Transaction;
 
 namespace WMS.BLL.Master
 {
@@ -109,7 +110,7 @@ namespace WMS.BLL.Master
 
         public StatusCode InsertUpdate(UserMaster userMaster)
         {
-            SqlDbConnection dbConnection = new SqlDbConnection();
+            SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
 
             try
@@ -128,8 +129,8 @@ namespace WMS.BLL.Master
                         return statusCode;
                     }
                 }
-                irp_UserMaster = new RP_UserMaster(dbConnection);
-                dbConnection.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                irp_UserMaster = new RP_UserMaster(context);
+                context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string divisionmasterid = "";
                 for (int i = 0; i < userMaster.DivisionMasterId.Count; i++)
                 {
@@ -146,14 +147,14 @@ namespace WMS.BLL.Master
                     }
                 }
                 userMaster.RestrictedDivisionMasterId = divisionmasterid;
-                userMaster.UserMasterId = irp_UserMaster.InsertUpdate(userMaster, connectionString);
-                dbConnection.CommitTransaction();
+                userMaster.UserMasterId = irp_UserMaster.InsertUpdate(userMaster, connectionString, context);
+                context.CommitTransaction();
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
             {
-                dbConnection.RollbackTransaction();
+                context.RollbackTransaction();
                 ExceptionLog.WriteErrorLog(e);
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Message = e.Message;
@@ -165,25 +166,30 @@ namespace WMS.BLL.Master
         public StatusCode Delete(decimal userMasterId)
         {
             StatusCode statusCode = new StatusCode();
-
+            SqlDbConnection context = new SqlDbConnection();
+            irp_UserMaster = new RP_UserMaster(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
                 var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
-                bool response = irp_UserMaster.Delete(userMasterId, connectionString);
+                bool response = irp_UserMaster.Delete(userMasterId, connectionString,context);
                 if (response)
                 {
+                    context.CommitTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
                 }
                 else
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
                     statusCode.Message = MessageResources.DataNotFound;
                 }
             }
             catch (Exception e)
             {
+                context.RollbackTransaction();
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new UserMaster();
@@ -196,7 +202,9 @@ namespace WMS.BLL.Master
         public StatusCode ChangePassword(decimal userMasterId, string newPassword, string oldPassword)
         {
             StatusCode statusCode = new StatusCode();
-
+            SqlDbConnection context = new SqlDbConnection();
+            irp_UserMaster = new RP_UserMaster(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
                 var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
@@ -204,15 +212,17 @@ namespace WMS.BLL.Master
                 {
                     if (userMaster.Password == oldPassword)
                     {
-                        bool response = irp_UserMaster.ChangePassword(userMasterId, newPassword, connectionString);
+                        bool response = irp_UserMaster.ChangePassword(userMasterId, newPassword, connectionString, context);
                         if (response)
                         {
+                            context.CommitTransaction();
                             statusCode.Code = (int)HttpStatusCode.OK;
                             statusCode.Message = "SUCCESS";
                             ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
                         }
                         else
                         {
+                            context.RollbackTransaction();
                             statusCode.Code = (int)HttpStatusCode.BadRequest;
                             statusCode.Message = "NOTSUCCESS";
                         }
@@ -220,6 +230,7 @@ namespace WMS.BLL.Master
                     }
                     else
                     {
+                        context.RollbackTransaction();
                         statusCode.Code = (int)HttpStatusCode.OK;
                         statusCode.Message = "PASSWORDNOTMATCH";
                         ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
@@ -228,6 +239,7 @@ namespace WMS.BLL.Master
                 }
                 else
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = "USERNOTEXIST";
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
@@ -237,6 +249,7 @@ namespace WMS.BLL.Master
             }
             catch (Exception e)
             {
+                context.RollbackTransaction();
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new UserMaster();
@@ -249,7 +262,9 @@ namespace WMS.BLL.Master
         public StatusCode ChangeProfile(decimal userMasterId, string attachmentData,string attachmentFileName)
         {
             StatusCode statusCode = new StatusCode();
-
+            SqlDbConnection context = new SqlDbConnection();
+            irp_UserMaster = new RP_UserMaster(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
                 string profilePic = "";
@@ -257,20 +272,23 @@ namespace WMS.BLL.Master
                 {
                     profilePic = Helpers.UploadAttachment(attachmentData, attachmentFileName, FloderName.ProfilePic.ToString(),string.Empty, false, "");
                 }
-                bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString);
+                bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString, context);
                 if (response)
                 {
+                    context.CommitTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Success;
                 }
                 else
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
                     statusCode.Message = MessageResources.DataNotFound;
                 }
             }
             catch (Exception e)
             {
+                context.RollbackTransaction();
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
                 statusCode.Error = new Error();
                 statusCode.Data = new UserMaster();

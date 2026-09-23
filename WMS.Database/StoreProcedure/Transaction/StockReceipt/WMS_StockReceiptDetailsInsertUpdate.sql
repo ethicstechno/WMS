@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_StockReceiptDetailsInsertUpdate
@@ -48,14 +45,12 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-		DECLARE	@return_value NUMERIC(18,0) = 0
+	DECLARE	@return_value NUMERIC(18,0) = 0
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
 	
-	SELECT @godownMasterId = GodownMasterId -- set godown item location wise
-	FROM LocationMaster
-	WHERE LocationMasterId = @locationMasterId
+	Select @godownMasterId=GodownMasterId From LocationMaster Where LocationMasterId=@locationMasterId		----Change by Nitin 19102023
 
 	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
 	BEGIN
@@ -94,6 +89,7 @@ BEGIN
 
 		SET @returnValue = @@IDENTITY
 
+		
 		EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
 		@stockReceiptDetailsId = @stockReceiptDetailsId,
 		@stockReceiptId = @stockReceiptId,
@@ -157,3 +153,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

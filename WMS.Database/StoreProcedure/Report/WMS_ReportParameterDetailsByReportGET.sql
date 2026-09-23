@@ -1,8 +1,4 @@
-﻿
-USE [WMS]
-GO
-
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
@@ -23,10 +19,15 @@ WITH ENCRYPTION
 AS 
 BEGIN
 
-		SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
-		SELECT * FROM Reportparameterdetails RP
-		INNER JOIN Report R On R.ReportId = RP.ReportId
-		where DeActivated=0 and ReportName like @type
-		ORDER BY RP.ParameterOrder
+		SET NOCOUNT ON;   
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+        
+        		SELECT * FROM Reportparameterdetails RP
+        		INNER JOIN Report R On R.ReportId = RP.ReportId
+        		where DeActivated=0 and ReportName like @type
+        		ORDER BY RP.ParameterOrder
+        
+        SET NOCOUNT OFF
 
 END
+GO

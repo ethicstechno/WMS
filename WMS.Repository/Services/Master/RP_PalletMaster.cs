@@ -57,10 +57,14 @@ namespace WMS.Repository.Services.Master
             }
             return new PalletMaster();
         }
-        public decimal InsertUpdate(PalletMaster palletMaster, string connectionString)
+        public decimal InsertUpdate(PalletMaster palletMaster, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_PalletMasterInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -73,7 +77,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@qrCodeURL", palletMaster.QRCodeUrl);
 
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     palletMaster.PalletMasterId = Convert.ToDecimal(arrayList[0]);
@@ -85,17 +89,21 @@ namespace WMS.Repository.Services.Master
             }
             return palletMaster.PalletMasterId;
         }
-        public bool Delete(decimal palletMasterId, string connectionString)
+        public bool Delete(decimal palletMasterId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_PalletMasterDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);

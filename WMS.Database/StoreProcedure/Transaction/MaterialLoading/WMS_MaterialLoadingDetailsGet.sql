@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingDetailsGet
@@ -29,8 +26,7 @@ AS
 
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @fromDate date,
 	@toDate date,
@@ -110,6 +106,6 @@ BEGIN
 	WHERE MLDPL.MaterialLoadingId = @materialLoadingId 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

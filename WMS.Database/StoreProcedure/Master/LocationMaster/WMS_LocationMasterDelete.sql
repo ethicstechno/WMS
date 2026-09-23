@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterDelete')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationMasterDelete
@@ -48,3 +45,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

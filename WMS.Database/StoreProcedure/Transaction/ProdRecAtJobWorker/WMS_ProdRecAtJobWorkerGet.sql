@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerGet
@@ -37,8 +34,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE @sqlString NVARCHAR(max) =''
 
@@ -125,11 +121,11 @@ BEGIN
 		--AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
 		--END
 		
-		PRINT @sqlString
+		
 		EXEC (@sqlString)
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

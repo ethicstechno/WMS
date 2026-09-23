@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetMaxDocumentNo')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetMaxDocumentNo')
 BEGIN
 	
 	DROP PROCEDURE WMS_GetMaxDocumentNo
@@ -34,8 +31,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 
@@ -55,7 +51,7 @@ BEGIN
 		CompanyMasterId = @companyMasterId
 		AND YearId = @yearId '
 
-		--PRINT @sqlString
+		
 
 		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@yearId=@yearId, @maxDoc = @maxNo out
 		
@@ -73,7 +69,7 @@ BEGIN
 		CompanyMasterId = @companyMasterId
 		AND YearId = @yearId '
 
-		--PRINT @sqlString
+		
 
 		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@categoryMasterId=@categoryMasterId,@yearId=@yearId, @maxDoc = @maxNo out
 		
@@ -81,6 +77,6 @@ BEGIN
 		END
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
 
 END
+GO

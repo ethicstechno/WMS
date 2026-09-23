@@ -61,7 +61,7 @@ namespace WMS.BLL.Master
                 financialYear.EntryUserMasterId = 0;
                 rp_FinancialYear = new RP_FinancialYear(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-                financialYear.FinancialYearId = rp_FinancialYear.InsertUpdate(financialYear, connectionString);
+                financialYear.FinancialYearId = rp_FinancialYear.InsertUpdate(financialYear, connectionString, context);
                 context.CommitTransaction();
                 yearId = financialYear.YearId;
             }

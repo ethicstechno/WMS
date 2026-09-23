@@ -11,7 +11,7 @@ namespace WMS.Repository.ServiceContracts.Master
     {
         List<LocationMaster> Get(string connectionString);
         LocationMaster GetLocationObj(decimal locationMasterId, string connecionString);
-        decimal InsertUpdate(LocationMaster locationMaster, string connectionString);
-        bool Delete(decimal locationMasterId, string connectionString);
+        decimal InsertUpdate(LocationMaster locationMaster, string connectionString, SqlDbConnection dbContext);
+        bool Delete(decimal locationMasterId, string connectionString, SqlDbConnection dbContext);
     }
 }

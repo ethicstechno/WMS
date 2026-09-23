@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDataGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDataGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDataGet
@@ -52,7 +49,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @fromDate = SA.DocumentDate,@toDate = SA.DocumentDate,@materialLoadingId = MaterialLoadingId  
 		FROM Munim003..SalesAdvice sa
-		inner join munim003..salesAdviceDetailsCalculation sdc
+		inner join Munim003..salesAdviceDetailsCalculation sdc
 		on sa.salesadviceid = sdc.SalesAdviceId
 		INNER JOIN MaterialLoadingDetails MLD
 		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
@@ -377,8 +374,8 @@ BEGIN
 
 
 	
-		PRINT (substring (@sqlString,1,4000))
-		PRINT (substring (@sqlString,4001,8000))
+		--PRINT (substring (@sqlString,1,4000))
+		--PRINT (substring (@sqlString,4001,8000))
 		EXEC (@sqlString)
 	
 
@@ -386,3 +383,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingDetailsInsertUpdate
@@ -97,16 +94,24 @@ BEGIN
 	END
 	IF(@materialLoadingId > 0)
 	BEGIN
-		UPDATE ML SET FromDate = SA.DocumentDate, ToDate = SA.DocumentDate ,DocNo = sa.DocumentNo 
-		FROM Munim003..SalesAdvice SA
-		INNER JOIN munim003..SalesAdviceDetailsCalculation SDC
-		ON SA.salesadviceid = SDC.SalesAdviceId
-		INNER JOIN MaterialLoadingDetails MLD
-		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
-		INNER JOIN MaterialLoading ML
-		ON ML.MaterialLoadingId =MLD.MaterialLoadingId
-		WHERE MLD.MaterialLoadingId = @materialLoadingId
+	
+			UPDATE ML SET FromDate = SA.DocumentDate, ToDate = SA.DocumentDate ,DocNo = sa.DocumentNo 
+			FROM Munim003..SalesAdvice SA
+			INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+			ON SA.salesadviceid = SDC.SalesAdviceId
+			INNER JOIN MaterialLoadingDetails MLD
+			ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+			INNER JOIN MaterialLoading ML
+			ON ML.MaterialLoadingId =MLD.MaterialLoadingId
+			WHERE MLD.MaterialLoadingId = @materialLoadingId
+		
 	END
+
+	
+	
+	Exec WMS_MunimSalesAdviceCancellationFromMaterialLoading @materialLoadingId,@returnValue
+		
+
 
 	RETURN @returnValue
 
@@ -116,3 +121,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

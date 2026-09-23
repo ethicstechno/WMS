@@ -12,10 +12,10 @@ namespace WMS.Repository.ServiceContracts.Transaction
     public interface IRP_ProdRecAtJobWorker
     {
         List<ProdRecAtJobWorkerList> GetProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker, string connectionString);
-        decimal InsertUpdateProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker, string connetionString);
-        decimal InsertUpdateProdRecAtJobWorkerDetails(ProdRecAtJobWorkerDetails prodRecAtJobWorkerDetails, string connetionString);
+        decimal InsertUpdateProdRecAtJobWorker(ProdRecAtJobWorker prodRecAtJobWorker, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateProdRecAtJobWorkerDetails(ProdRecAtJobWorkerDetails prodRecAtJobWorkerDetails, string connetionString, SqlDbConnection dbContext);
         DataSet GetProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerId, string connecionString);
-        bool DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId, string connectionString);
-        bool DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId, string connectionString);
+        bool DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext);
        }
 }

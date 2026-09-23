@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_LocationTransferDetailsDelete
 END
@@ -54,7 +51,7 @@ BEGIN
 			INNER JOIN LocationTransferDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.LocationTransferDetailsId =' + CONVERT(VARCHAR(18), @locationTransferDetailsId)
-			PRINT @sqlString
+			
 			EXEC (@sqlString)
 		END
 
@@ -69,3 +66,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

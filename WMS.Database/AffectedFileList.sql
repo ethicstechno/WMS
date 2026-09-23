@@ -376,3 +376,7 @@ ON I.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
 
 ---
 ALTER TABLE WMS..MaterialLoadingDetails ADD ShortCloseQty numeric(18, 3) DEFAULT 0
+
+------------------------------------------------------mohit 23/09/2026 ---------------------------
+--RptSp_PalletMasterGet.sql
+--RptSP_PalletMaster.sql

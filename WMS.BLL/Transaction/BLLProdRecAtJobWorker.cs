@@ -43,7 +43,7 @@ namespace WMS.BLL.Transaction
 			{
                 rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				prodRecAtJobWorker.ProdRecAtJobWorkerId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorker(prodRecAtJobWorker,connectionString);
+				prodRecAtJobWorker.ProdRecAtJobWorkerId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorker(prodRecAtJobWorker,connectionString, context);
 				if(prodRecAtJobWorker.ProdRecAtJobWorkerDetails!=null && prodRecAtJobWorker.ProdRecAtJobWorkerDetails.Count>0)
                 {
                     foreach (var item in prodRecAtJobWorker.ProdRecAtJobWorkerDetails)
@@ -51,10 +51,10 @@ namespace WMS.BLL.Transaction
 						item.ProdRecAtJobWorkerId = prodRecAtJobWorker.ProdRecAtJobWorkerId;
 						item.GodownMasterId = prodRecAtJobWorker.GodownMasterId;
 						item.PartyAccountMasterId = prodRecAtJobWorker.PartyAccountMasterId;
-                        item.ProdRecAtJobWorkerDetailsId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorkerDetails(item,connectionString);
+                        item.ProdRecAtJobWorkerDetailsId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorkerDetails(item,connectionString, context);
                         if(item.Quantity<=0)
                         {
-							rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(item.ProdRecAtJobWorkerDetailsId, connectionString);
+							rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(item.ProdRecAtJobWorkerDetailsId, connectionString, context);
 						}
 					}
                 }
@@ -157,10 +157,13 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var prodRecAtJobWorker = rp_ProdRecAtJobWorker.GetProdRecAtJobWorkerDetails(prodRecAtJobWorkerId, connectionString);
-				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorker(prodRecAtJobWorkerId, connectionString);
+				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorker(prodRecAtJobWorkerId, connectionString, context);
 				if (result)
 				{
 					statusCode.Code = (int)HttpStatusCode.OK;
@@ -186,9 +189,12 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(prodRecAtJobWorkerDetailsId, connectionString);
+				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(prodRecAtJobWorkerDetailsId, connectionString, context);
 				if (result)
 				{
 					statusCode.Code = (int)HttpStatusCode.OK;

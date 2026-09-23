@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
 END
@@ -81,7 +78,7 @@ BEGIN
 			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
 			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outProdRecAtJobWorkerBatchDetailsStockId)
 
-			Print (@sqlString)
+			
 			Exec  (@sqlString)
 			-- Delete From Munim  ProdRecAtJobWorker 
 			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
@@ -100,7 +97,7 @@ BEGIN
 			INNER JOIN ItemConvertProdRecAtJobWorkerDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.ItemConvertProdRecAtJobWorkerDetailsId =' + CONVERT(VARCHAR(18), @itemConvertProdRecAtJobWorkerDetailsId)
-			PRINT @sqlString
+			
 			EXEC (@sqlString)
 		END
 		-- Delete From WMS ItemConvertProdRecAtJobWorkerDetails
@@ -114,3 +111,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -43,16 +43,16 @@ namespace WMS.BLL.Transaction
 			{
                 rp_PalletTransfer = new RP_PalletTransfer(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString);
+				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString, context);
 				if(palletTransfer.ItemTransferDetails != null && palletTransfer.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in palletTransfer.ItemTransferDetails)
                     {
 						item.PalletTransferId = palletTransfer.PalletTransferId;
-						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString);
+						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString, context);
                         if(item.Quantity<=0)
                         {
-							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString);
+							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString, context);
 						}
 					}
                 }
@@ -156,25 +156,30 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeletePalletTransfer(decimal palletTransferId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_PalletTransfer = new RP_PalletTransfer(context);
+            try
 			{
 				var palletTransfer = rp_PalletTransfer.GetPalletTransferDetails(palletTransferId, connectionString);
-				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString);
+				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletTransfer), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new PalletTransfer();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -185,23 +190,28 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeletePalletTransferDetails(decimal palletTransferDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_PalletTransfer = new RP_PalletTransfer(context);
+            try
 			{
-				bool result = rp_PalletTransfer.DeletePalletTransferDetails(palletTransferDetailsId, connectionString);
+				bool result = rp_PalletTransfer.DeletePalletTransferDetails(palletTransferDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = e.Message;

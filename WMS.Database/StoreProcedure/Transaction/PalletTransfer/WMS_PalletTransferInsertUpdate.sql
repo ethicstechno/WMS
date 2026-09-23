@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletTransferInsertUpdate
@@ -112,3 +109,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterDelete')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserMasterDelete
@@ -48,3 +45,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

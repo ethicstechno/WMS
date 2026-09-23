@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserRoleInsertUpdate
@@ -42,33 +39,33 @@ BEGIN
 	IF NOT EXISTS (SELECT 1 FROM UserRole WITH(NOLOCK) WHERE UserRoleId = @userRoleId)
 	BEGIN
 
-		INSERT INTO UserRole (
-		UserRoleName,
-		EntryUserMasterId,
-		EntryDateTime,
-		EntryVersion,
-		DeActivated
-		)
-		VALUES (
-		@userRoleName,
-		@entryUserMasterId,
-		GETDATE(),
-		@entryVersion,
-		@deActivated
-		)
-		SET @returnValue = @@IDENTITY
+	INSERT INTO UserRole (
+	UserRoleName,
+	EntryUserMasterId,
+	EntryDateTime,
+	EntryVersion,
+	DeActivated
+	)
+	VALUES (
+	@userRoleName,
+	@entryUserMasterId,
+	GETDATE(),
+	@entryVersion,
+	@deActivated
+	)
+	SET @returnValue = @@IDENTITY
 	
 	END
 	ELSE
 	BEGIN
 
-		UPDATE UserRole SET 
-		UserRoleName = @userRoleName,
-		EditDateTime=GETDATE(),
-		EditUserMasterId=@entryUserMasterId,
-		EditVersion=@entryVersion,
-		DeActivated=@deActivated
-		WHERE UserRoleId = @userRoleId
+	UPDATE UserRole SET 
+	UserRoleName = @userRoleName,
+	EditDateTime=GETDATE(),
+	EditUserMasterId=@entryUserMasterId,
+	EditVersion=@entryVersion,
+	DeActivated=@deActivated
+	WHERE UserRoleId = @userRoleId
 
 	SET @returnValue = @userRoleId
 
@@ -81,3 +78,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

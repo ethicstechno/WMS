@@ -1,0 +1,68 @@
+﻿SET ANSI_NULLS, QUOTED_IDENTIFIER ON
+GO
+
+CREATE  PROCEDURE WMS_CheckMasterDeleteValidation
+(
+	@tableName VARCHAR(MAX),
+	@ignoreTablelist VARCHAR(max),
+	@referenceId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) out
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+		
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
+	
+	CREATE TABLE #temp(  
+		ID INT IDENTITY(1, 1),   
+		TableName VARCHAR(MAX),
+		ColumName VARCHAR(MAX),
+	)  
+
+	INSERT INTO #temp
+	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
+	INNER JOIN sys.columns AS SC 
+	ON SC.object_id = ST.object_id
+	WHERE (SC.name like '%'+@tableName+'Id')
+	AND ST.type_desc = 'USER_TABLE' AND ST.Name not in (
+	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
+
+	DECLARE @NumberofRow INT= (SELECT COUNT(*) FROM #temp) 
+	DECLARE @inirow INT=1;  
+
+
+	WHILE @inirow<= @NumberofRow  
+	BEGIN
+
+		DECLARE @table VARCHAR(MAX)=(SELECT TableName FROM #temp WHERE ID=@inirow)  
+		DECLARE @columName VARCHAR(MAX)=(SELECT ColumName FROM #temp WHERE ID=@inirow)  
+		DECLARE @sql NVARCHAR(MAX) = '';
+		SET @sql = @sql + 
+		'SELECT @Status = CASE WHEN Count(1) > 0 THEN '+ CONVERT(VARCHAR(18), 1)+' ELSE '+ CONVERT(VARCHAR(18), 0)+' END FROM '+@table+' WHERE '+ @columName + ' = ''' + CONVERT(VARCHAR(18), @referenceId)+''''
+		--PRINT @sql
+		exec sp_executesql @sql,N'@Status int out', @returnValue out
+	
+		IF(@returnValue=1)
+		BEGIN
+			Break;
+		END
+
+		SET @inirow = @inirow + 1; 
+	END;
+
+	
+	IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+    DROP TABLE #temp
+
+	RETURN @returnValue
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO

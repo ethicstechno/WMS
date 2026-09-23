@@ -157,16 +157,20 @@ namespace WMS.Repository.Services.Global
                 throw;
             }
         }
-        public void MasterCodeInsertUpdate(short formId, string code, string connectionString)
+        public void MasterCodeInsertUpdate(short formId, string code, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_MasterCodeInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@formId", formId, DbType.Int16);
                 parameter.AddParam("@code", code);
-                context.ExecuteNonQuery(connectionString, parameter);
+                dbContext.ExecuteNonQuery(connectionString, parameter);
             }
             catch (Exception)
             {

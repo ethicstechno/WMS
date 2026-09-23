@@ -26,17 +26,21 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteItemConvert(decimal itemConvertId, string connectionString)
+        public bool DeleteItemConvert(decimal itemConvertId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_ItemConvertDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertId", itemConvertId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -50,17 +54,21 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString)
+        public bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString, SqlDbConnection dbContext)
         {
             bool returnValue = false;
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "WMS_ItemConvertDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertDetailsId", itemConvertDetailsId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     returnValue = Convert.ToBoolean(arrayList[0]);
@@ -120,10 +128,14 @@ namespace WMS.Repository.Services.Transaction
                 throw;
             }
         }
-        public decimal InsertUpdateItemConvert(ItemConvert itemConvert, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvert(ItemConvert itemConvert, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 //context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_ItemConvertInsertUpdate";
@@ -141,7 +153,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@entryUserMasterId", itemConvert.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", itemConvert.EntryVersion);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                    // context.CommitTransaction(ref TransID);
@@ -163,10 +175,14 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                // context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_ItemConvertDetailsInsertUpdate";
@@ -195,7 +211,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@toLocationMasterId", itemConvertDetails.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     //context.CommitTransaction(ref TransID);
@@ -215,10 +231,14 @@ namespace WMS.Repository.Services.Transaction
             //}
             //return itemConvertDetails.ItemConvertDetailsId;
         }
-        public decimal InsertUpdateItemConvertDetailsMunimDb(GlobalDetailList itemConvertDetails, int TransID, string connectionString)
+        public decimal InsertUpdateItemConvertDetailsMunimDb(GlobalDetailList itemConvertDetails, int TransID, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 context.BeginTransaction(connectionString, ref TransID, IsolationLevel.ReadUncommitted);
                 parameter.CommandText = "WMS_MunimStockTransferInsertUpdate";
@@ -239,7 +259,7 @@ namespace WMS.Repository.Services.Transaction
 				parameter.AddParam("@divisionMasterId", itemConvertDetails.DivisionMasterId, DbType.Decimal);
 				parameter.AddParam("@remarks", itemConvertDetails.Remarks);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     context.CommitTransaction(ref TransID);

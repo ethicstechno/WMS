@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_FinancialYearInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_FinancialYearInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE ERP_FinancialYearInsertUpdate
@@ -89,3 +86,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

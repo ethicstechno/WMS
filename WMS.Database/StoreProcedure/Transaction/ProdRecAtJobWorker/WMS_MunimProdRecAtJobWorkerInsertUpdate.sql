@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimProdRecAtJobWorkerInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimProdRecAtJobWorkerInsertUpdate')
 BEGIN
 	DROP PROCEDURE WMS_MunimProdRecAtJobWorkerInsertUpdate
 END
@@ -35,7 +32,9 @@ WITH ENCRYPTION
 AS
 BEGIN
 		
-	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	SET NOCOUNT ON;
+    SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	-- declare local variable
 	DECLARE @companyMasterId NUMERIC(18, 0) = 0
@@ -388,7 +387,7 @@ BEGIN
 
 		END
 
-		print 'successfully add new record'
+		--print 'successfully add new record'
 	END
 	ELSE
 	BEGIN
@@ -481,7 +480,7 @@ BEGIN
 
 		END
 
-		print 'successfully update'
+		--print 'successfully update'
 		
 	END
 	
@@ -500,6 +499,9 @@ BEGIN
 		DROP TABLE #WMS_MaxDocumentNo
 
 	END
+
+	SET NOCOUNT OFF
+    SET XACT_ABORT OFF
 
 END
 GO

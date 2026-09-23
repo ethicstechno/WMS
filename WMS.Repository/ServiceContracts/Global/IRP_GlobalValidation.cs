@@ -23,7 +23,7 @@ namespace WMS.Repository.ServiceContracts.Global
         DataTable DuplicateFound(string desc, string type, string connectionString);
         public List<Dropdown> GetDropDown(short formId,decimal userMasterId, string type, string searchcretiria, string connectionString);
         public DataTable AutoGenerateCode(short formId, string connectionString);
-        public void MasterCodeInsertUpdate(short formId, string code, string connectionString);
+        public void MasterCodeInsertUpdate(short formId, string code, string connectionString, SqlDbConnection dbContext);
 
 		List<GlobalDetailList> GetGlobalDetailsData(short formId, string palletMasterId, string itemName, int distinct, string companyMasterId, string branchGodownMasterId, decimal usermasterid, string fromdate, string batchno, string connectionString);
 	}

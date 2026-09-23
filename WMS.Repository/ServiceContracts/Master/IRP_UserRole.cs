@@ -11,9 +11,9 @@ namespace WMS.Repository.ServiceContracts.Master
     {
         List<UserRole> Get(string connectionString);
         UserRole GetUserRoleById(decimal userRoleId, string connecionString);
-        decimal InsertUpdate(UserRole userRole, string connectionString);
-        decimal InsertUpdate(UserRoleDetails userRoleDetails, string connectionString);
-        bool Delete(decimal userRoleId, string connectionString);
-        bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString);
+        decimal InsertUpdate(UserRole userRole, string connectionString, SqlDbConnection dbContext);
+        decimal InsertUpdate(UserRoleDetails userRoleDetails, string connectionString, SqlDbConnection dbContext);
+        bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext);
     }
 }

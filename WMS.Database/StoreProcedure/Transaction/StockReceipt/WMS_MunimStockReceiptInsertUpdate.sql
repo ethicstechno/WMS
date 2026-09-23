@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimStockReceiptInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimStockReceiptInsertUpdate')
 BEGIN
 	DROP PROCEDURE WMS_MunimStockReceiptInsertUpdate
 END
@@ -35,7 +32,9 @@ WITH ENCRYPTION
 AS
 BEGIN
 		
-	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	SET NOCOUNT ON;
+    SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	-- declare local variable
 	DECLARE @companyMasterId NUMERIC(18, 0) = 0
@@ -61,14 +60,19 @@ BEGIN
 	DECLARE @mSerialNo NUMERIC(18, 0) = 0
 	DECLARE @mConversionFactor NUMERIC(28, 15) = 0
 	DECLARE @mStockReceiptBatchDetailsStockId NUMERIC(18, 0) = 0
+	Declare @HOLDStatus varchar (50)
+	
+	Select @HOLDStatus=BatchStatus From StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
 
 	-- set value for current WMS database
-	SELECT @companyMasterId = CompanyMasterId,
-		@divisionMasterId =DivisionMasterId,
+	SELECT 
+	    @companyMasterId = CompanyMasterId,
+		@divisionMasterId = DivisionMasterId,
 		@branchGodownMasterId = BranchGodownMasterId,
 		@categoryMasterId = CategoryMasterId,
 		@documentDate = DocumentDate,		
-		@entryComputer = 'WMS'
+		@entryComputer = 'WMS',
+		@partyAccountMasterId = PartyAccountMasterId
 	FROM StockReceipt
 	WHERE StockReceiptId = @stockReceiptId
 
@@ -106,7 +110,8 @@ BEGIN
 	-- Start check for Stock Receipt Exists or not
 	IF EXISTS ( SELECT TOP 1 1 FROM Munim003.dbo.StockReceipt AS M2SR WHERE M2SR.CompanyMasterId = @companyMasterId 
 				AND M2SR.DivisionMasterId = @divisionMasterId AND M2SR.BranchGodownMasterId = @branchGodownMasterId 
-				AND M2SR.CategoryMasterId = @categoryMasterId AND M2SR.DocumentDate = @documentDate 
+				AND M2SR.CategoryMasterId = @categoryMasterId AND M2SR.DocumentDate = @documentDate
+				AND M2SR.PartyAccountMasterId = @partyAccountMasterId 
 			)
 	BEGIN
 		
@@ -123,6 +128,7 @@ BEGIN
 					AND M2SR.CategoryMasterId = @categoryMasterId 
 					AND M2SR.DocumentDate = @documentDate 
 					AND M2SR.YearId = @yearId  
+					AND M2SR.PartyAccountMasterId = @partyAccountMasterId
 					ORDER BY M2SR.StockReceiptId DESC
 				)
 			
@@ -382,11 +388,11 @@ BEGIN
 		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetailsUDF WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId AND StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
 		BEGIN
 
-			INSERT INTO Munim003.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId)
+			INSERT INTO Munim003.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId,UDF_Hold_213) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId, isnull(@HOLDStatus,''))
 
 		END
 
-		print 'successfully add new record'
+		--print 'successfully add new record'
 	END
 	ELSE
 	BEGIN
@@ -432,6 +438,9 @@ BEGIN
 			,GodownMasterId = @godownMasterId				-- HV/01.09.2023
 		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
 		AND BatchNo = @batchNo
+		
+		UPDATE Munim003.dbo.StockReceiptBatchDetailsUDF set UDF_Hold_213=isnull(@HOLDStatus,'') where  StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+
 
 		/*
 		-- set stock receipt batch details id
@@ -498,11 +507,11 @@ BEGIN
 		IF NOT EXISTS (SELECT TOP 1 1 FROM Munim003.dbo.StockReceiptBatchDetailsUDF WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId AND StockReceiptDetailsId = @mStockReceiptDetailsId AND StockReceiptId = @mStockReceiptId)
 		BEGIN
 
-			INSERT INTO Munim003.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId)
+			INSERT INTO Munim003.dbo.StockReceiptBatchDetailsUDF (StockReceiptBatchDetailsId, StockReceiptDetailsId, StockReceiptId,UDF_Hold_213) VALUES (@mStockReceiptBatchDetailsId, @mStockReceiptDetailsId, @mStockReceiptId,ISNULL(@HoldStatus,''))
 
 		END
 
-		print 'successfully update'
+		--print 'successfully update'
 		
 	END
 	
@@ -521,6 +530,9 @@ BEGIN
 		DROP TABLE #WMS_MaxDocumentNo
 
 	END
+
+	SET NOCOUNT OFF
+    SET XACT_ABORT OFF 
 
 END
 GO

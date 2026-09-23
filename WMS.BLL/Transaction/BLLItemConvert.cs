@@ -46,17 +46,17 @@ namespace WMS.BLL.Transaction
 				 rp_ItemConvert = new RP_ItemConvert(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                // context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
-                itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString);
+                itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString, context);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in itemConvert.ItemTransferDetails)
                     {
                         ArrayList arrayList = new ArrayList();
                         item.ItemConvertId = itemConvert.ItemConvertId;
-                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString);
+                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString, context);
 						if (item.Quantity<=0)
 						{
-							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString);
+							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString, context);
 						}
                     }
                 }
@@ -168,25 +168,31 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteItemConvert(decimal itemConvertId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ItemConvert = new RP_ItemConvert(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var itemConvert = rp_ItemConvert.GetItemConvertDetails(itemConvertId, connectionString);
-				bool result = rp_ItemConvert.DeleteItemConvert(itemConvertId, connectionString);
+				bool result = rp_ItemConvert.DeleteItemConvert(itemConvertId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(itemConvert), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new ItemConvert();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -197,23 +203,29 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteItemConvertDetails(decimal itemConvertDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ItemConvert = new RP_ItemConvert(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_ItemConvert.DeleteItemConvertDetails(itemConvertDetailsId, connectionString);
+				bool result = rp_ItemConvert.DeleteItemConvertDetails(itemConvertDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = e.Message;

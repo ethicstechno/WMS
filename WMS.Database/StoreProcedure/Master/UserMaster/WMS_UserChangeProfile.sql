@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangeProfile')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangeProfile')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserChangeProfile
@@ -33,18 +30,19 @@ AS
 BEGIN
 	
 	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	SET XACT_ABORT ON 
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF EXISTS (SELECT 1 FROM UserMaster  WITH(NOLOCK) WHERE UserMasterId=@userMasterId)
+	IF EXISTS (select 1 from UserMaster  WITH(NOLOCK) where UserMasterId=@userMasterId)
 	BEGIN
-		UPDATE UserMaster SET ProfilePic = @profilePic WHERE UserMasterId=@userMasterId
-		SET @returnValue=1	
+		UPDATE UserMaster SET ProfilePic = @profilePic where UserMasterId=@userMasterId
+		SET @returnValue=1
+	
 	END
 	RETURN @returnValue
-
 
 	SET NOCOUNT OFF
 	SET XACT_ABORT OFF
 
 END
+GO

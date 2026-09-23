@@ -39,10 +39,14 @@ namespace WMS.Repository.Services.Master
             }
             return new List<FinancialYear>();
         }
-        public decimal InsertUpdate(FinancialYear financial, string connectionString)
+        public decimal InsertUpdate(FinancialYear financial, string connectionString, SqlDbConnection dbContext)
         {
             try
             {
+                if (dbContext == null)
+                {
+                    dbContext = context;
+                }
                 Parameter parameter = new Parameter();
                 parameter.CommandText = "ERP_FinancialYearInsertUpdate";
                 parameter.CommandType = CommandType.StoredProcedure;
@@ -53,7 +57,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@entryUserMasterId", financial.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", financial.EntryVersion);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
-                ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
+                ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {
                     financial.FinancialYearId = Convert.ToDecimal(arrayList[0]);

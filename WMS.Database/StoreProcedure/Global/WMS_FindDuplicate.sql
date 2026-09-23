@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_FindDuplicate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_FindDuplicate')
 BEGIN
 	
 	DROP PROCEDURE WMS_FindDuplicate
@@ -30,8 +27,7 @@ WITH ENCRYPTION
 AS
 BEGIN
 	
-	SET NOCOUNT ON;
-	SET XACT_ABORT ON    
+	SET NOCOUNT ON; 
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	IF @type = 'UserMaster'
@@ -41,6 +37,7 @@ BEGIN
 
 
 	SET NOCOUNT OFF
-	SET XACT_ABORT OFF
+
 
 END
+GO

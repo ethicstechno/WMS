@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserRoleDetailsInsertUpdate
@@ -90,10 +87,8 @@ BEGIN
 	 AllowEdit,
 	 AllowDelete,
 	 MenuType
-	 )
-	 values
-	 (
-	 @userRoleId,
+	 )values
+	 (@userRoleId,
 	 @formId,
 	 @allowRights,
 	 @allowAdd,
@@ -131,3 +126,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

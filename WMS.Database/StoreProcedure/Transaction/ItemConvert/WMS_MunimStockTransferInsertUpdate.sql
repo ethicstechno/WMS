@@ -1,6 +1,3 @@
-use WMS  --  29.08.2023
-go
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -39,7 +36,9 @@ WITH ENCRYPTION
 AS
 BEGIN
 		
-	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	SET NOCOUNT ON;
+    SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	
 	---- Changed by Nitin 16/09/23
 
@@ -146,6 +145,7 @@ BEGIN
 			AND ParentItemConvertDetailsId = @itemConvertDetailsId
 			AND TransactionType = 'I'
 		End
+	
 	--Print 'InwardStockTransferBatchDetailsStockId : ' + convert(varchar(50), @inwardStockTransferBatchDetailsStockId ) + 'Inward WMS Qty : ' + convert(varchar(50), @inwardPreviousQty ) 
 
 	-- get transaction currency setup id
@@ -351,6 +351,7 @@ BEGIN
 	--print 'add inward'
 	--print 'addNewTransferInward: ' + convert(varchar(15), @addNewTransferInward)	
 	--print @m
+	
 	IF (@addNewTransferInward = 1)
 	BEGIN
 		
@@ -1124,6 +1125,9 @@ BEGIN
 		DROP TABLE #WMS_MaxDocumentNo
 
 	END
+
+	SET NOCOUNT OFF
+    SET XACT_ABORT OFF
 
 END
 GO

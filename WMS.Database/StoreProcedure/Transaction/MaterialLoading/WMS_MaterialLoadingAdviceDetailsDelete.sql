@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDelete
 END
@@ -51,7 +48,7 @@ BEGIN
 			INNER JOIN MaterialLoadingDetailsPalletLink LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
 			WHERE LTD.MaterialLoadingDetailsPalletLinkId =' + CONVERT(VARCHAR(18), @materialLoadingDetailsPalletLinkId)
-			PRINT @sqlString
+			
 			EXEC (@sqlString)
 		END
 			DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
@@ -65,3 +62,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

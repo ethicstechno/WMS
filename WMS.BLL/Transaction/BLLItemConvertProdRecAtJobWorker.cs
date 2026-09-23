@@ -46,7 +46,7 @@ namespace WMS.BLL.Transaction
                 rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
                 //context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
-                itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorker,TransID, connectionString);
+                itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorker,TransID, connectionString, context);
 				if(itemConvertProdRecAtJobWorker.ItemTransferDetails != null && itemConvertProdRecAtJobWorker.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in itemConvertProdRecAtJobWorker.ItemTransferDetails)
@@ -54,10 +54,10 @@ namespace WMS.BLL.Transaction
                         ArrayList arrayList = new ArrayList();
                         item.ItemConvertProdRecAtJobWorkerId = itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId;
                         
-							item.ItemConvertProdRecAtJobWorkerDetailsId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetails(item, TransID, connectionString);
+							item.ItemConvertProdRecAtJobWorkerDetailsId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetails(item, TransID, connectionString, context);
 							if (item.Quantity<=0)
 							{
-								rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(item.ItemConvertProdRecAtJobWorkerDetailsId, connectionString);
+								rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(item.ItemConvertProdRecAtJobWorkerDetailsId, connectionString, context);
 							}
                       
                     }
@@ -170,25 +170,31 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
 				var itemConvertProdRecAtJobWorker = rp_ItemConvertProdRecAtJobWorker.GetItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerId, connectionString);
-				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorkerId, connectionString);
+				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorkerId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(itemConvertProdRecAtJobWorker), this.ToString(), "Delete");
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new ItemConvertProdRecAtJobWorker();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -199,23 +205,29 @@ namespace WMS.BLL.Transaction
 		public StatusCode DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId = 0)
 		{
 			StatusCode statusCode = new StatusCode();
-			try
+            SqlDbConnection context = new SqlDbConnection();
+            rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            try
 			{
-				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerDetailsId, connectionString);
+				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerDetailsId, connectionString, context);
 				if (result)
 				{
-					statusCode.Code = (int)HttpStatusCode.OK;
+                    context.CommitTransaction();
+                    statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
-					statusCode.Code = (int)HttpStatusCode.BadRequest;
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
-				statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                context.RollbackTransaction();
+                statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
 				statusCode.Error.Message = e.Message;

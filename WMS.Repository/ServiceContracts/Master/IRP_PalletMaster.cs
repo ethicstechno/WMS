@@ -11,8 +11,8 @@ namespace WMS.Repository.ServiceContracts.Master
     {
         List<PalletMaster> Get(string connectionString);
         PalletMaster GetPalletObj(decimal palletMasterId, string connecionString);
-        decimal InsertUpdate(PalletMaster palletMaster, string connectionString);
-        bool Delete(decimal palletMasterId, string connectionString);
+        decimal InsertUpdate(PalletMaster palletMaster, string connectionString, SqlDbConnection dbContext);
+        bool Delete(decimal palletMasterId, string connectionString, SqlDbConnection dbContext);
        
     }
 }

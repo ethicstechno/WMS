@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsPalletLinkInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsPalletLinkInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
@@ -135,7 +132,7 @@ BEGIN
 					UPDATE  '+@documentType+'Details 
 					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
 					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
-					--PRINT @sqlString
+					
 					EXEC (@sqlString)
 
 					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
@@ -215,3 +212,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

@@ -1,8 +1,4 @@
-﻿USE [WMS]
-GO
-
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletGlobalGet')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletGlobalGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletGlobalGet
@@ -32,7 +28,8 @@ CREATE PROCEDURE WMS_PalletGlobalGet
 	@itemmasterid decimal(18,0) = 0,
 	@batchno NVARCHAR(50)='',
 	@companyMasterId NUMERIC(18,0),
-	@branchGodownMasterId NUMERIC(18,0)
+	@branchGodownMasterId NUMERIC(18,0),
+	@topRecord smallint = 20
 
 )
 WITH ENCRYPTION
@@ -105,7 +102,7 @@ BEGIN
 		-- Select * From #tmpPallet T order by PalletMasterId,SrNo
 	-------- Insert Into #tmpPallet  
 	-- From StockReceipt/Location/Pallet/ItemConvert
-	print(len(@batchno))
+	--print(len(@batchno))
 	Insert Into #tmpPallet
 		Select Distinct 0,SD.PalletMasterId,SD.LocationMasterId,SD.StockReceiptDetailsId As ReferenceId, 
 		'StockReceiptDetails' As ReferenceTable,s.EntryDateTime, 0 
@@ -241,15 +238,23 @@ BEGIN
 				' ) P 
 				Where PalletMasterId = ' + CONVERT(varchar(50),  @palletId ) 
 
-					PRINT (@sqlQuery)
+					
 					Exec (@sqlQuery)
 
 				SET @l_Start = @l_Start + 1
 			END -- For Loop 
 
 	-------------
+	declare @topfilter varchar(500) = ''
+	if(@topRecord > 0)
+	begin
+
+		Set @topfilter = ' top ' + convert(varchar(20), @topRecord)
+
+	end
+
 	Set @sqlQuery = 
-	'Select PM.PalletMasterId,
+	'Select ' + @topfilter + ' PM.PalletMasterId,
 	ISNUll(T.LocationMasterId,0) As LocationMasterId, 
 	ISNULL(T.PrevLocationMasterId,0) As PrevLocationMasterId, 
 	ISNULL(LM.LocationName,'''') AS LocationName,ISNULL(LM1.LocationName,'''') AS PrevLocationName,
@@ -283,7 +288,7 @@ BEGIN
 	
 	Set @sqlQuery = @sqlQuery + ' Order by T.PalletMasterId '
 
-	PRINT (@sqlQuery)
+	
 	Exec (@sqlQuery)
 	
 	drop table #tmpPallet
@@ -293,3 +298,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

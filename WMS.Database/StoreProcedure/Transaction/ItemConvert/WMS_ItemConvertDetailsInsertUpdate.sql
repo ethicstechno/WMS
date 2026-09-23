@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsInsertUpdate')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertDetailsInsertUpdate
@@ -58,6 +55,40 @@ BEGIN
 	DECLARE @InwardId NUMERIC(18,0) = 0
 	DECLARE @itemConvertDetailsId1  NUMERIC(18,0) = 0
 	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
+	
+	
+	Declare @Munim_AvailableQuantity numeric (18,3) 
+	Declare @Munim_AllotedAvailableQuantity numeric (18,3)
+	Declare @Munim_FreeQuantity numeric (18,3)
+	Declare @WMS_AvailableQuantity numeric (18,3) 
+	Declare @SQLQuery varchar (max)
+	
+	
+	Create Table #TempAllotedDetails
+	(
+	 TableName varchar (100)
+	,ReferenceId numeric (18,0)
+	,Munim_AvailableQuantity numeric (18,3)
+	,Munim_AllotedAvailableQuantity numeric (18,3)	
+	,WMS_AvailableQuantity  numeric (18,3)	
+	)
+	Set @SQLQuery='
+	Insert Into #TempAllotedDetails
+	Select 
+		 '''+@referanceType+''' as TableName
+		,'+CONVERT(varchar(20),@referanceBatchDetailsStockId)+' as ReferenceId
+		,AvailableQuantity as Munim_AvailableQuantity
+		,AllotedAvailableQuantity as Munim_AllotedAvailableQuantity
+		,0.000 as WMS_AvailableQuantity
+	From Munim003..'+@referanceType+'BatchDetailsStock 
+	Where 
+	'+@referanceType+'BatchDetailsStockId='+CONVERT(varchar(20),@referanceBatchDetailsStockId)+''
+	
+	Exec (@SQLQuery)
+	
+	Select @Munim_AvailableQuantity=Munim_AvailableQuantity,@Munim_AllotedAvailableQuantity=Munim_AllotedAvailableQuantity,@Munim_FreeQuantity=Munim_AvailableQuantity-Munim_AllotedAvailableQuantity From #TempAllotedDetails 
+	
+	
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertDetails WITH(NOLOCK) WHERE ItemConvertDetailsId = @itemConvertDetailsId)
 	BEGIN
 
@@ -278,7 +309,7 @@ BEGIN
 					UPDATE  '+@documentType+'Details 
 					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
 					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
-					--PRINT @sqlString
+					
 					EXEC (@sqlString)
 
 					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
@@ -295,6 +326,27 @@ BEGIN
 				END
 			END
 		END
+		
+		
+		Select 
+		@WMS_AvailableQuantity=SUM(SID.AvailableQuantity)
+		From RptView_StockInwardDetails SID 
+		Inner Join #TempAllotedDetails TAD on Replace(SID.TableName,'BatchDetails','')=TAD.TableName and SID.ReferenceId=TAD.ReferenceId
+		
+				
+		--Print (@WMS_AvailableQuantity)
+		--Print (@Munim_AvailableQuantity)
+		--Print (@Munim_FreeQuantity)
+		
+		Declare @ErrorMSG varchar (1000)
+		
+		If Isnull(@WMS_AvailableQuantity,0)<Isnull(@Munim_AllotedAvailableQuantity,0)
+		Begin
+			
+			Set @ErrorMSG='Cant allow to convert more than '+CONVERT(varchar(20),Isnull(@Munim_FreeQuantity,0))+' Qty of Batch No :'+@batchNo+' and Pallet No bcoz other qty is alloted in advice'
+			RAISERROR(@ErrorMSG,16,3);	
+		
+		End		
 
 	RETURN @returnValue
 
@@ -304,3 +356,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

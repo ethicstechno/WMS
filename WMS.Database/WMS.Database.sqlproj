@@ -81,6 +81,7 @@
     <Folder Include="StoreProcedure\Report\ReportSP" />
     <Folder Include="StoreProcedure\Transaction\ProdRecAtJobWorker" />
     <Folder Include="StoreProcedure\Transaction\ItemConvertProdRecAtJobWorker" />
+    <Folder Include="StoreProcedure\Client" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Master\Login\WMS_CheckUser.sql" />
@@ -108,6 +109,14 @@
     <None Include="Tables\ProdRecAtJobWorkerDetails.sql" />
     <None Include="Tables\ProdRecAtJobWorker.sql" />
     <None Include="StoreProcedure\Global\WMS_GlobalDetailsDataGet.sql" />
+    <None Include="StoreProcedure\Client\ERP_UserMasterObj.sql" />
+    <None Include="StoreProcedure\Client\ETSSP_SampleConvert.sql" />
+    <None Include="StoreProcedure\Client\ETSSP_StockDetailsDetails.sql" />
+    <None Include="StoreProcedure\Master\Login\LSP_Login.sql" />
+    <None Include="StoreProcedure\Client\RptSp_ItemSizeMasterGet.sql" />
+    <None Include="StoreProcedure\Global\WMS_CheckMasterDeleteValidation.sql" />
+    <None Include="StoreProcedure\Client\WMS_ItemMasterGet.sql" />
+    <None Include="StoreProcedure\Client\WMS_MunimSalesAdviceCancellationFromMaterialLoading.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="StoreProcedure\Global\WMS_FindDuplicate.sql" />

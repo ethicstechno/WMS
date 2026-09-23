@@ -1,6 +1,3 @@
-USE [WMS]
-GO
-
 IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MasterCodeInsertUpdate')
 BEGIN
 	
@@ -63,3 +60,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO

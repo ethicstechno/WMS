@@ -1,7 +1,4 @@
-﻿USE [WMS]
-GO
-
-IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDelete')
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDelete')
 BEGIN
 	DROP PROCEDURE WMS_StockReceiptDelete 
 END
@@ -176,3 +173,4 @@ BEGIN
 	SET XACT_ABORT OFF
 
 END
+GO
