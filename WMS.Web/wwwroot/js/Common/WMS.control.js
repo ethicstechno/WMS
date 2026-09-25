@@ -1,4 +1,4 @@
-﻿
+
 var wms = wms || {}
 
 wms.helper = (function () {
@@ -324,7 +324,10 @@ wms.dialog = (function () {
 			"showEasing": "swing",
 			"hideEasing": "linear",
 			"showMethod": "fadeIn",
-			"hideMethod": "fadeOut"
+			"hideMethod": "fadeOut",
+            "onHidden": function () {
+                $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
+            }
 		}
 	}
 

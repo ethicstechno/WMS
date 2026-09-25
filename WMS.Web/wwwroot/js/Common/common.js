@@ -1,4 +1,4 @@
-﻿
+
 
 //import { debug } from "util";
 
@@ -287,6 +287,14 @@ function commonfunction() {
         return validateEmail($(this).val());
     })
     disableDiv();
+    
+    // Disable submit/save buttons on click to prevent multiple submissions
+    $(document).off('click.sysBtnDisable').on('click.sysBtnDisable', 'button[type="submit"], input[type="submit"], button[id*="Submit"], button[id*="btnSave"]', function () {
+        var btn = $(this);
+        setTimeout(function () {
+            btn.addClass('disabled-by-system').prop('disabled', true);
+        }, 50);
+    });
 }
 function validInt(e) {
     var code;

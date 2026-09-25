@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -168,9 +168,14 @@
                 }
             });
             $('form').bind('invalid-form.validate', function (error, element) {
+                // If using modal for validation, unlock on modal close. If no modal, unlock immediately.
                 if ($('.validation-summary-errors').length > 0) {
                     $('.error-list').html($('.validation-summary-errors').html());
-                    $('#mError').modal('show');
+                    $('#mError').on('hidden.bs.modal', function () {
+                        $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
+                    }).modal('show');
+                } else {
+                    $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
                 }
             });
 

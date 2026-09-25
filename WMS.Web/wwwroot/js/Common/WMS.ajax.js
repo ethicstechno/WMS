@@ -1,4 +1,4 @@
-﻿var wms = wms || {}
+var wms = wms || {}
 $(function () {
 
 });
@@ -15,6 +15,7 @@ wms.ajax = (function () {
     }
     var hideLoader = function () {
         $("#loading").css('display', 'none');
+        $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
     }
 
     var ajaxGetHtmlResponse = function (url, doneCallback, errorCallback) {
@@ -147,11 +148,13 @@ wms.ajax = (function () {
             contentType: "application/json; charset=utf-8",
             data: requestData,
             success: function (responseData) {
+                $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
                 if (doneCallback) {
                     doneCallback(responseData);
                 }
             },
             error: function (responseData) {
+                $('.disabled-by-system').prop('disabled', false).removeClass('disabled-by-system');
                 if (errorCallback) {
                     errorCallback(responseData);
                 }
