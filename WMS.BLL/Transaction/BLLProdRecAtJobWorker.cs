@@ -159,10 +159,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
+            RP_ProdRecAtJobWorker rp_ProdRecAtJobWorker2 = new RP_ProdRecAtJobWorker();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var prodRecAtJobWorker = rp_ProdRecAtJobWorker.GetProdRecAtJobWorkerDetails(prodRecAtJobWorkerId, connectionString);
+				var prodRecAtJobWorker = rp_ProdRecAtJobWorker2.GetProdRecAtJobWorkerDetails(prodRecAtJobWorkerId, connectionString);
 				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorker(prodRecAtJobWorkerId, connectionString, context);
 				if (result)
 				{

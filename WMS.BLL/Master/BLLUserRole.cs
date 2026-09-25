@@ -140,10 +140,11 @@ namespace WMS.BLL.Master
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_UserRole = new RP_UserRole(context);
+            RP_UserRole rp_UserRole2 = new RP_UserRole();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var userRole = rp_UserRole.GetUserRoleById(userRoleId, connectionString);
+				var userRole = rp_UserRole2.GetUserRoleById(userRoleId, connectionString);
 				bool result = rp_UserRole.Delete(userRoleId, connectionString, context);
 				if (result)
 				{

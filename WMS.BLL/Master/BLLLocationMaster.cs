@@ -155,6 +155,7 @@ namespace WMS.BLL.Master
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             irp_LocationMaster = new RP_LocationMaster(context);
+            RP_LocationMaster irp_LocationMaster2 = new RP_LocationMaster();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
@@ -166,7 +167,7 @@ namespace WMS.BLL.Master
                     return statusCode;
                 }
 
-                var locationMaster = irp_LocationMaster.GetLocationObj(locationMasterId, connectionString);
+                var locationMaster = irp_LocationMaster2.GetLocationObj(locationMasterId, connectionString);
                 bool response = irp_LocationMaster.Delete(locationMasterId, connectionString, context);
                 if (response)
                 {

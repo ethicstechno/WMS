@@ -159,10 +159,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_StockReceipt = new RP_StockReceipt(context);
+            RP_StockReceipt rp_StockReceipt2 = new RP_StockReceipt();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var stockReceipt = rp_StockReceipt.GetStockReceiptDetails(stockReceiptId, connectionString);
+				var stockReceipt = rp_StockReceipt2.GetStockReceiptDetails(stockReceiptId, connectionString);
 				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString, context);
 				if (result)
 				{

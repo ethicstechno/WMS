@@ -150,6 +150,7 @@ namespace WMS.BLL.Master
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             irp_PalletMaster = new RP_PalletMaster(context);
+            RP_PalletMaster irp_PalletMaster2 = new RP_PalletMaster();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
@@ -161,7 +162,7 @@ namespace WMS.BLL.Master
                     return statusCode;
                 }
 
-                var palletMaster = irp_PalletMaster.GetPalletObj(palletMasterId, connectionString);
+                var palletMaster = irp_PalletMaster2.GetPalletObj(palletMasterId, connectionString);
                 bool response = irp_PalletMaster.Delete(palletMasterId, connectionString, context);
                 if (response)
                 {

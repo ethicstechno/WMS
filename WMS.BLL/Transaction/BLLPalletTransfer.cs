@@ -158,9 +158,10 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_PalletTransfer = new RP_PalletTransfer(context);
+            RP_PalletTransfer rp_PalletTransfer2 = new RP_PalletTransfer(context);
             try
 			{
-				var palletTransfer = rp_PalletTransfer.GetPalletTransferDetails(palletTransferId, connectionString);
+				var palletTransfer = rp_PalletTransfer2.GetPalletTransferDetails(palletTransferId, connectionString);
 				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString, context);
 				if (result)
 				{

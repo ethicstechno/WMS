@@ -172,10 +172,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_ItemConvertProdRecAtJobWorker = new RP_ItemConvertProdRecAtJobWorker(context);
+            RP_ItemConvertProdRecAtJobWorker rp_ItemConvertProdRecAtJobWorker2 = new RP_ItemConvertProdRecAtJobWorker();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var itemConvertProdRecAtJobWorker = rp_ItemConvertProdRecAtJobWorker.GetItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerId, connectionString);
+				var itemConvertProdRecAtJobWorker = rp_ItemConvertProdRecAtJobWorker2.GetItemConvertProdRecAtJobWorkerDetails(itemConvertProdRecAtJobWorkerId, connectionString);
 				bool result = rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorkerId, connectionString, context);
 				if (result)
 				{

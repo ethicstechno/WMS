@@ -168,10 +168,11 @@ namespace WMS.BLL.Master
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             irp_UserMaster = new RP_UserMaster(context);
+            RP_UserMaster irp_UserMaster2 = new RP_UserMaster();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
             {
-                var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
+                var userMaster = irp_UserMaster2.GetUserObj(userMasterId, connectionString);
                 bool response = irp_UserMaster.Delete(userMasterId, connectionString,context);
                 if (response)
                 {

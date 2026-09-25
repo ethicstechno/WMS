@@ -239,10 +239,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_MaterialLoading = new RP_MaterialLoading(context);
+            RP_MaterialLoading rp_MaterialLoading2 = new RP_MaterialLoading();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var materialLoading = rp_MaterialLoading.GetMaterialLoadingDetails(materialLoadingId, connectionString);
+				var materialLoading = rp_MaterialLoading2.GetMaterialLoadingDetails(materialLoadingId, connectionString);
 				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString, context);
 				if (result)
 				{

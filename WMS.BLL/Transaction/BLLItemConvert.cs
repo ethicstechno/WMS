@@ -170,10 +170,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_ItemConvert = new RP_ItemConvert(context);
+            RP_ItemConvert rp_ItemConvert2 = new RP_ItemConvert();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var itemConvert = rp_ItemConvert.GetItemConvertDetails(itemConvertId, connectionString);
+				var itemConvert = rp_ItemConvert2.GetItemConvertDetails(itemConvertId, connectionString);
 				bool result = rp_ItemConvert.DeleteItemConvert(itemConvertId, connectionString, context);
 				if (result)
 				{

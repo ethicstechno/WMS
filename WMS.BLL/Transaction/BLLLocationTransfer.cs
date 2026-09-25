@@ -156,10 +156,11 @@ namespace WMS.BLL.Transaction
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_LocationTransfer = new RP_LocationTransfer(context);
+            RP_LocationTransfer rp_LocationTransfer2 = new RP_LocationTransfer();
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				var locationTransfer = rp_LocationTransfer.GetLocationTransferDetails(locationTransferId, connectionString);
+				var locationTransfer = rp_LocationTransfer2.GetLocationTransferDetails(locationTransferId, connectionString);
 				bool result = rp_LocationTransfer.DeleteLocationTransfer(locationTransferId, connectionString, context);
 				if (result)
 				{
