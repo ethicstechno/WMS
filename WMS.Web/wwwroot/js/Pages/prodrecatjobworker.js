@@ -744,11 +744,11 @@ wms.ProdRecAtJobWorker = (function () {
         var prodRecAtJobWorkerDetails = [];
         setIds();
         if (wms.helper.GetNumericValue('hdnCompanyMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Company Name in this User");
+            wms.dialog.ShowToaster(DialogType.Error, "Company Name not found. Please reload the form and try again.");
             return;
         }
         if (wms.helper.GetNumericValue('hdnBranchGodownMasterId') == 0) {
-            wms.dialog.ShowToaster(DialogType.Error, "Please Enter Branch Name in this User");
+            wms.dialog.ShowToaster(DialogType.Error, "Branch Name not found. Please reload the form and try again.");
             return;
         }
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {

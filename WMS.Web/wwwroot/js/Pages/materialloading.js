@@ -1,4 +1,4 @@
-﻿var MaterialLoadingDetails = null;
+var MaterialLoadingDetails = null;
 var MaterialLoadingDetailsURL = '';
 var MaterialLoadingEditURL = '';
 var MaterialLoadingDeleteURL = '';
@@ -1034,6 +1034,15 @@ wms.MaterialLoading = (function () {
     var saveDetails = function () {
         setIds();
         var materialLoadingDetails = [];
+
+        if (wms.helper.GetNumericValue('hdnCompanyMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Company Name not found. Please reload the form and try again.");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnBranchGodownMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Branch Name not found. Please reload the form and try again.");
+            return;
+        }
 
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");

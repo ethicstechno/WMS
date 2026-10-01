@@ -1,4 +1,4 @@
-﻿var PalletTransferDetails = null;
+var PalletTransferDetails = null;
 var PalletTransferDetailsURL = '';
 var PalletTransferEditURL = '';
 var PalletTransferDeleteURL = '';
@@ -614,6 +614,15 @@ wms.PalletTransfer = (function () {
     var saveDetails = function () {
         setIds();
         var palletTransferDetails = [];
+
+        if (wms.helper.GetNumericValue('hdnCompanyMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Company Name not found. Please reload the form and try again.");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnBranchGodownMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Branch Name not found. Please reload the form and try again.");
+            return;
+        }
 
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");

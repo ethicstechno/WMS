@@ -1,4 +1,4 @@
-﻿var LocationTransferDetails = null;
+var LocationTransferDetails = null;
 var LocationTransferDetailsURL = '';
 var LocationTransferEditURL = '';
 var LocationTransferDeleteURL = '';
@@ -512,6 +512,15 @@ wms.LocationTransfer = (function () {
         setIds();
         var locationTransferDetails = [];
 
+        if (wms.helper.GetNumericValue('hdnCompanyMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Company Name not found. Please reload the form and try again.");
+            return;
+        }
+        if (wms.helper.GetNumericValue('hdnBranchGodownMasterId') == 0) {
+            wms.dialog.ShowToaster(DialogType.Error, "Branch Name not found. Please reload the form and try again.");
+            return;
+        }
+
         if (wms.helper.GetNumericValue('txtDocumentNo') == 0) {
             wms.dialog.ShowToaster(DialogType.Error, "Please Enter Document No");
             return;
@@ -612,8 +621,8 @@ wms.LocationTransfer = (function () {
                             text: response.message,
                             type: "success"
                         },function () {
-                                LocationTransferDetails.ajax.reload();
-                            });
+                            LocationTransferDetails.ajax.reload();
+                        });
                     } else {
                         wms.dialog.ShowToaster(DialogType.Error, response.message);
                     }
