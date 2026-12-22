@@ -28,7 +28,7 @@ BEGIN
 	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
 	INNER JOIN sys.columns AS SC 
 	ON SC.object_id = ST.object_id
-	WHERE (SC.name like '%'+@tableName+'Id')
+	AND (SC.name like '%'+@tableName+'Id')
 	AND ST.type_desc = 'USER_TABLE' AND ST.Name not in (
 	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
 

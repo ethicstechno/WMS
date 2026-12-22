@@ -41,7 +41,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF NOT EXISTS (SELECT * FROM LocationMaster WHERE LocationMasterId = @LocationMasterId)
+	IF NOT EXISTS (SELECT 1 FROM LocationMaster WHERE LocationMasterId = @LocationMasterId)
 	BEGIN
 		INSERT INTO LocationMaster(
 			LocationCode

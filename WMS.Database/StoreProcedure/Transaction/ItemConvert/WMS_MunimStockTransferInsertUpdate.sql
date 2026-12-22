@@ -57,7 +57,7 @@ BEGIN
 						,BDS.GodownMasterId 
 					From Munim003..'+@referanceType+'BatchDetailsStock BDS
 					Inner Join  Munim003..'+@referanceType+' H on BDS.'+@referanceType+'Id=H.'+@referanceType+'Id
-				    Where
+				    AND
 				    '+@referanceType+'BatchDetailsStockId='+Convert(varchar(20),@referanceBatchDetailsStockId)+''	
 				  )
 	--Print (@SQLQuery)
@@ -184,7 +184,7 @@ BEGIN
 				FROM Munim003.dbo.StockTransfer AS M2SR 
 				INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
 				ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
-				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
+				AND M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
 				AND M2SR.DivisionMasterId=@divisionMasterId
 			  )
 	BEGIN

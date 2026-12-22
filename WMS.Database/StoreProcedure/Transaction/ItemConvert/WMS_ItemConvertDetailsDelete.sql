@@ -103,7 +103,7 @@ BEGIN
 			FROM '+@documentType+'Details TD
 			INNER JOIN ItemConvertDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
+			AND LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
 		
 			EXEC (@sqlString)
 		END

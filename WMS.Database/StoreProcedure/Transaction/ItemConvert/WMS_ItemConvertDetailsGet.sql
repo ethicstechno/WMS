@@ -84,6 +84,7 @@ BEGIN
 	FROM ItemConvert SR With (Nolock)
 	INNER JOIN  ItemConvertDetails ICD
 	ON SR.ItemConvertId=ICD.ItemConvertId AND ICD.Transactiontype='O'
+	AND SR.ItemConvertId = @itemConvertId 
 	INNER JOIN Munim003..DivisionMaster DM
 	ON ICD.DivisionMasterId = DM.DivisionMasterId
 	LEFT JOIN LocationMaster LM ON ICD.FromLocationMasterId = LM.LocationMasterId
@@ -111,9 +112,7 @@ BEGIN
 		FROM ItemConvertDetails 
 	) AS PreTable
 	ON PreTable.DocumentDetailsId = ICD.DocumentDetailsId AND PreTable.DocumentType = ICD.DocumentType
-	WHERE SR.ItemConvertId = @itemConvertId 
-
-
+	
 	SET NOCOUNT OFF
 
 END

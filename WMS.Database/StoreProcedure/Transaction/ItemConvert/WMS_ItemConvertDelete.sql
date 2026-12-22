@@ -65,7 +65,7 @@ BEGIN
 		Into #TempSTId
 		FROM ItemConvertDetails ICD
 		Inner Join Munim003..StockTransferBatchDetailsStock STBDS on ICD.ReferanceBatchDetailsStockId=STBDS.StockTransferBatchDetailsStockId and ICD.ReferanceType='StockTransfer'
-		Where ItemConvertId=@itemConvertId
+		AND ItemConvertId=@itemConvertId
 		AND TransactionType = 'I'
 
 
@@ -149,7 +149,7 @@ BEGIN
 			FROM '+@documentType+'Details TD
 			INNER JOIN ItemConvertDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-			WHERE LTD.ItemConvertId =' + CONVERT(VARCHAR(18), @itemConvertId)
+			AND LTD.ItemConvertId =' + CONVERT(VARCHAR(18), @itemConvertId)
 			
 			EXEC (@sqlString)
 		END

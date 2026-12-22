@@ -40,7 +40,7 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-	IF NOT EXISTS (SELECT * FROM PalletMaster WHERE PalletMasterId = @palletMasterId)
+	IF NOT EXISTS (SELECT 1 FROM PalletMaster WHERE PalletMasterId = @palletMasterId)
 	BEGIN
 		INSERT INTO PalletMaster(
 			PalletCode
