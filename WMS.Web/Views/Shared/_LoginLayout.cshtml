@@ -1,146 +1,203 @@
-﻿<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login </title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WMS Login</title>
 
-    <script src="~/Bundles/jquery.min.js"></script>
-    <link href="~/css/bootstrap.min.css" rel="stylesheet" />
-    <script src="~/js/plugins/bootstrap/bootstrap.js"></script>
-    <link rel="stylesheet" href="~/Bundles/css.min.css" />
-    <link href="~/css/_loginLayout.css" rel="stylesheet" />
-    <link href="~/css/custom.css" rel="stylesheet" />
-    <link href="~/css/plugins/sweetalert/sweetalert.css" rel="stylesheet" />
-    <script src="~/js/plugins/sweetalert/sweetalert.min.js"></script>
-<style>
-#bg {
-  background-image: url('/img/images/background.jpg');
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  filter: blur(5px);
-}
+    <script src="~/Bundles/jquery.min.js" asp-append-version="true"></script>
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/js/plugins/bootstrap/bootstrap.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/Bundles/css.min.css" asp-append-version="true" />
+    <link href="~/css/custom.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/plugins/sweetalert/sweetalert.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/js/plugins/sweetalert/sweetalert.min.js" asp-append-version="true"></script>
 
-body {
-  font-family: 'Lato', sans-serif;
-  color: #4A4A4A;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-form {
-  width: 350px;
-  position: relative;
-}
-form .form-field::before {
-  font-size: 20px;
-  position: absolute;
-  left: 15px;
-  top: 17px;
-  color: #888888;
-  content: " ";
-  display: block;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-form .form-field:nth-child(2)::before {
-  background-image: url(/img/images/user-icon.png);
-  width: 20px;
-  height: 20px;
-  top: 15px;
-}
-form .form-field:nth-child(3)::before {
-  background-image: url(/img/images/lock-icon.png);
-  width: 16px;
-  height: 16px;
-}
-form .form-field {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: justify;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  margin-bottom: 1rem;
-  position: relative;
-}
-form input {
-  font-family: inherit;
-  width: 100%;
-  outline: none;
-  background-color: #fff;
-  border-radius: 4px;
-  border: none;
-  display: block;
-  padding: 0.9rem 0.7rem;
-  box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.16);
-  font-size: 17px;
-  color: #4A4A4A;
-  text-indent: 40px;
-}
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
 
-form .btn {
-  outline: none;
-  border: none;
-  cursor: pointer;
-  display: inline-block;
-  margin: 0 auto;
-  padding: 0.9rem 2.5rem;
-  text-align: center;
-  border-radius: 4px;
-  box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.16);
-  font-size: 17px;
-}
-</style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        #bg {
+            background-image: url('/img/images/background.jpg');
+            background-position: center;
+            background-size: cover;
+            position: fixed;
+            inset: 0;
+            transform: scale(1.04);
+            filter: blur(6px) brightness(0.75);
+            z-index: 0;
+        }
+
+        #bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(37, 99, 235, 0.25), rgba(15, 23, 42, 0.65));
+        }
+
+        .wms-glass-card {
+            position: relative;
+            z-index: 1;
+            width: 400px;
+            max-width: 92vw;
+            padding: 36px 32px 28px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+        }
+
+        .wms-glass-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .wms-glass-header img {
+            height: 40px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+        }
+
+        .wms-glass-subtitle {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.85);
+            letter-spacing: 0.03em;
+            margin: 0;
+        }
+
+        .wms-glass-field {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .wms-glass-field .wms-field-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #475569;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .wms-glass-field .wms-eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            z-index: 2;
+        }
+
+        .wms-glass-field .wms-eye-btn:hover {
+            color: #1e293b;
+        }
+
+        .wms-glass-field input {
+            width: 100%;
+            height: 46px;
+            padding: 10px 38px 10px 42px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f172a;
+            font-size: 14.5px;
+            font-weight: 500;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            transition: all 0.18s ease;
+        }
+
+        .wms-glass-field input:focus {
+            background: #ffffff;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+        }
+
+        .wms-glass-field input::placeholder {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .wms-glass-btn {
+            width: 100%;
+            height: 46px;
+            margin-top: 6px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .wms-glass-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.5);
+        }
+
+        .wms-glass-error {
+            display: none;
+            margin-top: 14px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.88);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .field-validation-error {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #fecaca;
+            font-weight: 500;
+        }
+    </style>
 </head>
-
 <body>
-<!-- partial:index.partial.html -->
-<div id="bg"></div>
-
- @RenderBody()
-<!-- partial -->
-  
-</body>
-
-@*<body class="body-background">
-    <div>
-        <div class="login_wrapper">
-            <div class="animate form login_form">
-                <section class="login_content">
-                    @RenderBody()
-
-                </section>
-            </div>
-
-        </div>
+    <div id="bg"></div>
+    <div class="wms-glass-card">
+        @RenderBody()
     </div>
-</body>*@
 
-<script>
-    function ShowLoading() {
-        $(".loader_wrapper").fadeIn("slow");
-    }
-    function HideLoading() {
-        $(".loader_wrapper").fadeOut("slow");
-    }
-    $(window).on("load", function () {
-        /* loading screen */
-        $(".loader_wrapper").fadeOut("slow");
-    });
-</script>
-
+    <script>
+        function ShowLoading() { $(".loader_wrapper").fadeIn("slow"); }
+        function HideLoading() { $(".loader_wrapper").fadeOut("slow"); }
+        $(window).on("load", function () { $(".loader_wrapper").fadeOut("slow"); });
+    </script>
+</body>
 </html>

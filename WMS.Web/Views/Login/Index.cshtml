@@ -1,43 +1,48 @@
-﻿@model WMS.Model.Master.UserMaster
+@model WMS.Model.Master.UserMaster
 @{
     Layout = "~/Views/Shared/_LoginLayout.cshtml";
 }
 
-<script>
-
-     var working = false;
-    var message = "";
-    message = "@ViewBag.Message";
-    $(document).ready(function () {
-        if (message != "") {
-            $('#error').text(message);
-            $('#error').css('display','block')
-        }
-    });
-
-</script>
-
-
 @using (Html.BeginForm("SingIn", "Login", FormMethod.Post, new { autocomplete = "off" }))
 {
-    <div class="text-center">
-      <div class="form-group">
-            <span class="logo-lg"><img src="~/img/exxaro-white.png" height="35" /></span>
-        </div>
-     <div class=" form-field">
-            @Html.TextBoxFor(u => u.UserName, new { @id = "txtUsername", @placeholder = "Username" })
-            <br>
-            @Html.ValidationMessageFor(x => x.UserName)
-        </div>
-   <div class="form-field">
-            @Html.PasswordFor(u => u.Password, new { @id = "Password", @placeholder = "Password" })
-            <br>
-            @Html.ValidationMessageFor(x => x.Password)
-        </div>
-          <div class="form-group">
-            <button class="btn btn-primary btn-block" type="submit">Login</button>
-            <span class="color_red" id="error" style="display:none;margin-top:10px">This is error</span>
-        </div>
-  </div>
+    <div class="wms-glass-header">
+        <img src="~/img/exxaro-white.png" alt="Exxaro Tiles" />
+        <p class="wms-glass-subtitle">Warehouse Management System</p>
+    </div>
+
+    <div class="wms-glass-field">
+        <i class="fa fa-user wms-field-icon"></i>
+        @Html.TextBoxFor(u => u.UserName, new { @id = "txtUsername", @placeholder = "Username", @autofocus = "autofocus" })
+        @Html.ValidationMessageFor(x => x.UserName)
+    </div>
+
+    <div class="wms-glass-field">
+        <i class="fa fa-lock wms-field-icon"></i>
+        @Html.PasswordFor(u => u.Password, new { @id = "Password", @placeholder = "Password" })
+        <button type="button" class="wms-eye-btn" id="btnTogglePwd" title="Show/Hide Password" tabindex="-1">
+            <i class="fa fa-eye"></i>
+        </button>
+        @Html.ValidationMessageFor(x => x.Password)
+    </div>
+
+    <button class="wms-glass-btn" type="submit">
+        Sign In <i class="fa fa-arrow-right" style="margin-left:6px;"></i>
+    </button>
+
+    <div class="wms-glass-error" id="error"></div>
 }
 
+<script>
+    $(document).ready(function () {
+        var message = "@ViewBag.Message";
+        if (message !== "") {
+            $('#error').text(message).show();
+        }
+        $('#btnTogglePwd').on('click', function () {
+            var $pwd = $('#Password');
+            var isPwd = $pwd.attr('type') === 'password';
+            $pwd.attr('type', isPwd ? 'text' : 'password');
+            $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+        });
+    });
+</script>

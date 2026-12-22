@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Http
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 <header class="main-header">
     @* BEGIN Logo *@
@@ -17,11 +17,12 @@
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
                 <li class="dropdown user user-menu">
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <img src="~/img/Images/avatar5.png" class="user-image ProfilePic" alt="User Image">
+                    <a href="#" class="dropdown-toggle wms-user-pill" data-toggle="dropdown">
+                        <img src="~/img/user@2x.png" class="user-image ProfilePic" alt="User Image" onerror="this.src='/img/user@2x.png';">
                         <span class="hidden-xs">
                             @HttpContextAccessor.HttpContext.Session.GetString("UserId")
                         </span>
+                        <i class="fa fa-angle-down" style="margin-left:6px;font-size:12px;"></i>
                     </a>
                     <ul class="dropdown-menu">
                         <li class="user-header">

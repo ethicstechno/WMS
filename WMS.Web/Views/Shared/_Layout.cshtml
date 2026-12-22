@@ -10,9 +10,9 @@
     <title>@ViewBag.Title</title>
     <!-- Start Theme Css -->
     <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900|Roboto+Slab:400,700" />
-    <link rel="stylesheet" href="~/Bundles/css.min.css" />
-    <script src="~/Bundles/jquery.js"></script>
-    <script src="~/Bundles/jquery.min.js"></script>
+    <link rel="stylesheet" href="~/Bundles/css.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/wms-modern.css" asp-append-version="true" />
+    <script src="~/Bundles/jquery.min.js" asp-append-version="true"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.2/tinymce.min.js" referrerpolicy="origin"></script>
     <script>
         var allowAdd = '@ViewBag.AllowAdd';
@@ -34,7 +34,7 @@
     string contents = SessionUtility.HtmlContent;// File.ReadAllText(@"~/wwwroot/Menu/_MenuBar"+userMasterId+".cshtml");
     decimal userMasterId = SessionUtility.UserMasterId.ToDecimal();
 }
-<body class="skin-black-light sidebar-mini fixed sidebar-mini-expand-feature">
+<body class="skin-black-light sidebar-mini fixed">
     <div class="wrapper">
         @await Html.PartialAsync("~/Views/Shared/_LoadingPartial.cshtml")
         @await Html.PartialAsync("_Header")
@@ -66,7 +66,6 @@
                 {
                     <script type="text/javascript">
                         $(document).ready(function () {
-                            debugger;
                             var msgType = '@ViewBag.MessageType';
                             var msg = ('@ViewBag.Message').replace('&#xD;&#xA;', '<br/>');
                             if (msgType == 'E') {
@@ -122,16 +121,41 @@
             </strong> All rights reserved.
         </footer>
     </div>
-    <script src="~/Bundles/theme.min.js"></script>
-    <script src="~/Bundles/Common.min.js"></script>
-    <script src="~/Bundles/pages.min.js"></script>
+    <script src="~/Bundles/theme.min.js" asp-append-version="true"></script>
+    <script src="~/Bundles/Common.min.js" asp-append-version="true"></script>
+    <script src="~/js/Common/wms-grid.js" asp-append-version="true"></script>
+    <script src="~/Bundles/pages.min.js" asp-append-version="true"></script>
     <script type="text/javascript">
 
         $(document).ready(function () {
             wms.dialog.Init();
+            $('#dvSidebarMenu li a').each(function () {
+                var $a = $(this);
+                var $icon = $a.find('i').first();
+                if (!$icon.length) return;
+                var txt = $a.text().trim().toLowerCase();
+                if ($icon.hasClass('fa-user-secret') || $icon.hasClass('fa-circle-o')) {
+                    $icon.removeClass('fa-user-secret fa-circle-o');
+                    if (txt === 'master') $icon.addClass('fa-database');
+                    else if (txt === 'transaction') $icon.addClass('fa-exchange');
+                    else if (txt === 'report') $icon.addClass('fa-bar-chart');
+                    else if (txt.indexOf('role') !== -1) $icon.addClass('fa-shield');
+                    else if (txt.indexOf('user') !== -1) $icon.addClass('fa-users');
+                    else if (txt.indexOf('pallet transfer') !== -1) $icon.addClass('fa-exchange');
+                    else if (txt.indexOf('pallet') !== -1) $icon.addClass('fa-cubes');
+                    else if (txt.indexOf('location transfer') !== -1) $icon.addClass('fa-arrows-alt');
+                    else if (txt.indexOf('location') !== -1) $icon.addClass('fa-map-marker');
+                    else if (txt.indexOf('stock receipt') !== -1) $icon.addClass('fa-arrow-circle-down');
+                    else if (txt.indexOf('item convert') !== -1 || txt.indexOf('item covert') !== -1) $icon.addClass('fa-random');
+                    else if (txt.indexOf('loading') !== -1) $icon.addClass('fa-truck');
+                    else if (txt.indexOf('job worker') !== -1) $icon.addClass('fa-industry');
+                    else if (txt.indexOf('qr') !== -1) $icon.addClass('fa-qrcode');
+                    else if (txt.indexOf('register') !== -1 || txt.indexOf('report') !== -1) $icon.addClass('fa-file-text-o');
+                    else $icon.addClass('fa-angle-right');
+                }
+            });
             var proimgpreviewscr = '@HttpContextAccessor.HttpContext.Session.GetString("ProfilePic")';
-
-            $('.ProfilePic').attr('src', proimgpreviewscr);
+            $('.ProfilePic').attr('src', proimgpreviewscr ? proimgpreviewscr : '/img/user@2x.png');
             $('.icheck_blue input').iCheck({
                 checkboxClass: 'icheckbox_square-blue',
                 radioClass: 'iradio_square-blue',
@@ -149,23 +173,31 @@
                     showInputs: false
                 }
             );
-            if (Boolean(localStorage.getItem('sidebar-toggle-collapsed'))) {
-                var body = document.getElementsByTagName('body')[0];
-                body.className = body.className + ' sidebar-collapse';
-            }
-            else {
-                var body = document.getElementsByTagName('body')[0];
-                body.className = body.className.replace(' sidebar-collapse', ' ');
+            /* Keep active menu item & its parent group open after navigation */
+            var currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+            $('#dvSidebarMenu .treeview-menu a').each(function () {
+                var href = ($(this).attr('href') || '').toLowerCase().split('?')[0].replace(/\/+$/, '');
+                if (href && href !== '#' && (currentPath === href || (href !== '/' && currentPath.indexOf(href + '/') === 0))) {
+                    var $childLi = $(this).closest('li');
+                    $childLi.addClass('active');
+                    var $parentTree = $childLi.closest('li.treeview');
+                    $parentTree.addClass('active menu-open');
+                    $parentTree.children('.treeview-menu').show();
+                }
+            });
+
+            /* Keep sidebar open by default; remember explicit toggle */
+            if (localStorage.getItem('wms-sidebar-collapsed') === '1') {
+                $('body').addClass('sidebar-collapse');
+            } else {
+                $('body').removeClass('sidebar-collapse');
             }
 
-            /* Store sidebar state */
             $('.sidebar-toggle').click(function (event) {
                 event.preventDefault();
-                if (Boolean(localStorage.getItem('sidebar-toggle-collapsed'))) {
-                    localStorage.setItem('sidebar-toggle-collapsed', '');
-                } else {
-                    localStorage.setItem('sidebar-toggle-collapsed', '1');
-                }
+                setTimeout(function () {
+                    localStorage.setItem('wms-sidebar-collapsed', $('body').hasClass('sidebar-collapse') ? '1' : '0');
+                }, 50);
             });
             $('form').bind('invalid-form.validate', function (error, element) {
                 // If using modal for validation, unlock on modal close. If no modal, unlock immediately.

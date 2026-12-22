@@ -1,32 +1,42 @@
-﻿<style>
-    .small-box:hover {
-        text-decoration: none;
-        color: #f9f9f9!important;
-        background: #fff !important;
-    }
+@{
+    ViewData["Title"] = "WMS Dashboard";
+}
 
-    .small-box-footer{
-        background: rgb(0 0 0 / 58%) !important;
-    }
-</style>
-
-<div class="row">
-  @*  <div class="col-lg-2 col-3">
-        <div class="small-box box text-center">
-            <div class="inner">
-                <h3><a href="/User"><span><i class="fa fa-user-secret"></i></span></a></h3>
-            </div>
-           
-        </div>
-    </div>*@
-    @Html.Raw(ViewBag.DashBoard)
-    <div class="col-lg-2 col-3">
-    <div class="small-box box text-center bg">
-        <div class="inner"><h3><a href="/MaterialLoading"><span>
-            <i class="fa fa-user-secret"></i></span></a></h3>
-        </div>
-            <a href="/Home/QRCodeGenerator" class="small-box-footer">QR Code Generator</a>
+<div class="wms-dash-hero">
+    <div>
+        <h2 class="wms-dash-heading">Warehouse Management System</h2>
+        <p class="wms-dash-sub">Select a module below or search to jump straight into Masters, Transactions, or Reports.</p>
     </div>
+    <div class="wms-dash-search-wrap">
+        <i class="fa fa-search"></i>
+        <input type="text" id="txtDashboardSearch" class="form-control" placeholder="Search modules (e.g. Stock, Pallet, Report)..." autocomplete="off" />
     </div>
-   
 </div>
+
+<div class="row" id="wmsDashboardGrid">
+    @Html.Raw(ViewBag.DashBoard)
+    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 wms-card-col" data-title="qr code generator">
+        <a href="/Home/QRCodeGenerator" class="wms-dash-card wms-theme-rose">
+            <div class="wms-dash-card-top">
+                <span class="wms-dash-icon"><i class="fa fa-qrcode"></i></span>
+                <span class="wms-dash-badge">Utility</span>
+            </div>
+            <div class="wms-dash-title">QR Code Generator</div>
+            <div class="wms-dash-footer"><span>Open module</span><i class="fa fa-arrow-right"></i></div>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#txtDashboardSearch').on('input', function () {
+                var q = $(this).val().toLowerCase().trim();
+                $('#wmsDashboardGrid .wms-card-col').each(function () {
+                    var title = ($(this).data('title') || '').toString();
+                    $(this).toggle(!q || title.indexOf(q) !== -1);
+                });
+            });
+        });
+    </script>
+}

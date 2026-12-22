@@ -1,8 +1,104 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "WMS Operations Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row" style="margin-bottom: 12px;">
+    <div class="col-xs-12">
+        <div class="box" style="margin-bottom: 16px;">
+            <div class="box-header with-border" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h3 class="box-title" style="margin:0;">Warehouse Management Dashboard</h3>
+                    <small class="text-muted">Quick access to daily warehouse operations, stock movements, and reports</small>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "StockReceipt")" class="btn btn-primary btn-sm">
+                        <i class="fa fa-plus"></i> New Stock Receipt
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "StockReceipt")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Inbound</div>
+                    <div class="wms-kpi-value">Stock Receipt</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-arrow-circle-down"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "LocationTransfer")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Internal Movement</div>
+                    <div class="wms-kpi-value">Location Transfer</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-exchange"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "PalletTransfer")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Pallet Ops</div>
+                    <div class="wms-kpi-value">Pallet Transfer</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-cubes"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "ItemConvert")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Processing</div>
+                    <div class="wms-kpi-value">Item Convert</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-random"></i></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "MaterialLoading")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Dispatch</div>
+                    <div class="wms-kpi-value">Material Loading</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-truck"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 col-sm-6 col-xs-12">
+        <a href="@Url.Action("Index", "ProdRecAtJobWorker")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Job Work</div>
+                    <div class="wms-kpi-value">Prod Rec at Job Worker</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-industry"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 col-sm-12 col-xs-12">
+        <a href="@Url.Action("Index", "Report")" style="text-decoration:none;">
+            <div class="wms-kpi-card">
+                <div>
+                    <div class="wms-kpi-title">Analytics</div>
+                    <div class="wms-kpi-value">Stock &amp; MIS Reports</div>
+                </div>
+                <div class="wms-kpi-icon"><i class="fa fa-bar-chart"></i></div>
+            </div>
+        </a>
+    </div>
 </div>
