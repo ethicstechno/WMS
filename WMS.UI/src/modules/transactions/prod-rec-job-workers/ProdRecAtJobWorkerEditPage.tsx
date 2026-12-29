@@ -7,6 +7,7 @@ import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
 import { LocationRaw, PalletRaw } from '../../../types/lookups'
@@ -116,6 +117,7 @@ export function ProdRecAtJobWorkerEditPage() {
   const [lookups, setLookups] = useState<Lookups>(emptyLookups)
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -582,6 +584,7 @@ export function ProdRecAtJobWorkerEditPage() {
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/prod-rec-job-workers')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
@@ -954,6 +957,13 @@ export function ProdRecAtJobWorkerEditPage() {
         }
         onClose={() => setScanTarget(null)}
         onScan={handleQrScan}
+      />
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('ProdRecAtJobWorker')}
+        recordId={numericId}
+        title={`Prod Rec At Job Worker${form.documentNo ? ` #${form.documentNo}` : ''}`}
+        onClose={() => setHistoryOpen(false)}
       />
     </form>
   )

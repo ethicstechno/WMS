@@ -7,6 +7,7 @@ import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
 import { WmsButton } from '../../../common/WmsButton'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
@@ -94,7 +95,7 @@ const disabledInputCls = 'disabled:cursor-not-allowed disabled:bg-slate-100 disa
 export function ItemConvertEditPage() {
   const { numericId, isEdit } = useRouteId()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, getFormId } = useAuth()
   const removeDetailRow = useRemoveDetailRow()
 
   const createEmptyForm = useCallback((): ItemConvertForm => ({
@@ -125,6 +126,7 @@ export function ItemConvertEditPage() {
   const [loading, setLoading] = useState(isEdit)
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [detailsLoaded, setDetailsLoaded] = useState(false)
   const [toLocationLockedByPallet, setToLocationLockedByPallet] = useState(false)
@@ -503,6 +505,7 @@ export function ItemConvertEditPage() {
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/item-converts')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
@@ -937,6 +940,13 @@ export function ItemConvertEditPage() {
         }
         onClose={() => setScanTarget(null)}
         onScan={handleQrScan}
+      />
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('ItemConvert')}
+        recordId={numericId}
+        title={`Item Convert${form.documentNo ? ` #${form.documentNo}` : ''}`}
+        onClose={() => setHistoryOpen(false)}
       />
     </form>
   )

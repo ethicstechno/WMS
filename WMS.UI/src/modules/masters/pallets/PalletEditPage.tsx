@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
+import { useAuth } from '../../../contexts/AuthContext'
 import { api } from '../../../api/client'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { CollapsibleCard } from '../../../common/CollapsibleCard'
@@ -32,6 +34,8 @@ export function PalletEditPage() {
   const [form, setForm] = useState<PalletForm>(emptyForm)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const { getFormId } = useAuth()
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -112,6 +116,7 @@ export function PalletEditPage() {
             isViewOnly={isViewOnly}
             saving={saving}
             onCancel={() => navigate('/masters/pallets')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
             <CollapsibleCard title="Details">
@@ -153,6 +158,13 @@ export function PalletEditPage() {
           </fieldset>
         </>
       )}
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('Pallet')}
+        recordId={numericId}
+        title="Pallet"
+        onClose={() => setHistoryOpen(false)}
+      />
     </form>
   )
 }

@@ -5,6 +5,7 @@ import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useTableSort, compareValues } from '../../../hooks/useTableSort'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
 import { WmsButton } from '../../../common/WmsButton'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
@@ -128,6 +129,7 @@ export function MaterialLoadingEditPage() {
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [detailsLoaded, setDetailsLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -822,6 +824,7 @@ export function MaterialLoadingEditPage() {
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/material-loadings')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
@@ -1364,6 +1367,13 @@ export function MaterialLoadingEditPage() {
         title={scanTarget === 'pallet' ? 'Scan Pallet QR' : scanTarget === 'item' ? 'Scan Item QR' : 'Scan QR Code'}
         onClose={() => setScanTarget(null)}
         onScan={handleQrScan}
+      />
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('MaterialLoading')}
+        recordId={numericId}
+        title={`Material Loading${form.documentNo ? ` #${form.documentNo}` : ''}`}
+        onClose={() => setHistoryOpen(false)}
       />
     </form>
   )

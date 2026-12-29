@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
+import { useAuth } from '../../../contexts/AuthContext'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faChevronDown,
@@ -61,6 +63,8 @@ export function UserRoleEditPage() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const { getFormId } = useAuth()
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -231,6 +235,7 @@ export function UserRoleEditPage() {
             isViewOnly={isViewOnly}
             saving={saving}
             onCancel={() => navigate('/masters/user-roles')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
             <CollapsibleCard
@@ -452,6 +457,13 @@ export function UserRoleEditPage() {
           </fieldset>
         </>
       )}
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('UserRole')}
+        recordId={numericId}
+        title="User Role"
+        onClose={() => setHistoryOpen(false)}
+      />
     </form>
   )
 }

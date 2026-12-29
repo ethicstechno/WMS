@@ -191,7 +191,12 @@ BEGIN
     -- Header metadata flags
     DECLARE @hasEntryDate BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EntryDateTime') IS NOT NULL THEN 1 ELSE 0 END;
     DECLARE @hasEntryUser BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EntryUserMasterId') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasEditDate  BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EditDateTime') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasEditUser  BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EditUserMasterId') IS NOT NULL THEN 1 ELSE 0 END;
     DECLARE @hasActionReason BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@historyTableName), 'ActionReason') IS NOT NULL THEN 1 ELSE 0 END;
+
+    DECLARE @childBaseTableName VARCHAR(100) = @baseTableName + 'Details';
+    DECLARE @hasChildBaseTable  BIT = CASE WHEN OBJECT_ID(N'[dbo].' + QUOTENAME(@childBaseTableName), 'U') IS NOT NULL THEN 1 ELSE 0 END;
 
     ---------------------------------------------------------------------------
     -- 4. Detect optional Detail History Table (<BaseTable>DetailsHistory)
@@ -221,8 +226,7 @@ BEGIN
     END
 
     DECLARE @childAnyChangeSql  NVARCHAR(MAX) = N'';
-    DECLARE @childOldFieldsSql  NVARCHAR(MAX) = N'';
-    DECLARE @childNewFieldsSql  NVARCHAR(MAX) = N'';
+    DECLARE @childJsonRowsSql   NVARCHAR(MAX) = N'';
     DECLARE @childJoinsSql      NVARCHAR(MAX) = N'';
 
     IF @hasChildHistory = 1
@@ -230,31 +234,28 @@ BEGIN
         SELECT
             @childAnyChangeSql +=
                 N' OR ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ',
-            @childOldFieldsSql +=
+            @childJsonRowsSql +=
                 CASE WHEN l.IdCol IS NOT NULL THEN
-                    N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) THEN N''; ' + l.FieldLabel + N': '' + ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—'') END, N'''') '
+                    N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) ' +
+                    N'THEN N'',{"field":"' + l.FieldLabel + N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
                 ELSE
-                    N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') THEN N''; ' +
+                    N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ' +
+                    N'THEN N'',{"field":"' +
                         CASE c.name
                             WHEN 'Quantity'        THEN 'Qty'
                             WHEN 'PendingQuantity' THEN 'Pending Qty'
                             WHEN 'BatchNo'         THEN 'Batch No'
                             WHEN 'BatchStatus'     THEN 'Batch Status'
                             ELSE c.name
-                        END + N': '' + ISNULL(NULLIF(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(200)))), N''''), N''—'') END, N'''') '
-                END,
-            @childNewFieldsSql +=
-                CASE WHEN l.IdCol IS NOT NULL THEN
-                    N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) THEN N''; ' + l.FieldLabel + N': '' + ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—'') END, N'''') '
-                ELSE
-                    N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') THEN N''; ' +
-                        CASE c.name
-                            WHEN 'Quantity'        THEN 'Qty'
-                            WHEN 'PendingQuantity' THEN 'Pending Qty'
-                            WHEN 'BatchNo'         THEN 'Batch No'
-                            WHEN 'BatchStatus'     THEN 'Batch Status'
-                            ELSE c.name
-                        END + N': '' + ISNULL(NULLIF(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(200)))), N''''), N''—'') END, N'''') '
+                        END +
+                        CASE WHEN @hasChildItem = 1 THEN
+                            N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                        ELSE
+                            N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
+                        END +
+                    N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
                 END
         FROM sys.columns c
         LEFT JOIN @Lookups l
@@ -270,6 +271,7 @@ BEGIN
               'ReferanceBatchDetailsStockId'
           )
           AND (c.name NOT LIKE '%Id' OR l.IdCol IS NOT NULL)
+          AND (@hasChildBaseTable = 0 OR COL_LENGTH(N'[dbo].' + QUOTENAME(@childBaseTableName), c.name) IS NOT NULL)
         ORDER BY c.column_id ASC;
 
         SELECT @childJoinsSql +=
@@ -391,8 +393,7 @@ BEGIN
                   N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS P_ItemName'
             END + N',
             CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
-            ISNULL(NULLIF(STUFF(N'''' ' + ISNULL(@childOldFieldsSql, N'') + N', 1, 2, N''''), N''''), N'''') AS OldSummary,
-            ISNULL(NULLIF(STUFF(N'''' ' + ISNULL(@childNewFieldsSql, N'') + N', 1, 2, N''''), N''''), N'''') AS NewSummary
+            N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
         FROM ItemIds II
         OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.HistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) C
         OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.PrevHistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
@@ -409,7 +410,7 @@ BEGIN
                 WHEN C_Pk IS NULL AND P_Pk IS NOT NULL
                     THEN N'',{"field":"Item Removed","oldValue":"'' + REPLACE(REPLACE(P_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''","newValue":"—"}''
                 WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL AND AnyChanged = 1 AND SeqNo > 1
-                    THEN N'',{"field":"Item: '' + REPLACE(REPLACE(C_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''","oldValue":"'' + REPLACE(REPLACE(OldSummary, ''\'', ''\\''), ''"'', ''\"'') + N''","newValue":"'' + REPLACE(REPLACE(NewSummary, ''\'', ''\\''), ''"'', ''\"'') + N''"}''
+                    THEN RowFragments
                 ELSE N''''
             END AS Fragment
         FROM ItemCompare
@@ -431,6 +432,186 @@ BEGIN
     INNER JOIN ItemAgg IA ON IA.HistoryId = AT.SourceId;
     ';
     END
+
+    -- D. Latest LIVE change (WMS stores BEFORE-update snapshots in History,
+    --    so compare Main/Detail live rows against the latest History snapshot!)
+    DECLARE @liveHeaderColsSql NVARCHAR(MAX) = N'';
+    SELECT @liveHeaderColsSql += N', P.' + QUOTENAME(c.name) + N' AS ' + QUOTENAME('Prev_' + c.name)
+    FROM sys.columns c
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    DECLARE @liveCurrentColsSql NVARCHAR(MAX) = N'';
+    SELECT @liveCurrentColsSql += N', B.' + QUOTENAME(c.name)
+    FROM sys.columns c
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    DECLARE @latestHeaderJsonSql NVARCHAR(MAX) = N'';
+    SELECT @latestHeaderJsonSql +=
+        CASE
+            WHEN l.IdCol IS NOT NULL THEN
+                N'+ ISNULL(CASE WHEN ISNULL(H.' + QUOTENAME(c.name) + N', 0) <> ISNULL(H.' + QUOTENAME('Prev_' + c.name) + N', 0) ' +
+                N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                N'THEN N'',{"field":"' + l.FieldLabel + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+            WHEN ty.name = 'bit' THEN
+                N'+ ISNULL(CASE WHEN ISNULL(CAST(H.' + QUOTENAME(c.name) + N' AS INT), -1) <> ISNULL(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS INT), -1) ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + CASE WHEN H.' + QUOTENAME('Prev_' + c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + ' +
+                N'N''","newValue":"'' + CASE WHEN H.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + N''"}'' END, N'''') '
+            WHEN ty.name IN ('date', 'datetime', 'datetime2', 'smalldatetime') THEN
+                N'+ ISNULL(CASE WHEN ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME(c.name) + N', 120), '''') <> ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME('Prev_' + c.name) + N', 120), '''') ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME('Prev_' + c.name) + N', 105), ''—'') + ' +
+                N'N''","newValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME(c.name) + N', 105), ''—'') + N''"}'' END, N'''') '
+            ELSE
+                N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N'''') <> ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(MAX)))), N'''') ' +
+                N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+        END
+    FROM sys.columns c
+    INNER JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+    LEFT JOIN @Lookups l
+        ON l.IdCol COLLATE DATABASE_DEFAULT = c.name COLLATE DATABASE_DEFAULT
+       AND (l.NeedMunim = 0 OR @HasMunim = 1)
+       AND (l.SkipTable IS NULL OR l.SkipTable <> @baseTableName)
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND (c.name NOT LIKE '%Id' OR l.IdCol IS NOT NULL)
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    SET @sql += N'
+    DECLARE @latestHistId BIGINT = NULL;
+    SELECT TOP 1 @latestHistId = ' + QUOTENAME(@historyPkColumn) + N'
+    FROM [dbo].' + QUOTENAME(@historyTableName) + N' WITH (NOLOCK)
+    WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+    ORDER BY ' + QUOTENAME(@historyPkColumn) + N' DESC;
+
+    IF @latestHistId IS NOT NULL AND EXISTS (SELECT 1 FROM [dbo].' + QUOTENAME(@baseTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId)
+    BEGIN
+        INSERT INTO #AuditTimeline
+        SELECT
+            999999999,
+            ''UPDATE'',
+            -1,
+            ' + CASE WHEN @hasEditDate = 1 AND @hasEntryDate = 1 THEN N'ISNULL(H.__EditDt, H.__EntryDt)' WHEN @hasEditDate = 1 THEN N'H.__EditDt' ELSE N'GETDATE()' END + N',
+            ''Record Updated'',
+            NULL,
+            ' + CASE WHEN @hasEditUser = 1 AND @hasEntryUser = 1 THEN N'ISNULL(EDU.UserName, ISNULL(EU.UserName, ''System''))' WHEN @hasEditUser = 1 THEN N'ISNULL(EDU.UserName, ''System'')' ELSE N'''System''' END + N',
+            N''['' + ISNULL(NULLIF(STUFF(N'''' ' + ISNULL(@latestHeaderJsonSql, N'') + N', 1, 1, N''''), N''''), N'''') + N'']''
+        FROM (
+            SELECT
+                B.' + QUOTENAME(@fkIdColumn) + N' AS __RefId'
+                + CASE WHEN @hasEditDate = 1 THEN N', B.EditDateTime AS __EditDt' ELSE N'' END
+                + CASE WHEN @hasEntryDate = 1 THEN N', B.EntryDateTime AS __EntryDt' ELSE N'' END
+                + CASE WHEN @hasEditUser = 1 THEN N', B.EditUserMasterId AS __EditUid' ELSE N'' END
+                + CASE WHEN @hasEntryUser = 1 THEN N', B.EntryUserMasterId AS __EntryUid' ELSE N'' END
+                + @liveCurrentColsSql
+                + @liveHeaderColsSql + N'
+            FROM [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK)
+            INNER JOIN [dbo].' + QUOTENAME(@historyTableName) + N' P WITH (NOLOCK) ON P.' + QUOTENAME(@historyPkColumn) + N' = @latestHistId
+            WHERE B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+        ) H
+        ' + CASE WHEN @hasEditUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EDU WITH (NOLOCK) ON EDU.UserMasterId = H.__EditUid' ELSE N'' END + N'
+        ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = H.__EntryUid' ELSE N'' END + N'
+        ' + ISNULL(@headerJoinsSql, N'') + N';
+    ';
+
+    IF @hasChildHistory = 1 AND @hasChildBaseTable = 1
+    BEGIN
+        SET @sql += N'
+        ;WITH LiveItemIds AS
+        (
+            SELECT DISTINCT DC.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+            FROM [dbo].' + QUOTENAME(@childBaseTableName) + N' DC WITH (NOLOCK)
+            WHERE DC.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+            UNION
+            SELECT DISTINCT DP.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+            FROM [dbo].' + QUOTENAME(@childTableName) + N' DP WITH (NOLOCK)
+            WHERE DP.' + QUOTENAME(@childParentFkCol) + N' = @latestHistId
+        ),
+        LiveItemCompare AS
+        (
+            SELECT
+                LI.DetailId,
+                C.' + QUOTENAME(@childEntityIdCol) + N' AS C_Pk,
+                P.' + QUOTENAME(@childPkCol) + N' AS P_Pk,
+                ' + CASE WHEN @hasChildItem = 1 THEN
+                    N'ISNULL(CIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                      ISNULL(PIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                ELSE
+                    N'N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS C_ItemName,
+                      N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS P_ItemName'
+                END + N',
+                CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
+                N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
+            FROM LiveItemIds LI
+            OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childBaseTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId) C
+            OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = @latestHistId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
+            ' + CASE WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId' ELSE N'' END + N'
+            ' + ISNULL(@childJoinsSql, N'') + N'
+        ),
+        LiveItemChanges AS
+        (
+            SELECT
+                CASE
+                    WHEN P_Pk IS NULL AND C_Pk IS NOT NULL
+                        THEN N'',{"field":"Item Added","oldValue":"—","newValue":"'' + REPLACE(REPLACE(C_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''"}''
+                    WHEN C_Pk IS NULL AND P_Pk IS NOT NULL
+                        THEN N'',{"field":"Item Removed","oldValue":"'' + REPLACE(REPLACE(P_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''","newValue":"—"}''
+                    WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL AND AnyChanged = 1
+                        THEN RowFragments
+                    ELSE N''''
+                END AS Fragment
+            FROM LiveItemCompare
+        )
+        UPDATE AT
+        SET AT.ChangesJson =
+            CASE
+                WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(LA.AllFragments, 1, 1, N'''') + N'']''
+                ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, LA.AllFragments)
+            END
+        FROM #AuditTimeline AT
+        CROSS JOIN (SELECT STRING_AGG(Fragment, N'''') AS AllFragments FROM LiveItemChanges WHERE Fragment <> N'''') LA
+        WHERE AT.SourceId = -1 AND LA.AllFragments IS NOT NULL AND LA.AllFragments <> N'''';
+        ';
+    END
+
+    SET @sql += N'
+    END;
+    ';
 
     -- Return ONLY entries with actual changes (keep CREATED always)
     SET @sql += N'

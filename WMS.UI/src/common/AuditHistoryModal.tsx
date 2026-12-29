@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
+  faBoxOpen,
   faChevronDown,
   faChevronRight,
   faClockRotateLeft,
@@ -13,6 +14,30 @@ interface AuditChangeItem {
   field: string
   oldValue: string
   newValue: string
+  group?: string
+}
+
+function splitFieldGroup(field: string): { label: string; group: string } {
+  const match = /^(.+?)\s*\(([^()]+)\)\s*$/.exec(field)
+  if (!match) return { label: field, group: '' }
+  return { label: match[1].trim(), group: match[2].trim() }
+}
+
+function groupChanges(changes: AuditChangeItem[]): { group: string; rows: AuditChangeItem[] }[] {
+  const groups: { group: string; rows: AuditChangeItem[] }[] = []
+  const byName = new Map<string, { group: string; rows: AuditChangeItem[] }>()
+
+  for (const chg of changes) {
+    const { label, group } = splitFieldGroup(chg.field)
+    let bucket = byName.get(group)
+    if (!bucket) {
+      bucket = { group, rows: [] }
+      byName.set(group, bucket)
+      groups.push(bucket)
+    }
+    bucket.rows.push({ ...chg, field: label, group })
+  }
+  return groups
 }
 
 interface AuditTimelineRow {
@@ -127,7 +152,7 @@ export function AuditHistoryModal({
       open={open}
       title={title ? `Audit History — ${title}` : 'Audit History'}
       onClose={onClose}
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-5xl"
       headerExtra={
         <button
           type="button"
@@ -199,15 +224,16 @@ export function AuditHistoryModal({
                     {(entry.performedByUserName || dateLabel) ? (
                       <div className="flex shrink-0 flex-wrap items-center gap-1.5 pl-4 text-[11px] text-slate-500 sm:pl-0">
                         {entry.performedByUserName ? (
-                          <span className="text-slate-700">{entry.performedByUserName}</span>
+                          <span className="font-semibold text-slate-700">{entry.performedByUserName}</span>
                         ) : null}
                         {entry.performedByUserName && dateLabel ? <span className="text-slate-300">•</span> : null}
                         {dateLabel ? <span>{dateLabel}</span> : null}
                       </div>
                     ) : null}
                   </button>
+
                   {entry.actionReason ? (
-                    <div className="px-8 pb-2 -mt-1 text-[11px] italic text-slate-600">
+                    <div className="-mt-1 px-8 pb-2 text-[11px] italic text-slate-600">
                       Reason: {entry.actionReason}
                     </div>
                   ) : null}
@@ -223,20 +249,40 @@ export function AuditHistoryModal({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {entry.changes.map((chg, cIdx) => (
-                            <tr key={cIdx} className="hover:bg-slate-50/50">
-                              <td className="px-3.5 py-2 align-top font-medium text-slate-700">{chg.field}</td>
-                              <td className="px-3.5 py-2 align-top">
-                                <span className="inline-block break-words rounded bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700">
-                                  {chg.oldValue}
-                                </span>
-                              </td>
-                              <td className="px-3.5 py-2 align-top">
-                                <span className="inline-block break-words rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                                  {chg.newValue}
-                                </span>
-                              </td>
-                            </tr>
+                          {groupChanges(entry.changes).map((grp, gIdx) => (
+                            <Fragment key={`grp-wrap-${gIdx}`}>
+                              {grp.group ? (
+                                <tr className="border-t border-slate-200 bg-slate-50">
+                                  <td
+                                    colSpan={3}
+                                    className="border-l-2 border-l-brand-500 px-3.5 py-1.5 text-[11px] font-bold text-slate-800"
+                                  >
+                                    <span className="mr-2 inline-flex items-center gap-1 rounded bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-brand-700 border border-brand-200">
+                                      <FontAwesomeIcon icon={faBoxOpen} className="text-[9px]" />
+                                      Item
+                                    </span>
+                                    <span>{grp.group}</span>
+                                  </td>
+                                </tr>
+                              ) : null}
+                              {grp.rows.map((chg, cIdx) => (
+                                <tr key={`row-${gIdx}-${cIdx}`} className="hover:bg-slate-50/50">
+                                  <td className={`py-2 align-top font-medium text-slate-700 ${grp.group ? 'pl-6 pr-3.5' : 'px-3.5'}`}>
+                                    {chg.field}
+                                  </td>
+                                  <td className="px-3.5 py-2 align-top">
+                                    <span className="inline-block break-words rounded bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700">
+                                      {chg.oldValue}
+                                    </span>
+                                  </td>
+                                  <td className="px-3.5 py-2 align-top">
+                                    <span className="inline-block break-words rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                      {chg.newValue}
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))}
+                            </Fragment>
                           ))}
                         </tbody>
                       </table>

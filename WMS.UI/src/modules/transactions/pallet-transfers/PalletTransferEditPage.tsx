@@ -7,6 +7,7 @@ import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
+import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
 import { ItemRaw, LocationRaw, PalletRaw } from '../../../types/lookups'
@@ -72,7 +73,7 @@ interface PalletTransferForm {
 export function PalletTransferEditPage() {
   const { numericId, isEdit } = useRouteId()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, getFormId } = useAuth()
   const removeDetailRow = useRemoveDetailRow()
 
   const godownMasterId = user?.godownMasterId || 0
@@ -104,6 +105,7 @@ export function PalletTransferEditPage() {
   const [detailsLoaded, setDetailsLoaded] = useState(false)
   const [toLocationLockedByPallet, setToLocationLockedByPallet] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [isViewOnly, setIsViewOnly] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -476,6 +478,7 @@ export function PalletTransferEditPage() {
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/pallet-transfers')}
+            onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
@@ -779,6 +782,13 @@ export function PalletTransferEditPage() {
         }
         onClose={() => setScanTarget(null)}
         onScan={handleQrScan}
+      />
+      <AuditHistoryModal
+        open={historyOpen}
+        formId={getFormId('PalletTransfer')}
+        recordId={numericId}
+        title={`Pallet Transfer${form.documentNo ? ` #${form.documentNo}` : ''}`}
+        onClose={() => setHistoryOpen(false)}
       />
     </form>
   )
