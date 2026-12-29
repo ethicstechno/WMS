@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using NuGet.Packaging;
 using System.Collections;
@@ -9,6 +9,7 @@ using WMS.BLL.Master;
 using WMS.BLL.Transaction;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Global;
 using WMS.Model.Master;
 using WMS.Model.Tansaction;
@@ -40,7 +41,14 @@ namespace WMS.Web.Controllers
         public IActionResult Details(string formdate = "", string todate = "", string palletMasterId = "", string locationMasterId = "", string partyAccountMasterId = "")
         {
             #region Data Table Client Side Processing
-            var model = bllMaterialLoading.GetMaterialLoading(formdate, todate, palletMasterId, locationMasterId, partyAccountMasterId, this.CompanyMasterId.ToString(), this.BranchGodownMasterId.ToString());
+            var model = bllMaterialLoading.GetMaterialLoading(
+                formdate,
+                todate,
+                string.IsNullOrWhiteSpace(palletMasterId) ? "0" : palletMasterId,
+                string.IsNullOrWhiteSpace(locationMasterId) ? "0" : locationMasterId,
+                string.IsNullOrWhiteSpace(partyAccountMasterId) ? "0" : partyAccountMasterId,
+                this.CompanyMasterId.ToString(),
+                this.BranchGodownMasterId.ToString());
             return Json(model.Data);
             #endregion
         }
@@ -142,7 +150,7 @@ namespace WMS.Web.Controllers
                 model.EntryUserMasterId = this.UserMasterID;
                 model.CompanyMasterId = this.CompanyMasterId;
                 model.BranchGodownMasterId = this.BranchGodownMasterId;
-                statusCode = bllMaterialLoading.InsertUpdate(model);
+                statusCode = bllMaterialLoading.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
             }
             catch (Exception ex)
             {
@@ -156,7 +164,7 @@ namespace WMS.Web.Controllers
         public IActionResult DeleteMaterialLoading(decimal Id = 0)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllMaterialLoading.DeleteMaterialLoading(Id);
+            statusCode = bllMaterialLoading.DeleteMaterialLoading(Id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
         [HttpGet]

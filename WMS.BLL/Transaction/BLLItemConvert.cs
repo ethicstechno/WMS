@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -9,6 +9,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -35,7 +36,7 @@ namespace WMS.BLL.Transaction
             rp_ItemConvert = new RP_ItemConvert(context);			
 		}
         #endregion 
-        public StatusCode InsertUpdate(ItemConvert itemConvert)
+        public StatusCode InsertUpdate(ItemConvert itemConvert, decimal formId)
 		{
             int TransID;
             TransID = 0;
@@ -45,6 +46,7 @@ namespace WMS.BLL.Transaction
 			{
 				 rp_ItemConvert = new RP_ItemConvert(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = itemConvert.ItemConvertId > 0 ? "Edit" : "Add";
                // context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString, context);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
@@ -53,16 +55,26 @@ namespace WMS.BLL.Transaction
                     {
                         ArrayList arrayList = new ArrayList();
                         item.ItemConvertId = itemConvert.ItemConvertId;
-                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString, context);
+                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString, context, (long)itemConvert.EntryUserMasterId);
 						if (item.Quantity<=0)
 						{
-							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString, context);
+							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString, context, (long)itemConvert.EntryUserMasterId);
 						}
                     }
                 }
 				if (itemConvert.ItemConvertId>0)
 				{
-                    context.CommitTransaction();
+                                    // UserDefineValidation: Add/Edit (rollback on failure)
+                                    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, itemConvert.ItemConvertId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, itemConvert.ItemConvertId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion);
                     // context.CommitTransaction(ref TransID);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
@@ -165,7 +177,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteItemConvert(decimal itemConvertId = 0)
+		public StatusCode DeleteItemConvert(decimal itemConvertId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -175,10 +187,33 @@ namespace WMS.BLL.Transaction
             try
 			{
 				var itemConvert = rp_ItemConvert2.GetItemConvertDetails(itemConvertId, connectionString);
-				bool result = rp_ItemConvert.DeleteItemConvert(itemConvertId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, itemConvertId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, itemConvertId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_ItemConvert.DeleteItemConvert(itemConvertId, connectionString, context, actionByUserMasterId);
+				if (result)
+				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, itemConvertId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
 				if (result)
 				{
                     context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, itemConvertId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(itemConvert), this.ToString(), "Delete");
@@ -201,7 +236,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteItemConvertDetails(decimal itemConvertDetailsId = 0)
+		public StatusCode DeleteItemConvertDetails(decimal itemConvertDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -209,7 +244,7 @@ namespace WMS.BLL.Transaction
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_ItemConvert.DeleteItemConvertDetails(itemConvertDetailsId, connectionString, context);
+				bool result = rp_ItemConvert.DeleteItemConvertDetails(itemConvertDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
                     context.CommitTransaction();

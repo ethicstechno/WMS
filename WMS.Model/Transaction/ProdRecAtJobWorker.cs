@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -35,6 +35,7 @@ namespace WMS.Model.Tansaction
         public string CompanyName { get; set; } = string.Empty;
         [DisplayName("Category")]
         public decimal CategoryMasterId { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
         [DisplayName("Branch Name")]
         public decimal BranchGodownMasterId { get; set; }
         public string BranchGodownName { get; set; } = string.Empty;
@@ -45,6 +46,7 @@ namespace WMS.Model.Tansaction
         public decimal GodownMasterId { get; set; }
         [DisplayName("Division")]
         public decimal DivisionMasterId { get; set; }
+        public string DivisionName { get; set; } = string.Empty;
         [DisplayName("Location")]
         public string LocationName { get; set; }
         public decimal LocationMasterId { get; set; }
@@ -59,6 +61,7 @@ namespace WMS.Model.Tansaction
         public decimal UsedQuantity { get; set; }
         [DisplayName("Party Name")]
         public decimal PartyAccountMasterId { get; set; }
+        public string PartyAccountName { get; set; } = string.Empty;
         public string FromDate { get; set; } //NISARGI 08 12 2023
         public string ToDate { get; set; }//NISARGI 08 12 2023
     }

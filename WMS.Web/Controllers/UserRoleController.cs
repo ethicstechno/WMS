@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Master;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 namespace WMS.Web.Controllers
@@ -58,7 +59,7 @@ namespace WMS.Web.Controllers
                 if (!string.IsNullOrEmpty(model.UserRoleName))
                 {                   
                     model.EntryUserMasterId = this.UserMasterID;
-                    var result = bllUserRole.InsertUpdate(model);
+                    var result = bllUserRole.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();
@@ -88,7 +89,7 @@ namespace WMS.Web.Controllers
         public IActionResult Delete(decimal Id = 0)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllUserRole.Delete(Id);
+            statusCode = bllUserRole.Delete(Id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
         #endregion

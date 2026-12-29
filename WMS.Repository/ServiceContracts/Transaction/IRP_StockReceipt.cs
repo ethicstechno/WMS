@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -13,9 +13,9 @@ namespace WMS.Repository.ServiceContracts.Transaction
     {
         List<StockReceiptList> GetStockReceipt(StockReceipt stockReceipt, string connectionString);
         decimal InsertUpdateStockReceipt(StockReceipt stockReceipt, string connetionString, SqlDbConnection dbContext);
-        decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateStockReceiptDetails(StockReceiptDetails stockReceiptDetails, string connetionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
         DataSet GetStockReceiptDetails(decimal stockReceiptId, string connecionString);
-        bool DeleteStockReceipt(decimal stockReceiptId, string connectionString, SqlDbConnection dbContext);
-        bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteStockReceipt(decimal stockReceiptId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
+        bool DeleteStockReceiptDetails(decimal stockReceiptDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
        }
 }

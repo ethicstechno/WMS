@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDetailsDelete]
 (
 	@prodRecAtJobWorkerDetailsId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -38,6 +40,8 @@ BEGIN
 	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
 	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
 	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 	
 	-- set Qty & Batchno from WMS 
 	SELECT @WMSQty = Quantity
@@ -124,6 +128,27 @@ BEGIN
 			DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
 		END
 		-- Delete from WMS
+		SELECT @parentHistoryId = PR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ProdRecAtJobWorkerDetails PRD WITH(NOLOCK)
+		LEFT JOIN ProdRecAtJobWorker PR WITH(NOLOCK) ON PR.ProdRecAtJobWorkerId = PRD.ProdRecAtJobWorkerId
+		WHERE PRD.ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
+
 		DELETE FROM ProdRecAtJobWorkerDetails where ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId
 	
 		SET @returnValue=1

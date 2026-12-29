@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationMasterInsertUpdate
@@ -26,11 +26,12 @@ CREATE PROCEDURE WMS_LocationMasterInsertUpdate
 	@locationName VARCHAR(50),
 	@locationCode VARCHAR(10),
 	@godownMasterId NUMERIC(18,0),
-	@entryLocationMasterId NUMERIC(18,0),
+	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@qrCodeURL VARCHAR(1000),
 	@deActivated BIT,
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
 )
 
 WITH ENCRYPTION
@@ -40,8 +41,9 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 
-	IF NOT EXISTS (SELECT 1 FROM LocationMaster WHERE LocationMasterId = @LocationMasterId)
+	IF NOT EXISTS (SELECT * FROM LocationMaster WHERE LocationMasterId = @LocationMasterId)
 	BEGIN
 		INSERT INTO LocationMaster(
 			LocationCode
@@ -57,7 +59,7 @@ BEGIN
 			@locationCode
 			,@Locationname
 			,@godownMasterId
-			,@entryLocationMasterId
+			,@entryUserMasterId
 			,GETDATE()
 			,@entryVersion
 			,@deActivated
@@ -68,16 +70,35 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		INSERT INTO LocationMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM LocationMaster WITH(NOLOCK)
+		WHERE LocationMasterId = @LocationMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
 		
 		UPDATE LocationMaster SET
 			LocationCode = @locationCode
 			,LocationName = @Locationname
 			,GodownMasterId = @godownMasterId
-			,EditUserMasterId = @entryLocationMasterId
+			,EditUserMasterId = @entryUserMasterId
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion
 			,DeActivated = @deActivated
 			,QRCodeUrl = @qrCodeURL
+			,HistoryId = @historyId
 		WHERE LocationMasterId = @LocationMasterId
 
 		SET @returnValue = @LocationMasterId

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Master;
 using WMS.Repository;
@@ -108,7 +109,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdate(UserMaster userMaster)
+        public StatusCode InsertUpdate(UserMaster userMaster, decimal formId)
         {
             SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
@@ -131,6 +132,7 @@ namespace WMS.BLL.Master
                 }
                 irp_UserMaster = new RP_UserMaster(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = userMaster.UserMasterId > 0 ? "Edit" : "Add";
                 string divisionmasterid = "";
                 for (int i = 0; i < userMaster.DivisionMasterId.Count; i++)
                 {
@@ -148,7 +150,17 @@ namespace WMS.BLL.Master
                 }
                 userMaster.RestrictedDivisionMasterId = divisionmasterid;
                 userMaster.UserMasterId = irp_UserMaster.InsertUpdate(userMaster, connectionString, context);
+                                // UserDefineValidation: Add/Edit (rollback on failure)
+                                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userMaster.UserMasterId, actionText, userMaster.EntryUserMasterId, userMaster.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
                 context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMaster.UserMasterId, actionText, userMaster.EntryUserMasterId, userMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
@@ -163,7 +175,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode Delete(decimal userMasterId)
+        public StatusCode Delete(decimal userMasterId, long? actionByUserMasterId, decimal formId)
         {
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -173,10 +185,33 @@ namespace WMS.BLL.Master
             try
             {
                 var userMaster = irp_UserMaster2.GetUserObj(userMasterId, connectionString);
-                bool response = irp_UserMaster.Delete(userMasterId, connectionString,context);
+                // UserDefineValidation: BEFORE DELETE (rollback on failure)
+                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _beforeDelValMsg;
+                    return statusCode;
+                }
+                // UserDefineEvent: BEFORE DELETE (new connection)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+                bool response = irp_UserMaster.Delete(userMasterId, connectionString,context, actionByUserMasterId);
+                if (response)
+                {
+                    // UserDefineValidation: AFTER DELETE (rollback on failure)
+                    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+                    {
+                        context.RollbackTransaction();
+                        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                        statusCode.Message = _afterDelValMsg;
+                        return statusCode;
+                    }
+                }
                 if (response)
                 {
                     context.CommitTransaction();
+                    // UserDefineEvent: AFTER DELETE (post-commit)
+                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
@@ -200,58 +235,58 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode ChangePassword(decimal userMasterId, string newPassword, string oldPassword)
+        public StatusCode ChangePassword(decimal userMasterId, string newPassword, string oldPassword, long? actionByUserMasterId = null)
         {
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             irp_UserMaster = new RP_UserMaster(context);
-            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+            bool txStarted = false;
             try
             {
-                var userMaster = irp_UserMaster.GetUserObj(userMasterId, connectionString);
-                if(userMaster != null)
+                var readRepo = new RP_UserMaster();
+                var userMaster = readRepo.GetUserObj(userMasterId, connectionString);
+                if (userMaster != null && userMaster.UserMasterId > 0)
                 {
                     if (userMaster.Password == oldPassword)
                     {
-                        bool response = irp_UserMaster.ChangePassword(userMasterId, newPassword, connectionString, context);
+                        context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                        txStarted = true;
+                        bool response = irp_UserMaster.ChangePassword(userMasterId, newPassword, connectionString, context, actionByUserMasterId);
                         if (response)
                         {
                             context.CommitTransaction();
+                            txStarted = false;
                             statusCode.Code = (int)HttpStatusCode.OK;
                             statusCode.Message = "SUCCESS";
-                            ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
                         }
                         else
                         {
                             context.RollbackTransaction();
+                            txStarted = false;
                             statusCode.Code = (int)HttpStatusCode.BadRequest;
                             statusCode.Message = "NOTSUCCESS";
                         }
-
                     }
                     else
                     {
-                        context.RollbackTransaction();
                         statusCode.Code = (int)HttpStatusCode.OK;
                         statusCode.Message = "PASSWORDNOTMATCH";
-                        ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
                     }
-
                 }
                 else
                 {
-                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = "USERNOTEXIST";
-                    ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");
                 }
-
-
             }
             catch (Exception e)
             {
-                context.RollbackTransaction();
+                if (txStarted)
+                {
+                    try { context.RollbackTransaction(); } catch { }
+                }
                 statusCode.Code = (int)HttpStatusCode.InternalServerError;
+                statusCode.Message = e.Message;
                 statusCode.Error = new Error();
                 statusCode.Data = new UserMaster();
                 statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();
@@ -260,7 +295,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode ChangeProfile(decimal userMasterId, string attachmentData,string attachmentFileName)
+        public StatusCode ChangeProfile(decimal userMasterId, string attachmentData,string attachmentFileName, long? actionByUserMasterId = null)
         {
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -273,12 +308,13 @@ namespace WMS.BLL.Master
                 {
                     profilePic = Helpers.UploadAttachment(attachmentData, attachmentFileName, FloderName.ProfilePic.ToString(),string.Empty, false, "");
                 }
-                bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString, context);
+                bool response = irp_UserMaster.ChangeProfile(userMasterId,profilePic, connectionString, context, actionByUserMasterId);
                 if (response)
                 {
                     context.CommitTransaction();
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Success;
+                    statusCode.Data = new { profilePic };
                 }
                 else
                 {

@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Master;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
 
@@ -60,7 +61,7 @@ namespace WMS.Web.Controllers
                 {
                     model.EntryUserMasterId = this.UserMasterID;
                     model.FormId = this.FormId;
-                    var result = bllPalletMaster.InsertUpdate(model);
+                    var result = bllPalletMaster.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();
@@ -94,7 +95,7 @@ namespace WMS.Web.Controllers
         public IActionResult Delete(decimal id)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllPalletMaster.Delete(id);
+            statusCode = bllPalletMaster.Delete(id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
               

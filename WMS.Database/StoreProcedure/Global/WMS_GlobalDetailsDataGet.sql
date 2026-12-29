@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GlobalDetailsDataGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GlobalDetailsDataGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_GlobalDetailsDataGet
@@ -202,7 +202,7 @@ BEGIN
 			ICD3.ReferanceBatchDetailsStockId,ICD3.ReferanceType	
 			FROM ItemConvert IC
 			INNER JOIN ItemConvertDetails ICD3 on IC.ItemConvertId=ICD3.ItemConvertId AND ICD3.Transactiontype='I'			
-			AND ICD3.PendingQuantity > 0 
+			WHERE ICD3.PendingQuantity > 0 
 			AND (ICD3.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId
@@ -234,7 +234,7 @@ BEGIN
 			FROM ItemConvertProdRecAtJobWorker IC
 			INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD3 on IC.ItemConvertProdRecAtJobWorkerId=ICD3.ItemConvertProdRecAtJobWorkerId 
 			AND ICD3.Transactiontype='I'			
-			AND ICD3.PendingQuantity > 0 
+			WHERE ICD3.PendingQuantity > 0 
 			AND (ICD3.ToPalletMasterId = @palletMasterId  OR 1 = (Case when @palletMasterId=0 then 1 Else 0 End))
 			AND IC.CompanyMasterId = @companyMasterId
 			AND IC.BranchGodownMasterId = @branchGodownMasterId

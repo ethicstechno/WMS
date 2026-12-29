@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ItemConvertDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_ItemConvertDetailsDelete]
 (
 	@itemConvertDetailsId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -37,9 +39,35 @@ BEGIN
 	DECLARE @outQuantity DECIMAL(18,3) = 0
 	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
 	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM ItemConvertDetails  WITH(NOLOCK) WHERE ItemConvertDetailsId =@itemConvertDetailsId)
 	BEGIN
+		SELECT @parentHistoryId = IC.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvertDetails ICD WITH(NOLOCK)
+		LEFT JOIN ItemConvert IC WITH(NOLOCK) ON IC.ItemConvertId = ICD.ItemConvertId
+		WHERE ICD.ItemConvertDetailsId = @itemConvertDetailsId;
+
+		INSERT INTO ItemConvertDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertDetails WITH(NOLOCK)
+		WHERE ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId;
 		/*
 		SELECT @inStockTransferBatchDetailsStockId = 
 		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
@@ -103,7 +131,7 @@ BEGIN
 			FROM '+@documentType+'Details TD
 			INNER JOIN ItemConvertDetails LTD
 			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
-			AND LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
+			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
 		
 			EXEC (@sqlString)
 		END

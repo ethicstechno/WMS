@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserRoleInsertUpdate
@@ -24,7 +24,8 @@ CREATE PROCEDURE WMS_UserRoleInsertUpdate(
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@deActivated BIT,
-	@returnValue NUMERIC(18,0) out
+	@returnValue NUMERIC(18,0) out,
+	@actionReason VARCHAR(1000) = NULL
 
 )
 
@@ -35,6 +36,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 
 	IF NOT EXISTS (SELECT 1 FROM UserRole WITH(NOLOCK) WHERE UserRoleId = @userRoleId)
 	BEGIN
@@ -58,13 +60,28 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+	INSERT INTO UserRoleHistory
+	(
+		ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+		UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+		EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+	)
+	SELECT
+		ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+		UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+		EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+	FROM UserRole WITH(NOLOCK)
+	WHERE UserRoleId = @userRoleId;
+
+	SET @historyId = SCOPE_IDENTITY();
 
 	UPDATE UserRole SET 
 	UserRoleName = @userRoleName,
 	EditDateTime=GETDATE(),
 	EditUserMasterId=@entryUserMasterId,
 	EditVersion=@entryVersion,
-	DeActivated=@deActivated
+	DeActivated=@deActivated,
+	HistoryId=@historyId
 	WHERE UserRoleId = @userRoleId
 
 	SET @returnValue = @userRoleId

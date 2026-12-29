@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -35,7 +36,7 @@ namespace WMS.BLL.Transaction
 			
 		}
         #endregion
-        public StatusCode InsertUpdate(PalletTransfer palletTransfer)
+        public StatusCode InsertUpdate(PalletTransfer palletTransfer, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -43,22 +44,33 @@ namespace WMS.BLL.Transaction
 			{
                 rp_PalletTransfer = new RP_PalletTransfer(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = palletTransfer.PalletTransferId > 0 ? "Edit" : "Add";
 				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString, context);
 				if(palletTransfer.ItemTransferDetails != null && palletTransfer.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in palletTransfer.ItemTransferDetails)
                     {
 						item.PalletTransferId = palletTransfer.PalletTransferId;
-						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString, context);
+						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString, context, (long)palletTransfer.EntryUserMasterId);
                         if(item.Quantity<=0)
                         {
-							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString, context);
+							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString, context, (long)palletTransfer.EntryUserMasterId);
 						}
 					}
                 }
 				if (palletTransfer.PalletTransferId>0)
 				{ 
-					context.CommitTransaction();
+					                // UserDefineValidation: Add/Edit (rollback on failure)
+					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletTransfer.PalletTransferId, actionText, palletTransfer.EntryUserMasterId, palletTransfer.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletTransfer.PalletTransferId, actionText, palletTransfer.EntryUserMasterId, palletTransfer.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
@@ -153,19 +165,43 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeletePalletTransfer(decimal palletTransferId = 0)
+		public StatusCode DeletePalletTransfer(decimal palletTransferId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_PalletTransfer = new RP_PalletTransfer(context);
             RP_PalletTransfer rp_PalletTransfer2 = new RP_PalletTransfer(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
 				var palletTransfer = rp_PalletTransfer2.GetPalletTransferDetails(palletTransferId, connectionString);
-				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletTransferId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletTransferId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_PalletTransfer.DeletePalletTransfer(palletTransferId, connectionString, context, actionByUserMasterId);
+				if (result)
+				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletTransferId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
 				if (result)
 				{
                     context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletTransferId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletTransfer), this.ToString(), "Delete");
@@ -188,14 +224,15 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeletePalletTransferDetails(decimal palletTransferDetailsId = 0)
+		public StatusCode DeletePalletTransferDetails(decimal palletTransferDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
             rp_PalletTransfer = new RP_PalletTransfer(context);
+            context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_PalletTransfer.DeletePalletTransferDetails(palletTransferDetailsId, connectionString, context);
+				bool result = rp_PalletTransfer.DeletePalletTransferDetails(palletTransferDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
                     context.CommitTransaction();

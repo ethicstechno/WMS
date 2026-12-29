@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsGet
@@ -34,13 +34,19 @@ BEGIN
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(PM.PalletName,'') PalletName,UsedQuantity,
 	ISNULL(CM.CompanyName,'') CompanyName,
-	ISNULL(GM1.GodownName,'') BranchGodownName
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(CAT.CategoryName,'') CategoryName,
+	ISNULL(DM.DivisionName,'') DivisionName,
+	ISNULL(AM.AccountName,'') PartyAccountName
 	FROM ProdRecAtJobWorker SR
 	LEFT JOIN  Munim003..GodownMaster GM ON SR.GodownMasterId=GM.GodownMasterId
 	LEFT JOIN LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN PalletMaster PM ON SR.PalletMasterId = PM.PalletMasterId
 	LEFT JOIN  Munim003..GodownMaster GM1  ON GM1.GodownMasterID = SR.BranchGodownMasterID
 	LEFT JOIN  Munim003..CompanyMaster CM ON CM.CompanyMasterId = SR.CompanyMasterId
+	LEFT JOIN  Munim003..CategoryMaster CAT ON CAT.CategoryMasterId = SR.CategoryMasterId
+	LEFT JOIN  Munim003..DivisionMaster DM ON DM.DivisionMasterId = SR.DivisionMasterId
+	LEFT JOIN  Munim003..AccountMaster AM ON AM.AccountMasterId = SR.PartyAccountMasterId
 	LEFT JOIN
 	(
 		SELECT  

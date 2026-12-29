@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,7 +27,7 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteLocationTransfer(decimal locationTransferId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteLocationTransfer(decimal locationTransferId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -40,6 +40,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_LocationTransferDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@locationTransferId", locationTransferId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -55,7 +57,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteLocationTransferDetails(decimal locationTransferDetailsId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteLocationTransferDetails(decimal locationTransferDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -68,6 +70,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_LocationTransferDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@locationTransferDetailsId", locationTransferDetailsId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -168,7 +172,7 @@ namespace WMS.Repository.Services.Transaction
             return locationTransfer.LocationTransferId ;
 
         }
-        public decimal InsertUpdateLocationTransferDetails(GlobalDetailList locationTransferDetails, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdateLocationTransferDetails(GlobalDetailList locationTransferDetails, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -193,6 +197,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDetailsId", locationTransferDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", locationTransferDetails.DocumentType);
                 parameter.AddParam("@divisionMasterId", locationTransferDetails.DivisionMasterId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

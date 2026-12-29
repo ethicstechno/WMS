@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserRoleDetailsInsertUpdate
@@ -28,7 +28,9 @@ CREATE PROCEDURE WMS_UserRoleDetailsInsertUpdate(
 	@allowEdit BIT,
 	@allowDelete BIT,
 	@menuType CHAR(1),
-	@returnValue NUMERIC(18,0) out
+	@returnValue NUMERIC(18,0) out,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 
 )
 
@@ -39,6 +41,8 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 
 	IF NOT EXISTS (SELECT 1 FROM UserRoleDetails WITH(NOLOCK) WHERE FormId = (SELECT ParentID FROM MenuMaster WHERE FormId = @formId AND UserRoleId = @userRoleId))
@@ -103,6 +107,23 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+	SELECT @parentHistoryId = UR.HistoryId,
+	       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+	FROM UserRole UR WITH(NOLOCK)
+	WHERE UR.UserRoleId = @userRoleId;
+
+	INSERT INTO UserRoleDetailsHistory
+	(
+		ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+		UserRoleDetailsId, UserRoleId, FormId, MenuType,
+		AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, UserRoleHistoryId
+	)
+	SELECT
+		ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+		UserRoleDetailsId, UserRoleId, FormId, MenuType,
+		AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, @parentHistoryId
+	FROM UserRoleDetails WITH(NOLOCK)
+	WHERE UserRoleDetailsId = @userRoleDetailsId;
 
 	UPDATE UserRoleDetails 
 	SET

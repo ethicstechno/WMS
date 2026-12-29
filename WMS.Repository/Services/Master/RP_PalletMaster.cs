@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -71,7 +71,7 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@palletMasterId", palletMaster.PalletMasterId, DbType.Decimal);
                 parameter.AddParam("@palletName", palletMaster.PalletName.ToUpper());
                 parameter.AddParam("@palletCode", palletMaster.PalletCode.ToUpper());
-                parameter.AddParam("@entryPalletMasterId", palletMaster.EntryUserMasterId, DbType.Decimal);
+                parameter.AddParam("@entryUserMasterId", palletMaster.EntryUserMasterId, DbType.Decimal);
                 parameter.AddParam("@entryVersion", palletMaster.EntryVersion);
                 parameter.AddParam("@deActivated", palletMaster.DeActivated);
                 parameter.AddParam("@qrCodeURL", palletMaster.QRCodeUrl);
@@ -89,7 +89,7 @@ namespace WMS.Repository.Services.Master
             }
             return palletMaster.PalletMasterId;
         }
-        public bool Delete(decimal palletMasterId, string connectionString, SqlDbConnection dbContext)
+        public bool Delete(decimal palletMasterId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -102,6 +102,8 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandText = "WMS_PalletMasterDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletMasterId", palletMasterId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

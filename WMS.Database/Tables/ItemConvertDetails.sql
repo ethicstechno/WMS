@@ -23,7 +23,11 @@ CREATE TABLE [dbo].[ItemConvertDetails](
 	[Remarks] [varchar](250) NOT NULL,
 	[DocumentDetailsId] Decimal(18,0),
 	[DocumentType] Varchar(100),
-	[DivisionMasterId] [numeric](18, 0) NOT NULL
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NULL,
+	[FromLocationMasterId] [numeric](18, 0) NULL,
+	[ToPalletMasterId] [numeric](18, 0) NULL,
+	[ToLocationMasterId] [numeric](18, 0) NULL
  CONSTRAINT [PK_ItemConvertDetails_ItemConvertDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[ItemConvertDetailsId] ASC

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,8 +12,8 @@ namespace WMS.Repository.ServiceContracts.Master
         List<UserRole> Get(string connectionString);
         UserRole GetUserRoleById(decimal userRoleId, string connecionString);
         decimal InsertUpdate(UserRole userRole, string connectionString, SqlDbConnection dbContext);
-        decimal InsertUpdate(UserRoleDetails userRoleDetails, string connectionString, SqlDbConnection dbContext);
-        bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext);
-        bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext);
+        decimal InsertUpdate(UserRoleDetails userRoleDetails, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
+        bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
+        bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
     }
 }

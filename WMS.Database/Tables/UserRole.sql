@@ -18,6 +18,7 @@ CREATE TABLE [dbo].[UserRole](
 	[EditDateTime] [datetime] NULL,
 	[EditVersion] [varchar](12) NOT NULL,
 	[DeActivated] [bit] NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [PK_UserRole] PRIMARY KEY CLUSTERED 
 (
 	[UserRoleId] ASC

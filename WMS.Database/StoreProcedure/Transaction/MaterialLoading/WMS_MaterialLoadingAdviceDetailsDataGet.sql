@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDataGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDataGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDataGet
@@ -266,7 +266,7 @@ BEGIN
 		SDC.BatchNo,
 		ISNULL((
 			SELECT SUM(ISNULL(LodingQty,0)) + SUM(ISNULL(BreakageQty,0)) 
-			FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType = T.DocumentType
+			FROM MaterialLoadingDetailsPalletLink WHERE DocumentDetailsId =T.DocumentDetailsId AND  DocumentType COLLATE DATABASE_DEFAULT = T.DocumentType COLLATE DATABASE_DEFAULT
 			AND MaterialLoadingId = '+ CONVERT(VARCHAR(18),@materialLoadingId) +'
 		),0) - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0)) AS AllotedQty,
 		T.PendingQuantity  + (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0)) AS PendingQty, -----wms pending	
@@ -329,7 +329,7 @@ BEGIN
 				  ) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
 		AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
 		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId 
-		AND REPLACE(SDC.TableName,''BatchDetails'','''') = T.ReferanceType
+		AND REPLACE(SDC.TableName,''BatchDetails'','''') COLLATE DATABASE_DEFAULT = T.ReferanceType COLLATE DATABASE_DEFAULT
 		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
 		LEFT JOIN(
 			SELECT 
@@ -348,7 +348,7 @@ BEGIN
 		) AS MLDPL
 		ON MLDPL.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
 		AND MLDPL.DocumentDetailsId = T.DocumentDetailsId 
-		AND MLDPL.DocumentType = T.DocumentType				
+		AND MLDPL.DocumentType COLLATE DATABASE_DEFAULT = T.DocumentType COLLATE DATABASE_DEFAULT				
 		LEFT JOIN Munim003..CategoryMaster C
 		ON S.CategoryMasterId = C.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster D

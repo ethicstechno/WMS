@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsPalletLinkInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsPalletLinkInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
@@ -32,7 +32,9 @@ CREATE PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
 	@lodingQty NUMERIC(18,3),
 	@breakageQty NUMERIC(18,3),
 	@preQuantity NUMERIC(18,3) = 0,
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -41,6 +43,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
 	
 	--SET @quantity = (@lodingQty + @breakageQty)
 	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId)
@@ -77,6 +80,26 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoading ML WITH(NOLOCK)
+		WHERE ML.MaterialLoadingId = @materialLoadingId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 
 		UPDATE MaterialLoadingDetailsPalletLink
 		SET

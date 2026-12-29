@@ -1,0 +1,513 @@
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useRouteId } from '../../../hooks/useRouteId'
+import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
+import { useDocumentNo } from '../../../hooks/useDocumentNo'
+import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
+import { RowActions } from '../../../common/RowActions'
+import { EditPageHeader } from '../../../common/EditPageHeader'
+import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
+import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
+import { LocationRaw, PalletRaw } from '../../../types/lookups'
+import { round3 } from '../shared/palletRules'
+import { validateTransactionHeader } from '../shared/transactionValidation'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faQrcode } from '@fortawesome/free-solid-svg-icons'
+import { api } from '../../../api/client'
+import { AlertBanner } from '../../../common/AlertBanner'
+import { FormSkeleton } from '../../../common/WmsSkeleton'
+import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
+import {
+  fetchLocationsPaged,
+  fetchPalletsPaged,
+  lookupLocationByCode,
+  lookupPalletByCode,
+} from '../../../common/lookupFetchers'
+import { CollapsibleCard } from '../../../common/CollapsibleCard'
+import { WmsInput } from '../../../common/WmsInput'
+import { QrScannerModal } from '../../../common/QrScannerModal'
+import { getFinancialYearBounds, todayDdMmYyyy } from '../../../common/dateUtils'
+import { useAuth } from '../../../contexts/AuthContext'
+
+interface GlobalDetailRow {
+  locationTransferDetailsId?: number
+  itemMasterId?: number
+  itemName?: string
+  batchNo?: string
+  quantity?: number
+  pendingQuantity?: number
+  unit?: string
+  palletName?: string
+  locationName?: string
+}
+
+interface LocationTransferForm {
+  locationTransferId: number
+  documentNo: number
+  documentDate: string
+  palletMasterId: number
+  palletName: string
+  currentLocationMasterId: number
+  currentLocationName: string
+  prevLocationName: string
+  toLocationMasterId: number
+  toLocationName: string
+  godownMasterId: number
+  godownName: string
+  yearId?: number
+  usedQuantity?: number
+  itemTransferDetails: GlobalDetailRow[]
+}
+
+export function LocationTransferEditPage() {
+  const { numericId, isEdit } = useRouteId()
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const removeDetailRow = useRemoveDetailRow()
+
+  const createEmptyForm = useCallback((): LocationTransferForm => ({
+    locationTransferId: 0,
+    documentNo: 0,
+    documentDate: todayDdMmYyyy(),
+    palletMasterId: 0,
+    palletName: '',
+    currentLocationMasterId: 0,
+    currentLocationName: '',
+    prevLocationName: '',
+    toLocationMasterId: 0,
+    toLocationName: '',
+    godownMasterId: user?.godownMasterId || 0,
+    godownName: user?.godownName || '',
+    itemTransferDetails: [],
+  }), [user])
+
+  const [form, setForm] = useState<LocationTransferForm>(createEmptyForm)
+  const [loading, setLoading] = useState(isEdit)
+  const [loadingDetails, setLoadingDetails] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
+  const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
+  const [scanTarget, setScanTarget] = useState<'pallet' | 'toLocation' | null>(null)
+  const { handleSort, renderSortIcon, sortRows } = useTableSort<GlobalDetailRow>()
+
+  const sortedDetails = useMemo(
+    () =>
+      sortRows(form.itemTransferDetails, (a, b, col) => {
+        if (col === 'quantity') return compareValues(a.pendingQuantity ?? a.quantity ?? 0, b.pendingQuantity ?? b.quantity ?? 0, 'number')
+        if (col === 'palletName') return compareValues(a.palletName || form.palletName, b.palletName || form.palletName, 'string')
+        if (col === 'locationName') return compareValues(a.locationName || form.currentLocationName, b.locationName || form.currentLocationName, 'string')
+        return compareValues((a as Record<string, unknown>)[col], (b as Record<string, unknown>)[col], 'string')
+      }),
+    [form.itemTransferDetails, form.palletName, form.currentLocationName, sortRows]
+  )
+  const getOrigIdx = useRowIndexLookup(form.itemTransferDetails)
+
+  const fetchDocNoBase = useDocumentNo('LocationTransfer', isEdit, (docNo) => {
+    setForm((prev) => ({ ...prev, documentNo: docNo }))
+  })
+  const fetchDocNo = useCallback((docDate: string) => fetchDocNoBase(0, docDate), [fetchDocNoBase])
+
+  useEffect(() => {
+    let active = true
+    setAlert(null)
+    setIsViewOnly(false)
+    setFieldErrors({})
+    setScanTarget(null)
+    setLoadingDetails(false)
+    if (!isEdit) {
+      const empty = createEmptyForm()
+      setForm(empty)
+      fetchDocNo(empty.documentDate)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    api
+      .get<LocationTransferForm>(`/location-transfers/${numericId}`)
+      .then((res) => {
+        if (!active) return
+        if (res.code === 200 && res.data) {
+          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: res.data.itemTransferDetails || [] })
+        } else {
+          setAlert({ type: 'error', message: res.message || 'Location transfer not found.' })
+        }
+      })
+      .catch(() => {
+        if (active) setAlert({ type: 'error', message: 'Failed to load location transfer.' })
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [isEdit, numericId, createEmptyForm, fetchDocNo])
+
+  const fetchPallets = (query: string, pageNumber: number, pageSize: number, signal?: AbortSignal) =>
+    fetchPalletsPaged(query, pageNumber, pageSize, { type: 1, dataFlag: 1 }, signal)
+
+  const fetchLocations = (query: string, pageNumber: number, pageSize: number, signal?: AbortSignal) =>
+    fetchLocationsPaged(query, pageNumber, pageSize, { type: 1 }, signal)
+
+  const palletReqRef = useRef(0)
+  const fetchPalletDetails = async (palletMasterId: number) => {
+    if (!palletMasterId) return
+    const reqId = ++palletReqRef.current
+    setLoadingDetails(true)
+    try {
+      const res = await api.get<GlobalDetailRow[]>(`/location-transfers/item-details?palletMasterId=${palletMasterId}`)
+      if (reqId !== palletReqRef.current) return
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: res.code === 200 && Array.isArray(res.data) ? res.data : [],
+      }))
+    } catch {
+      if (reqId === palletReqRef.current) {
+        setAlert({ type: 'error', message: 'Failed to load pallet details.' })
+      }
+    } finally {
+      if (reqId === palletReqRef.current) setLoadingDetails(false)
+    }
+  }
+
+  const handleQrScan = async (code: string) => {
+    const clean = code.trim()
+    if (!clean) return
+    if (scanTarget === 'pallet') {
+      const match = await lookupPalletByCode<PalletRaw>(clean, { type: 1, dataFlag: 1 })
+      if (match) {
+        setForm((prev) => ({
+          ...prev,
+          palletMasterId: match.palletMasterId,
+          palletName: match.palletName,
+          currentLocationMasterId: match.locationMasterId || 0,
+          currentLocationName: match.locationName || '',
+          prevLocationName: match.prevLocationName || '',
+          godownMasterId: match.godownMasterId || 0,
+          godownName: match.godownName || '',
+        }))
+        clearFieldError('pallet')
+        fetchPalletDetails(match.palletMasterId)
+      } else {
+        setAlert({ type: 'warning', message: `No pallet found for "${clean}".` })
+      }
+    } else if (scanTarget === 'toLocation') {
+      const match = await lookupLocationByCode<LocationRaw>(clean, { type: 1 })
+      if (match) {
+        setForm((prev) => ({
+          ...prev,
+          toLocationMasterId: match.locationMasterId,
+          toLocationName: match.locationName,
+          godownMasterId: match.godownMasterId || 0,
+          godownName: match.godownName || '',
+        }))
+        clearFieldError('toLocation')
+      } else {
+        setAlert({ type: 'warning', message: `No location found for "${clean}".` })
+      }
+    }
+  }
+
+  const isLocked = isEdit && Number(form.usedQuantity || 0) > 0
+  const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
+
+  const removeDetail = (idx: number, detail: GlobalDetailRow) =>
+    removeDetailRow({
+      endpoint: '/location-transfers/details',
+      rowCount: form.itemTransferDetails.length,
+      detailId: detail.locationTransferDetailsId,
+      setAlert,
+      onRemoved: () => {
+        setFieldErrors((prev) => {
+          const next: Record<string, string> = {}
+          for (const [k, v] of Object.entries(prev)) {
+            if (!k.startsWith('row_')) next[k] = v
+          }
+          return next
+        })
+        setForm((prev) => ({
+          ...prev,
+          itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
+        }))
+      },
+    })
+
+  const totalQty = useMemo(
+    () => round3(form.itemTransferDetails.reduce((sum, d) => sum + Number(d.pendingQuantity ?? d.quantity ?? 0), 0)),
+    [form.itemTransferDetails]
+  )
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault()
+    if (isViewOnly) return
+    if (saving) return
+    const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
+    if (headerError) {
+      setAlert({ type: 'error', message: headerError })
+      return
+    }
+    const errs: Record<string, string> = {}
+    if (!form.documentDate?.trim()) errs.documentDate = 'Required'
+    if (!form.palletMasterId || form.palletMasterId <= 0) errs.pallet = 'Required'
+    if (!form.toLocationMasterId || form.toLocationMasterId <= 0) errs.toLocation = 'Required'
+    else if (form.currentLocationMasterId > 0 && form.currentLocationMasterId === form.toLocationMasterId) {
+      errs.toLocation = 'Choose a different location'
+    }
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs)
+      scrollToFirstError()
+      return
+    }
+    setFieldErrors({})
+    if (!form.currentLocationMasterId || form.currentLocationMasterId <= 0) {
+      setAlert({ type: 'error', message: 'Please Enter Current Location.' })
+      return
+    }
+    if (form.itemTransferDetails.length === 0) {
+      setAlert({ type: 'error', message: 'Please Select Atleast one Item.' })
+      return
+    }
+    setSaving(true)
+    try {
+      const res = await api.post('/location-transfers', form)
+      if (res.code === 200) {
+        navigate('/transactions/location-transfers', { replace: true })
+      } else {
+        setAlert({ type: 'error', message: res.message || 'Failed to save transfer.' })
+      }
+    } catch {
+      setAlert({ type: 'error', message: 'Unable to save transfer. Please try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSave} noValidate className="space-y-3">
+      {alert && <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />}
+
+      {loading ? (
+        <FormSkeleton fields={6} showTable tableColumns={9} tableRows={6} />
+      ) : (
+        <>
+          <EditPageHeader
+            controller="LocationTransfer"
+            fallbackTitle="Location Transfer"
+            isEdit={isEdit}
+            isViewOnly={isViewOnly}
+            documentNo={form.documentNo || (isEdit ? numericId : null)}
+            saving={saving}
+            onCancel={() => navigate('/transactions/location-transfers')}
+          />
+          <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
+            <TransactionHeaderCard
+              companyName={user?.companyName || ''}
+              branchName={user?.branchGodownName || ''}
+              documentNo={form.documentNo}
+              documentDate={form.documentDate}
+              documentDateDisabled={isLocked}
+              documentDateMin={fyBounds.min}
+              documentDateMax={fyBounds.max}
+              documentDateError={fieldErrors.documentDate}
+              onDocumentDateChange={(d) => {
+                setForm((p) => ({ ...p, documentDate: d }))
+                clearFieldError('documentDate')
+                fetchDocNo(d)
+              }}
+              collapsedSummary={
+                [
+                  form.documentNo ? `#${form.documentNo}` : '',
+                  form.documentDate,
+                  form.palletName,
+                  form.currentLocationName && form.toLocationName ? `${form.currentLocationName} → ${form.toLocationName}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' • ')
+              }
+              pallet={{
+                label: 'Pallet',
+                value: form.palletName,
+                placeholder: 'Search pallet...',
+                disabled: isLocked,
+                required: true,
+                error: fieldErrors.pallet,
+                fetchPaged: fetchPallets,
+                onSelect: (opt) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    palletMasterId: opt.raw.palletMasterId,
+                    palletName: opt.raw.palletName,
+                    currentLocationMasterId: opt.raw.locationMasterId || 0,
+                    currentLocationName: opt.raw.locationName || '',
+                    prevLocationName: opt.raw.prevLocationName || '',
+                    godownMasterId: opt.raw.godownMasterId || 0,
+                    godownName: opt.raw.godownName || '',
+                  }))
+                  clearFieldError('pallet')
+                  fetchPalletDetails(opt.raw.palletMasterId)
+                },
+                onClear: () => {
+                  palletReqRef.current++
+                  setLoadingDetails(false)
+                  setForm((prev) => ({ ...prev, palletMasterId: 0, palletName: '', currentLocationMasterId: 0, currentLocationName: '', prevLocationName: '', godownMasterId: 0, godownName: '', itemTransferDetails: [] }))
+                },
+                onQrClick: () => setScanTarget('pallet'),
+              }}
+              fromLocation={{ value: form.currentLocationName || '', prevValue: form.prevLocationName }}
+              toLocation={{
+                label: 'To Location',
+                value: form.toLocationName,
+                placeholder: 'Search destination location...',
+                disabled: isLocked,
+                required: true,
+                error: fieldErrors.toLocation,
+                fetchPaged: fetchLocations,
+                onSelect: (opt) => {
+                  setForm((prev) => ({ ...prev, toLocationMasterId: opt.raw.locationMasterId, toLocationName: opt.raw.locationName, godownMasterId: opt.raw.godownMasterId || 0, godownName: opt.raw.godownName || '' }))
+                  clearFieldError('toLocation')
+                },
+                onClear: () => setForm((prev) => ({ ...prev, toLocationMasterId: 0, toLocationName: '', godownMasterId: 0, godownName: '' })),
+                onQrClick: () => setScanTarget('toLocation'),
+              }}
+              godownName={form.godownName || ''}
+            />
+
+            <CollapsibleCard
+              title="Location Transfer Details"
+              bodyClassName=""
+              collapsedSummary={`${form.itemTransferDetails.length} item${form.itemTransferDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
+            >
+              <ResponsiveDetailTable
+                rows={sortedDetails}
+                rowKey={(d) => {
+                  const id = Number(d.locationTransferDetailsId || 0)
+                  return id > 0 ? `id-${id}` : `idx-${getOrigIdx(d)}`
+                }}
+                loading={loadingDetails}
+                tableClassName="min-w-[1140px]"
+                onSort={handleSort}
+                renderSortIcon={renderSortIcon}
+                emptyTitle="No items loaded"
+                emptyHint="Select a pallet above to load its stock items."
+                mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
+                mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
+                columns={[
+                  {
+                    key: 'itemName',
+                    header: 'Item Name',
+                    sortKey: 'itemName',
+                    sticky: 'left',
+                    mobile: 'primary',
+                    headerClassName: 'min-w-[260px]',
+                    cellClassName: 'font-medium text-slate-800',
+                    footer: () => 'Total',
+                    render: (d) => d.itemName,
+                  },
+                  {
+                    key: 'batchNo',
+                    header: 'Batch No',
+                    sortKey: 'batchNo',
+                    headerClassName: 'min-w-[110px]',
+                    cellClassName: 'text-slate-600',
+                    render: (d) => d.batchNo || '—',
+                  },
+                  {
+                    key: 'quantity',
+                    header: 'Qty',
+                    sortKey: 'quantity',
+                    align: 'right',
+                    headerClassName: 'min-w-[100px]',
+                    cellClassName: 'font-semibold tabular-nums',
+                    footerClassName: 'tabular-nums',
+                    footer: () => totalQty.toFixed(3),
+                    mobileLabel: (d) => (d.unit ? `Qty (${d.unit})` : 'Qty'),
+                    render: (d) => Number(d.pendingQuantity ?? d.quantity ?? 0).toFixed(3),
+                  },
+                  {
+                    key: 'unit',
+                    header: 'Unit',
+                    sortKey: 'unit',
+                    mobile: 'hide',
+                    headerClassName: 'min-w-[70px]',
+                    cellClassName: 'text-slate-500',
+                    render: (d) => d.unit,
+                  },
+                  {
+                    key: 'palletName',
+                    header: 'Pallet',
+                    sortKey: 'palletName',
+                    headerClassName: 'min-w-[110px]',
+                    cellClassName: 'text-slate-600',
+                    render: (d) => d.palletName || form.palletName || '—',
+                  },
+                  {
+                    key: 'locationName',
+                    header: 'Location',
+                    sortKey: 'locationName',
+                    headerClassName: 'min-w-[130px]',
+                    cellClassName: 'text-slate-600',
+                    render: (d) => d.locationName || form.currentLocationName || '—',
+                  },
+                  {
+                    key: 'divisionName',
+                    header: 'Division Name',
+                    sortKey: 'divisionName',
+                    headerClassName: 'min-w-[120px]',
+                    cellClassName: 'text-slate-600',
+                    render: (d) => String((d as { divisionName?: string }).divisionName || '') || '—',
+                  },
+                  {
+                    key: 'remarks',
+                    header: 'Remarks',
+                    sortKey: 'remarks',
+                    mobile: 'full',
+                    headerClassName: 'min-w-[170px]',
+                    render: (d) => {
+                      const origIdx = getOrigIdx(d)
+                      return (
+                        <WmsInput
+                          type="textarea"
+                          rows={1}
+                          maxLength={250}
+                          value={String((d as { remarks?: string }).remarks || '')}
+                          onChange={(e) => {
+                            const remarks = e.target.value
+                            setForm((prev) => ({
+                              ...prev,
+                              itemTransferDetails: prev.itemTransferDetails.map((r, i) => (i === origIdx ? { ...r, remarks } : r)),
+                            }))
+                          }}
+                          className="md:min-w-[140px]"
+                        />
+                      )
+                    },
+                  },
+                  {
+                    key: 'action',
+                    header: '',
+                    align: 'right',
+                    sticky: 'right',
+                    mobile: 'action',
+                    headerClassName: 'w-12',
+                    render: (d) => {
+                      const rowUsed = Number((d as { usedQuantity?: number }).usedQuantity || 0) !== 0
+                      if (rowUsed) return null
+                      const origIdx = getOrigIdx(d)
+                      return <RowActions onDelete={() => removeDetail(origIdx, d)} />
+                    },
+                  },
+                ]}
+              />
+            </CollapsibleCard>
+
+          </fieldset>
+        </>
+      )}
+
+      <QrScannerModal open={scanTarget !== null} title={scanTarget === 'pallet' ? 'Scan Pallet QR' : 'Scan Location QR'} onClose={() => setScanTarget(null)} onScan={handleQrScan} />
+    </form>
+  )
+}

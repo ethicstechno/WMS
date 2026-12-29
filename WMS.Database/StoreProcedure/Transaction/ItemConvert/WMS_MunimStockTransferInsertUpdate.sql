@@ -184,7 +184,7 @@ BEGIN
 				FROM Munim003.dbo.StockTransfer AS M2SR 
 				INNER JOIN Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
 				ON  M2SR.StockTransferId = M2SRBDS.StockTransferId
-				AND M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
+				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inwardStockTransferBatchDetailsStockId
 				AND M2SR.DivisionMasterId=@divisionMasterId
 			  )
 	BEGIN

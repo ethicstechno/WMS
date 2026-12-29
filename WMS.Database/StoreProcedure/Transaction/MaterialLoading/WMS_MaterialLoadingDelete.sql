@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDelete')
 BEGIN
 	DROP PROCEDURE WMS_MaterialLoadingDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_MaterialLoadingDelete]
 (
 	@materialLoadingId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -32,9 +34,63 @@ BEGIN
 	DECLARE @count int;
 	DECLARE @Counter INT 
 	SET @Counter=1
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM MaterialLoading  WITH(NOLOCK) WHERE MaterialLoadingId=@materialLoadingId)
 	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO MaterialLoadingHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		FROM MaterialLoading WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO MaterialLoadingDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, MaterialLoadingHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, @historyId
+		FROM MaterialLoadingDetails WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
 
 	CREATE TABLE #TMP(
 	Id int IDENTITY(1,1),

@@ -17,7 +17,10 @@ CREATE TABLE [dbo].[MaterialLoadingDetails](
 	[Unit] [varchar](10) NOT NULL,
 	[BatchNo] [varchar](10) NOT NULL,
 	[SalesAdviceDetailsCalculationId] Decimal(18,0),
-	[DivisionMasterId] [numeric](18, 0) NOT NULL	
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[SalesAdviceDetailsId] [numeric](18, 0) NULL,
+	[ShortCloseQty] [numeric](18, 3) NULL,
+	[SalesAdviceCancellationBatchWiseDetailsId] [numeric](18, 0) NULL
  CONSTRAINT [PK_MaterialLoadingDetails_MaterialLoadingDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[MaterialLoadingDetailsId] ASC

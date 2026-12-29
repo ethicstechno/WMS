@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -100,7 +100,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdate(PalletMaster palletMaster)
+        public StatusCode InsertUpdate(PalletMaster palletMaster, decimal formId)
         {
             SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
@@ -121,6 +121,7 @@ namespace WMS.BLL.Master
                 }
                 irp_PalletMaster = new RP_PalletMaster(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = palletMaster.PalletMasterId > 0 ? "Edit" : "Add";
                 if (!string.IsNullOrEmpty(palletMaster.PalletCode))
                 {
                     palletMaster.QRCodeUrl = Helpers.QRCodeGenerate(palletMaster.PalletCode, palletMaster.PalletName, "QRCode.png", FloderName.PalletMaster.ToString(), palletMaster.PalletCode, false);
@@ -130,7 +131,17 @@ namespace WMS.BLL.Master
                 {
                     iRP_GlobalValidation.MasterCodeInsertUpdate(palletMaster.FormId, palletMaster.PalletCode,connectionString, context);
                 }
+                                // UserDefineValidation: Add/Edit (rollback on failure)
+                                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletMaster.PalletMasterId, actionText, palletMaster.EntryUserMasterId, palletMaster.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
                 context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMaster.PalletMasterId, actionText, palletMaster.EntryUserMasterId, palletMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
@@ -145,7 +156,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode Delete(decimal palletMasterId)
+        public StatusCode Delete(decimal palletMasterId, long? actionByUserMasterId, decimal formId)
         {
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -163,10 +174,33 @@ namespace WMS.BLL.Master
                 }
 
                 var palletMaster = irp_PalletMaster2.GetPalletObj(palletMasterId, connectionString);
-                bool response = irp_PalletMaster.Delete(palletMasterId, connectionString, context);
+                // UserDefineValidation: BEFORE DELETE (rollback on failure)
+                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _beforeDelValMsg;
+                    return statusCode;
+                }
+                // UserDefineEvent: BEFORE DELETE (new connection)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+                bool response = irp_PalletMaster.Delete(palletMasterId, connectionString, context, actionByUserMasterId);
+                if (response)
+                {
+                    // UserDefineValidation: AFTER DELETE (rollback on failure)
+                    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, palletMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+                    {
+                        context.RollbackTransaction();
+                        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                        statusCode.Message = _afterDelValMsg;
+                        return statusCode;
+                    }
+                }
                 if (response)
                 {
                     context.CommitTransaction();
+                    // UserDefineEvent: AFTER DELETE (post-commit)
+                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletMaster), this.ToString(), "Delete");

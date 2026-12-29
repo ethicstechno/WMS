@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDelete')
 BEGIN
 	DROP PROCEDURE WMS_LocationTransferDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_LocationTransferDelete]
 (
 	@locationTransferId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -30,9 +32,46 @@ BEGIN
 
 	DECLARE @documentType VARCHAR(50);
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM LocationTransfer  WITH(NOLOCK) WHERE LocationTransferId=@locationTransferId)
 	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO LocationTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM LocationTransfer WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @historyId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
 
 		SELECT @documentType = DocumentType
 		FROM LocationTransferDetails

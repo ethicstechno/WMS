@@ -16,7 +16,10 @@ CREATE TABLE [dbo].[StockReceiptDetails](
 	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
 	[ReferanceType] Varchar(100),			-- StockReceipt / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
-	[DivisionMasterId] [numeric](18, 0) NOT NULL
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NULL,
+	[LocationMasterId] [numeric](18, 0) NULL,
+	[BatchStatus] [varchar](25) NULL
  CONSTRAINT [PK_StockReceiptDetails_StockReceiptDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[StockReceiptDetailsId] ASC

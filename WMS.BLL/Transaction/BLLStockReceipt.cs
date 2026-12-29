@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -35,7 +36,7 @@ namespace WMS.BLL.Transaction
             rp_StockReceipt = new RP_StockReceipt(context);
 			
 		}
-		public StatusCode InsertUpdate(StockReceipt stockReceipt)
+		public StatusCode InsertUpdate(StockReceipt stockReceipt, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -43,6 +44,7 @@ namespace WMS.BLL.Transaction
 			{
                 rp_StockReceipt = new RP_StockReceipt(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = stockReceipt.StockReceiptId > 0 ? "Edit" : "Add";
 				stockReceipt.StockReceiptId = rp_StockReceipt.InsertUpdateStockReceipt(stockReceipt,connectionString, context);
 				if(stockReceipt.StockReceiptDetails!=null && stockReceipt.StockReceiptDetails.Count>0)
                 {
@@ -51,16 +53,26 @@ namespace WMS.BLL.Transaction
 						item.StockReceiptId = stockReceipt.StockReceiptId;
 						item.GodownMasterId = stockReceipt.GodownMasterId;
 						item.PartyAccountMasterId = stockReceipt.PartyAccountMasterId;
-                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString, context);
+                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString, context, (long)stockReceipt.EntryUserMasterId);
                         if(item.Quantity<=0)
                         {
-							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString, context);
+							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString, context, (long)stockReceipt.EntryUserMasterId);
 						}
 					}
                 }
 				if (stockReceipt.StockReceiptId>0)
 				{ 
-					context.CommitTransaction();
+					                // UserDefineValidation: Add/Edit (rollback on failure)
+					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
@@ -154,7 +166,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteStockReceipt(decimal stockReceiptId = 0)
+		public StatusCode DeleteStockReceipt(decimal stockReceiptId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -164,10 +176,33 @@ namespace WMS.BLL.Transaction
             try
 			{
 				var stockReceipt = rp_StockReceipt2.GetStockReceiptDetails(stockReceiptId, connectionString);
-				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, stockReceiptId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceiptId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString, context, actionByUserMasterId);
+				if (result)
+				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, stockReceiptId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
 				if (result)
 				{
                     context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceiptId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(stockReceipt), this.ToString(), "Delete");
@@ -190,7 +225,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteStockReceiptDetails(decimal stockReceiptDetailsId = 0)
+		public StatusCode DeleteStockReceiptDetails(decimal stockReceiptDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -198,7 +233,7 @@ namespace WMS.BLL.Transaction
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_StockReceipt.DeleteStockReceiptDetails(stockReceiptDetailsId, connectionString, context);
+				bool result = rp_StockReceipt.DeleteStockReceiptDetails(stockReceiptDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
                     context.CommitTransaction();

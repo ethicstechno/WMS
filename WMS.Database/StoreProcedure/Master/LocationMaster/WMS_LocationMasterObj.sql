@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterObj')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterObj')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationMasterObj
@@ -31,7 +31,10 @@ BEGIN
 	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-		SELECT * FROM LocationMaster WHERE LocationMasterId=@locationMasterId
+		SELECT LM.*, ISNULL(GM.GodownName, '') AS GodownName
+		FROM LocationMaster LM WITH (NOLOCK)
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON GM.GodownMasterId = LM.GodownMasterId
+		WHERE LM.LocationMasterId = @locationMasterId
 
 	SET NOCOUNT OFF
 

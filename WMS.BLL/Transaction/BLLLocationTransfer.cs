@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -34,7 +35,7 @@ namespace WMS.BLL.Transaction
             rp_LocationTransfer = new RP_LocationTransfer(context);			
 		}
         #endregion
-        public StatusCode InsertUpdate(LocationTransfer locationTransfer)
+        public StatusCode InsertUpdate(LocationTransfer locationTransfer, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -42,22 +43,33 @@ namespace WMS.BLL.Transaction
 			{
                 rp_LocationTransfer = new RP_LocationTransfer(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = locationTransfer.LocationTransferId > 0 ? "Edit" : "Add";
 				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString, context);
 				if(locationTransfer.ItemTransferDetails != null && locationTransfer.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in locationTransfer.ItemTransferDetails)
                     {
 						item.LocationTransferId = locationTransfer.LocationTransferId;
-						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString, context);
+						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString, context, (long)locationTransfer.EntryUserMasterId);
                         if(item.Quantity<=0)
                         {
-							rp_LocationTransfer.DeleteLocationTransferDetails(item.LocationTransferDetailsId, connectionString, context);
+							rp_LocationTransfer.DeleteLocationTransferDetails(item.LocationTransferDetailsId, connectionString, context, (long)locationTransfer.EntryUserMasterId);
 						}
 					}
                 }
 				if (locationTransfer.LocationTransferId>0)
 				{ 
-					context.CommitTransaction();
+					                // UserDefineValidation: Add/Edit (rollback on failure)
+					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationTransfer.LocationTransferId, actionText, locationTransfer.EntryUserMasterId, locationTransfer.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationTransfer.LocationTransferId, actionText, locationTransfer.EntryUserMasterId, locationTransfer.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
@@ -151,7 +163,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteLocationTransfer(decimal locationTransferId = 0)
+		public StatusCode DeleteLocationTransfer(decimal locationTransferId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -161,10 +173,33 @@ namespace WMS.BLL.Transaction
             try
 			{
 				var locationTransfer = rp_LocationTransfer2.GetLocationTransferDetails(locationTransferId, connectionString);
-				bool result = rp_LocationTransfer.DeleteLocationTransfer(locationTransferId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationTransferId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationTransferId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_LocationTransfer.DeleteLocationTransfer(locationTransferId, connectionString, context, actionByUserMasterId);
+				if (result)
+				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationTransferId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
 				if (result)
 				{
                     context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationTransferId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(locationTransfer), this.ToString(), "Delete");
@@ -187,7 +222,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteLocationTransferDetails(decimal locationTransferDetailsId = 0)
+		public StatusCode DeleteLocationTransferDetails(decimal locationTransferDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -195,7 +230,7 @@ namespace WMS.BLL.Transaction
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_LocationTransfer.DeleteLocationTransferDetails(locationTransferDetailsId, connectionString, context);
+				bool result = rp_LocationTransfer.DeleteLocationTransferDetails(locationTransferDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
                     context.CommitTransaction();

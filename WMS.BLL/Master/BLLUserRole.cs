@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -7,6 +7,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Master;
 using WMS.Repository;
@@ -63,7 +64,7 @@ namespace WMS.BLL.Master
 			}
 			return statusCode;
 		}
-		public StatusCode InsertUpdate(UserRole userRole)
+		public StatusCode InsertUpdate(UserRole userRole, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -71,11 +72,12 @@ namespace WMS.BLL.Master
 			{
 				rp_UserRole = new RP_UserRole(context);
 				context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = userRole.UserRoleId > 0 ? "Edit" : "Add";
 				
 				userRole.UserRoleId = rp_UserRole.InsertUpdate(userRole, connectionString, context);
 				if(userRole.UserRoleDetails.Count>0)
                 {
-					rp_UserRole.DeleteAllUserRoleDetails(userRole.UserRoleId, connectionString, context);
+					rp_UserRole.DeleteAllUserRoleDetails(userRole.UserRoleId, connectionString, context, (long)userRole.EntryUserMasterId);
                     foreach (var item in userRole.UserRoleDetails.Where(o=>o.AllowView || o.AllowDelete || o.AllowRights || o.AllowAdd || o.AllowEdit).ToList())
                     {
 						if(item.ParentId == 0 || item.ParentId == 1)
@@ -85,10 +87,20 @@ namespace WMS.BLL.Master
 								continue;
                         }
 						item.UserRoleId = userRole.UserRoleId;
-						item.UserRoleDetailsId = rp_UserRole.InsertUpdate(item,connectionString, context);
+						item.UserRoleDetailsId = rp_UserRole.InsertUpdate(item,connectionString, context, (long)userRole.EntryUserMasterId);
                     }
                 }
-				context.CommitTransaction();
+				                // UserDefineValidation: Add/Edit (rollback on failure)
+				                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userRole.UserRoleId, actionText, userRole.EntryUserMasterId, userRole.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRole.UserRoleId, actionText, userRole.EntryUserMasterId, userRole.EntryVersion);
 				statusCode.Code = (int)HttpStatusCode.OK;
 				statusCode.Message = MessageResources.Recordsave;
 			}
@@ -135,7 +147,7 @@ namespace WMS.BLL.Master
 			}
 			return statusCode;
 		}
-		public StatusCode Delete(decimal userRoleId = 0)
+		public StatusCode Delete(decimal userRoleId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -145,9 +157,33 @@ namespace WMS.BLL.Master
             try
 			{
 				var userRole = rp_UserRole2.GetUserRoleById(userRoleId, connectionString);
-				bool result = rp_UserRole.Delete(userRoleId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userRoleId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRoleId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_UserRole.Delete(userRoleId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, userRoleId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
+				if (result)
+				{
+				    context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRoleId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userRole), this.ToString(), "Delete");

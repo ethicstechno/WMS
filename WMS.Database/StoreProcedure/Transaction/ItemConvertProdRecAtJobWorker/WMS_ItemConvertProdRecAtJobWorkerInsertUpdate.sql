@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerInsertUpdate
@@ -31,7 +31,8 @@ CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerInsertUpdate]
 	@yearId INT,
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -40,6 +41,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 	
 
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId)
@@ -79,6 +81,24 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		INSERT INTO ItemConvertProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
 
 		UPDATE ItemConvertProdRecAtJobWorker 
 		SET
@@ -93,7 +113,8 @@ BEGIN
 			EditUserMasterId=@entryUserMasterId,
 			EditVersion=@entryVersion,
 			EditDateTime=GETDATE(),
-			YearId = @yearId
+			YearId = @yearId,
+			HistoryId = @historyId
 			WHERE ItemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId 
 
 			SET @returnValue = @itemConvertProdRecAtJobWorkerId

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -14,10 +14,10 @@ namespace WMS.Repository.ServiceContracts.Transaction
     {
         List<ItemConvertProdRecAtJobWorkerList> GetItemConvertProdRecAtJobWorker(string formdate, string todate, string fromPalletMasterId, string toPalletMasterId, string fromItemMasterId, string toItemMasterId, string companyMasterId, string branchGodownMasterId, string connectionString);
         decimal InsertUpdateItemConvertProdRecAtJobWorker(ItemConvertProdRecAtJobWorker itemConvertProdRecAtJobWorker, int TransID, string connetionString, SqlDbConnection dbContext);
-        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString, SqlDbConnection dbContext);
+        decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
         decimal InsertUpdateItemConvertProdRecAtJobWorkerDetailsMunimDb(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connetionString, SqlDbConnection dbContext);
         DataSet GetItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerId, string connecionString);
-        bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext);
-        bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext);
+        bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
+        bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null);
     }
 }

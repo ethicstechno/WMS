@@ -24,7 +24,8 @@ CREATE TABLE [dbo].[StockReceipt](
 	[EditDateTime] [datetime] NULL,
 	[EditUserMasterId] [numeric](18, 0) NOT NULL,
 	[EditVersion] [varchar](12) NOT NULL,
-	
+	[PartyAccountMasterId] [numeric](18, 0) NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [PK_StockReceipt_StockReceiptId] PRIMARY KEY CLUSTERED 
 (
 	[StockReceiptId] ASC

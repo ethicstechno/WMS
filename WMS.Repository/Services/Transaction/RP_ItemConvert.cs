@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -26,7 +26,7 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteItemConvert(decimal itemConvertId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteItemConvert(decimal itemConvertId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -39,6 +39,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_ItemConvertDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertId", itemConvertId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -54,7 +56,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteItemConvertDetails(decimal itemConvertDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -67,6 +69,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_ItemConvertDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertDetailsId", itemConvertDetailsId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -175,7 +179,7 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdateItemConvertDetails(GlobalDetailList itemConvertDetails, int TransID, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -210,6 +214,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@toPalletMasterId", itemConvertDetails.ToPalletMasterId, DbType.Decimal);
                 parameter.AddParam("@toLocationMasterId", itemConvertDetails.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

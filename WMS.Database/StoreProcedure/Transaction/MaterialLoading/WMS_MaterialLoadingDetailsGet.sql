@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_MaterialLoadingDetailsGet
@@ -36,6 +36,7 @@ BEGIN
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(SDC.PartyAccountName,'') PartyAccountName
 	,SDC.CategoryMasterId
+	,ISNULL(SDC.CategoryName,'') AS CategoryName
 	FROM MaterialLoading ML
 	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN MaterialLoadingDetails MLD ON ML.MaterialLoadingId = MLD.MaterialLoadingId
@@ -43,7 +44,7 @@ BEGIN
 	(
 		SELECT DISTINCT S.SalesAdviceId,
 		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
-		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
+		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,ISNULL(C.CategoryName,'') AS CategoryName,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
 		FROM  Munim003..SalesAdvice S
 		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
 		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0

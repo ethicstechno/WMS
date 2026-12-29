@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_LocationTransferDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_LocationTransferDetailsDelete]
 (
 	@locationTransferDetailsId NUMERIC(18,0),
-	@returnValue BIT OUT
+	@returnValue BIT OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -30,9 +32,31 @@ BEGIN
 
 	DECLARE @documentType VARCHAR(50);
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM LocationTransferDetails  WITH(NOLOCK) WHERE LocationTransferDetailsId =@locationTransferDetailsId)
 	BEGIN
+		SELECT @parentHistoryId = LT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM LocationTransferDetails LTD WITH(NOLOCK)
+		LEFT JOIN LocationTransfer LT WITH(NOLOCK) ON LT.LocationTransferId = LTD.LocationTransferId
+		WHERE LTD.LocationTransferDetailsId = @locationTransferDetailsId;
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferDetailsId = @locationTransferDetailsId;
 		SELECT @documentType = DocumentType
 		FROM LocationTransferDetails
 		WHERE LocationTransferDetailsId=@locationTransferDetailsId

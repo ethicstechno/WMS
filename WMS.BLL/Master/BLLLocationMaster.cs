@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -100,7 +100,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode InsertUpdate(LocationMaster locationMaster)
+        public StatusCode InsertUpdate(LocationMaster locationMaster, decimal formId)
         {
             SqlDbConnection context = new SqlDbConnection();
             StatusCode statusCode = new StatusCode();
@@ -125,6 +125,7 @@ namespace WMS.BLL.Master
 
                 irp_LocationMaster = new RP_LocationMaster(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = locationMaster.LocationMasterId > 0 ? "Edit" : "Add";
                 string qrCode = string.Empty;
                 if(!string.IsNullOrEmpty(locationMaster.LocationCode))
                 {
@@ -135,7 +136,17 @@ namespace WMS.BLL.Master
                 {
                     iRP_GlobalValidation.MasterCodeInsertUpdate(locationMaster.FormId, locationMaster.LocationCode, connectionString, context) ;
                 }
+                                // UserDefineValidation: Add/Edit (rollback on failure)
+                                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationMaster.LocationMasterId, actionText, locationMaster.EntryUserMasterId, locationMaster.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
                 context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMaster.LocationMasterId, actionText, locationMaster.EntryUserMasterId, locationMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
                 statusCode.Message = MessageResources.Recordsave;
             }
@@ -150,7 +161,7 @@ namespace WMS.BLL.Master
             return statusCode;
         }
 
-        public StatusCode Delete(decimal locationMasterId)
+        public StatusCode Delete(decimal locationMasterId, long? actionByUserMasterId, decimal formId)
         {
             StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -162,16 +173,40 @@ namespace WMS.BLL.Master
                 var checkDeleteValidation = BLLCommonAttribute.CheckMasterValidation("LocationMaster", "LocationMaster", locationMasterId);
                 if (checkDeleteValidation.Code == (int)HttpStatusCode.OK && checkDeleteValidation.Data.ToBool())
                 {
+                    context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.BadRequest;
                     statusCode.Message = checkDeleteValidation.Message;
                     return statusCode;
                 }
 
                 var locationMaster = irp_LocationMaster2.GetLocationObj(locationMasterId, connectionString);
-                bool response = irp_LocationMaster.Delete(locationMasterId, connectionString, context);
+                // UserDefineValidation: BEFORE DELETE (rollback on failure)
+                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _beforeDelValMsg;
+                    return statusCode;
+                }
+                // UserDefineEvent: BEFORE DELETE (new connection)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+                bool response = irp_LocationMaster.Delete(locationMasterId, connectionString, context, actionByUserMasterId);
+                if (response)
+                {
+                    // UserDefineValidation: AFTER DELETE (rollback on failure)
+                    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, locationMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+                    {
+                        context.RollbackTransaction();
+                        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                        statusCode.Message = _afterDelValMsg;
+                        return statusCode;
+                    }
+                }
                 if (response)
                 {
                     context.CommitTransaction();
+                    // UserDefineEvent: AFTER DELETE (post-commit)
+                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(locationMaster), this.ToString(), "Delete");

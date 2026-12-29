@@ -1,7 +1,7 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_CheckMasterDeleteValidation')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_CheckMasterDeleteValidation')
 BEGIN
 	
-	DROP PROCEDURE WMS_CheckMasterDeleteValidation
+	DROP PROCEDURE ERP_CheckMasterDeleteValidation
 
 END
 GO
@@ -18,7 +18,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE  PROCEDURE WMS_CheckMasterDeleteValidation
+CREATE  PROCEDURE ERP_CheckMasterDeleteValidation
 (
 	@tableName varchar(MAX),
 	@ignoreTablelist varchar(max),
@@ -45,8 +45,10 @@ BEGIN
 	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
 	INNER JOIN sys.columns AS SC 
 	ON SC.object_id = ST.object_id
-	AND (SC.name like '%'+@tableName+'Id')
-	AND ST.type_desc = 'USER_TABLE' AND ST.Name not in (
+	WHERE (SC.name like '%'+@tableName+'Id')
+	AND ST.type_desc = 'USER_TABLE'
+	AND ST.name NOT LIKE '%History'
+	AND ST.Name not in (
 	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
 
 	DECLARE @NumberofRow INT= (select COUNT(*) from #temp) 

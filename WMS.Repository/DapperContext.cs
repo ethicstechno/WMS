@@ -71,7 +71,30 @@ namespace WMS.Repository
             using var conn = (SqlConnection)CreateConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             var command = new CommandDefinition(storedProcedure, dynParams, commandType: CommandType.StoredProcedure, cancellationToken: cancellationToken);
-            var rows = (await conn.QueryAsync<T>(command)).AsList();
+            List<T> rows;
+            Dictionary<string, decimal>? totals = null;
+
+            using (var multi = await conn.QueryMultipleAsync(command))
+            {
+                rows = (await multi.ReadAsync<T>()).AsList();
+
+                if (!multi.IsConsumed)
+                {
+                    var totRow = await multi.ReadFirstOrDefaultAsync();
+                    if (totRow is IDictionary<string, object> dict)
+                    {
+                        totals = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var kv in dict)
+                        {
+                            if (kv.Value != null && kv.Value is not DBNull)
+                            {
+                                totals[kv.Key] = Convert.ToDecimal(kv.Value);
+                            }
+                        }
+                    }
+                }
+            }
+
             int totalRecords = dynParams.Get<int?>("@TotalRecords") ?? rows.Count;
 
             return new PagedResult<T>
@@ -81,7 +104,8 @@ namespace WMS.Repository
                 PageSize = request.PageSize,
                 RecordsTotal = totalRecords,
                 RecordsFiltered = totalRecords,
-                Data = rows
+                Data = rows,
+                Totals = totals
             };
         }
     }

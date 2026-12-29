@@ -1,4 +1,4 @@
-﻿
+
 /****** Object:  Table [dbo].[UserMaster]    Script Date: 22-09-2022 23:00:43 ******/
 SET ANSI_NULLS ON
 GO
@@ -23,6 +23,8 @@ CREATE TABLE [dbo].[UserMaster](
 	[EditDateTime] [datetime] NULL,
 	[EditVersion] [varchar](12) NOT NULL,
 	[DeActivated] [bit] NULL,
+	[RestrictedDivisionMasterId] [varchar](25) NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [PK_UserMaster] PRIMARY KEY CLUSTERED 
 (
 	[UserMasterId] ASC

@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsInsertUpdate
@@ -36,7 +36,9 @@ CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDetailsInsertUpdate]
 	@palletMasterId NUMERIC(18,0),
 	@locationMasterId NUMERIC(18,0),
 	@batchStatus VARCHAR(25),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -46,6 +48,8 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 		DECLARE	@return_value NUMERIC(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
@@ -105,6 +109,25 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		SELECT @parentHistoryId = PR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ProdRecAtJobWorker PR WITH(NOLOCK)
+		WHERE PR.ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
 
 		SET @previousQuantity =  (SELECT top 1 Quantity FROM prodRecAtJobWorkerDetails WHERE prodRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId	)
 

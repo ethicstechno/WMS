@@ -18,7 +18,10 @@ CREATE TABLE [dbo].[LocationMaster](
 	[EditDateTime] [datetime] NULL,
 	[EditUserMasterId] [numeric](18, 0) NOT NULL,
 	[EditVersion] [varchar](12) NOT NULL,
-	
+	[EntryComputer] [varchar](25) NOT NULL,
+	[EditComputer] [varchar](25) NOT NULL,
+	[QRCodeUrl] [varchar](1000) NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [CMPK_LocationMaster_LocationMasterId] PRIMARY KEY CLUSTERED 
 (
 	[LocationMasterId] ASC

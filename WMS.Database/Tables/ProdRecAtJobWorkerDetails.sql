@@ -1,4 +1,4 @@
-﻿USE [WMS]
+USE [WMS]
 GO
 /****** Object: drop Table  [dbo].[ProdRecAtJobWorkerDetails]    Script Date: 20-04-2023 15:02:44 ******/
 SET ANSI_NULLS ON
@@ -18,7 +18,10 @@ CREATE TABLE [dbo].[ProdRecAtJobWorkerDetails](
 	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
 	[ReferanceType] Varchar(100),			-- ProdRecAtJobWorker / StockTransfer	
 	[Remarks] [varchar](250) NOT NULL,
-	[DivisionMasterId] [numeric](18, 0) NOT NULL
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NULL,
+	[LocationMasterId] [numeric](18, 0) NULL,
+	[BatchStatus] [varchar](25) NULL
  CONSTRAINT [PK_ProdRecAtJobWorkerDetails_ProdRecAtJobWorkerDetailsID] PRIMARY KEY CLUSTERED 
 (
 	[ProdRecAtJobWorkerDetailsId] ASC

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -26,7 +26,7 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeletePalletTransfer(decimal palletTransferId, string connectionString, SqlDbConnection dbContext)
+        public bool DeletePalletTransfer(decimal palletTransferId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -39,6 +39,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_PalletTransferDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletTransferId", palletTransferId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -54,7 +56,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeletePalletTransferDetails(decimal palletTransferDetailsId, string connectionString, SqlDbConnection dbContext)
+        public bool DeletePalletTransferDetails(decimal palletTransferDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -67,6 +69,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_PalletTransferDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@palletTransferDetailsId", palletTransferDetailsId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -168,7 +172,7 @@ namespace WMS.Repository.Services.Transaction
             return palletTransfer.PalletTransferId ;
 
         }
-        public decimal InsertUpdatePalletTransferDetails(GlobalDetailList palletTransferDetails, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdatePalletTransferDetails(GlobalDetailList palletTransferDetails, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -193,6 +197,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDetailsId", palletTransferDetails.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", palletTransferDetails.DocumentType);
                 parameter.AddParam("@divisionMasterId", palletTransferDetails.DivisionMasterId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

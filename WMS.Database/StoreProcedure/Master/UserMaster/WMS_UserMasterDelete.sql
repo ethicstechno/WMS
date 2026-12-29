@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterDelete')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserMasterDelete
@@ -21,7 +21,9 @@ GO
 CREATE PROCEDURE WMS_UserMasterDelete
 (
 	@userMasterId NUMERIC(18,0),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 
 WITH ENCRYPTION
@@ -31,9 +33,29 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM UserMaster  WITH(NOLOCK) WHERE UserMasterId=@userMasterId)
 	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
 		DELETE FROM UserMaster WHERE UserMasterId=@userMasterId
 		SET @returnValue=1
 	

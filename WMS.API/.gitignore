@@ -1,0 +1,30 @@
+# Build outputs
+bin/
+obj/
+publish/
+
+# User-specific & IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+logs/
+log/
+*.log
+
+# Local environment / secret overrides
+appsettings.Local.json
+.env
+.env.*
+
+# Temp / OS files
+*.tmp
+*.pdb
+.DS_Store
+Thumbs.db

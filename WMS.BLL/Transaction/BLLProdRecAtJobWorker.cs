@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -35,7 +36,7 @@ namespace WMS.BLL.Transaction
             rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
 			
 		}
-		public StatusCode InsertUpdate(ProdRecAtJobWorker prodRecAtJobWorker)
+		public StatusCode InsertUpdate(ProdRecAtJobWorker prodRecAtJobWorker, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -43,6 +44,7 @@ namespace WMS.BLL.Transaction
 			{
                 rp_ProdRecAtJobWorker = new RP_ProdRecAtJobWorker(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = prodRecAtJobWorker.ProdRecAtJobWorkerId > 0 ? "Edit" : "Add";
 				prodRecAtJobWorker.ProdRecAtJobWorkerId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorker(prodRecAtJobWorker,connectionString, context);
 				if(prodRecAtJobWorker.ProdRecAtJobWorkerDetails!=null && prodRecAtJobWorker.ProdRecAtJobWorkerDetails.Count>0)
                 {
@@ -51,16 +53,26 @@ namespace WMS.BLL.Transaction
 						item.ProdRecAtJobWorkerId = prodRecAtJobWorker.ProdRecAtJobWorkerId;
 						item.GodownMasterId = prodRecAtJobWorker.GodownMasterId;
 						item.PartyAccountMasterId = prodRecAtJobWorker.PartyAccountMasterId;
-                        item.ProdRecAtJobWorkerDetailsId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorkerDetails(item,connectionString, context);
+                        item.ProdRecAtJobWorkerDetailsId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorkerDetails(item,connectionString, context, (long)prodRecAtJobWorker.EntryUserMasterId);
                         if(item.Quantity<=0)
                         {
-							rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(item.ProdRecAtJobWorkerDetailsId, connectionString, context);
+							rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(item.ProdRecAtJobWorkerDetailsId, connectionString, context, (long)prodRecAtJobWorker.EntryUserMasterId);
 						}
 					}
                 }
 				if (prodRecAtJobWorker.ProdRecAtJobWorkerId>0)
 				{ 
-					context.CommitTransaction();
+					                // UserDefineValidation: Add/Edit (rollback on failure)
+					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, prodRecAtJobWorker.ProdRecAtJobWorkerId, actionText, prodRecAtJobWorker.EntryUserMasterId, prodRecAtJobWorker.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, prodRecAtJobWorker.ProdRecAtJobWorkerId, actionText, prodRecAtJobWorker.EntryUserMasterId, prodRecAtJobWorker.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
@@ -154,7 +166,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId = 0)
+		public StatusCode DeleteProdRecAtJobWorker(decimal prodRecAtJobWorkerId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -164,21 +176,47 @@ namespace WMS.BLL.Transaction
             try
 			{
 				var prodRecAtJobWorker = rp_ProdRecAtJobWorker2.GetProdRecAtJobWorkerDetails(prodRecAtJobWorkerId, connectionString);
-				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorker(prodRecAtJobWorkerId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, prodRecAtJobWorkerId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, prodRecAtJobWorkerId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorker(prodRecAtJobWorkerId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, prodRecAtJobWorkerId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
+				if (result)
+				{
+					context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, prodRecAtJobWorkerId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(prodRecAtJobWorker), this.ToString(), "Delete");
 				}
 				else
 				{
+					context.RollbackTransaction();
 					statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
+				context.RollbackTransaction();
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Data = new ProdRecAtJobWorker();
@@ -187,7 +225,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId = 0)
+		public StatusCode DeleteProdRecAtJobWorkerDetails(decimal prodRecAtJobWorkerDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -195,20 +233,23 @@ namespace WMS.BLL.Transaction
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(prodRecAtJobWorkerDetailsId, connectionString, context);
+				bool result = rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(prodRecAtJobWorkerDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
+					context.CommitTransaction();
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 				}
 				else
 				{
+					context.RollbackTransaction();
 					statusCode.Code = (int)HttpStatusCode.BadRequest;
 					statusCode.Message = MessageResources.DataNotFound;
 				}
 			}
 			catch (Exception e)
 			{
+				context.RollbackTransaction();
 				statusCode.Code = (int)HttpStatusCode.InternalServerError;
 				statusCode.Error = new Error();
 				statusCode.Error.Code = ((int)HttpStatusCode.InternalServerError).ToString();

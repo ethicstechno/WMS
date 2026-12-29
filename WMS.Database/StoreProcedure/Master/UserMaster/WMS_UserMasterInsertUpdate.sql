@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_UserMasterInsertUpdate
@@ -36,7 +36,8 @@ CREATE PROCEDURE WMS_UserMasterInsertUpdate
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@deActivated BIT,
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
 )
 
 WITH ENCRYPTION
@@ -46,8 +47,9 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 
-	IF NOT EXISTS (SELECT 1 FROM UserMaster WHERE UserMasterId = @userMasterId)
+	IF NOT EXISTS (SELECT * FROM UserMaster WHERE UserMasterId = @userMasterId)
 	BEGIN
 
 		INSERT INTO UserMaster(
@@ -83,6 +85,24 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
 		
 		UPDATE UserMaster SET
 			 UserRoleId = @userRoleId
@@ -97,6 +117,7 @@ BEGIN
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion
 			,DeActivated = @deActivated
+			,HistoryId = @historyId
 		WHERE UserMasterId = @userMasterId
 
 		SET @returnValue = @userMasterId

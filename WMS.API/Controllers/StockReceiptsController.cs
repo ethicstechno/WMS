@@ -1,0 +1,150 @@
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+using WMS.API.oAuthHelper;
+using WMS.API.Services;
+using WMS.BLL.Common;
+using WMS.BLL.Transaction;
+using WMS.Helper;
+using WMS.Model.Common;
+using WMS.Model.Master;
+using WMS.Model.Tansaction;
+using WMS.Repository;
+
+namespace WMS.API.Controllers
+{
+    [Route("api/stock-receipts")]
+    public class StockReceiptsController : BaseApiController
+    {
+        private readonly IDapperContext _dapper;
+
+        public StockReceiptsController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        {
+            _dapper = dapper;
+        }
+
+        [HttpGet]
+        [FormPermission(FormMode.AllowView)]
+        public IActionResult GetList(
+            [FromQuery] string fromDate = "",
+            [FromQuery] string toDate = "",
+            [FromQuery] decimal categoryMasterId = 0,
+            [FromQuery] decimal itemMasterId = 0,
+            [FromQuery] decimal divisionMasterId = 0,
+            [FromQuery] decimal partyAccountMasterId = 0)
+        {
+            var model = new StockReceipt
+            {
+                FromDate = fromDate,
+                ToDate = toDate,
+                CategoryMasterId = categoryMasterId,
+                ItemMasterIdMain = itemMasterId,
+                DivisionMasterId = divisionMasterId,
+                PartyAccountMasterId = partyAccountMasterId,
+                CompanyMasterId = CompanyMasterId,
+                BranchGodownMasterId = BranchGodownMasterId
+            };
+            var result = new BLLStockReceipt().GetStockReceipt(model);
+            return FromStatusCode(result);
+        }
+
+        [HttpGet("paged")]
+        [FormPermission(FormMode.AllowView)]
+        public async Task<IActionResult> GetPaged(
+            [FromQuery] PagedRequest request,
+            [FromQuery] string fromDate = "",
+            [FromQuery] string toDate = "",
+            [FromQuery] decimal categoryMasterId = 0,
+            [FromQuery] decimal divisionMasterId = 0,
+            [FromQuery] decimal partyAccountMasterId = 0,
+            CancellationToken cancellationToken = default)
+        {
+            var paged = await _dapper.QueryPagedAsync<StockReceiptList>(
+                "WMS_StockReceiptGet",
+                request,
+                new
+                {
+                    Fromdate = string.IsNullOrWhiteSpace(fromDate) ? (DateTime?)null : Helpers.GetDate(fromDate),
+                    todate = string.IsNullOrWhiteSpace(toDate) ? (DateTime?)null : Helpers.GetDate(toDate),
+                    categorymasterId = categoryMasterId,
+                    companyMasterId = CompanyMasterId,
+                    branchGodownMasterId = BranchGodownMasterId,
+                    divisionMasterId,
+                    partyAccountMasterId
+                },
+                cancellationToken: cancellationToken);
+
+            return Ok(new { code = (int)HttpStatusCode.OK, data = paged });
+        }
+
+        [HttpGet("{id:decimal}")]
+        [FormPermission(FormMode.AllowView, FormMode.AllowAdd, FormMode.AllowEdit)]
+        public IActionResult GetById(decimal id)
+        {
+            var result = new BLLStockReceipt().GetStockReceiptById(id);
+            return FromGetByIdWithValidation(result, id);
+        }
+
+        [HttpGet("item-details")]
+        public IActionResult GetItemDetails(
+            [FromQuery] string itemName = "",
+            [FromQuery] int type = 0,
+            [FromQuery] string batchNo = "")
+        {
+            var bll = new BLLCommonAttribute();
+            var model = bll.GetItem(itemName, type);
+            var list2 = model.Data as List<ItemMaster> ?? new List<ItemMaster>();
+            var list = list2.Select(item => new StockReceiptDetails
+            {
+                ItemMasterId = item.ItemMasterId,
+                Unit = item.Unit,
+                ItemName = item.ItemName,
+                BatchNo = batchNo
+            }).ToList();
+
+            return Ok(new { code = (int)HttpStatusCode.OK, data = list });
+        }
+
+        [HttpPost]
+        [FormPermission(FormMode.AllowAdd, FormMode.AllowEdit)]
+        public IActionResult Save([FromBody] StockReceipt model)
+        {
+            model.YearId = GetFinancialYearDatewise(model.DocumentDate);
+            model.EntryUserMasterId = UserMasterId;
+            if (model.CompanyMasterId <= 0) model.CompanyMasterId = CompanyMasterId;
+            if (model.BranchGodownMasterId <= 0) model.BranchGodownMasterId = BranchGodownMasterId;
+            var result = new BLLStockReceipt().InsertUpdate(model, CurrentFormId);
+            return FromStatusCode(result);
+        }
+
+        [HttpDelete("{id:decimal}")]
+        [FormPermission(FormMode.AllowDelete)]
+        public IActionResult Delete(decimal id)
+        {
+            var result = new BLLStockReceipt().DeleteStockReceipt(id, (long)UserMasterId, CurrentFormId);
+            return FromStatusCode(result);
+        }
+
+        [HttpDelete("details/{detailId:decimal}")]
+        [FormPermission(FormMode.AllowDelete, FormMode.AllowEdit)]
+        public IActionResult DeleteDetail(decimal detailId)
+        {
+            var result = new BLLStockReceipt().DeleteStockReceiptDetails(detailId, (long)UserMasterId);
+            return FromStatusCode(result);
+        }
+
+        [HttpGet("lookups")]
+        [FormPermission(FormMode.AllowView, FormMode.AllowAdd, FormMode.AllowEdit)]
+        public IActionResult GetLookups()
+        {
+            short formId = (short)CurrentFormId;
+            return Ok(new
+            {
+                code = (int)HttpStatusCode.OK,
+                data = new
+                {
+                    batchStatuses = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, formId, UserMasterId)
+                }
+            });
+        }
+    }
+}

@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDelete]
 (
 	@materialLoadingDetailsPalletLinkId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -31,9 +33,31 @@ BEGIN
 	DECLARE @documentDetailsId NUMERIC(18,0);
 	DECLARE @preQuantity NUMERIC(18,0)
 	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink  WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId)
 	BEGIN
+		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		LEFT JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
+		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 		
 		SELECT @documentType = DocumentType
 		FROM MaterialLoadingDetailsPalletLink

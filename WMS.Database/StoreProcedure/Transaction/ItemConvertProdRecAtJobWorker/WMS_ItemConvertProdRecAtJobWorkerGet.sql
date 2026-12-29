@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerGet
@@ -26,7 +26,13 @@ CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerGet]
 	@FromItemMasterId NUMERIC(18,0)=0,
 	@toItemMasterId NUMERIC(18,0)=0,
 	@companyMasterId NUMERIC(18,0)=0,
-	@branchGodownMasterId NUMERIC(18,0)=0
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
 )
 WITH ENCRYPTION
 AS
@@ -34,6 +40,137 @@ BEGIN
 	
 	SET NOCOUNT ON;   
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			ItemConvertProdRecAtJobWorkerId NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo                      INT,
+			DocumentDate                    DATE,
+			FromLocationMasterId            NUMERIC(18,0),
+			ToLocationMasterId              NUMERIC(18,0),
+			FromPalletMasterId              NUMERIC(18,0),
+			ToPalletMasterId                NUMERIC(18,0),
+			BranchGodownMasterId            NUMERIC(18,0),
+			TotalCount                      INT
+		);
+
+		SELECT
+			SR.ItemConvertProdRecAtJobWorkerId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.FromLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.FromPalletMasterId,
+			SR.ToPalletMasterId,
+			SR.BranchGodownMasterId
+		INTO #Filtered
+		FROM dbo.ItemConvertProdRecAtJobWorker SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1   WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@FromPalletMasterId = 0 OR SR.FromPalletMasterId = @FromPalletMasterId)
+		  AND (@toPalletMasterId   = 0 OR SR.ToPalletMasterId   = @toPalletMasterId)
+		  AND (@FromItemMasterId   = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertProdRecAtJobWorkerDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
+				  AND d.ItemMasterId = @FromItemMasterId
+		  ))
+		  AND (@toItemMasterId     = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertProdRecAtJobWorkerDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
+				  AND d.ItemMasterId = @toItemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+			 OR PM1.PalletName   LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		INSERT INTO #PageHeaders
+		SELECT
+			ItemConvertProdRecAtJobWorkerId, DocumentNo, DocumentDate,
+			FromLocationMasterId, ToLocationMasterId,
+			FromPalletMasterId, ToPalletMasterId,
+			BranchGodownMasterId, @TotalRecords
+		FROM #Filtered
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+			ItemConvertProdRecAtJobWorkerId DESC
+		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+		OPTION (RECOMPILE);
+
+		SELECT
+			PH.ItemConvertProdRecAtJobWorkerId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FromLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName    AS FromPalletName,
+			PM1.PalletName   AS ToPalletName,
+			ISNULL(Agg.UsedQuantity, 0)    AS UsedQuantity,
+			ISNULL(Agg.TotalOWQuantity, 0) AS TotalOWQuantity,
+			ISNULL(Agg.TotalIWQuantity, 0) AS TotalIWQuantity,
+			GM.GodownName AS BranchName
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				ICD.ItemConvertProdRecAtJobWorkerId,
+				ISNULL(SUM(ICD.Quantity), 0) - ISNULL(SUM(ICD.PendingQuantity), 0) AS UsedQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+			FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
+			GROUP BY ICD.ItemConvertProdRecAtJobWorkerId
+		) Agg ON Agg.ItemConvertProdRecAtJobWorkerId = PH.ItemConvertProdRecAtJobWorkerId
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON PH.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON PH.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			PH.ItemConvertProdRecAtJobWorkerId DESC;
+
+		SELECT
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalOWQuantity,
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalIWQuantity
+		FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
 	DECLARE @sqlString NVARCHAR(max) =''
 
 	SET @sqlString = '

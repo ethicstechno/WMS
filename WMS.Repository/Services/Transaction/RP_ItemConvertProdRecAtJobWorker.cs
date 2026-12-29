@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -26,7 +26,7 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteItemConvertProdRecAtJobWorker(decimal itemConvertProdRecAtJobWorkerId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -39,6 +39,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertProdRecAtJobWorkerId", itemConvertProdRecAtJobWorkerId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -54,7 +56,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteItemConvertProdRecAtJobWorkerDetails(decimal itemConvertProdRecAtJobWorkerDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -67,6 +69,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_ItemConvertProdRecAtJobWorkerDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@itemConvertProdRecAtJobWorkerDetailsId", itemConvertProdRecAtJobWorkerDetailsId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -175,7 +179,7 @@ namespace WMS.Repository.Services.Transaction
             
 
         }
-        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdateItemConvertProdRecAtJobWorkerDetails(GlobalDetailList itemConvertProdRecAtJobWorkerDetails, int TransID, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -210,6 +214,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@toPalletMasterId", itemConvertProdRecAtJobWorkerDetails.ToPalletMasterId, DbType.Decimal);
                 parameter.AddParam("@toLocationMasterId", itemConvertProdRecAtJobWorkerDetails.ToLocationMasterId, DbType.Decimal);
                 parameter.AddParam("@iReferanceBatchDetailsStockId", itemConvertProdRecAtJobWorkerDetails.IreferanceBatchDetailsStockId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

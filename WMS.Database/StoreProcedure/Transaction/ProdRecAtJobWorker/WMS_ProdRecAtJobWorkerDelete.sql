@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDelete')
 BEGIN
 	DROP PROCEDURE WMS_ProdRecAtJobWorkerDelete 
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDelete]
 (
 	@prodRecAtJobWorkerId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -40,6 +42,8 @@ BEGIN
 	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
 	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
 	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	Create table #tmpSRDetailsWMS
 		(
@@ -162,6 +166,42 @@ BEGIN
 				DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId		
 				DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
 			END
+
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO ProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		FROM ProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @historyId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
 
 		DELETE FROM ProdRecAtJobWorkerDetails where ProdRecAtJobWorkerId=@prodRecAtJobWorkerId
 		DELETE FROM ProdRecAtJobWorker where ProdRecAtJobWorkerId=@prodRecAtJobWorkerId

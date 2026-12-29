@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletMasterInsertUpdate
@@ -25,11 +25,12 @@ CREATE PROCEDURE WMS_PalletMasterInsertUpdate
 	@palletMasterId NUMERIC(18,0),
 	@palletName VARCHAR(50),
 	@palletCode VARCHAR(10),
-	@entryPalletMasterId NUMERIC(18,0),
+	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@deActivated BIT,
 	@qrCodeURL VARCHAR(1000),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
 )
 
 WITH ENCRYPTION
@@ -39,8 +40,9 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 
-	IF NOT EXISTS (SELECT 1 FROM PalletMaster WHERE PalletMasterId = @palletMasterId)
+	IF NOT EXISTS (SELECT * FROM PalletMaster WHERE PalletMasterId = @palletMasterId)
 	BEGIN
 		INSERT INTO PalletMaster(
 			PalletCode
@@ -54,7 +56,7 @@ BEGIN
 		(
 			@palletCode
 			,@palletName
-			,@entryPalletMasterId
+			,@entryUserMasterId
 			,GETDATE()
 			,@entryVersion
 			,@deActivated
@@ -65,15 +67,34 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		INSERT INTO PalletMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM PalletMaster WITH(NOLOCK)
+		WHERE PalletMasterId = @palletMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
 		
 		UPDATE PalletMaster SET
 			PalletCode = @palletCode
 			,PalletName = @palletName
-			,EditUserMasterId = @entryPalletMasterId
+			,EditUserMasterId = @entryUserMasterId
 			,EditDateTime = GETDATE()
 			,EditVersion = @entryVersion
 			,DeActivated = @deActivated
 			,QRCodeUrl = @qrCodeURL
+			,HistoryId = @historyId
 		WHERE PalletMasterId = @palletMasterId
 
 		SET @returnValue = @palletMasterId

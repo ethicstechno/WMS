@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationTransferDetailsInsertUpdate
@@ -33,7 +33,9 @@ CREATE PROCEDURE [WMS_LocationTransferDetailsInsertUpdate]
 	@documentDetailsId  NUMERIC(18,0),
 	@documentType  VARCHAR(100),
 	@divisionMasterId NUMERIC(18,0),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -42,6 +44,8 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 	
 	
 	IF NOT EXISTS (SELECT 1 FROM LocationTransferDetails WITH(NOLOCK) WHERE LocationTransferDetailsId = @locationTransferDetailsId)
@@ -82,6 +86,25 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		SELECT @parentHistoryId = LT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM LocationTransfer LT WITH(NOLOCK)
+		WHERE LT.LocationTransferId = @locationTransferId;
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferDetailsId = @locationTransferDetailsId;
 
 		UPDATE LocationTransferDetails
 		SET

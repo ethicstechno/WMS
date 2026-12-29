@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationTransferInsertUpdate
@@ -31,7 +31,8 @@ CREATE PROCEDURE [WMS_LocationTransferInsertUpdate]
 	@yearId INT,
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -40,6 +41,7 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
 	
 
 	IF NOT EXISTS (SELECT 1 FROM locationTransfer WITH(NOLOCK) WHERE locationTransferId = @locationTransferId)
@@ -79,6 +81,24 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		INSERT INTO LocationTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM LocationTransfer WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
 
 		UPDATE locationTransfer 
 		SET
@@ -93,7 +113,8 @@ BEGIN
 			EditUserMasterId=@entryUserMasterId,
 			EditVersion=@entryVersion,
 			EditDateTime=GETDATE(),
-			YearId = @yearId
+			YearId = @yearId,
+			HistoryId = @historyId
 			WHERE locationTransferId=@locationTransferId
 
 			SET @returnValue = @locationTransferId

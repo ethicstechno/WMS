@@ -1,4 +1,4 @@
-﻿using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Server;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WMS.Helper;
+using WMS.BLL.Common;
 using WMS.Model;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
@@ -36,7 +37,7 @@ namespace WMS.BLL.Transaction
 			
 		}
         #endregion
-        public StatusCode InsertUpdate(MaterialLoading itemConvert)
+        public StatusCode InsertUpdate(MaterialLoading itemConvert, decimal formId)
 		{
 			SqlDbConnection context = new SqlDbConnection();
 			StatusCode statusCode = new StatusCode();
@@ -44,37 +45,48 @@ namespace WMS.BLL.Transaction
 			{
                 rp_MaterialLoading = new RP_MaterialLoading(context);
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
+                string actionText = itemConvert.MaterialLoadingId > 0 ? "Edit" : "Add";
 				itemConvert.MaterialLoadingId = rp_MaterialLoading.InsertUpdateMaterialLoading(itemConvert,connectionString, context);
 				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
                 {
                     foreach (var item in itemConvert.ItemTransferDetails)
                     {
 						item.MaterialLoadingId = itemConvert.MaterialLoadingId;
-						item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetails(item,connectionString, context); 
+						item.MaterialLoadingDetailsId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetails(item,connectionString, context, (long)itemConvert.EntryUserMasterId); 
 						if(item.MaterialLoadingDetailsPalletLink != null) 
-						{ 
+						{
 							foreach (var item1 in item.MaterialLoadingDetailsPalletLink)
 							{
 								item1.MaterialLoadingId = item.MaterialLoadingId;
 								item1.MaterialLoadingDetailsId = item.MaterialLoadingDetailsId;
-                                item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString, context);
+                                item1.MaterialLoadingDetailsPalletLinkId = rp_MaterialLoading.InsertUpdateMaterialLoadingDetailsPalletLink(item1, connectionString, context, (long)itemConvert.EntryUserMasterId);
                                 if (item1.Quantity <= 0)
 								{
-									rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString, context);
+									rp_MaterialLoading.DeleteMaterialLoadingAdviceDetails(item1.MaterialLoadingDetailsPalletLinkId, connectionString, context, (long)itemConvert.EntryUserMasterId);
 								}
 								
 							}
                         }
                         if (item.LodingQty <= 0 &&  item.BreakageQty <=0 )
                         {
-                            rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString, context);
+                            rp_MaterialLoading.DeleteMaterialLoadingDetails(item.MaterialLoadingDetailsId, connectionString, context, (long)itemConvert.EntryUserMasterId);
                         }
 
                     }
                 }
 				if (itemConvert.MaterialLoadingId>0)
 				{ 
-					context.CommitTransaction();
+					                // UserDefineValidation: Add/Edit (rollback on failure)
+					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, itemConvert.MaterialLoadingId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion, out string _udfValMsg))
+                {
+                    context.RollbackTransaction();
+                    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+                    statusCode.Message = _udfValMsg;
+                    return statusCode;
+                }
+                context.CommitTransaction();
+                // UserDefineEvent: Add/Edit (post-commit)
+                BLLAfterInsertUpdate.RunEvent(connectionString, formId, itemConvert.MaterialLoadingId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recordsave;
 				}
@@ -154,7 +166,13 @@ namespace WMS.BLL.Transaction
                     {
                         if (dsMaterialLoadingDetails.Tables[2].Rows.Count > 0)
                         {
-							order.ItemTransferDetails[0].MaterialLoadingDetailsPalletLink = dsMaterialLoadingDetails.Tables[2].ConvertToList<MaterialLoadingDetailsPalletLink>();
+							var allLinks = dsMaterialLoadingDetails.Tables[2].ConvertToList<MaterialLoadingDetailsPalletLink>();
+							foreach (var detail in order.ItemTransferDetails)
+							{
+								detail.MaterialLoadingDetailsPalletLink = allLinks
+									.Where(l => l.MaterialLoadingDetailsId == detail.MaterialLoadingDetailsId)
+									.ToList();
+							}
                         }
                     }					
                     if (itemConvertId>0)
@@ -234,7 +252,7 @@ namespace WMS.BLL.Transaction
             }
             return statusCode;
         }        
-        public StatusCode DeleteMaterialLoading(decimal materialLoadingId = 0)
+        public StatusCode DeleteMaterialLoading(decimal materialLoadingId, long? actionByUserMasterId, decimal formId)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -244,10 +262,33 @@ namespace WMS.BLL.Transaction
             try
 			{
 				var materialLoading = rp_MaterialLoading2.GetMaterialLoadingDetails(materialLoadingId, connectionString);
-				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString, context);
+				// UserDefineValidation: BEFORE DELETE (rollback on failure)
+				if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, materialLoadingId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty, out string _beforeDelValMsg))
+				{
+				    context.RollbackTransaction();
+				    statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				    statusCode.Message = _beforeDelValMsg;
+				    return statusCode;
+				}
+				// UserDefineEvent: BEFORE DELETE (new connection)
+				BLLAfterInsertUpdate.RunEvent(connectionString, formId, materialLoadingId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
+				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString, context, actionByUserMasterId);
+				if (result)
+				{
+				    // UserDefineValidation: AFTER DELETE (rollback on failure)
+				    if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, materialLoadingId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty, out string _afterDelValMsg))
+				    {
+				        context.RollbackTransaction();
+				        statusCode.Code = (int)HttpStatusCode.NotAcceptable;
+				        statusCode.Message = _afterDelValMsg;
+				        return statusCode;
+				    }
+				}
 				if (result)
 				{
                     context.CommitTransaction();
+				    // UserDefineEvent: AFTER DELETE (post-commit)
+				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, materialLoadingId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(materialLoading), this.ToString(), "Delete");
@@ -270,7 +311,7 @@ namespace WMS.BLL.Transaction
 			}
 			return statusCode;
 		}
-		public StatusCode DeleteMaterialLoadingDetails(decimal itemConvertDetailsId = 0)
+		public StatusCode DeleteMaterialLoadingDetails(decimal itemConvertDetailsId = 0, long? actionByUserMasterId = null)
 		{
 			StatusCode statusCode = new StatusCode();
             SqlDbConnection context = new SqlDbConnection();
@@ -278,7 +319,7 @@ namespace WMS.BLL.Transaction
             context.BeginTransaction(connectionString, IsolationLevel.Serializable);
             try
 			{
-				bool result = rp_MaterialLoading.DeleteMaterialLoadingDetails(itemConvertDetailsId, connectionString, context);
+				bool result = rp_MaterialLoading.DeleteMaterialLoadingDetails(itemConvertDetailsId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
                     context.CommitTransaction();

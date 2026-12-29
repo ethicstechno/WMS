@@ -25,6 +25,7 @@ CREATE TABLE [dbo].[PalletTransfer](
 	[EditDateTime] [datetime] NULL,
 	[EditUserMasterId] [numeric](18, 0) NOT NULL,
 	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [PK_PalletTransfer_PalletTransferId] PRIMARY KEY CLUSTERED 
 (
 	[PalletTransferId] ASC

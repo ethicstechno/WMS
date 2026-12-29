@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletTransferDetailsInsertUpdate
@@ -33,7 +33,9 @@ CREATE PROCEDURE [WMS_PalletTransferDetailsInsertUpdate]
 	@documentDetailsId NUMERIC(18,0),
 	@documentType VARCHAR(100),
 	@divisionMasterId NUMERIC(18,0),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -42,6 +44,8 @@ BEGIN
 	SET NOCOUNT ON;
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 	
 	
 	IF NOT EXISTS (SELECT 1 FROM PalletTransferDetails WITH(NOLOCK) WHERE PalletTransferDetailsId = @palletTransferDetailsId)
@@ -82,6 +86,25 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		SELECT @parentHistoryId = PT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM PalletTransfer PT WITH(NOLOCK)
+		WHERE PT.PalletTransferId = @palletTransferId;
+
+		INSERT INTO PalletTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, PalletTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM PalletTransferDetails WITH(NOLOCK)
+		WHERE PalletTransferDetailsId = @palletTransferDetailsId;
 
 		UPDATE palletTransferDetails
 		SET

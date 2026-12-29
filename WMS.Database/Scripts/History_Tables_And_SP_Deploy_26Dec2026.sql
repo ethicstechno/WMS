@@ -1,0 +1,7621 @@
+-- =============================================================================
+-- WMS History Tables, ALTER TABLE, and 40 Updated Stored Procedures Deploy Script
+-- Generated: 26-12-2026
+-- Pattern: EthicsConnect History (UPDATE & DELETE only)
+-- Execution Order:
+--   1. Missing Base Table: MaterialLoadingDetailsPalletLink
+--   2. ALTER TABLE: Add HistoryId to 11 Main/Header/Master Tables
+--   3. ALTER TABLE: Add 28 Missing LocalDB Columns to 10 Base Tables
+--   4. CREATE TABLE: 20 History Tables
+--   5. DROP & CREATE: 40 Updated Stored Procedures
+-- =============================================================================
+
+-- =============================================================================
+-- SECTION 1: CREATE Missing Base Table (1 Table)
+-- =============================================================================
+IF OBJECT_ID('dbo.MaterialLoadingDetailsPalletLink', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[MaterialLoadingDetailsPalletLink](
+	[MaterialLoadingDetailsPalletLinkId] [numeric](18, 0) IDENTITY(1,1) NOT NULL,
+	[MaterialLoadingDetailsId] [numeric](18, 0) NOT NULL,
+	[MaterialLoadingId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Quantity] [numeric](18, 3) NOT NULL,
+	[LodingQty] [numeric](18, 2) NULL,
+	[BreakageQty] [numeric](18, 2) NULL,
+ CONSTRAINT [PK_MaterialLoadingDetailsPalletLink_MaterialLoadingDetailsPalletLinkID] PRIMARY KEY CLUSTERED 
+(
+	[MaterialLoadingDetailsPalletLinkId] ASC
+)WITH (PAD_INDEX = ON, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 85, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_MaterialLoadingDetailsId]  DEFAULT ((0)) FOR [MaterialLoadingDetailsId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_MaterialLoadingId]  DEFAULT ((0)) FOR [MaterialLoadingId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_PalletMasterId]  DEFAULT ((0)) FOR [PalletMasterId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_LocationMasterId]  DEFAULT ((0)) FOR [LocationMasterId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_DocumentDetailsId]  DEFAULT ((0)) FOR [DocumentDetailsId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_DocumentType]  DEFAULT (space((0))) FOR [DocumentType]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_ReferanceBatchDetailsStockId]  DEFAULT ((0)) FOR [ReferanceBatchDetailsStockId]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_ReferanceType]  DEFAULT (space((0))) FOR [ReferanceType]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_Quantity]  DEFAULT ((0)) FOR [Quantity]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_LodingQty]  DEFAULT ((0)) FOR [LodingQty]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLink] ADD  CONSTRAINT [DF_MaterialLoadingDetailsPalletLink_BreakageQty]  DEFAULT ((0)) FOR [BreakageQty]
+END
+GO
+
+-- =============================================================================
+-- SECTION 2: ALTER TABLE - Add HistoryId to 11 Main/Header/Master Tables
+-- SECTION 3: ALTER TABLE - Add 28 Missing LocalDB Columns to 10 Base Tables
+-- =============================================================================
+-- ALTER TABLE: Add HistoryId column to main/header/master tables (11 tables)
+IF COL_LENGTH('dbo.ItemConvert', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[ItemConvert] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertProdRecAtJobWorker', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorker] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.LocationTransfer', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[LocationTransfer] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.MaterialLoading', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[MaterialLoading] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.PalletTransfer', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[PalletTransfer] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.ProdRecAtJobWorker', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[ProdRecAtJobWorker] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.StockReceipt', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[StockReceipt] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.LocationMaster', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[LocationMaster] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.PalletMaster', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[PalletMaster] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.UserMaster', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[UserMaster] ADD [HistoryId] [bigint] NULL;
+GO
+IF COL_LENGTH('dbo.UserRole', 'HistoryId') IS NULL
+    ALTER TABLE [dbo].[UserRole] ADD [HistoryId] [bigint] NULL;
+GO
+
+-- ALTER TABLE: Add missing LocalDB columns to main/detail tables (10 tables)
+-- ItemConvertDetails
+IF COL_LENGTH('dbo.ItemConvertDetails', 'FromPalletMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertDetails] ADD [FromPalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertDetails', 'FromLocationMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertDetails] ADD [FromLocationMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertDetails', 'ToPalletMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertDetails] ADD [ToPalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertDetails', 'ToLocationMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertDetails] ADD [ToLocationMasterId] [numeric](18, 0) NULL;
+GO
+
+-- ItemConvertProdRecAtJobWorkerDetails
+IF COL_LENGTH('dbo.ItemConvertProdRecAtJobWorkerDetails', 'FromPalletMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD [FromPalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertProdRecAtJobWorkerDetails', 'FromLocationMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD [FromLocationMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertProdRecAtJobWorkerDetails', 'ToPalletMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD [ToPalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ItemConvertProdRecAtJobWorkerDetails', 'ToLocationMasterId') IS NULL
+    ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetails] ADD [ToLocationMasterId] [numeric](18, 0) NULL;
+GO
+
+-- LocationMaster
+IF COL_LENGTH('dbo.LocationMaster', 'EntryComputer') IS NULL
+    ALTER TABLE [dbo].[LocationMaster] ADD [EntryComputer] [varchar](25) NOT NULL DEFAULT ('');
+GO
+IF COL_LENGTH('dbo.LocationMaster', 'EditComputer') IS NULL
+    ALTER TABLE [dbo].[LocationMaster] ADD [EditComputer] [varchar](25) NOT NULL DEFAULT ('');
+GO
+IF COL_LENGTH('dbo.LocationMaster', 'QRCodeUrl') IS NULL
+    ALTER TABLE [dbo].[LocationMaster] ADD [QRCodeUrl] [varchar](1000) NULL;
+GO
+
+-- PalletMaster
+IF COL_LENGTH('dbo.PalletMaster', 'EntryComputer') IS NULL
+    ALTER TABLE [dbo].[PalletMaster] ADD [EntryComputer] [varchar](25) NOT NULL DEFAULT ('');
+GO
+IF COL_LENGTH('dbo.PalletMaster', 'EditComputer') IS NULL
+    ALTER TABLE [dbo].[PalletMaster] ADD [EditComputer] [varchar](25) NOT NULL DEFAULT ('');
+GO
+IF COL_LENGTH('dbo.PalletMaster', 'QRCodeUrl') IS NULL
+    ALTER TABLE [dbo].[PalletMaster] ADD [QRCodeUrl] [varchar](1000) NULL;
+GO
+
+-- MaterialLoading
+IF COL_LENGTH('dbo.MaterialLoading', 'FromDate') IS NULL
+    ALTER TABLE [dbo].[MaterialLoading] ADD [FromDate] [date] NULL;
+GO
+IF COL_LENGTH('dbo.MaterialLoading', 'ToDate') IS NULL
+    ALTER TABLE [dbo].[MaterialLoading] ADD [ToDate] [date] NULL;
+GO
+IF COL_LENGTH('dbo.MaterialLoading', 'DocNo') IS NULL
+    ALTER TABLE [dbo].[MaterialLoading] ADD [DocNo] [varchar](100) NULL;
+GO
+
+-- MaterialLoadingDetails
+IF COL_LENGTH('dbo.MaterialLoadingDetails', 'SalesAdviceDetailsId') IS NULL
+    ALTER TABLE [dbo].[MaterialLoadingDetails] ADD [SalesAdviceDetailsId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.MaterialLoadingDetails', 'ShortCloseQty') IS NULL
+    ALTER TABLE [dbo].[MaterialLoadingDetails] ADD [ShortCloseQty] [numeric](18, 3) NULL;
+GO
+IF COL_LENGTH('dbo.MaterialLoadingDetails', 'SalesAdviceCancellationBatchWiseDetailsId') IS NULL
+    ALTER TABLE [dbo].[MaterialLoadingDetails] ADD [SalesAdviceCancellationBatchWiseDetailsId] [numeric](18, 0) NULL;
+GO
+
+-- ProdRecAtJobWorkerDetails
+IF COL_LENGTH('dbo.ProdRecAtJobWorkerDetails', 'PalletMasterId') IS NULL
+    ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD [PalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ProdRecAtJobWorkerDetails', 'LocationMasterId') IS NULL
+    ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD [LocationMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.ProdRecAtJobWorkerDetails', 'BatchStatus') IS NULL
+    ALTER TABLE [dbo].[ProdRecAtJobWorkerDetails] ADD [BatchStatus] [varchar](25) NULL;
+GO
+
+-- StockReceipt
+IF COL_LENGTH('dbo.StockReceipt', 'PartyAccountMasterId') IS NULL
+    ALTER TABLE [dbo].[StockReceipt] ADD [PartyAccountMasterId] [numeric](18, 0) NULL;
+GO
+
+-- StockReceiptDetails
+IF COL_LENGTH('dbo.StockReceiptDetails', 'PalletMasterId') IS NULL
+    ALTER TABLE [dbo].[StockReceiptDetails] ADD [PalletMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.StockReceiptDetails', 'LocationMasterId') IS NULL
+    ALTER TABLE [dbo].[StockReceiptDetails] ADD [LocationMasterId] [numeric](18, 0) NULL;
+GO
+IF COL_LENGTH('dbo.StockReceiptDetails', 'BatchStatus') IS NULL
+    ALTER TABLE [dbo].[StockReceiptDetails] ADD [BatchStatus] [varchar](25) NULL;
+GO
+
+-- UserMaster
+IF COL_LENGTH('dbo.UserMaster', 'RestrictedDivisionMasterId') IS NULL
+    ALTER TABLE [dbo].[UserMaster] ADD [RestrictedDivisionMasterId] [varchar](25) NULL;
+GO
+
+
+-- =============================================================================
+-- SECTION 4: CREATE 20 History Tables (idempotent with IF OBJECT_ID IS NULL)
+-- =============================================================================
+
+-- Table: dbo.ItemConvertHistory
+IF OBJECT_ID('dbo.ItemConvertHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ItemConvertHistory](
+	[ItemConvertHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ItemConvertId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NOT NULL,
+	[ToPalletMasterId] [numeric](18, 0) NOT NULL,
+	[FromLocationMasterId] [numeric](18, 0) NOT NULL,
+	[ToLocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ItemConvertHistory] PRIMARY KEY CLUSTERED 
+(
+	[ItemConvertHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ItemConvertHistory] ADD CONSTRAINT [DF_ItemConvertHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.ItemConvertDetailsHistory
+IF OBJECT_ID('dbo.ItemConvertDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ItemConvertDetailsHistory](
+	[ItemConvertDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ItemConvertDetailsId] [numeric](18, 0) NOT NULL,
+	[ItemConvertId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[TransactionType] [varchar](1) NOT NULL,
+	[ParentItemConvertDetailsId] [numeric](18, 0) NOT NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NULL,
+	[FromLocationMasterId] [numeric](18, 0) NULL,
+	[ToPalletMasterId] [numeric](18, 0) NULL,
+	[ToLocationMasterId] [numeric](18, 0) NULL,
+	[ItemConvertHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ItemConvertDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[ItemConvertDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ItemConvertDetailsHistory] ADD CONSTRAINT [DF_ItemConvertDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.ItemConvertProdRecAtJobWorkerHistory
+IF OBJECT_ID('dbo.ItemConvertProdRecAtJobWorkerHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ItemConvertProdRecAtJobWorkerHistory](
+	[ItemConvertProdRecAtJobWorkerHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ItemConvertProdRecAtJobWorkerId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NOT NULL,
+	[ToPalletMasterId] [numeric](18, 0) NOT NULL,
+	[FromLocationMasterId] [numeric](18, 0) NOT NULL,
+	[ToLocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ItemConvertProdRecAtJobWorkerHistory] PRIMARY KEY CLUSTERED 
+(
+	[ItemConvertProdRecAtJobWorkerHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerHistory] ADD CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.ItemConvertProdRecAtJobWorkerDetailsHistory
+IF OBJECT_ID('dbo.ItemConvertProdRecAtJobWorkerDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetailsHistory](
+	[ItemConvertProdRecAtJobWorkerDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ItemConvertProdRecAtJobWorkerDetailsId] [numeric](18, 0) NOT NULL,
+	[ItemConvertProdRecAtJobWorkerId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[TransactionType] [varchar](1) NOT NULL,
+	[ParentItemConvertProdRecAtJobWorkerDetailsId] [numeric](18, 0) NOT NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NULL,
+	[FromLocationMasterId] [numeric](18, 0) NULL,
+	[ToPalletMasterId] [numeric](18, 0) NULL,
+	[ToLocationMasterId] [numeric](18, 0) NULL,
+	[ItemConvertProdRecAtJobWorkerHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ItemConvertProdRecAtJobWorkerDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[ItemConvertProdRecAtJobWorkerDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ItemConvertProdRecAtJobWorkerDetailsHistory] ADD CONSTRAINT [DF_ItemConvertProdRecAtJobWorkerDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.LocationTransferHistory
+IF OBJECT_ID('dbo.LocationTransferHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[LocationTransferHistory](
+	[LocationTransferHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[LocationTransferId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[GodownMasterId] [numeric](18, 0) NOT NULL,
+	[CurrentLocationMasterId] [numeric](18, 0) NOT NULL,
+	[ToLocationMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_LocationTransferHistory] PRIMARY KEY CLUSTERED 
+(
+	[LocationTransferHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[LocationTransferHistory] ADD CONSTRAINT [DF_LocationTransferHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.LocationTransferDetailsHistory
+IF OBJECT_ID('dbo.LocationTransferDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[LocationTransferDetailsHistory](
+	[LocationTransferDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[LocationTransferDetailsId] [numeric](18, 0) NOT NULL,
+	[LocationTransferId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[LocationTransferHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_LocationTransferDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[LocationTransferDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[LocationTransferDetailsHistory] ADD CONSTRAINT [DF_LocationTransferDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.MaterialLoadingHistory
+IF OBJECT_ID('dbo.MaterialLoadingHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[MaterialLoadingHistory](
+	[MaterialLoadingHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[MaterialLoadingId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[PartyAccountMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[FromDate] [date] NULL,
+	[ToDate] [date] NULL,
+	[DocNo] [varchar](100) NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_MaterialLoadingHistory] PRIMARY KEY CLUSTERED 
+(
+	[MaterialLoadingHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[MaterialLoadingHistory] ADD CONSTRAINT [DF_MaterialLoadingHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.MaterialLoadingDetailsHistory
+IF OBJECT_ID('dbo.MaterialLoadingDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[MaterialLoadingDetailsHistory](
+	[MaterialLoadingDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[MaterialLoadingDetailsId] [numeric](18, 0) NOT NULL,
+	[MaterialLoadingId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[LodingQty] [decimal](18, 3) NOT NULL,
+	[BreakageQty] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[SalesAdviceDetailsCalculationId] [decimal](18, 0) NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[SalesAdviceDetailsId] [numeric](18, 0) NULL,
+	[ShortCloseQty] [numeric](18, 3) NULL,
+	[SalesAdviceCancellationBatchWiseDetailsId] [numeric](18, 0) NULL,
+	[MaterialLoadingHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_MaterialLoadingDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[MaterialLoadingDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsHistory] ADD CONSTRAINT [DF_MaterialLoadingDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.MaterialLoadingDetailsPalletLinkHistory
+IF OBJECT_ID('dbo.MaterialLoadingDetailsPalletLinkHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[MaterialLoadingDetailsPalletLinkHistory](
+	[MaterialLoadingDetailsPalletLinkHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[MaterialLoadingDetailsPalletLinkId] [numeric](18, 0) NOT NULL,
+	[MaterialLoadingDetailsId] [numeric](18, 0) NOT NULL,
+	[MaterialLoadingId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Quantity] [numeric](18, 3) NOT NULL,
+	[LodingQty] [numeric](18, 2) NULL,
+	[BreakageQty] [numeric](18, 2) NULL,
+	[MaterialLoadingDetailsHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_MaterialLoadingDetailsPalletLinkHistory] PRIMARY KEY CLUSTERED 
+(
+	[MaterialLoadingDetailsPalletLinkHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[MaterialLoadingDetailsPalletLinkHistory] ADD CONSTRAINT [DF_MaterialLoadingDetailsPalletLinkHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.PalletTransferHistory
+IF OBJECT_ID('dbo.PalletTransferHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[PalletTransferHistory](
+	[PalletTransferHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[PalletTransferId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[FromPalletMasterId] [numeric](18, 0) NOT NULL,
+	[ToPalletMasterId] [numeric](18, 0) NOT NULL,
+	[FromLocationMasterId] [numeric](18, 0) NOT NULL,
+	[ToLocationMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_PalletTransferHistory] PRIMARY KEY CLUSTERED 
+(
+	[PalletTransferHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[PalletTransferHistory] ADD CONSTRAINT [DF_PalletTransferHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.PalletTransferDetailsHistory
+IF OBJECT_ID('dbo.PalletTransferDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[PalletTransferDetailsHistory](
+	[PalletTransferDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[PalletTransferDetailsId] [numeric](18, 0) NOT NULL,
+	[PalletTransferId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DocumentDetailsId] [decimal](18, 0) NULL,
+	[DocumentType] [varchar](100) NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[PalletTransferHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_PalletTransferDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[PalletTransferDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[PalletTransferDetailsHistory] ADD CONSTRAINT [DF_PalletTransferDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.ProdRecAtJobWorkerHistory
+IF OBJECT_ID('dbo.ProdRecAtJobWorkerHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ProdRecAtJobWorkerHistory](
+	[ProdRecAtJobWorkerHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ProdRecAtJobWorkerId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[GodownMasterId] [numeric](18, 0) NOT NULL,
+	[CategoryMasterId] [numeric](18, 0) NOT NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[PartyAccountMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ProdRecAtJobWorkerHistory] PRIMARY KEY CLUSTERED 
+(
+	[ProdRecAtJobWorkerHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ProdRecAtJobWorkerHistory] ADD CONSTRAINT [DF_ProdRecAtJobWorkerHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.ProdRecAtJobWorkerDetailsHistory
+IF OBJECT_ID('dbo.ProdRecAtJobWorkerDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[ProdRecAtJobWorkerDetailsHistory](
+	[ProdRecAtJobWorkerDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[ProdRecAtJobWorkerDetailsId] [numeric](18, 0) NOT NULL,
+	[ProdRecAtJobWorkerId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NULL,
+	[LocationMasterId] [numeric](18, 0) NULL,
+	[BatchStatus] [varchar](25) NULL,
+	[ProdRecAtJobWorkerHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_ProdRecAtJobWorkerDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[ProdRecAtJobWorkerDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[ProdRecAtJobWorkerDetailsHistory] ADD CONSTRAINT [DF_ProdRecAtJobWorkerDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.StockReceiptHistory
+IF OBJECT_ID('dbo.StockReceiptHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[StockReceiptHistory](
+	[StockReceiptHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[StockReceiptId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[GodownMasterId] [numeric](18, 0) NOT NULL,
+	[CategoryMasterId] [numeric](18, 0) NOT NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[DocumentDate] [date] NULL,
+	[DocumentNo] [int] NOT NULL,
+	[YearId] [int] NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[PartyAccountMasterId] [numeric](18, 0) NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_StockReceiptHistory] PRIMARY KEY CLUSTERED 
+(
+	[StockReceiptHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[StockReceiptHistory] ADD CONSTRAINT [DF_StockReceiptHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.StockReceiptDetailsHistory
+IF OBJECT_ID('dbo.StockReceiptDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[StockReceiptDetailsHistory](
+	[StockReceiptDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[StockReceiptDetailsId] [numeric](18, 0) NOT NULL,
+	[StockReceiptId] [numeric](18, 0) NOT NULL,
+	[ItemMasterId] [numeric](18, 0) NOT NULL,
+	[Quantity] [decimal](18, 3) NOT NULL,
+	[PendingQuantity] [decimal](18, 3) NOT NULL,
+	[Unit] [varchar](10) NOT NULL,
+	[BatchNo] [varchar](10) NOT NULL,
+	[ReferanceBatchDetailsStockId] [numeric](18, 0) NOT NULL,
+	[ReferanceType] [varchar](100) NULL,
+	[Remarks] [varchar](250) NOT NULL,
+	[DivisionMasterId] [numeric](18, 0) NOT NULL,
+	[PalletMasterId] [numeric](18, 0) NULL,
+	[LocationMasterId] [numeric](18, 0) NULL,
+	[BatchStatus] [varchar](25) NULL,
+	[StockReceiptHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_StockReceiptDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[StockReceiptDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[StockReceiptDetailsHistory] ADD CONSTRAINT [DF_StockReceiptDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.LocationMasterHistory
+IF OBJECT_ID('dbo.LocationMasterHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[LocationMasterHistory](
+	[LocationMasterHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[LocationMasterId] [numeric](18, 0) NOT NULL,
+	[GodownMasterId] [numeric](18, 0) NOT NULL,
+	[LocationCode] [char](10) NOT NULL,
+	[LocationName] [varchar](50) NOT NULL,
+	[DeActivated] [bit] NOT NULL,
+	[EntryComputer] [varchar](25) NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditComputer] [varchar](25) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[QRCodeUrl] [varchar](1000) NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_LocationMasterHistory] PRIMARY KEY CLUSTERED 
+(
+	[LocationMasterHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[LocationMasterHistory] ADD CONSTRAINT [DF_LocationMasterHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.PalletMasterHistory
+IF OBJECT_ID('dbo.PalletMasterHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[PalletMasterHistory](
+	[PalletMasterHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[PalletMasterId] [numeric](18, 0) NOT NULL,
+	[PalletCode] [char](10) NOT NULL,
+	[PalletName] [varchar](50) NOT NULL,
+	[DeActivated] [bit] NOT NULL,
+	[EntryComputer] [varchar](25) NOT NULL,
+	[EntryDateTime] [datetime] NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditComputer] [varchar](25) NOT NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditUserMasterId] [numeric](18, 0) NOT NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[QRCodeUrl] [varchar](1000) NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_PalletMasterHistory] PRIMARY KEY CLUSTERED 
+(
+	[PalletMasterHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[PalletMasterHistory] ADD CONSTRAINT [DF_PalletMasterHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.UserMasterHistory
+IF OBJECT_ID('dbo.UserMasterHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[UserMasterHistory](
+	[UserMasterHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[UserMasterId] [numeric](18, 0) NOT NULL,
+	[UserRoleId] [numeric](18, 0) NOT NULL,
+	[UserName] [varchar](50) NOT NULL,
+	[Password] [nvarchar](50) NOT NULL,
+	[AccountMasterId] [numeric](18, 0) NOT NULL,
+	[CompanyMasterId] [numeric](18, 0) NOT NULL,
+	[BranchGodownMasterId] [numeric](18, 0) NOT NULL,
+	[GodownMasterId] [numeric](18, 0) NOT NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryDateTime] [datetime] NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditUserMasterId] [numeric](18, 0) NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[DeActivated] [bit] NULL,
+	[ProfilePic] [varchar](200) NULL,
+	[RestrictedDivisionMasterId] [varchar](25) NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_UserMasterHistory] PRIMARY KEY CLUSTERED 
+(
+	[UserMasterHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[UserMasterHistory] ADD CONSTRAINT [DF_UserMasterHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.UserRoleHistory
+IF OBJECT_ID('dbo.UserRoleHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[UserRoleHistory](
+	[UserRoleHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[UserRoleId] [numeric](18, 0) NOT NULL,
+	[UserRoleName] [varchar](100) NOT NULL,
+	[EntryUserMasterId] [numeric](18, 0) NOT NULL,
+	[EntryDateTime] [datetime] NOT NULL,
+	[EntryVersion] [varchar](12) NOT NULL,
+	[EditUserMasterId] [numeric](18, 0) NULL,
+	[EditDateTime] [datetime] NULL,
+	[EditVersion] [varchar](12) NOT NULL,
+	[DeActivated] [bit] NULL,
+	[HistoryId] [bigint] NULL,
+ CONSTRAINT [PK_UserRoleHistory] PRIMARY KEY CLUSTERED 
+(
+	[UserRoleHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[UserRoleHistory] ADD CONSTRAINT [DF_UserRoleHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- Table: dbo.UserRoleDetailsHistory
+IF OBJECT_ID('dbo.UserRoleDetailsHistory', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[UserRoleDetailsHistory](
+	[UserRoleDetailsHistoryId] [bigint] IDENTITY(1,1) NOT NULL,
+	[ActionByUserMasterId] [bigint] NOT NULL,
+	[ActionDateTime] [datetime] NOT NULL,
+	[ActionType] [varchar](20) NOT NULL,
+	[ActionReason] [varchar](1000) NULL,
+	[UserRoleDetailsId] [numeric](18, 0) NOT NULL,
+	[UserRoleId] [numeric](18, 0) NOT NULL,
+	[FormId] [numeric](18, 0) NOT NULL,
+	[AllowRights] [bit] NULL,
+	[AllowAdd] [bit] NULL,
+	[AllowView] [bit] NULL,
+	[AllowEdit] [bit] NULL,
+	[AllowDelete] [bit] NULL,
+	[MenuType] [char](1) NOT NULL,
+	[UserRoleHistoryId] [bigint] NULL,
+ CONSTRAINT [PK_UserRoleDetailsHistory] PRIMARY KEY CLUSTERED 
+(
+	[UserRoleDetailsHistoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[UserRoleDetailsHistory] ADD CONSTRAINT [DF_UserRoleDetailsHistory_ActionDateTime] DEFAULT (getdate()) FOR [ActionDateTime]
+END
+GO
+
+-- =============================================================================
+-- SECTION 5: 40 Updated Stored Procedures (DROP & CREATE)
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- SP 1/42: Transaction\PalletTransfer\WMS_PalletTransferInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletTransferInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferInsertUpdate 
+* PURPOSE	: For insert the PalletTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferInsertUpdate]
+(
+	@palletTransferId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@FROMPalletMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@fromLocationMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM PalletTransfer WITH(NOLOCK) WHERE PalletTransferId = @palletTransferId)
+	BEGIN
+		INSERT INTO PalletTransfer 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			FROMPalletMasterId,
+			ToPalletMasterId,
+			FROMLocationMasterId,
+			ToLocationMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@FROMPalletMasterId,
+			@toPalletMasterId,
+			@fromLocationMasterId,
+			@toLocationMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO PalletTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			PalletTransferId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM PalletTransfer WITH(NOLOCK)
+		WHERE PalletTransferId = @palletTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE PalletTransfer 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			FROMPalletMasterId= @FROMPalletMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			FromLocationMasterId = @fromLocationMasterId,
+			ToLocationMasterId = @toLocationMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			HistoryId = @historyId
+			WHERE PalletTransferId=@palletTransferId
+
+			SET @returnValue = @palletTransferId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 2/42: Transaction\PalletTransfer\WMS_PalletTransferDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDelete')
+BEGIN
+	DROP PROCEDURE WMS_PalletTransferDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferDelete 
+* PURPOSE	: For delete the PalletTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferDelete]
+(
+	@palletTransferId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM PalletTransfer  WITH(NOLOCK) WHERE PalletTransferId=@palletTransferId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO PalletTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			PalletTransferId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM PalletTransfer WITH(NOLOCK)
+		WHERE PalletTransferId = @palletTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO PalletTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, PalletTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @historyId
+		FROM PalletTransferDetails WITH(NOLOCK)
+		WHERE PalletTransferId = @palletTransferId;
+
+		SELECT @documentType = DocumentType
+		FROM PalletTransferDetails
+		WHERE palletTransferId=@palletTransferId
+		
+		IF LEN(@documentType)>0   ----Change by Nitin 190923
+		BEGIN
+		
+		SET @sqlString = '
+		UPDATE TD SET 
+		TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+		FROM '+@documentType+'Details TD
+		INNER JOIN PalletTransferDetails LTD
+		ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+		WHERE LTD.PalletTransferId =' + CONVERT(VARCHAR(18), @palletTransferId)
+		
+		EXEC (@sqlString)
+		
+		END
+
+		DELETE FROM PalletTransferDetails where palletTransferId=@palletTransferId
+		DELETE FROM PalletTransfer where palletTransferId=@palletTransferId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 3/42: Transaction\PalletTransfer\WMS_PalletTransferDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletTransferDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferDetailsInsertUpdate 
+* PURPOSE	: For insert the PalletTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferDetailsInsertUpdate]
+(
+	@palletTransferDetailsId NUMERIC(18,0),
+	@palletTransferId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@documentDetailsId NUMERIC(18,0),
+	@documentType VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	
+	
+	IF NOT EXISTS (SELECT 1 FROM PalletTransferDetails WITH(NOLOCK) WHERE PalletTransferDetailsId = @palletTransferDetailsId)
+	BEGIN
+		INSERT INTO PalletTransferDetails 
+		(
+		PalletTransferId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		Remarks,
+		DocumentDetailsId,
+		DocumentType,
+		DivisionMasterId
+		)
+		VALUES
+		(
+		@palletTransferId,
+		@itemMasterId,
+		@quantity,
+		@quantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		@remarks,
+		@documentDetailsId,
+		@documentType,
+		@divisionMasterId
+		)
+
+		SET @returnValue = @@IDENTITY
+	
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = PT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM PalletTransfer PT WITH(NOLOCK)
+		WHERE PT.PalletTransferId = @palletTransferId;
+
+		INSERT INTO PalletTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, PalletTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM PalletTransferDetails WITH(NOLOCK)
+		WHERE PalletTransferDetailsId = @palletTransferDetailsId;
+
+		UPDATE palletTransferDetails
+		SET
+			PalletTransferId = @palletTransferId,
+			ItemMasterId = @itemMasterId,
+			Quantity = @quantity,
+			PendingQuantity = @quantity - (quantity - PendingQuantity),
+			Unit= @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			DocumentDetailsId = @documentDetailsId,
+			DocumentType = @documentType,
+			DivisionMasterId = @divisionMasterId
+			WHERE palletTransferDetailsId=@palletTransferDetailsId			
+
+			set @returnValue = @palletTransferDetailsId
+	END
+	IF @returnValue > 0
+		BEGIN  
+			
+			IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+				OR ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE
+			BEGIN
+				
+				IF @documentType<>'' ---Change by Nitin 190923
+				BEGIN
+				
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					
+					EXEC (@sqlString)
+
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
+
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+				
+				END
+				
+				
+			END
+			--IF @documentType = 'StockReceipt'
+			--BEGIN
+			--	UPDATE StockReceiptDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE StockReceiptDetailsId = @documentDetailsId
+			--END
+			--ELSE IF @documentType = 'LocationTransfer'
+			--BEGIN
+			--	UPDATE LocationTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE LocationTransferDetailsId = @documentDetailsId
+			--END
+			--ELSE IF  @documentType = 'PalletTransfer'
+			--BEGIN
+			--	UPDATE PalletTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE PalletTransferDetailsId = @documentDetailsId
+			--END
+			--ELSE IF  @documentType = 'ItemConvert'
+			--BEGIN
+			--	UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+			--END
+		END
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 4/42: Transaction\PalletTransfer\WMS_PalletTransferDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_PalletTransferDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferDetailsDelete 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferDetailsDelete]
+(
+	@palletTransferDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @preQuantity NUMERIC(18,0)
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM PalletTransferDetails  WITH(NOLOCK) WHERE PalletTransferDetailsId =@palletTransferDetailsId)
+	BEGIN
+		SELECT @parentHistoryId = PT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM PalletTransferDetails PTD WITH(NOLOCK)
+		LEFT JOIN PalletTransfer PT WITH(NOLOCK) ON PT.PalletTransferId = PTD.PalletTransferId
+		WHERE PTD.PalletTransferDetailsId = @palletTransferDetailsId;
+
+		INSERT INTO PalletTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, PalletTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			PalletTransferDetailsId, PalletTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM PalletTransferDetails WITH(NOLOCK)
+		WHERE PalletTransferDetailsId = @palletTransferDetailsId;
+		
+		SELECT @documentType = DocumentType
+		FROM PalletTransferDetails
+		WHERE PalletTransferDetailsId=@palletTransferDetailsId
+		
+		IF LEN(@documentType)>0 ---Change by Nitin 190923
+		BEGIN
+		
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN PalletTransferDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.PalletTransferDetailsId =' + CONVERT(VARCHAR(18), @palletTransferDetailsId)
+			
+			EXEC (@sqlString)
+			
+		END
+		
+
+		DELETE FROM PalletTransferDetails where PalletTransferDetailsId=@palletTransferDetailsId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 5/42: Transaction\LocationTransfer\WMS_LocationTransferInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationTransferInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferInsertUpdate 
+* PURPOSE	: For insert the LocationTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferInsertUpdate]
+(
+	@locationTransferId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@currentLocationMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),	
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM locationTransfer WITH(NOLOCK) WHERE locationTransferId = @locationTransferId)
+	BEGIN
+		INSERT INTO LocationTransfer 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			GodownMasterId,
+			CurrentLocationMasterId,
+			ToLocationMasterId,
+			PalletMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@godownMasterId,
+			@currentLocationMasterId,
+			@toLocationMasterId,
+			@palletMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO LocationTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM LocationTransfer WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE locationTransfer 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			GodownMasterId= @godownMasterId,
+			CurrentLocationMasterId = @currentLocationMasterId,
+			ToLocationMasterId = @toLocationMasterId,
+			PalletMasterId = @palletMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			HistoryId = @historyId
+			WHERE locationTransferId=@locationTransferId
+
+			SET @returnValue = @locationTransferId
+
+	END	
+
+	RETURN @returnValue
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 6/42: Transaction\LocationTransfer\WMS_LocationTransferDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDelete')
+BEGIN
+	DROP PROCEDURE WMS_LocationTransferDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferDelete 
+* PURPOSE	: For delete the LocationTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferDelete]
+(
+	@locationTransferId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM LocationTransfer  WITH(NOLOCK) WHERE LocationTransferId=@locationTransferId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO LocationTransferHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferId, CompanyMasterId, BranchGodownMasterId, GodownMasterId,
+			CurrentLocationMasterId, ToLocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM LocationTransfer WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @historyId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferId = @locationTransferId;
+
+		SELECT @documentType = DocumentType
+		FROM LocationTransferDetails
+		WHERE LocationTransferId=@locationTransferId
+		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+		
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN LocationTransferDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.LocationTransferId =' + CONVERT(VARCHAR(18), @locationTransferId)
+			
+			EXEC (@sqlString)
+
+		END
+
+		DELETE FROM LocationTransferDetails WHERE LocationTransferId=@locationTransferId
+		DELETE FROM LocationTransfer WHERE LocationTransferId=@locationTransferId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 7/42: Transaction\LocationTransfer\WMS_LocationTransferDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationTransferDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferDetailsInsertUpdate 
+* PURPOSE	: For insert the LocationTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferDetailsInsertUpdate]
+(
+	@locationTransferDetailsId NUMERIC(18,0),
+	@locationTransferId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@documentDetailsId  NUMERIC(18,0),
+	@documentType  VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	
+	
+	IF NOT EXISTS (SELECT 1 FROM LocationTransferDetails WITH(NOLOCK) WHERE LocationTransferDetailsId = @locationTransferDetailsId)
+	BEGIN
+		INSERT INTO LocationTransferDetails 
+		(
+		LocationTransferId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		Remarks,
+		DocumentDetailsId,
+		DocumentType,
+		DivisionMasterId
+		)
+		VALUES
+		(
+		@locationTransferId,
+		@itemMasterId,
+		@quantity,
+		@quantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		@remarks,
+		@documentDetailsId,
+		@documentType,
+		@divisionMasterId
+		)
+		SET @returnValue = @@IDENTITY
+		
+
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = LT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM LocationTransfer LT WITH(NOLOCK)
+		WHERE LT.LocationTransferId = @locationTransferId;
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferDetailsId = @locationTransferDetailsId;
+
+		UPDATE LocationTransferDetails
+		SET
+			LocationTransferId = @locationTransferId,
+			ItemMasterId = @itemMasterId,
+			Quantity = @quantity,
+			PendingQuantity = @quantity - (quantity - PendingQuantity),
+			Unit = @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			DocumentDetailsId = @documentDetailsId,
+			DocumentType = @documentType,
+			DivisionMasterId = @divisionMasterId
+			WHERE LocationTransferDetailsId=@locationTransferDetailsId			
+
+			set @returnValue = @locationTransferDetailsId
+	END
+
+	IF @returnValue > 0
+		BEGIN  
+			
+			IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+				OR ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE
+			BEGIN
+				IF @documentType<>'' ---CHANGE BY NISARGI 09102023
+				BEGIN
+
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					
+					EXEC (@sqlString)
+
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
+
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+				END
+			END
+			--IF @documentType = 'StockReceipt'
+			--BEGIN
+			--	UPDATE StockReceiptDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE StockReceiptDetailsId = @documentDetailsId
+			--END
+			--ELSE IF @documentType = 'LocationTransfer'
+			--BEGIN
+			--	UPDATE LocationTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE LocationTransferDetailsId = @documentDetailsId
+			--END
+			--ELSE IF  @documentType = 'PalletTransfer'
+			--BEGIN
+			--	UPDATE PalletTransferDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE PalletTransferDetailsId = @documentDetailsId
+			--END
+			--ELSE IF  @documentType = 'ItemConvert'
+			--BEGIN
+			--	UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+			--	WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+			--END
+		END
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 8/42: Transaction\LocationTransfer\WMS_LocationTransferDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_LocationTransferDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferDetailsDelete 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferDetailsDelete]
+(
+	@locationTransferDetailsId NUMERIC(18,0),
+	@returnValue BIT OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM LocationTransferDetails  WITH(NOLOCK) WHERE LocationTransferDetailsId =@locationTransferDetailsId)
+	BEGIN
+		SELECT @parentHistoryId = LT.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM LocationTransferDetails LTD WITH(NOLOCK)
+		LEFT JOIN LocationTransfer LT WITH(NOLOCK) ON LT.LocationTransferId = LTD.LocationTransferId
+		WHERE LTD.LocationTransferDetailsId = @locationTransferDetailsId;
+
+		INSERT INTO LocationTransferDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, LocationTransferHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationTransferDetailsId, LocationTransferId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DocumentDetailsId, DocumentType, DivisionMasterId, @parentHistoryId
+		FROM LocationTransferDetails WITH(NOLOCK)
+		WHERE LocationTransferDetailsId = @locationTransferDetailsId;
+		SELECT @documentType = DocumentType
+		FROM LocationTransferDetails
+		WHERE LocationTransferDetailsId=@locationTransferDetailsId
+
+	
+		SELECT @documentType = DocumentType
+		FROM LocationTransferDetails
+		WHERE LocationTransferDetailsId=@locationTransferDetailsId
+		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN LocationTransferDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.LocationTransferDetailsId =' + CONVERT(VARCHAR(18), @locationTransferDetailsId)
+			
+			EXEC (@sqlString)
+		END
+
+		DELETE FROM LocationTransferDetails WHERE LocationTransferDetailsId=@locationTransferDetailsId
+
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 9/42: Transaction\ItemConvert\WMS_ItemConvertInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertInsertUpdate 
+* PURPOSE	: For insert the ItemConvert records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertInsertUpdate]
+(
+	@itemConvertId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@FromPalletMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@fromLocationMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM ItemConvert WITH(NOLOCK) WHERE ItemConvertId = @itemConvertId)
+	BEGIN
+		INSERT INTO ItemConvert 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			FromPalletMasterId,
+			ToPalletMasterId,
+			FromLocationMasterId,
+			ToLocationMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@FromPalletMasterId,
+			@toPalletMasterId,
+			@fromLocationMasterId,
+			@toLocationMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO ItemConvertHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM ItemConvert WITH(NOLOCK)
+		WHERE ItemConvertId = @itemConvertId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE ItemConvert 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			FROMPalletMasterId= @FromPalletMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			FromLocationMasterId = @fromLocationMasterId,
+			ToLocationMasterId = @toLocationMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			HistoryId = @historyId
+			WHERE ItemConvertId=@itemConvertId
+
+			SET @returnValue = @itemConvertId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 10/42: Transaction\ItemConvert\WMS_ItemConvertDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDelete')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertDelete 1,0
+* PURPOSE	: For delete the ItemConvert records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertDelete]
+(
+	@itemConvertId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @inStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outReferanceType varchar(100)
+	DECLARE @outQuantity DECIMAL(18,3) = 0
+	DECLARE @mstockTransferId DECIMAL(18,0) = 0
+	Declare @l_Start int
+	Declare @l_End int
+	Declare @TempReferanceBatchDetailsStockId	DECIMAL(18,0)
+	Declare @tempItemConvertDetailsId DECIMAL(18,0)
+	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
+	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM ItemConvert  WITH(NOLOCK) WHERE ItemConvertId=@itemConvertId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO ItemConvertHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM ItemConvert WITH(NOLOCK)
+		WHERE ItemConvertId = @itemConvertId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO ItemConvertDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@historyId
+		FROM ItemConvertDetails WITH(NOLOCK)
+		WHERE ItemConvertId = @itemConvertId;
+	
+		Create Table #RefBatchDetailsStock
+			(
+				AutoId int IDENTITY(1, 1),
+				itemConvertDetailsId Decimal(18,0),
+				ReferanceBatchDetailsStockId Decimal(18,0),
+				TransactionType Varchar(10)
+			)
+		Insert Into #RefBatchDetailsStock
+		SELECT ItemConvertDetailsId,ReferanceBatchDetailsStockId,TransactionType
+		FROM ItemConvertDetails
+		Where TransactionType = 'O'
+		And ItemConvertId = @itemConvertId
+
+		SELECT 
+		Distinct
+		STBDS.StockTransferId
+		Into #TempSTId
+		FROM ItemConvertDetails ICD
+		Inner Join Munim003..StockTransferBatchDetailsStock STBDS on ICD.ReferanceBatchDetailsStockId=STBDS.StockTransferBatchDetailsStockId and ICD.ReferanceType='StockTransfer'
+		Where ItemConvertId=@itemConvertId
+		AND TransactionType = 'I'
+
+
+		SET @l_Start = 1
+		SET @l_End = ( SELECT COUNT(1) FROM #RefBatchDetailsStock ) 
+
+
+
+		WHILE(@l_Start<=@l_End)     -- For Loop 
+			BEGIN
+				-- Reset Value after every Detail Record deleted in loop
+				Set @inStockTransferBatchDetailsStockId = 0
+				Set @outStockTransferBatchDetailsStockId = 0
+				Set @mStockTransferBatchDetailsId = 0
+				Set @mStockTransferDetailsId = 0
+				Select @tempItemConvertDetailsId = ItemConvertDetailsId 
+				From #RefBatchDetailsStock Where AutoId=@l_Start	
+				----- Set StockTransferBatchDetailsStockId For Inward
+				SELECT @inStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+				FROM ItemConvertDetails
+				Where ParentItemConvertDetailsId = @tempItemConvertDetailsId
+				AND TransactionType = 'I'
+				----- Set StockTransferBatchDetailsStockId For OutWard
+				SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
+				,@outReferanceType = ReferanceType
+				,@outQuantity = Quantity
+				,@documentType = DocumentType
+				,@documentDetailsId = DocumentDetailsId
+				FROM ItemConvertDetails 
+				WHERE ItemConvertDetailsId=@tempItemConvertDetailsId AND TransactionType = 'O'
+	
+				SELECT 
+				@mStockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
+				FROM Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
+				WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+			
+				SELECT 
+				@mStockTransferDetailsId = M2SRBD.StockTransferDetailsId
+				FROM Munim003.dbo.StockTransferBatchDetails AS M2SRBD				
+				WHERE M2SRBD.StockTransferBatchDetailsID = @mStockTransferBatchDetailsId
+				------ Set Header ID one time hear.
+				------ B'ze after delete Detils record can't able to find Header ID
+				If @mstockTransferId = 0	-- In Loop everytime no need to Set HeaderID
+					Begin
+						SELECT @mstockTransferId = StockTransferId
+						FROM Munim003..StockTransferDetails 
+						WHERE StockTransferDetailsId = @mStockTransferDetailsId
+					END
+
+				IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
+					BEGIN						
+						-- Update availableQty in Munim  StockReceipt/StockTransfer 
+							SET @sqlString = 
+							'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+							SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+							WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+
+							
+							Exec  (@sqlString)
+					END
+				
+				SET @l_Start = @l_Start + 1
+			END -- For Loop 
+		-- Delete From Munim  StockTransfer Detail Tables
+
+		DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferId IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransferDetails WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+
+		DELETE FROM Munim003..StockTransferUDF WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+		DELETE FROM Munim003..StockTransfer WHERE StockTransferId  IN (Select StockTransferId From #TempSTId)
+
+		-- Update PendingQty in WMS ( From DocumentType & ID )
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertId =' + CONVERT(VARCHAR(18), @itemConvertId)
+			
+			EXEC (@sqlString)
+		END
+		-- Delete From WMS ItemConvert/ItemConvertDetails
+		DELETE FROM ItemConvertDetails where itemConvertId=@itemConvertId
+		DELETE FROM ItemConvert where itemConvertId=@itemConvertId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+	DROP TABLE #TempSTId
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 11/42: Transaction\ItemConvert\WMS_ItemConvertDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertDetailsInsertUpdate 
+* PURPOSE	: For insert the ItemConvert records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertDetailsInsertUpdate]
+(
+	@itemConvertDetailsId NUMERIC(18,0),
+	@itemConvertId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@toItemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@inwardQuantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@inwardUnit VARCHAR(10),
+	@batchNo VARCHAR(10), 
+	@inwardBatchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@documentDetailsId NUMERIC(18,0),
+	@documentType VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@iReferanceBatchDetailsStockId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE	@return_value NUMERIC(18,0)
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	DECLARE @InwardId NUMERIC(18,0) = 0
+	DECLARE @itemConvertDetailsId1  NUMERIC(18,0) = 0
+	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
+	
+	
+	Declare @Munim_AvailableQuantity numeric (18,3) 
+	Declare @Munim_AllotedAvailableQuantity numeric (18,3)
+	Declare @Munim_FreeQuantity numeric (18,3)
+	Declare @WMS_AvailableQuantity numeric (18,3) 
+	Declare @SQLQuery varchar (max)
+	
+	
+	Create Table #TempAllotedDetails
+	(
+	 TableName varchar (100)
+	,ReferenceId numeric (18,0)
+	,Munim_AvailableQuantity numeric (18,3)
+	,Munim_AllotedAvailableQuantity numeric (18,3)	
+	,WMS_AvailableQuantity  numeric (18,3)	
+	)
+	Set @SQLQuery='
+	Insert Into #TempAllotedDetails
+	Select 
+		 '''+@referanceType+''' as TableName
+		,'+CONVERT(varchar(20),@referanceBatchDetailsStockId)+' as ReferenceId
+		,AvailableQuantity as Munim_AvailableQuantity
+		,AllotedAvailableQuantity as Munim_AllotedAvailableQuantity
+		,0.000 as WMS_AvailableQuantity
+	From Munim003..'+@referanceType+'BatchDetailsStock 
+	Where 
+	'+@referanceType+'BatchDetailsStockId='+CONVERT(varchar(20),@referanceBatchDetailsStockId)+''
+	
+	Exec (@SQLQuery)
+	
+	Select @Munim_AvailableQuantity=Munim_AvailableQuantity,@Munim_AllotedAvailableQuantity=Munim_AllotedAvailableQuantity,@Munim_FreeQuantity=Munim_AvailableQuantity-Munim_AllotedAvailableQuantity From #TempAllotedDetails 
+	
+	
+	IF NOT EXISTS (SELECT 1 FROM ItemConvertDetails WITH(NOLOCK) WHERE ItemConvertDetailsId = @itemConvertDetailsId)
+	BEGIN
+
+		INSERT INTO ItemConvertDetails 
+		(
+			ItemConvertId,
+			ItemMasterId,
+			Quantity,
+			PendingQuantity,
+			Unit,
+			BatchNo,
+			ReferanceBatchDetailsStockId,
+			ReferanceType,
+			TransactionType,
+			ParentItemConvertDetailsId,
+			Remarks,
+			DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			FromPalletMasterId,
+			FromLocationMasterId,
+			ToPalletMasterId,
+			ToLocationMasterId
+		)
+		VALUES
+		(
+			@itemConvertId,
+			@itemMasterId,
+			@quantity,
+			@quantity,
+			@unit,
+			@batchNo,
+			@referanceBatchDetailsStockId,
+			@referanceType,
+			'O',
+			0,
+			@remarks,
+			@documentDetailsId,
+			@documentType,
+			@divisionMasterId,
+			@palletMasterId,
+			@locationMasterId,
+			@toPalletMasterId,
+			@toLocationMasterId
+		)
+
+		SET @returnValue = @@IDENTITY
+
+		INSERT INTO ItemConvertDetails 
+		(
+			ItemConvertId,
+			ItemMasterId,
+			Quantity,
+			PendingQuantity,
+			Unit,
+			BatchNo,
+			ReferanceBatchDetailsStockId,
+			ReferanceType,
+			TransactionType,
+			ParentItemConvertDetailsId,
+			Remarks,
+			DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			FromPalletMasterId,
+			FromLocationMasterId,
+			ToPalletMasterId,
+			ToLocationMasterId
+		)
+		VALUES
+		(
+			@itemConvertId,
+			@toItemMasterId,
+			@inwardQuantity,
+			@inwardQuantity,
+			@inwardUnit,
+			@inwardBatchNo,
+			@iReferanceBatchDetailsStockId,
+			'StockTransfer',
+			'I',
+			@returnValue,
+			@remarks,
+			@documentDetailsId,
+			@documentType,
+			@divisionMasterId,
+			@palletMasterId,
+			@locationMasterId,
+			@toPalletMasterId,
+			@toLocationMasterId
+		)
+		SET @InwardId = @@IDENTITY
+
+		EXEC @return_value = [WMS_MunimStockTransferInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertId = @itemConvertId,
+		@itemConvertDetailsId = @itemConvertDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
+		UPDATE ItemConvertDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockTransfer'
+		WHERE ItemConvertDetailsId = @InwardId
+
+	END
+	ELSE
+	BEGIN
+	--print 'else';
+		SELECT @parentHistoryId = IC.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvert IC WITH(NOLOCK)
+		WHERE IC.ItemConvertId = @itemConvertId;
+
+		INSERT INTO ItemConvertDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertDetails WITH(NOLOCK)
+		WHERE ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId;
+
+		SELECT @InwardId = itemConvertDetailsId,@inwardPreviousQty = Quantity 
+		FROM itemConvertDetails
+		WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId
+
+		UPDATE itemConvertDetails
+		SET
+			Quantity = @quantity,
+			PendingQuantity = @quantity - (quantity - PendingQuantity),
+			Unit= @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
+			WHERE itemConvertDetailsId=@itemConvertDetailsId  	
+
+		UPDATE itemConvertDetails
+		SET
+			Quantity = @inwardQuantity,
+			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
+			Unit= @inwardUnit,
+			BatchNo = @inwardBatchNo,
+			--ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
+			ReferanceType = 'StockTransfer',			-- @referanceType,
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
+			WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId	
+			set @returnValue = @itemConvertDetailsId
+
+			EXEC @return_value = [WMS_MunimStockTransferInsertUpdate]
+			@referanceType = @referanceType,
+			@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			@itemConvertId = @itemConvertId,
+			@itemConvertDetailsId = @itemConvertDetailsId,
+			@itemMasterIdInward = @toItemMasterId,
+			@itemMasterIdOutaward = @itemMasterId,
+			@quantity = @quantity,
+			@inwardQuantity = @inwardQuantity,
+			@previousQuantity = @preQuantity,
+			@unit = @unit,
+			@inwardUnit =@inwardUnit,
+			@batchNo = @batchNo,
+			@inwardBatchNo = @inwardBatchNo,
+			@divisionMasterId =@divisionMasterId,
+			@remarks = @remarks,
+			@inwardId = @InwardId,
+			@inwardPreviousQty = @inwardPreviousQty
+			
+	END
+	
+		IF @returnValue > 0
+		BEGIN  
+			IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertDetailsId = @documentDetailsId -- OR ParentItemConvertDetailsId = @itemConvertDetailsId
+				IF @itemConvertDetailsId > 0
+					Begin
+						UPDATE ItemConvertDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+						WHERE ParentItemConvertDetailsId = @documentDetailsId				
+					End
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE  IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+				OR ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE
+			BEGIN
+
+				IF @documentType<>'' ---CHANGE BY NISARGI 09102023
+				BEGIN
+
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					
+					EXEC (@sqlString)
+
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
+
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+				END
+			END
+		END
+		
+		
+		Select 
+		@WMS_AvailableQuantity=SUM(SID.AvailableQuantity)
+		From RptView_StockInwardDetails SID 
+		Inner Join #TempAllotedDetails TAD on Replace(SID.TableName,'BatchDetails','') COLLATE DATABASE_DEFAULT =TAD.TableName and SID.ReferenceId=TAD.ReferenceId
+		
+				
+		--Print (@WMS_AvailableQuantity)
+		--Print (@Munim_AvailableQuantity)
+		--Print (@Munim_FreeQuantity)
+		
+		Declare @ErrorMSG varchar (1000)
+		
+		If Isnull(@WMS_AvailableQuantity,0)<Isnull(@Munim_AllotedAvailableQuantity,0)
+		Begin
+			
+			Set @ErrorMSG='Cant allow to convert more than '+CONVERT(varchar(20),Isnull(@Munim_FreeQuantity,0))+' Qty of Batch No :'+@batchNo+' and Pallet No bcoz other qty is alloted in advice'
+			RAISERROR(@ErrorMSG,16,3);	
+		
+		End		
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 12/42: Transaction\ItemConvert\WMS_ItemConvertDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertDetailsDelete  14,0
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertDetailsDelete]
+(
+	@itemConvertDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @inStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outStockTransferBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outReferanceType varchar(100)
+	DECLARE @outQuantity DECIMAL(18,3) = 0
+	DECLARE @mstockTransferDetailsId DECIMAL(18,0) = 0
+	DECLARE @mStockTransferBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM ItemConvertDetails  WITH(NOLOCK) WHERE ItemConvertDetailsId =@itemConvertDetailsId)
+	BEGIN
+		SELECT @parentHistoryId = IC.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvertDetails ICD WITH(NOLOCK)
+		LEFT JOIN ItemConvert IC WITH(NOLOCK) ON IC.ItemConvertId = ICD.ItemConvertId
+		WHERE ICD.ItemConvertDetailsId = @itemConvertDetailsId;
+
+		INSERT INTO ItemConvertDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertDetails WITH(NOLOCK)
+		WHERE ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId;
+		/*
+		SELECT @inStockTransferBatchDetailsStockId = 
+		ReferanceBatchDetailsStockId FROM ItemConvertDetails 
+		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'I'
+		*/
+		SELECT @inStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId
+		FROM ItemConvertDetails
+		Where ParentItemConvertDetailsId = @itemConvertDetailsId
+		AND TransactionType = 'I'
+
+		SELECT @outStockTransferBatchDetailsStockId = ReferanceBatchDetailsStockId 
+		,@outReferanceType = ReferanceType
+		,@outQuantity = Quantity
+		,@documentType = DocumentType
+		,@documentDetailsId = DocumentDetailsId
+		FROM ItemConvertDetails 
+		WHERE ItemConvertDetailsId=@itemConvertDetailsId AND TransactionType = 'O'
+				
+		SELECT 
+		@mStockTransferBatchDetailsId = M2SRBDS.StockTransferBatchDetailsId
+		FROM Munim003.dbo.StockTransferBatchDetailsStock AS M2SRBDS 
+		WHERE M2SRBDS.StockTransferBatchDetailsStockId = @inStockTransferBatchDetailsStockId
+			
+		SELECT 
+		@mStockTransferDetailsId = M2SRBD.StockTransferDetailsId
+		FROM Munim003.dbo.StockTransferBatchDetails AS M2SRBD				
+		WHERE M2SRBD.StockTransferBatchDetailsID = @mStockTransferBatchDetailsId
+
+
+		SELECT 
+		Distinct
+		ICD.StockTransferDetailsId
+		Into #TempId
+		FROM Munim003.dbo.StockTransferDetails ICD
+		WHERE StockTransferDetailsId = @mStockTransferDetailsId OR ReferenceStockTransferDetailsId = @mStockTransferDetailsId
+		--SELECT @mstockTransferDetailsId
+
+		IF @inStockTransferBatchDetailsStockId > 0 and @outStockTransferBatchDetailsStockId > 0
+		BEGIN						
+			-- Update availableQty in Munim  StockReceipt/StockTransfer 
+			SET @sqlString = 
+			'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outStockTransferBatchDetailsStockId)
+
+			
+			Exec  (@sqlString)
+			-- Delete From Munim  StockTransfer 
+			DELETE FROM Munim003..StockTransferBatchDetailsStock WHERE StockTransferDetailsId IN (SELECT StockTransferDetailsId FROM #TempId)
+			DELETE FROM Munim003..StockTransferBatchDetailsUDF WHERE StockTransferDetailsId  IN (SELECT StockTransferDetailsId FROM #TempId)
+			DELETE FROM Munim003..StockTransferBatchDetails WHERE StockTransferDetailsId  IN (SELECT StockTransferDetailsId FROM #TempId)
+			DELETE FROM Munim003..StockTransferDetailsUDF WHERE StockTransferDetailsId  IN (SELECT StockTransferDetailsId FROM #TempId)
+			DELETE FROM Munim003..StockTransferDetails WHERE StockTransferDetailsId  IN (SELECT StockTransferDetailsId FROM #TempId)
+		END
+		-- Update PendingQty in WMS ( From DocumentType & ID )
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertDetailsId =' + CONVERT(VARCHAR(18), @itemConvertDetailsId)
+		
+			EXEC (@sqlString)
+		END
+		-- Delete From WMS ItemConvertDetails
+		DELETE FROM ItemConvertDetails where ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+	DROP TABLE #TempId
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 13/42: Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerInsertUpdate 
+* PURPOSE	: For insert the ItemConvertProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerInsertUpdate]
+(
+	@itemConvertProdRecAtJobWorkerId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@FromPalletMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@fromLocationMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId)
+	BEGIN
+		INSERT INTO ItemConvertProdRecAtJobWorker 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			FromPalletMasterId,
+			ToPalletMasterId,
+			FromLocationMasterId,
+			ToLocationMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@FromPalletMasterId,
+			@toPalletMasterId,
+			@fromLocationMasterId,
+			@toLocationMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO ItemConvertProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE ItemConvertProdRecAtJobWorker 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			FROMPalletMasterId= @FromPalletMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			FromLocationMasterId = @fromLocationMasterId,
+			ToLocationMasterId = @toLocationMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			HistoryId = @historyId
+			WHERE ItemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId 
+
+			SET @returnValue = @itemConvertProdRecAtJobWorkerId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 14/42: Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDelete')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerDelete 1,0
+* PURPOSE	: For delete the ItemConvertProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023		-- HV/18.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDelete]
+(
+	@itemConvertProdRecAtJobWorkerId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @inProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outReferanceType varchar(100)
+	DECLARE @outQuantity DECIMAL(18,3) = 0
+	DECLARE @mProdRecAtJobWorkerId DECIMAL(18,0) = 0
+	Declare @l_Start int
+	Declare @l_End int
+	Declare @TempReferanceBatchDetailsStockId	DECIMAL(18,0)
+	Declare @tempItemConvertProdRecAtJobWorkerDetailsId DECIMAL(18,0)
+	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorker  WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, FromPalletMasterId, ToPalletMasterId,
+			FromLocationMasterId, ToLocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			HistoryId
+		FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@historyId
+		FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId;
+	
+		Create Table #RefBatchDetailsStock
+			(
+				AutoId int IDENTITY(1, 1),
+				itemConvertProdRecAtJobWorkerDetailsId Decimal(18,0),
+				ReferanceBatchDetailsStockId Decimal(18,0),
+				TransactionType Varchar(10)
+			)
+		Insert Into #RefBatchDetailsStock
+		SELECT ItemConvertProdRecAtJobWorkerDetailsId,ReferanceBatchDetailsStockId,TransactionType
+		FROM ItemConvertProdRecAtJobWorkerDetails
+		Where TransactionType = 'O'
+		And ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
+
+		SELECT 
+		Distinct 
+		STBDS.ProdRecAtJobWorkerID
+		Into #TempId
+		FROM ItemConvertProdRecAtJobWorkerDetails ICD
+		Inner Join Munim003..ProdRecAtJobWorkerBatchDetailsStock STBDS 
+		on ICD.ReferanceBatchDetailsStockId=STBDS.ProdRecAtJobworkerBatchDetailsStockId and ICD.ReferanceType='ProdRecAtJobWorker'
+		Where ItemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId
+		AND TransactionType = 'I'
+		
+		SET @l_Start = 1
+		SET @l_End = ( SELECT COUNT(1) FROM #RefBatchDetailsStock ) 
+		WHILE(@l_Start<=@l_End)     -- For Loop 
+			BEGIN
+				-- Reset Value after every Detail Record deleted in loop
+				Set @inProdRecAtJobWorkerBatchDetailsStockId = 0
+				Set @outProdRecAtJobWorkerBatchDetailsStockId = 0
+				Set @mProdRecAtJobWorkerBatchDetailsId = 0
+				Set @mProdRecAtJobWorkerDetailsId = 0
+				Select @tempItemConvertProdRecAtJobWorkerDetailsId = ItemConvertProdRecAtJobWorkerDetailsId 
+				From #RefBatchDetailsStock Where AutoId=@l_Start	
+				----- Set ProdRecAtJobWorkerBatchDetailsStockId For Inward
+				SELECT @inProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId
+				FROM ItemConvertProdRecAtJobWorkerDetails
+				Where ParentItemConvertProdRecAtJobWorkerDetailsId = @tempItemConvertProdRecAtJobWorkerDetailsId
+				AND TransactionType = 'I'
+				----- Set ProdRecAtJobWorkerBatchDetailsStockId For OutWard
+				SELECT @outProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId 
+				,@outReferanceType = ReferanceType
+				,@outQuantity = Quantity
+				,@documentType = DocumentType
+				,@documentDetailsId = DocumentDetailsId
+				FROM ItemConvertProdRecAtJobWorkerDetails 
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId=@tempItemConvertProdRecAtJobWorkerDetailsId AND TransactionType = 'O'
+	
+				SELECT 
+				@mProdRecAtJobWorkerBatchDetailsId = M2SRBDS.ProdRecAtJobWorkerBatchDetailsId
+				FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock AS M2SRBDS 
+				WHERE M2SRBDS.ProdRecAtJobWorkerBatchDetailsStockId = @inProdRecAtJobWorkerBatchDetailsStockId
+			
+				SELECT 
+				@mProdRecAtJobWorkerDetailsId = M2SRBD.ProdRecAtJobWorkerDetailsId
+				FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS M2SRBD				
+				WHERE M2SRBD.ProdRecAtJobWorkerBatchDetailsID = @mProdRecAtJobWorkerBatchDetailsId
+				------ Set Header ID one time hear.
+				------ B'ze after delete Detils record can't able to find Header ID
+				If @mProdRecAtJobWorkerId = 0	-- In Loop everytime no need to Set HeaderID
+					Begin
+						SELECT @mProdRecAtJobWorkerId = ProdRecAtJobWorkerId
+						FROM Munim003..ProdRecAtJobWorkerDetails 
+						WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+					END
+
+				IF @inProdRecAtJobWorkerBatchDetailsStockId > 0 and @outProdRecAtJobWorkerBatchDetailsStockId > 0
+					BEGIN						
+						-- Update availableQty in Munim  ProdRecAtJobWorker 
+							SET @sqlString = 
+							'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+							SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+							WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outProdRecAtJobWorkerBatchDetailsStockId)
+
+							
+							Exec  (@sqlString)
+					END
+				
+				SET @l_Start = @l_Start + 1
+			END -- For Loop 
+		-- Delete From Munim  ProdRecAtJobWorker Detail Tables
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)	
+		DELETE FROM Munim003..ProdRecAtJobWorkerUDF WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+		DELETE FROM Munim003..ProdRecAtJobWorker WHERE ProdRecAtJobWorkerId  IN (Select ProdRecAtJobWorkerID From #TempId)
+
+		-- Update PendingQty in WMS ( From DocumentType & ID )
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertProdRecAtJobWorkerDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertProdRecAtJobWorkerId =' + CONVERT(VARCHAR(18), @itemConvertProdRecAtJobWorkerId)
+			
+			EXEC (@sqlString)
+		END
+		-- Delete From WMS ItemConvertProdRecAtJobWorker/ItemConvertProdRecAtJobWorkerDetails
+		DELETE FROM ItemConvertProdRecAtJobWorkerDetails where itemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId
+		DELETE FROM ItemConvertProdRecAtJobWorker where itemConvertProdRecAtJobWorkerId=@itemConvertProdRecAtJobWorkerId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+	DROP TABLE #TempId
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 15/42: Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate 
+* PURPOSE	: For insert the ItemConvertProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate]
+(
+	@itemConvertProdRecAtJobWorkerDetailsId NUMERIC(18,0),
+	@itemConvertProdRecAtJobWorkerId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@toItemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@inwardQuantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@inwardUnit VARCHAR(10),
+	@batchNo VARCHAR(10), 
+	@inwardBatchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@documentDetailsId NUMERIC(18,0),
+	@documentType VARCHAR(100),
+	@divisionMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@toPalletMasterId NUMERIC(18,0),
+	@toLocationMasterId NUMERIC(18,0),
+	@iReferanceBatchDetailsStockId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE	@return_value NUMERIC(18,0)
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	DECLARE @InwardId NUMERIC(18,0) = 0
+	DECLARE @itemConvertProdRecAtJobWorkerDetailsId1  NUMERIC(18,0) = 0
+	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
+	
+	
+    Declare @Munim_AvailableQuantity numeric (18,3) 
+	Declare @Munim_AllotedAvailableQuantity numeric (18,3)
+	Declare @Munim_FreeQuantity numeric (18,3)
+	Declare @WMS_AvailableQuantity numeric (18,3) 
+	Declare @SQLQuery varchar (max)
+	
+	
+	Create Table #TempAllotedDetails
+	(
+	 TableName varchar (100)
+	,ReferenceId numeric (18,0)
+	,Munim_AvailableQuantity numeric (18,3)
+	,Munim_AllotedAvailableQuantity numeric (18,3)	
+	,WMS_AvailableQuantity  numeric (18,3)	
+	)
+	Set @SQLQuery='
+	Insert Into #TempAllotedDetails
+	Select 
+		 '''+@referanceType+''' as TableName
+		,'+CONVERT(varchar(20),@referanceBatchDetailsStockId)+' as ReferenceId
+		,AvailableQuantity as Munim_AvailableQuantity
+		,AllotedAvailableQuantity as Munim_AllotedAvailableQuantity
+		,0.000 as WMS_AvailableQuantity
+	From Munim003..'+@referanceType+'BatchDetailsStock 
+	Where 
+	'+@referanceType+'BatchDetailsStockId='+CONVERT(varchar(20),@referanceBatchDetailsStockId)+''
+	
+	Exec (@SQLQuery)
+	
+	Select @Munim_AvailableQuantity=Munim_AvailableQuantity,@Munim_AllotedAvailableQuantity=Munim_AllotedAvailableQuantity,@Munim_FreeQuantity=Munim_AvailableQuantity-Munim_AllotedAvailableQuantity From #TempAllotedDetails 
+	
+	IF NOT EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId)
+	BEGIN
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetails 
+		(
+		ItemConvertProdRecAtJobWorkerId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		TransactionType,
+		ParentItemConvertProdRecAtJobWorkerDetailsId,
+		Remarks,
+		DocumentDetailsId,
+		DocumentType,
+		DivisionMasterId,
+		FromPalletMasterId,
+		FromLocationMasterId,
+		ToPalletMasterId,
+		ToLocationMasterId
+		)
+		VALUES
+		(
+		@itemConvertProdRecAtJobWorkerId,
+		@itemMasterId,
+		@quantity,
+		@quantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		'O',
+		0,
+		@remarks,
+		@documentDetailsId,
+		@documentType,
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@toPalletMasterId,
+		@toLocationMasterId
+		)
+
+		SET @returnValue = @@IDENTITY
+
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetails 
+		(
+		ItemConvertProdRecAtJobWorkerId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		TransactionType,
+		ParentItemConvertProdRecAtJobWorkerDetailsId,
+		Remarks,
+		DocumentDetailsId,
+		DocumentType,
+		DivisionMasterId,
+		FromPalletMasterId,
+		FromLocationMasterId,
+		ToPalletMasterId,
+		ToLocationMasterId
+		)
+		VALUES
+		(
+		@itemConvertProdRecAtJobWorkerId,
+		@toItemMasterId,
+		@inwardQuantity,
+		@inwardQuantity,
+		@inwardUnit,
+		@inwardBatchNo,
+		@iReferanceBatchDetailsStockId,
+		'ProdRecAtJobWorker',
+		'I',
+		@returnValue,
+		@remarks,
+		@documentDetailsId,
+		@documentType,
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@toPalletMasterId,
+		@toLocationMasterId
+		)
+		SET @InwardId = @@IDENTITY
+
+		EXEC @return_value = [WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId,
+		@itemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
+		UPDATE ItemConvertProdRecAtJobWorkerDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='ProdRecAtJobWorker'
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId = @InwardId
+		
+		
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = ICP.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvertProdRecAtJobWorker ICP WITH(NOLOCK)
+		WHERE ICP.ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId;
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId OR ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId;
+
+		SELECT @InwardId = itemConvertProdRecAtJobWorkerDetailsId,@inwardPreviousQty = Quantity  
+		FROM itemConvertProdRecAtJobWorkerDetails
+		WHERE  ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId	
+
+	UPDATE itemConvertProdRecAtJobWorkerDetails
+		SET
+			Quantity = @quantity,
+			PendingQuantity = @quantity - (quantity - PendingQuantity),
+			Unit= @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
+			WHERE itemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId  	
+
+	UPDATE itemConvertProdRecAtJobWorkerDetails
+		SET
+			Quantity = @inwardQuantity,
+			PendingQuantity = @inwardQuantity - (quantity - PendingQuantity),
+			Unit= @inwardUnit,
+			BatchNo = @inwardBatchNo,
+			--ReferanceBatchDetailsStockId = @iReferanceBatchDetailsStockId,
+			ReferanceType = 'ProdRecAtJobWorker',			-- @referanceType,
+			Remarks = @remarks,
+			FromPalletMasterId = @palletMasterId,
+			FromLocationMasterId = @locationMasterId,
+			ToPalletMasterId = @toPalletMasterId,
+			ToLocationMasterId = @toLocationMasterId
+			--DocumentDetailsId = @documentDetailsId,
+			--DocumentType = @documentType,
+			--DivisionMasterId = @divisionMasterId
+			WHERE  ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId	
+	
+	
+
+		EXEC @return_value = [WMS_MunimItemConvertProdRecAtJobWorkerInsertUpdate]
+		@referanceType = @referanceType,
+		@referanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+		@itemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId,
+		@itemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId,
+		@itemMasterIdInward = @toItemMasterId,
+		@itemMasterIdOutaward = @itemMasterId,
+		@quantity = @quantity,
+		@inwardQuantity = @inwardQuantity,
+		@previousQuantity = @preQuantity,
+		@unit = @unit,
+		@inwardUnit =@inwardUnit,
+		@batchNo = @batchNo,
+		@inwardBatchNo = @inwardBatchNo,
+		@divisionMasterId =@divisionMasterId,
+		@remarks = @remarks,
+		@inwardId = @InwardId,
+		@inwardPreviousQty = @inwardPreviousQty
+
+	SET @returnValue = @itemConvertProdRecAtJobWorkerDetailsId
+			
+	END
+	
+		IF @returnValue > 0
+		BEGIN  
+			 IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+
+				IF @itemConvertProdRecAtJobWorkerDetailsId > 0
+				BEGIN
+					UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+					WHERE ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				END
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE
+			BEGIN
+
+				IF @documentType<>'' ---CHANGE BY NISARGI 09102023
+				BEGIN
+
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+				
+					
+					EXEC  (@sqlString)
+
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
+
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+					
+				END
+			END
+
+			
+		END
+
+		Select 
+		@WMS_AvailableQuantity=SUM(SID.AvailableQuantity)
+		From RptView_StockInwardDetails SID 
+		Inner Join #TempAllotedDetails TAD on Replace(SID.TableName,'BatchDetails','') COLLATE DATABASE_DEFAULT =TAD.TableName and SID.ReferenceId=TAD.ReferenceId
+		
+				
+		--Print (@WMS_AvailableQuantity)
+		--Print (@Munim_AvailableQuantity)
+		--Print (@Munim_FreeQuantity)
+		
+		Declare @ErrorMSG varchar (1000)
+		
+		If Isnull(@WMS_AvailableQuantity,0)<Isnull(@Munim_AllotedAvailableQuantity,0)
+		Begin
+			
+			Set @ErrorMSG='Cant allow to convert more than '+CONVERT(varchar(20),Isnull(@Munim_FreeQuantity,0))+' Qty of Batch No :'+@batchNo+' and Pallet No bcoz other qty is alloted in advice'
+			RAISERROR(@ErrorMSG,16,3);	
+		
+		End
+		
+		
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 16/42: Transaction\ItemConvertProdRecAtJobWorker\WMS_ItemConvertProdRecAtJobWorkerDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerDetailsDelete  14,0
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023 -- HV/18.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDetailsDelete]
+(
+	@itemConvertProdRecAtJobWorkerDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @inProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outProdRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @outReferanceType varchar(100)
+	DECLARE @outQuantity DECIMAL(18,3) = 0
+	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorkerDetails  WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerDetailsId =@itemConvertProdRecAtJobWorkerDetailsId)
+	BEGIN
+		SELECT @parentHistoryId = ICP.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvertProdRecAtJobWorkerDetails ICPD WITH(NOLOCK)
+		LEFT JOIN ItemConvertProdRecAtJobWorker ICP WITH(NOLOCK) ON ICP.ItemConvertProdRecAtJobWorkerId = ICPD.ItemConvertProdRecAtJobWorkerId
+		WHERE ICPD.ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId;
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId OR ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId;
+		/*
+		SELECT @inProdRecAtJobWorkerBatchDetailsStockId = 
+		ReferanceBatchDetailsStockId FROM ItemConvertProdRecAtJobWorkerDetails 
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId AND TransactionType = 'I'
+		*/
+		SELECT @inProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId
+		FROM ItemConvertProdRecAtJobWorkerDetails
+		Where ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
+		AND TransactionType = 'I'
+
+		SELECT @outProdRecAtJobWorkerBatchDetailsStockId = ReferanceBatchDetailsStockId 
+		,@outReferanceType = ReferanceType
+		,@outQuantity = Quantity
+		,@documentType = DocumentType
+		,@documentDetailsId = DocumentDetailsId
+		FROM ItemConvertProdRecAtJobWorkerDetails 
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId=@itemConvertProdRecAtJobWorkerDetailsId AND TransactionType = 'O'
+		
+		SELECT 
+		@mProdRecAtJobWorkerBatchDetailsId = PRJWBDS.ProdRecAtJobWorkerBatchDetailsId
+		FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock AS PRJWBDS 
+		WHERE PRJWBDS.ProdRecAtJobWorkerBatchDetailsStockId = @inProdRecAtJobWorkerBatchDetailsStockId
+			
+		SELECT 
+		@mProdRecAtJobWorkerDetailsId = PRJWBD.ProdRecAtJobWorkerDetailsId
+		FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails AS PRJWBD				
+		WHERE PRJWBD.ProdRecAtJobWorkerBatchDetailsID = @mProdRecAtJobWorkerBatchDetailsId
+
+		--SELECT @mProdRecAtJobWorkerDetailsId
+		
+		IF @inProdRecAtJobWorkerBatchDetailsStockId > 0 and @outProdRecAtJobWorkerBatchDetailsStockId > 0
+		BEGIN						
+			-- Update availableQty in Munim  ProdRecAtJobWorker 
+			SET @sqlString = 
+			'UPDATE Munim003.dbo.' + @outReferanceType + 'BatchDetailsStock
+			SET AvailableQuantity = (AvailableQuantity + ' + convert(varchar(50), @outQuantity) + ' )
+			WHERE ' + + @outReferanceType + 'BatchDetailsStockId = ' + Convert(varchar(50), @outProdRecAtJobWorkerBatchDetailsStockId)
+
+			
+			Exec  (@sqlString)
+			-- Delete From Munim  ProdRecAtJobWorker 
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+		END
+		-- Update PendingQty in WMS ( From DocumentType & ID )
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.Quantity)
+			FROM '+@documentType+'Details TD
+			INNER JOIN ItemConvertProdRecAtJobWorkerDetails LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.ItemConvertProdRecAtJobWorkerDetailsId =' + CONVERT(VARCHAR(18), @itemConvertProdRecAtJobWorkerDetailsId)
+			
+			EXEC (@sqlString)
+		END
+		-- Delete From WMS ItemConvertProdRecAtJobWorkerDetails
+		DELETE FROM ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId OR ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 17/42: Transaction\StockReceipt\WMS_StockReceiptInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_StockReceiptInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_StockReceiptInsertUpdate 
+* PURPOSE	: For insert the StockReceipt records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_StockReceiptInsertUpdate]
+(
+	@stockReceiptId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),	
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM stockReceipt WITH(NOLOCK) WHERE stockReceiptId = @stockReceiptId)
+	BEGIN
+		INSERT INTO stockReceipt 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			GodownMasterId,
+			CategoryMasterId,
+			DivisionMasterId,
+			LocationMasterId,
+			PalletMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId,
+			PartyAccountMasterId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@godownMasterId,
+			@categoryMasterId ,
+			@divisionMasterId,
+			@locationMasterId,
+			@palletMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId,
+			@partyAccountMasterId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO StockReceiptHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			StockReceiptId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		FROM StockReceipt WITH(NOLOCK)
+		WHERE StockReceiptId = @stockReceiptId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE stockReceipt 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			GodownMasterId= @godownMasterId,
+			DivisionMasterId = @divisionMasterId,
+			LocationMasterId = @locationMasterId,
+			PalletMasterId = @palletMasterId,
+			CategoryMasterId=@categoryMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			PartyAccountMasterId = @partyAccountMasterId,
+			HistoryId = @historyId
+			WHERE stockReceiptId=@stockReceiptId
+
+			set @returnValue = @stockReceiptId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 18/42: Transaction\StockReceipt\WMS_StockReceiptDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDelete')
+BEGIN
+	DROP PROCEDURE WMS_StockReceiptDelete 
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_StockReceiptDelete 55,0
+* PURPOSE	: For delete the StockReceipt records 
+* REMARKS	: 
+* CREATED ON: 21.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_StockReceiptDelete]
+(
+	@stockReceiptId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @mstockReceiptId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptDetailsId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mstockReceiptBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @WMS_StartSRIndex int           
+	DECLARE @WMS_EndSRIndex  int
+	
+	DECLARE @WMSQty DECIMAL(18,3) = 0
+	DECLARE @mQty DECIMAL(18,3) = 0
+	Declare @batchNo VARCHAR(10)
+	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
+	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	Create table #tmpSRDetailsWMS
+		(
+		AutoId int IDENTITY(1, 1),
+		--wStockReceiptDetailsId numeric(18,0),
+		wReferanceBatchDetailsStockId numeric(18,0),
+		wReferanceType varchar(50),
+		wSRQuantity numeric(18,3), 
+		wBatchNo varchar(10)
+ 		)
+
+	Insert Into #tmpSRDetailsWMS
+	SELECT ReferanceBatchDetailsStockId,ReferanceType,Sum(Quantity) As wSRQuantity,BatchNo
+	FROM WMS..StockReceiptDetails
+	Where StockReceiptId = @stockReceiptId
+	Group By ReferanceBatchDetailsStockId,ReferanceType,BatchNo
+	
+	SET @WMS_StartSRIndex = 1          
+	SET @WMS_EndSRIndex = ( SELECT COUNT(1) FROM #tmpSRDetailsWMS ) 	
+	
+	If(@WMS_EndSRIndex>0)
+			Begin
+				WHILE(@WMS_StartSRIndex<=@WMS_EndSRIndex )     -- For Loop  (For PODetailsId)
+				BEGIN
+				-- set munim stockreceiptbatchdetailsStock id from WMS 
+					SELECT @mstockReceiptBatchDetailsStockId = wReferanceBatchDetailsStockId 
+					,@WMSQty = wSRQuantity
+					,@batchNo = wBatchNo
+					FROM #tmpSRDetailsWMS 
+					WHERE AutoId=@WMS_StartSRIndex
+	
+					-- set stockreceipt id -- set stockreceiptdetails id -- set stockreceiptbatchdetails id
+					SELECT @mStockReceiptId = StockReceiptId
+					,@mStockReceiptDetailsId = StockReceiptDetailsId
+					,@mStockReceiptBatchDetailsId = StockReceiptBatchDetailsId
+					FROM Munim003..StockReceiptBatchDetailsStock 
+					WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
+
+					-- set transaction mode
+					SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+													FROM Munim003.dbo.StockReceiptDetails AS M2SRD
+													WHERE M2SRD.StockReceiptDetailsId = @mStockReceiptDetailsId )
+	
+					-- UPDATE DATA	
+	
+					-- update stock receipt batch details record
+					UPDATE Munim003.dbo.StockReceiptBatchDetails 
+					SET Quantity = ( Quantity - @WMSQty ),
+						UnitQuantity = ( Quantity - @WMSQty ),
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
+						ItemAmount = (( Quantity - @WMSQty ) * Rate),
+						PassQuantity = ( Quantity - @WMSQty )
+					--WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+					WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+					AND BatchNo = @batchNo
+
+					-- update stock receipt batch details stock record
+					UPDATE Munim003.dbo.StockReceiptBatchDetailsStock 
+					SET PassQuantity = ( PassQuantity - @WMSQty ),
+						UnitQuantity = ( PassQuantity - @WMSQty ),
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
+						AvailableQuantity = ( PassQuantity - @WMSQty )
+					WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
+					
+					-- set total batch quantity to receipt details
+					SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0)
+														FROM Munim003.dbo.StockReceiptBatchDetails  
+														WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+														--AND BatchNo = @batchNo
+														)
+
+					-- update Stock Receipt Details
+					UPDATE Munim003.dbo.StockReceiptDetails 
+					SET Quantity = @mTotalDetailsQuantity,
+						UnitQuantity = @mTotalDetailsQuantity,
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+						ItemAmount = (@mTotalDetailsQuantity * Rate)
+					WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+
+					SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
+														FROM Munim003.dbo.StockReceiptDetails  
+														WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
+	
+					-- update Stock Receipt data
+					UPDATE Munim003.dbo.StockReceipt 
+					SET GrossAmount = @mTotalItemAmount
+					WHERE StockReceiptId = @mStockReceiptId
+
+					-- Delete From munim StockReceipt Tables If after Updation Qty = 0
+					-- If No data found in ReceiptTables then Delete From UDF tables -- Munim
+
+					DELETE FROM Munim003..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And AvailableQuantity = 0
+					
+					IF EXISTS (SELECT 1 FROM Munim003..StockReceiptBatchDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+					BEGIN
+						DELETE FROM Munim003..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+						DELETE FROM Munim003..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0					
+					END
+
+					IF EXISTS (SELECT 1 FROM Munim003..StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+					BEGIN
+						DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId		
+						DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+					END
+					
+				SET @WMS_StartSRIndex = @WMS_StartSRIndex + 1
+				END
+			END
+			--------- IF No details Records Found then Delete Header Row from munim
+			Declare @SRDCnt int = 0
+			Set @SRDCnt = (SELECT ISNULL(Count(SRD.StockReceiptDetailsId),0) FROM Munim003..StockReceipt  SR WITH(NOLOCK) 
+						INNER JOIN Munim003..StockReceiptDetails  SRD WITH(NOLOCK) ON SR.StockReceiptId = SRD.StockReceiptId
+						where SR.StockReceiptId = @mStockReceiptId)
+			If @SRDCnt = 0
+				Begin
+					DELETE FROM Munim003..StockReceiptUDF WHERE StockReceiptId = @mstockReceiptId		
+					DELETE FROM Munim003..StockReceipt WHERE StockReceiptId = @mstockReceiptId		
+				End
+			BEGIN
+				DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId		
+				DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+			END
+
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO StockReceiptHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			StockReceiptId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		FROM StockReceipt WITH(NOLOCK)
+		WHERE StockReceiptId = @stockReceiptId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO StockReceiptDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, StockReceiptHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @historyId
+		FROM StockReceiptDetails WITH(NOLOCK)
+		WHERE StockReceiptId = @stockReceiptId;
+
+		DELETE FROM StockReceiptDetails where StockReceiptId=@stockReceiptId
+		DELETE FROM StockReceipt where StockReceiptId=@stockReceiptId
+		SET @returnValue=1
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 19/42: Transaction\StockReceipt\WMS_StockReceiptDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_StockReceiptDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_StockReceiptDetailsInsertUpdate 
+* PURPOSE	: For insert the StockReceipt records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_StockReceiptDetailsInsertUpdate]
+(
+	@stockReceiptDetailsId NUMERIC(18,0),
+	@stockReceiptId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@divisionMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@batchStatus VARCHAR(25),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE	@return_value NUMERIC(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+		
+	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
+	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
+	
+	Select @godownMasterId=GodownMasterId From LocationMaster Where LocationMasterId=@locationMasterId		----Change by Nitin 19102023
+
+	IF NOT EXISTS (SELECT 1 FROM StockReceiptDetails WITH(NOLOCK) WHERE StockReceiptDetailsId = @stockReceiptDetailsId)
+	BEGIN
+		INSERT INTO StockReceiptDetails 
+		(
+		StockReceiptId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		Remarks,
+		DivisionMasterId,
+		PalletMasterId,
+		LocationMasterId,
+		BatchStatus
+		)
+		VALUES
+		(
+		@stockReceiptId,
+		@itemMasterId,
+		@quantity,
+		@quantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		@remarks,
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@batchStatus
+		)
+
+		SET @returnValue = @@IDENTITY
+
+		
+		EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
+		@stockReceiptDetailsId = @stockReceiptDetailsId,
+		@stockReceiptId = @stockReceiptId,
+		@itemMasterId = @itemMasterId,
+		@quantity = @quantity,
+		@unit = @unit,
+		@batchNo = @batchNo,	
+		@remarks = @remarks,
+		@godownMasterId = @godownMasterId,
+		@partyAccountMasterId = @partyAccountMasterId
+
+		UPDATE StockReceiptDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='StockReceipt'
+		WHERE StockReceiptDetailsId = @returnValue
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = SR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM StockReceipt SR WITH(NOLOCK)
+		WHERE SR.StockReceiptId = @stockReceiptId;
+
+		INSERT INTO StockReceiptDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, StockReceiptHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM StockReceiptDetails WITH(NOLOCK)
+		WHERE StockReceiptDetailsId = @stockReceiptDetailsId;
+
+		SET @previousQuantity =  (SELECT top 1 Quantity FROM stockReceiptDetails WHERE stockReceiptDetailsId=@stockReceiptDetailsId	)
+
+
+		UPDATE StockReceiptDetails
+		SET
+			StockReceiptId = @stockReceiptId,
+			ItemMasterId = @itemMasterId,
+			Quantity = @quantity,
+			PendingQuantity =@pendingQuantity + (@quantity - @preQuantity),
+			Unit = @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			DivisionMasterId = @divisionMasterId,
+			PalletMasterId=@palletMasterId,
+			LocationMasterId=@locationMasterId,
+			BatchStatus=@batchStatus
+			WHERE StockReceiptDetailsId=@stockReceiptDetailsId			
+
+			set @returnValue = @stockReceiptDetailsId
+
+			SET @differenceQuantity = ( @quantity - @previousQuantity)
+
+
+			EXEC	@return_value = [WMS_MunimStockReceiptInsertUpdate]
+			@stockReceiptDetailsId = @stockReceiptDetailsId,
+			@stockReceiptId = @stockReceiptId,
+			@itemMasterId = @itemMasterId,
+			@quantity = @differenceQuantity,
+			@unit = @unit,
+			@batchNo = @batchNo,	
+			@remarks = @remarks,
+			@godownMasterId = @godownMasterId,
+			@partyAccountMasterId = @partyAccountMasterId
+	END
+
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 20/42: Transaction\StockReceipt\WMS_StockReceiptDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_StockReceiptDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_StockReceiptDetailsDelete 73,0
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_StockReceiptDetailsDelete]
+(
+	@stockReceiptDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @mStockReceiptId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptDetailsId DECIMAL(18,0) = 0
+	DECLARE @mStockReceiptBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mstockReceiptBatchDetailsStockId DECIMAL(18,0) = 0
+	
+	DECLARE @WMSQty DECIMAL(18,3) = 0
+	DECLARE @mQty DECIMAL(18,3) = 0
+	Declare @batchNo VARCHAR(10)
+	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
+	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	
+	-- set Qty & Batchno from WMS 
+	SELECT @WMSQty = Quantity
+	,@batchNo = BatchNo
+	FROM WMS..StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	
+	-- set stockreceiptbatchdetailsStock id from WMS 
+	SELECT @mstockReceiptBatchDetailsStockId = 
+	ReferanceBatchDetailsStockId FROM WMS..StockReceiptDetails WHERE StockReceiptDetailsId=@stockReceiptDetailsId
+	
+	-- set stockreceipt id -- set stockreceiptdetails id -- set stockreceiptbatchdetails id
+		
+	SELECT @mStockReceiptId = StockReceiptId
+	,@mStockReceiptDetailsId = StockReceiptDetailsId
+	,@mStockReceiptBatchDetailsId = StockReceiptBatchDetailsId
+	FROM Munim003..StockReceiptBatchDetailsStock 
+	WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
+
+	-- set transaction mode
+	SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+									FROM Munim003.dbo.StockReceiptDetails AS M2SRD
+									WHERE M2SRD.StockReceiptDetailsId = @mStockReceiptDetailsId )
+	-- UPDATE DATA	
+	
+		-- update stock receipt batch details record
+		UPDATE Munim003.dbo.StockReceiptBatchDetails 
+		SET Quantity = ( Quantity - @WMSQty ),
+			UnitQuantity = ( Quantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
+			ItemAmount = (( Quantity - @WMSQty ) * Rate),
+			PassQuantity = ( Quantity - @WMSQty )
+		--WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+		WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+		AND BatchNo = @batchNo
+
+		-- update stock receipt batch details stock record
+		UPDATE Munim003.dbo.StockReceiptBatchDetailsStock 
+		SET PassQuantity = ( PassQuantity - @WMSQty ),
+			UnitQuantity = ( PassQuantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
+			AvailableQuantity = ( PassQuantity - @WMSQty )
+		--WHERE StockReceiptBatchDetailsId = @mStockReceiptBatchDetailsId
+		WHERE StockReceiptBatchDetailsStockId = @mstockReceiptBatchDetailsStockId
+					
+		-- set total batch quantity to receipt details
+		SET @mTotalDetailsQuantity =  (SELECT iSNULL(SUM(Quantity) ,0)
+											FROM Munim003.dbo.StockReceiptBatchDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+											--AND BatchNo = @batchNo
+											)
+
+		-- update Stock Receipt Details
+		UPDATE Munim003.dbo.StockReceiptDetails 
+		SET Quantity = @mTotalDetailsQuantity,
+			UnitQuantity = @mTotalDetailsQuantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+			ItemAmount = (@mTotalDetailsQuantity * Rate)
+		WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+
+		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
+											FROM Munim003.dbo.StockReceiptDetails  
+											WHERE StockReceiptDetailsId = @mStockReceiptDetailsId)
+	
+		-- update Stock Receipt data
+		UPDATE Munim003.dbo.StockReceipt 
+		SET GrossAmount = @mTotalItemAmount
+		WHERE StockReceiptId = @mStockReceiptId
+
+		-- Delete From munim StockReceipt Tables If after Updation Qty = 0
+		-- If No data found in ReceiptTables then Delete From UDF tables -- Munim
+
+		DELETE FROM Munim003..StockReceiptBatchDetailsStock WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And AvailableQuantity = 0
+		
+		IF EXISTS (SELECT 1 FROM Munim003..StockReceiptBatchDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+		BEGIN
+			DELETE FROM Munim003..StockReceiptBatchDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId
+			DELETE FROM Munim003..StockReceiptBatchDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+
+		END
+		
+		IF EXISTS (SELECT 1 FROM Munim003..StockReceiptDetails  WITH(NOLOCK) where StockReceiptDetailsId =@mStockReceiptDetailsId And Quantity = 0)
+		BEGIN			
+			DELETE FROM Munim003..StockReceiptDetailsUDF WHERE StockReceiptDetailsId = @mStockReceiptDetailsId		
+			DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
+		END
+		-- Delete from WMS
+		SELECT @parentHistoryId = SR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM StockReceiptDetails SRD WITH(NOLOCK)
+		LEFT JOIN StockReceipt SR WITH(NOLOCK) ON SR.StockReceiptId = SRD.StockReceiptId
+		WHERE SRD.StockReceiptDetailsId = @stockReceiptDetailsId;
+
+		INSERT INTO StockReceiptDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, StockReceiptHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM StockReceiptDetails WITH(NOLOCK)
+		WHERE StockReceiptDetailsId = @stockReceiptDetailsId;
+
+		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
+	
+		SET @returnValue=1
+		RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 21/42: Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ProdRecAtJobWorkerInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ProdRecAtJobWorkerInsertUpdate 
+* PURPOSE	: For insert the ProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ProdRecAtJobWorkerInsertUpdate]
+(
+	@prodRecAtJobWorkerId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),	
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM prodRecAtJobWorker WITH(NOLOCK) WHERE prodRecAtJobWorkerId = @prodRecAtJobWorkerId)
+	BEGIN
+		INSERT INTO prodRecAtJobWorker 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			GodownMasterId,
+			CategoryMasterId,
+			DivisionMasterId,
+			LocationMasterId,
+			PalletMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId,
+			PartyAccountMasterId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@godownMasterId,
+			@categoryMasterId ,
+			@divisionMasterId,
+			@locationMasterId,
+			@palletMasterId,
+			@documentDate,
+			@documentNo,			
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId,
+			@partyAccountMasterId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO ProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		FROM ProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE prodRecAtJobWorker 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			GodownMasterId= @godownMasterId,
+			DivisionMasterId = @divisionMasterId,
+			LocationMasterId = @locationMasterId,
+			PalletMasterId = @palletMasterId,
+			CategoryMasterId=@categoryMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,			
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			PartyAccountMasterId = @partyAccountMasterId,
+			HistoryId = @historyId
+			WHERE prodRecAtJobWorkerId=@prodRecAtJobWorkerId
+
+			set @returnValue = @prodRecAtJobWorkerId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 22/42: Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDelete')
+BEGIN
+	DROP PROCEDURE WMS_ProdRecAtJobWorkerDelete 
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ProdRecAtJobWorkerDelete 55,0
+* PURPOSE	: For delete the ProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDelete]
+(
+	@prodRecAtJobWorkerId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @mprodRecAtJobWorkerId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mprodRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	DECLARE @WMS_StartSRIndex int           
+	DECLARE @WMS_EndSRIndex  int
+	
+	DECLARE @WMSQty DECIMAL(18,3) = 0
+	DECLARE @mQty DECIMAL(18,3) = 0
+	Declare @batchNo VARCHAR(10)
+	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
+	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	Create table #tmpSRDetailsWMS
+		(
+		AutoId int IDENTITY(1, 1),
+		--wProdRecAtJobWorkerDetailsId numeric(18,0),
+		wReferanceBatchDetailsStockId numeric(18,0),
+		wReferanceType varchar(50),
+		wSRQuantity numeric(18,3), 
+		wBatchNo varchar(10)
+ 		)
+
+	Insert Into #tmpSRDetailsWMS
+	SELECT ReferanceBatchDetailsStockId,ReferanceType,Sum(Quantity) As wSRQuantity,BatchNo
+	FROM WMS..ProdRecAtJobWorkerDetails
+	Where ProdRecAtJobWorkerId = @prodRecAtJobWorkerId
+	Group By ReferanceBatchDetailsStockId,ReferanceType,BatchNo
+	
+	SET @WMS_StartSRIndex = 1          
+	SET @WMS_EndSRIndex = ( SELECT COUNT(1) FROM #tmpSRDetailsWMS ) 	
+	
+	If(@WMS_EndSRIndex>0)
+			Begin
+				WHILE(@WMS_StartSRIndex<=@WMS_EndSRIndex )     -- For Loop  (For PODetailsId)
+				BEGIN
+				-- set munim prodRecAtJobWorkerbatchdetailsStock id from WMS 
+					SELECT @mprodRecAtJobWorkerBatchDetailsStockId = wReferanceBatchDetailsStockId 
+					,@WMSQty = wSRQuantity
+					,@batchNo = wBatchNo
+					FROM #tmpSRDetailsWMS 
+					WHERE AutoId=@WMS_StartSRIndex
+	
+					-- set prodRecAtJobWorker id -- set prodRecAtJobWorkerdetails id -- set prodRecAtJobWorkerbatchdetails id
+					SELECT @mProdRecAtJobWorkerId = ProdRecAtJobWorkerId
+					,@mProdRecAtJobWorkerDetailsId = ProdRecAtJobWorkerDetailsId
+					,@mProdRecAtJobWorkerBatchDetailsId = ProdRecAtJobWorkerBatchDetailsId
+					FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock 
+					WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mprodRecAtJobWorkerBatchDetailsStockId
+
+					-- set transaction mode
+					SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+													FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS M2SRD
+													WHERE M2SRD.ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId )
+	
+					-- UPDATE DATA	
+	
+					-- update stock receipt batch details record
+					UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetails 
+					SET Quantity = ( Quantity - @WMSQty ),
+						UnitQuantity = ( Quantity - @WMSQty ),
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
+						ItemAmount = (( Quantity - @WMSQty ) * Rate),
+						PassQuantity = ( Quantity - @WMSQty )
+					--WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+					WHERE ProdRecAtJobWorkerBatchDetailsId = @mProdRecAtJobWorkerBatchDetailsId
+					AND BatchNo = @batchNo
+
+					-- update stock receipt batch details stock record
+					UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock 
+					SET PassQuantity = ( PassQuantity - @WMSQty ),
+						UnitQuantity = ( PassQuantity - @WMSQty ),
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
+						AvailableQuantity = ( PassQuantity - @WMSQty )
+					WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mprodRecAtJobWorkerBatchDetailsStockId
+					
+					-- set total batch quantity to receipt details
+					SET @mTotalDetailsQuantity =  (SELECT IsNull(SUM(Quantity) ,0)
+														FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails  
+														WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+														--AND BatchNo = @batchNo
+														)
+
+					-- update Stock Receipt Details
+					UPDATE Munim003.dbo.ProdRecAtJobWorkerDetails 
+					SET Quantity = @mTotalDetailsQuantity,
+						UnitQuantity = @mTotalDetailsQuantity,
+						AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+						ItemAmount = (@mTotalDetailsQuantity * Rate)
+					WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+
+					SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
+														FROM Munim003.dbo.ProdRecAtJobWorkerDetails  
+														WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId)
+	
+					-- update Stock Receipt data
+					UPDATE Munim003.dbo.ProdRecAtJobWorker 
+					SET GrossAmount = @mTotalItemAmount
+					WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
+
+					-- Delete From munim ProdRecAtJobWorker Tables If after Updation Qty = 0
+					-- If No data found in ReceiptTables then Delete From UDF tables -- Munim
+
+					DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And AvailableQuantity = 0
+					
+					IF EXISTS (SELECT 1 FROM Munim003..ProdRecAtJobWorkerBatchDetails  WITH(NOLOCK) where ProdRecAtJobWorkerDetailsId =@mProdRecAtJobWorkerDetailsId And Quantity = 0)
+					BEGIN
+						DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+						DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0					
+					END
+
+					IF EXISTS (SELECT 1 FROM Munim003..ProdRecAtJobWorkerDetails  WITH(NOLOCK) where ProdRecAtJobWorkerDetailsId =@mProdRecAtJobWorkerDetailsId And Quantity = 0)
+					BEGIN
+						DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId		
+						DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
+					END
+					
+				SET @WMS_StartSRIndex = @WMS_StartSRIndex + 1
+				END
+			END
+			--------- IF No details Records Found then Delete Header Row from munim
+			Declare @SRDCnt int = 0
+			Set @SRDCnt = (SELECT ISNULL(Count(SRD.ProdRecAtJobWorkerDetailsId),0) FROM Munim003..ProdRecAtJobWorker  SR WITH(NOLOCK) 
+						INNER JOIN Munim003..ProdRecAtJobWorkerDetails  SRD WITH(NOLOCK) ON SR.ProdRecAtJobWorkerId = SRD.ProdRecAtJobWorkerId
+						where SR.ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId)
+			If @SRDCnt = 0
+				Begin
+					DELETE FROM Munim003..ProdRecAtJobWorkerUDF WHERE ProdRecAtJobWorkerId = @mprodRecAtJobWorkerId		
+					DELETE FROM Munim003..ProdRecAtJobWorker WHERE ProdRecAtJobWorkerId = @mprodRecAtJobWorkerId		
+				End
+			BEGIN
+				DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId		
+				DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
+			END
+
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO ProdRecAtJobWorkerHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerId, CompanyMasterId, BranchGodownMasterId, GodownMasterId, CategoryMasterId,
+			DivisionMasterId, LocationMasterId, PalletMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			PartyAccountMasterId, HistoryId
+		FROM ProdRecAtJobWorker WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @historyId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		DELETE FROM ProdRecAtJobWorkerDetails where ProdRecAtJobWorkerId=@prodRecAtJobWorkerId
+		DELETE FROM ProdRecAtJobWorker where ProdRecAtJobWorkerId=@prodRecAtJobWorkerId
+		SET @returnValue=1
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 23/42: Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ProdRecAtJobWorkerDetailsInsertUpdate 
+* PURPOSE	: For insert the ProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDetailsInsertUpdate]
+(
+	@prodRecAtJobWorkerDetailsId NUMERIC(18,0),
+	@prodRecAtJobWorkerId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@quantity NUMERIC(18,3),
+	@pendingQuantity NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@referanceBatchDetailsStockId  NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@remarks  VARCHAR(250),
+	@divisionMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@batchStatus VARCHAR(25),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+		DECLARE	@return_value NUMERIC(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+		
+	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
+	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
+	
+	Select @godownMasterId=GodownMasterId From LocationMaster Where LocationMasterId=@locationMasterId  ----Change by Nitin 19102023
+
+	IF NOT EXISTS (SELECT 1 FROM ProdRecAtJobWorkerDetails WITH(NOLOCK) WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId)
+	BEGIN
+		INSERT INTO ProdRecAtJobWorkerDetails 
+		(
+		ProdRecAtJobWorkerId,
+		ItemMasterId,
+		Quantity,
+		PendingQuantity,
+		Unit,
+		BatchNo,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		Remarks,
+		DivisionMasterId,
+		PalletMasterId,
+		LocationMasterId,
+		BatchStatus
+		)
+		VALUES
+		(
+		@prodRecAtJobWorkerId,
+		@itemMasterId,
+		@quantity,
+		@quantity,
+		@unit,
+		@batchNo,
+		@referanceBatchDetailsStockId,
+		@referanceType,
+		@remarks,
+		@divisionMasterId,
+		@palletMasterId,
+		@locationMasterId,
+		@batchStatus
+		)
+
+		SET @returnValue = @@IDENTITY
+
+		EXEC	@return_value = [WMS_MunimProdRecAtJobWorkerInsertUpdate]
+		@prodRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId,
+		@prodRecAtJobWorkerId = @prodRecAtJobWorkerId,
+		@itemMasterId = @itemMasterId,
+		@quantity = @quantity,
+		@unit = @unit,
+		@batchNo = @batchNo,	
+		@remarks = @remarks,
+		@godownMasterId = @godownMasterId,
+		@partyAccountMasterId = @partyAccountMasterId
+
+		UPDATE ProdRecAtJobWorkerDetails SET ReferanceBatchDetailsStockId = @return_value, ReferanceType ='ProdRecAtJobWorker'
+		WHERE ProdRecAtJobWorkerDetailsId = @returnValue
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = PR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ProdRecAtJobWorker PR WITH(NOLOCK)
+		WHERE PR.ProdRecAtJobWorkerId = @prodRecAtJobWorkerId;
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
+
+		SET @previousQuantity =  (SELECT top 1 Quantity FROM prodRecAtJobWorkerDetails WHERE prodRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId	)
+
+
+		UPDATE ProdRecAtJobWorkerDetails
+		SET
+			ProdRecAtJobWorkerId = @prodRecAtJobWorkerId,
+			ItemMasterId = @itemMasterId,
+			Quantity = @quantity,
+			PendingQuantity =@pendingQuantity + (@quantity - @preQuantity),
+			Unit = @unit,
+			BatchNo = @batchNo,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			Remarks = @remarks,
+			DivisionMasterId = @divisionMasterId,
+			PalletMasterId=@palletMasterId,
+			LocationMasterId=@locationMasterId,
+			BatchStatus=@batchStatus
+			WHERE ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId			
+
+			set @returnValue = @prodRecAtJobWorkerDetailsId
+
+			SET @differenceQuantity = ( @quantity - @previousQuantity)
+
+
+			EXEC	@return_value = [WMS_MunimProdRecAtJobWorkerInsertUpdate]
+			@prodRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId,
+			@prodRecAtJobWorkerId = @prodRecAtJobWorkerId,
+			@itemMasterId = @itemMasterId,
+			@quantity = @differenceQuantity,
+			@unit = @unit,
+			@batchNo = @batchNo,	
+			@remarks = @remarks,
+			@godownMasterId = @godownMasterId,
+			@partyAccountMasterId = @partyAccountMasterId
+	END
+
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 24/42: Transaction\ProdRecAtJobWorker\WMS_ProdRecAtJobWorkerDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_ProdRecAtJobWorkerDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ProdRecAtJobWorkerDetailsDelete 73,0
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ProdRecAtJobWorkerDetailsDelete]
+(
+	@prodRecAtJobWorkerDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @mProdRecAtJobWorkerId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
+	DECLARE @mProdRecAtJobWorkerBatchDetailsId NUMERIC(18, 0)= 0
+	DECLARE @mprodRecAtJobWorkerBatchDetailsStockId DECIMAL(18,0) = 0
+	
+	DECLARE @WMSQty DECIMAL(18,3) = 0
+	DECLARE @mQty DECIMAL(18,3) = 0
+	Declare @batchNo VARCHAR(10)
+	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
+	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
+	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	
+	-- set Qty & Batchno from WMS 
+	SELECT @WMSQty = Quantity
+	,@batchNo = BatchNo
+	FROM WMS..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId
+	
+	-- set prodRecAtJobWorkerbatchdetailsStock id from WMS 
+	SELECT @mprodRecAtJobWorkerBatchDetailsStockId = 
+	ReferanceBatchDetailsStockId FROM WMS..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId
+	
+	-- set prodRecAtJobWorker id -- set prodRecAtJobWorkerdetails id -- set prodRecAtJobWorkerbatchdetails id
+		
+	SELECT @mProdRecAtJobWorkerId = ProdRecAtJobWorkerId
+	,@mProdRecAtJobWorkerDetailsId = ProdRecAtJobWorkerDetailsId
+	,@mProdRecAtJobWorkerBatchDetailsId = ProdRecAtJobWorkerBatchDetailsId
+	FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock 
+	WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mprodRecAtJobWorkerBatchDetailsStockId
+
+	-- set transaction mode
+	SET @transactionMode = ( SELECT TOP 1 M2SRD.TransactionMode 
+									FROM Munim003.dbo.ProdRecAtJobWorkerDetails AS M2SRD
+									WHERE M2SRD.ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId )
+	-- UPDATE DATA	
+	
+		-- update stock receipt batch details record
+		UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetails 
+		SET Quantity = ( Quantity - @WMSQty ),
+			UnitQuantity = ( Quantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( Quantity - @WMSQty )) ELSE ( ( Quantity - @WMSQty ) / ConversionFactor) END),
+			ItemAmount = (( Quantity - @WMSQty ) * Rate),
+			PassQuantity = ( Quantity - @WMSQty )
+		--WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+		WHERE ProdRecAtJobWorkerBatchDetailsId = @mProdRecAtJobWorkerBatchDetailsId
+		AND BatchNo = @batchNo
+
+		-- update stock receipt batch details stock record
+		UPDATE Munim003.dbo.ProdRecAtJobWorkerBatchDetailsStock 
+		SET PassQuantity = ( PassQuantity - @WMSQty ),
+			UnitQuantity = ( PassQuantity - @WMSQty ),
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * ( PassQuantity - @WMSQty )) ELSE ( ( PassQuantity - @WMSQty ) / ConversionFactor) END),
+			AvailableQuantity = ( PassQuantity - @WMSQty )
+		--WHERE ProdRecAtJobWorkerBatchDetailsId = @mProdRecAtJobWorkerBatchDetailsId
+		WHERE ProdRecAtJobWorkerBatchDetailsStockId = @mprodRecAtJobWorkerBatchDetailsStockId
+					
+		-- set total batch quantity to receipt details
+		SET @mTotalDetailsQuantity =  (SELECT iSNULL(SUM(Quantity) ,0)
+											FROM Munim003.dbo.ProdRecAtJobWorkerBatchDetails  
+											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+											--AND BatchNo = @batchNo
+											)
+
+		-- update Stock Receipt Details
+		UPDATE Munim003.dbo.ProdRecAtJobWorkerDetails 
+		SET Quantity = @mTotalDetailsQuantity,
+			UnitQuantity = @mTotalDetailsQuantity,
+			AlternateUnitQuantity = (CASE WHEN @transactionMode = 'U' THEN ( ConversionFactor * @mTotalDetailsQuantity) ELSE ( @mTotalDetailsQuantity / ConversionFactor) END),
+			ItemAmount = (@mTotalDetailsQuantity * Rate)
+		WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+
+		SET @mTotalItemAmount =  (SELECT IsNull(SUM(ItemAmount) ,0)
+											FROM Munim003.dbo.ProdRecAtJobWorkerDetails  
+											WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId)
+	
+		-- update Stock Receipt data
+		UPDATE Munim003.dbo.ProdRecAtJobWorker 
+		SET GrossAmount = @mTotalItemAmount
+		WHERE ProdRecAtJobWorkerId = @mProdRecAtJobWorkerId
+
+		-- Delete From munim ProdRecAtJobWorker Tables If after Updation Qty = 0
+		-- If No data found in ReceiptTables then Delete From UDF tables -- Munim
+
+		DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsStock WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And AvailableQuantity = 0
+		
+		IF EXISTS (SELECT 1 FROM Munim003..ProdRecAtJobWorkerBatchDetails  WITH(NOLOCK) where ProdRecAtJobWorkerDetailsId =@mProdRecAtJobWorkerDetailsId And Quantity = 0)
+		BEGIN
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId
+			DELETE FROM Munim003..ProdRecAtJobWorkerBatchDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
+
+		END
+		
+		IF EXISTS (SELECT 1 FROM Munim003..ProdRecAtJobWorkerDetails  WITH(NOLOCK) where ProdRecAtJobWorkerDetailsId =@mProdRecAtJobWorkerDetailsId And Quantity = 0)
+		BEGIN			
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetailsUDF WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId		
+			DELETE FROM Munim003..ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerDetailsId = @mProdRecAtJobWorkerDetailsId And Quantity = 0
+		END
+		-- Delete from WMS
+		SELECT @parentHistoryId = PR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ProdRecAtJobWorkerDetails PRD WITH(NOLOCK)
+		LEFT JOIN ProdRecAtJobWorker PR WITH(NOLOCK) ON PR.ProdRecAtJobWorkerId = PRD.ProdRecAtJobWorkerId
+		WHERE PRD.ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
+
+		INSERT INTO ProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, ProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ProdRecAtJobWorkerDetailsId, ProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM ProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ProdRecAtJobWorkerDetailsId = @prodRecAtJobWorkerDetailsId;
+
+		DELETE FROM ProdRecAtJobWorkerDetails where ProdRecAtJobWorkerDetailsId=@prodRecAtJobWorkerDetailsId
+	
+		SET @returnValue=1
+		RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 25/42: Transaction\MaterialLoading\WMS_MaterialLoadingInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_MaterialLoadingInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingInsertUpdate 
+* PURPOSE	: For insert the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingInsertUpdate]
+(
+	@materialLoadingId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,0),
+	@partyAccountMasterId NUMERIC(18,0),
+	@locationMasterId NUMERIC(18,0),
+	@documentNo NUMERIC(18,0),
+	@documentDate DATE,	
+	@yearId INT,
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	
+
+	IF NOT EXISTS (SELECT 1 FROM MaterialLoading WITH(NOLOCK) WHERE MaterialLoadingId = @materialLoadingId)
+	BEGIN
+		INSERT INTO MaterialLoading 
+		(	
+			CompanyMasterId,
+			BranchGodownMasterId,
+			PartyAccountMasterId,
+			PalletMasterId,
+			LocationMasterId,
+			DocumentDate,
+			DocumentNo,
+			EntryDateTime,
+			EntryUserMasterId,
+			EntryVersion,
+			YearId
+		)
+		VALUES
+		(	
+			@companyMasterId,
+			@branchGodownMasterId,
+			@partyAccountMasterId,
+			@palletMasterId,
+			@locationMasterId,
+			@documentDate,
+			@documentNo,
+			GETDATE(),
+			@entryUserMasterId,
+			@entryVersion,
+			@yearId
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO MaterialLoadingHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		FROM MaterialLoading WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE MaterialLoading 
+		SET
+			CompanyMasterId=@companyMasterId,
+			BranchGodownMasterId = @branchGodownMasterId,
+			PartyAccountMasterId= @partyAccountMasterId,
+			PalletMasterId = @palletMasterId,
+			LocationMasterId = @locationMasterId,
+			DocumentNo=@documentNo,
+			DocumentDate=@documentDate,	
+			EditUserMasterId=@entryUserMasterId,
+			EditVersion=@entryVersion,
+			EditDateTime=GETDATE(),
+			YearId = @yearId,
+			HistoryId = @historyId
+			WHERE MaterialLoadingId=@materialLoadingId 
+
+			SET @returnValue = @materialLoadingId
+
+	END
+
+	
+	RETURN @returnValue
+	
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 26/42: Transaction\MaterialLoading\WMS_MaterialLoadingDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDelete')
+BEGIN
+	DROP PROCEDURE WMS_MaterialLoadingDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingDelete 1,0
+* PURPOSE	: For delete the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingDelete]
+(
+	@materialLoadingId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @count int;
+	DECLARE @Counter INT 
+	SET @Counter=1
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM MaterialLoading  WITH(NOLOCK) WHERE MaterialLoadingId=@materialLoadingId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO MaterialLoadingHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingId, CompanyMasterId, BranchGodownMasterId, PartyAccountMasterId,
+			PalletMasterId, LocationMasterId, DocumentDate, DocumentNo, YearId,
+			EntryDateTime, EntryUserMasterId, EntryVersion, EditDateTime, EditUserMasterId, EditVersion,
+			FromDate, ToDate, DocNo, HistoryId
+		FROM MaterialLoading WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO MaterialLoadingDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, MaterialLoadingHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, @historyId
+		FROM MaterialLoadingDetails WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingId = @materialLoadingId;
+
+	CREATE TABLE #TMP(
+	Id int IDENTITY(1,1),
+	DocumentType varchar(100)
+	)
+	
+	INSERT INTO #TMP
+	SELECT DISTINCT DocumentType 
+	FROM MaterialLoadingDetailsPalletLink
+	WHERE materialLoadingId=@materialLoadingId
+
+	SELECT @count = MAX(Id) FROM #TMP
+		
+		WHILE ( @Counter <= @count)
+		BEGIN
+
+			SELECT  @documentType = DocumentType 
+			FROM #TMP WHERE Id = @Counter
+
+			IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+			BEGIN
+
+				SET @sqlString = '
+				UPDATE TD SET 
+				TD.PendingQuantity = (TD.PendingQuantity + LTD.QTY)
+				FROM '+@documentType+'Details TD
+				INNER JOIN (
+				SELECT MaterialLoadingId,DocumentDetailsId,SUM(LodingQty + BreakageQty) AS QTY FROM
+				MaterialLoadingDetailsPalletLink 
+				GROUP BY DocumentDetailsId,MaterialLoadingId
+				) AS LTD
+				ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+				WHERE LTD.MaterialLoadingId =' + CONVERT(VARCHAR(18), @materialLoadingId)
+
+				
+				EXEC (@sqlString)
+			END
+			SET @Counter  = @Counter  + 1
+		END
+
+		DELETE FROM MaterialLoadingDetailsPalletLink where materialLoadingId=@materialLoadingId
+		DELETE FROM MaterialLoadingDetails where materialLoadingId=@materialLoadingId
+		DELETE FROM MaterialLoading where materialLoadingId=@materialLoadingId
+
+		SET @returnValue=1
+		DROP TABLE #TMP
+	END
+	RETURN @returnValue
+	
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 27/42: Transaction\MaterialLoading\WMS_MaterialLoadingDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_MaterialLoadingDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingDetailsInsertUpdate 
+* PURPOSE	: For insert the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingDetailsInsertUpdate]
+(
+	@materialLoadingDetailsId NUMERIC(18,0),
+	@materialLoadingId NUMERIC(18,0),
+	@itemMasterId NUMERIC(18,0),
+	@lodingQty NUMERIC(18,3),
+	@breakageQty NUMERIC(18,3),
+	@shortCloseQty NUMERIC(18,3),
+	@unit VARCHAR(10),
+	@batchNo VARCHAR(10),
+	@salesAdviceDetailsId NUMERIC(18,0),
+	@salesAdviceDetailsCalculationId NUMERIC(18,0),
+	@divisionMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+	
+	
+	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetails WITH(NOLOCK) WHERE MaterialLoadingDetailsId = @materialLoadingDetailsId)
+	BEGIN
+		INSERT INTO MaterialLoadingDetails 
+		(
+		MaterialLoadingId,
+		ItemMasterId,
+		LodingQty,
+		BreakageQty,
+		Unit,
+		BatchNo,
+		SalesAdviceDetailsId,
+		SalesAdviceDetailsCalculationId,
+		DivisionMasterId,
+		ShortCloseQty
+		)
+		VALUES
+		(
+		@materialLoadingId,
+		@itemMasterId,
+		@lodingQty,
+		@breakageQty,
+		@unit,
+		@batchNo,
+		@salesAdviceDetailsId,
+		@salesAdviceDetailsCalculationId,
+		@divisionMasterId,
+		@shortCloseQty
+		)
+
+		SET @returnValue = @@IDENTITY
+	
+	END
+	ELSE
+	BEGIN
+		SELECT @parentHistoryId = ML.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoading ML WITH(NOLOCK)
+		WHERE ML.MaterialLoadingId = @materialLoadingId;
+
+		INSERT INTO MaterialLoadingDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, MaterialLoadingHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, @parentHistoryId
+		FROM MaterialLoadingDetails WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsId = @materialLoadingDetailsId;
+
+		UPDATE materialLoadingDetails
+		SET
+			MaterialLoadingId = @materialLoadingId,
+			ItemMasterId = @itemMasterId,
+			LodingQty = @lodingQty,
+			BreakageQty = @breakageQty,
+			Unit= @unit,
+			BatchNo = @batchNo,
+			SalesAdviceDetailsId = @salesAdviceDetailsId,
+			SalesAdviceDetailsCalculationId = @salesAdviceDetailsCalculationId,
+			DivisionMasterId = @divisionMasterId,
+			ShortCloseQty = @shortCloseQty
+			WHERE materialLoadingDetailsId=@materialLoadingDetailsId 	 	
+
+			set @returnValue = @materialLoadingDetailsId
+	END
+	IF(@materialLoadingId > 0)
+	BEGIN
+	
+			UPDATE ML SET FromDate = SA.DocumentDate, ToDate = SA.DocumentDate ,DocNo = sa.DocumentNo 
+			FROM Munim003..SalesAdvice SA
+			INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+			ON SA.salesadviceid = SDC.SalesAdviceId
+			INNER JOIN MaterialLoadingDetails MLD
+			ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+			INNER JOIN MaterialLoading ML
+			ON ML.MaterialLoadingId =MLD.MaterialLoadingId
+			WHERE MLD.MaterialLoadingId = @materialLoadingId
+		
+	END
+
+	
+	
+	Exec WMS_MunimSalesAdviceCancellationFromMaterialLoading @materialLoadingId,@returnValue
+		
+
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 28/42: Transaction\MaterialLoading\WMS_MaterialLoadingDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_MaterialLoadingDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingDetailsDelete 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingDetailsDelete]
+(
+	@materialLoadingDetailsId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @count int;
+	DECLARE @Counter INT 
+	SET @Counter=1
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM MaterialLoadingDetails  WITH(NOLOCK) WHERE MaterialLoadingDetailsId =@materialLoadingDetailsId)
+	BEGIN
+		SELECT @parentHistoryId = ML.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoadingDetails MLD WITH(NOLOCK)
+		LEFT JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = MLD.MaterialLoadingId
+		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId;
+
+		INSERT INTO MaterialLoadingDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, MaterialLoadingHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsId, MaterialLoadingId, ItemMasterId, LodingQty, BreakageQty,
+			Unit, BatchNo, SalesAdviceDetailsCalculationId, DivisionMasterId, SalesAdviceDetailsId,
+			ShortCloseQty, SalesAdviceCancellationBatchWiseDetailsId, @parentHistoryId
+		FROM MaterialLoadingDetails WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsId = @materialLoadingDetailsId;
+
+		DELETE FROM MaterialLoadingDetails where MaterialLoadingDetailsId=@materialLoadingDetailsId
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 29/42: Transaction\MaterialLoading\WMS_MaterialLoadingDetailsPalletLinkInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsPalletLinkInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingDetailsInsertUpdate 
+* PURPOSE	: For insert the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_MaterialLoadingDetailsPalletLinkInsertUpdate
+(
+	@materialLoadingDetailsPalletLinkId NUMERIC(18,0),
+	@materialLoadingDetailsId NUMERIC(18,0),
+	@materialLoadingId NUMERIC(18,0),
+	@palletMasterId NUMERIC(18,3),
+	@locationMasterId NUMERIC(18,3),
+	@documentDetailsId NUMERIC(18,3),
+	@documentType VARCHAR(100),
+	@referanceBatchDetailsStockId NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@quantity NUMERIC(18,3),
+	@lodingQty NUMERIC(18,3),
+	@breakageQty NUMERIC(18,3),
+	@preQuantity NUMERIC(18,3) = 0,
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
+	
+	--SET @quantity = (@lodingQty + @breakageQty)
+	IF NOT EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId)
+	BEGIN
+		INSERT INTO MaterialLoadingDetailsPalletLink 
+		(
+		MaterialLoadingDetailsId,
+		MaterialLoadingId,
+		PalletMasterId,
+		LocationMasterId,
+		DocumentDetailsId,
+		DocumentType,
+		ReferanceBatchDetailsStockId,
+		ReferanceType,
+		LodingQty,
+		BreakageQty
+		)
+		VALUES
+		(
+		@materialLoadingDetailsId ,
+		@materialLoadingId ,
+		@palletMasterId ,
+		@locationMasterId ,
+		@documentDetailsId ,
+		@documentType ,
+		@referanceBatchDetailsStockId ,
+		@referanceType ,
+		@lodingQty,
+		@breakageQty
+		)
+
+		SET @returnValue = @@IDENTITY
+	
+	END
+	ELSE
+	BEGIN
+		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoading ML WITH(NOLOCK)
+		WHERE ML.MaterialLoadingId = @materialLoadingId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+
+		UPDATE MaterialLoadingDetailsPalletLink
+		SET
+			MaterialLoadingDetailsId = @materialLoadingDetailsId,
+			MaterialLoadingId = @materialLoadingId,
+			PalletMasterId = @palletMasterId,
+			LocationMasterId = @locationMasterId,
+			DocumentDetailsId = @documentDetailsId,
+			DocumentType = @documentType,
+			ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId,
+			ReferanceType = @referanceType,
+			LodingQty = @lodingQty,
+			BreakageQty = @breakageQty
+
+			WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId 	 	
+
+			set @returnValue = @materialLoadingDetailsPalletLinkId
+	END
+	
+		IF @returnValue > 0
+		BEGIN  
+
+			IF  @documentType = 'ItemConvertProdRecAtJobWorker'
+			BEGIN
+				UPDATE ItemConvertProdRecAtJobWorkerDetails SET pendingQuantity = (pendingQuantity + @preQuantity) - @quantity
+				WHERE ItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId 
+				OR ParentItemConvertProdRecAtJobWorkerDetailsId = @documentDetailsId				
+				
+				IF (SELECT PendingQuantity From ItemConvertProdRecAtJobWorkerDetails where ItemConvertProdRecAtJobWorkerDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+
+			END
+			ELSE IF  @documentType = 'ItemConvert'
+			BEGIN
+				UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+				WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+				IF (SELECT PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+				BEGIN 					
+					RAISERROR('Pallet stock is used by other users please reselect it!',16,3);				
+				END
+			END
+			ELSE
+			BEGIN
+			
+				IF @documentType<>'' ---CHANGE BY NISARGI 09102023
+				BEGIN
+
+					DECLARE @sqlString NVARCHAR(max) =''
+					SET @sqlString = '
+					UPDATE  '+@documentType+'Details 
+					SET PendingQuantity = (PendingQuantity + ' + CONVERT(VARCHAR(18), @preQuantity) + ') - ' + CONVERT(VARCHAR(18), @quantity) + '
+					WHERE '+@documentType+'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+					
+					EXEC (@sqlString)
+
+					DECLARE @tmpPndQty DECIMAL(18,3) = 0			
+					DECLARE @XX INT = 0
+
+					SET @sqlString = 'Select @tmpPndQty = PendingQuantity From ' +@documentType+'Details where ' + @documentType + 'DetailsId =' + CONVERT(VARCHAR(18), @documentDetailsId)
+
+					EXEC sp_executesql @sqlString, N'@tmpPndQty int out', @tmpPndQty OUT
+
+					IF(@tmpPndQty)<0
+					BEGIN 					
+						RAISERROR('stock is used by other users please reselect it!',16,3);				
+					END	
+
+				END
+			END
+
+			--IF @documentType = 'StockReceipt'
+			--BEGIN
+			--	UPDATE StockReceiptDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+			--	WHERE StockReceiptDetailsId = @documentDetailsId
+
+			--	If (Select PendingQuantity From StockReceiptDetails where StockReceiptDetailsId=@documentDetailsId)<0
+			--	Begin 
+					
+			--		RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+			--	End				
+				
+			--END
+			--ELSE IF @documentType = 'LocationTransfer'
+			--BEGIN
+			--	UPDATE LocationTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+			--	WHERE LocationTransferDetailsId = @documentDetailsId
+				
+			--	If (Select PendingQuantity From LocationTransferDetails where LocationTransferDetailsId=@documentDetailsId)<0
+			--	Begin 
+					
+			--		RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+			--	End				
+				
+			--END
+			--ELSE IF  @documentType = 'PalletTransfer'
+			--BEGIN
+			--	UPDATE PalletTransferDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+			--	WHERE PalletTransferDetailsId = @documentDetailsId
+				
+			--	If (Select PendingQuantity From PalletTransferDetails where PalletTransferDetailsId=@documentDetailsId)<0
+			--	Begin 
+					
+			--		RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+			--	End
+				
+			--END
+			--ELSE IF  @documentType = 'ItemConvert'
+			--BEGIN
+			--	UPDATE ItemConvertDetails SET  pendingQuantity = (pendingQuantity + @preQuantity) - (@quantity)
+			--	WHERE ItemConvertDetailsId = @documentDetailsId OR ParentItemConvertDetailsId = @documentDetailsId
+				
+			--	If (Select PendingQuantity From ItemConvertDetails where ItemConvertDetailsId=@documentDetailsId)<0
+			--	Begin 
+					
+			--		RAISERROR('Pallet stock is used by other users please reselect it!',16,3);
+				
+			--	End
+				
+			--END
+		END
+
+	RETURN @returnValue
+
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 30/42: Transaction\MaterialLoading\WMS_MaterialLoadingAdviceDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDelete')
+BEGIN
+	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDelete
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDelete 10035,0 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDelete]
+(
+	@materialLoadingDetailsPalletLinkId NUMERIC(18,0),
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @documentType VARCHAR(50);
+	DECLARE @documentDetailsId NUMERIC(18,0);
+	DECLARE @preQuantity NUMERIC(18,0)
+	DECLARE @sqlString NVARCHAR(max) =''
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink  WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId)
+	BEGIN
+		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		LEFT JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
+		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+
+		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			MaterialLoadingDetailsHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
+			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
+			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
+			NULL
+		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
+		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+		
+		SELECT @documentType = DocumentType
+		FROM MaterialLoadingDetailsPalletLink
+		WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
+		
+		IF LEN(@documentType)>0 -- CHANGE BY NISARGI 09102023
+		BEGIN
+			SET @sqlString = '
+			UPDATE TD SET 
+			TD.PendingQuantity = (TD.PendingQuantity + LTD.LodingQty + LTD.BreakageQty)
+			FROM '+@documentType+'Details TD
+			INNER JOIN MaterialLoadingDetailsPalletLink LTD
+			ON LTD.DocumentDetailsId = TD.'+@documentType+'DetailsId
+			WHERE LTD.MaterialLoadingDetailsPalletLinkId =' + CONVERT(VARCHAR(18), @materialLoadingDetailsPalletLinkId)
+			
+			EXEC (@sqlString)
+		END
+			DELETE FROM MaterialLoadingDetailsPalletLink where MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId
+
+		SET @returnValue=1
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 31/42: Master\LocationMaster\WMS_LocationMasterInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationMasterInsertUpdate
+
+END
+GO
+
+/*******************************************************************
+* PROCEDURE	: WMS_LocationMasterInsertUpdate 
+* PURPOSE	: For insert the Location records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE WMS_LocationMasterInsertUpdate
+(
+	@locationMasterId NUMERIC(18,0),
+	@locationName VARCHAR(50),
+	@locationCode VARCHAR(10),
+	@godownMasterId NUMERIC(18,0),
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@qrCodeURL VARCHAR(1000),
+	@deActivated BIT,
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+
+	IF NOT EXISTS (SELECT * FROM LocationMaster WHERE LocationMasterId = @LocationMasterId)
+	BEGIN
+		INSERT INTO LocationMaster(
+			LocationCode
+			,LocationName
+			,GodownMasterId
+			,EntryUserMasterId
+			,EntryDateTime
+			,EntryVersion
+			,DeActivated
+			,QRCodeUrl
+		) VALUES
+		(
+			@locationCode
+			,@Locationname
+			,@godownMasterId
+			,@entryUserMasterId
+			,GETDATE()
+			,@entryVersion
+			,@deActivated
+			,@qrCodeURL
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO LocationMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM LocationMaster WITH(NOLOCK)
+		WHERE LocationMasterId = @LocationMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
+		
+		UPDATE LocationMaster SET
+			LocationCode = @locationCode
+			,LocationName = @Locationname
+			,GodownMasterId = @godownMasterId
+			,EditUserMasterId = @entryUserMasterId
+			,EditDateTime = GETDATE()
+			,EditVersion = @entryVersion
+			,DeActivated = @deActivated
+			,QRCodeUrl = @qrCodeURL
+			,HistoryId = @historyId
+		WHERE LocationMasterId = @LocationMasterId
+
+		SET @returnValue = @LocationMasterId
+	END
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 32/42: Master\LocationMaster\WMS_LocationMasterDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationMasterDelete')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationMasterDelete
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationMasterDelete 
+* PURPOSE	: For delete the Location records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_LocationMasterDelete
+(
+	@locationMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM LocationMaster  WITH(NOLOCK) WHERE LocationMasterId=@locationMasterId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO LocationMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			LocationMasterId, LocationCode, LocationName, GodownMasterId,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM LocationMaster WITH(NOLOCK)
+		WHERE LocationMasterId = @locationMasterId;
+
+		DELETE FROM LocationMaster WHERE LocationMasterId=@locationMasterId
+		SET @returnValue=1
+	
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 33/42: Master\PalletMaster\WMS_PalletMasterInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletMasterInsertUpdate
+
+END
+GO
+
+/*******************************************************************
+* PROCEDURE	: WMS_PalletMasterInsertUpdate 
+* PURPOSE	: For insert the Pallet records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE WMS_PalletMasterInsertUpdate
+(
+	@palletMasterId NUMERIC(18,0),
+	@palletName VARCHAR(50),
+	@palletCode VARCHAR(10),
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@deActivated BIT,
+	@qrCodeURL VARCHAR(1000),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+
+	IF NOT EXISTS (SELECT * FROM PalletMaster WHERE PalletMasterId = @palletMasterId)
+	BEGIN
+		INSERT INTO PalletMaster(
+			PalletCode
+			,PalletName
+			,EntryUserMasterId
+			,EntryDateTime
+			,EntryVersion
+			,DeActivated
+			,QRCodeUrl
+		) VALUES
+		(
+			@palletCode
+			,@palletName
+			,@entryUserMasterId
+			,GETDATE()
+			,@entryVersion
+			,@deActivated
+			,@qrCodeURL
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO PalletMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM PalletMaster WITH(NOLOCK)
+		WHERE PalletMasterId = @palletMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
+		
+		UPDATE PalletMaster SET
+			PalletCode = @palletCode
+			,PalletName = @palletName
+			,EditUserMasterId = @entryUserMasterId
+			,EditDateTime = GETDATE()
+			,EditVersion = @entryVersion
+			,DeActivated = @deActivated
+			,QRCodeUrl = @qrCodeURL
+			,HistoryId = @historyId
+		WHERE PalletMasterId = @palletMasterId
+
+		SET @returnValue = @palletMasterId
+	END
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 34/42: Master\PalletMaster\WMS_PalletMasterDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletMasterDelete')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletMasterDelete
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletMasterDelete 
+* PURPOSE	: For delete the Pallet records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_PalletMasterDelete
+(
+	@palletMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM PalletMaster  WITH(NOLOCK) WHERE PalletMasterId=@palletMasterId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO PalletMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			PalletMasterId, PalletCode, PalletName,
+			EntryUserMasterId, EntryDateTime, EntryVersion, EntryComputer,
+			EditUserMasterId, EditDateTime, EditVersion, EditComputer,
+			DeActivated, QRCodeUrl, HistoryId
+		FROM PalletMaster WITH(NOLOCK)
+		WHERE PalletMasterId = @palletMasterId;
+
+		DELETE FROM PalletMaster WHERE PalletMasterId=@palletMasterId
+		SET @returnValue=1
+	
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 35/42: Master\UserMaster\WMS_UserMasterInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserMasterInsertUpdate
+
+END
+GO
+
+/*******************************************************************
+* PROCEDURE	: WMS_UserMasterInsertUpdate 
+* PURPOSE	: For insert the user records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+* Modified By : Pavan Chauhan 
+* Modified On : 10.10.2023
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE WMS_UserMasterInsertUpdate
+(
+	@userMasterId NUMERIC(18,0),
+	@userRoleId NUMERIC(18,0),
+	@username VARCHAR(50),
+	@password VARCHAR(50),
+	@accountMasterId NUMERIC(18,0),
+	@companyMasterId NUMERIC(18,0),
+	@branchGodownMasterId NUMERIC(18,0),
+	@godownMasterId NUMERIC(18,0),
+	@restrictedDivisionMasterId VARCHAR(25), -- pavan 20231010
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@deActivated BIT,
+	@returnValue NUMERIC(18,0) OUT,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+
+	IF NOT EXISTS (SELECT * FROM UserMaster WHERE UserMasterId = @userMasterId)
+	BEGIN
+
+		INSERT INTO UserMaster(
+			 UserRoleId
+			,UserName
+			,Password
+			,AccountMasterId
+			,CompanyMasterId
+			,BranchGodownMasterId
+			,GodownMasterId
+			,RestrictedDivisionMasterId -- pavan 20231010
+			,EntryUserMasterId
+			,EntryDateTime
+			,EntryVersion
+			,DeActivated
+		) VALUES
+		(
+			@userRoleId
+			,@username
+			,@password
+			,@accountMasterId
+			,@companyMasterId
+			,@branchGodownMasterId
+			,@godownMasterId
+			,@restrictedDivisionMasterId -- pavan 20231010
+			,@entryUserMasterId
+			,GETDATE()
+			,@entryVersion
+			,@deActivated
+		)
+
+		SET @returnValue = @@IDENTITY
+	END
+	ELSE
+	BEGIN
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
+		
+		UPDATE UserMaster SET
+			 UserRoleId = @userRoleId
+			,UserName = @username
+			,Password = @password
+			,AccountMasterId = @accountMasterId
+			,CompanyMasterId = @companyMasterId
+			,BranchGodownMasterId = @branchGodownMasterId
+			,GodownMasterId = @godownMasterId
+			,RestrictedDivisionMasterId = @restrictedDivisionMasterId -- pavan 20231010
+			,EditUserMasterId = @entryUserMasterId
+			,EditDateTime = GETDATE()
+			,EditVersion = @entryVersion
+			,DeActivated = @deActivated
+			,HistoryId = @historyId
+		WHERE UserMasterId = @userMasterId
+
+		SET @returnValue = @userMasterId
+	END
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 36/42: Master\UserMaster\WMS_UserMasterDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserMasterDelete')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserMasterDelete
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserMasterDelete 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserMasterDelete
+(
+	@userMasterId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM UserMaster  WITH(NOLOCK) WHERE UserMasterId=@userMasterId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
+		DELETE FROM UserMaster WHERE UserMasterId=@userMasterId
+		SET @returnValue=1
+	
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 37/42: Master\UserMaster\WMS_UserChangePassword.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangePassword')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserChangePassword
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserChangePassword 
+* PURPOSE	: For update the user  change pass 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserChangePassword
+(
+	@userMasterId NUMERIC(18,0),
+	@newPassword VARCHAR(100),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM UserMaster  WITH(NOLOCK) WHERE UserMasterId=@userMasterId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			@effActionBy, GETDATE(), 'UPDATE', ISNULL(@actionReason, 'ChangePassword'),
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE UserMaster SET Password = @newPassword, HistoryId = @historyId WHERE UserMasterId=@userMasterId
+		SET @returnValue=1	
+	END
+
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 38/42: Master\UserMaster\WMS_UserChangeProfile.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserChangeProfile')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserChangeProfile
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserChangeProfile 
+* PURPOSE	: For change profile pic
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserChangeProfile
+(
+	@userMasterId NUMERIC(18,0),
+	@profilePic VARCHAR(200),
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON 
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (select 1 from UserMaster  WITH(NOLOCK) where UserMasterId=@userMasterId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO UserMasterHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		)
+		SELECT
+			@effActionBy, GETDATE(), 'UPDATE', ISNULL(@actionReason, 'ChangeProfile'),
+			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
+			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
+			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
+			RestrictedDivisionMasterId, HistoryId
+		FROM UserMaster WITH(NOLOCK)
+		WHERE UserMasterId = @userMasterId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		UPDATE UserMaster SET ProfilePic = @profilePic, HistoryId = @historyId where UserMasterId=@userMasterId
+		SET @returnValue=1
+	
+	END
+	RETURN @returnValue
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 39/42: Master\UserRole\WMS_UserRoleInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserRoleInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserRoleInsertUpdate 
+* PURPOSE	: For insert update  the user role records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserRoleInsertUpdate(
+	@userRoleId NUMERIC(18,0),
+	@userRoleName VARCHAR(100),
+	@entryUserMasterId NUMERIC(18,0),
+	@entryVersion VARCHAR(12),
+	@deActivated BIT,
+	@returnValue NUMERIC(18,0) out,
+	@actionReason VARCHAR(1000) = NULL
+
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+
+	IF NOT EXISTS (SELECT 1 FROM UserRole WITH(NOLOCK) WHERE UserRoleId = @userRoleId)
+	BEGIN
+
+	INSERT INTO UserRole (
+	UserRoleName,
+	EntryUserMasterId,
+	EntryDateTime,
+	EntryVersion,
+	DeActivated
+	)
+	VALUES (
+	@userRoleName,
+	@entryUserMasterId,
+	GETDATE(),
+	@entryVersion,
+	@deActivated
+	)
+	SET @returnValue = @@IDENTITY
+	
+	END
+	ELSE
+	BEGIN
+	INSERT INTO UserRoleHistory
+	(
+		ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+		UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+		EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+	)
+	SELECT
+		ISNULL(@entryUserMasterId, 0), GETDATE(), 'UPDATE', @actionReason,
+		UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+		EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+	FROM UserRole WITH(NOLOCK)
+	WHERE UserRoleId = @userRoleId;
+
+	SET @historyId = SCOPE_IDENTITY();
+
+	UPDATE UserRole SET 
+	UserRoleName = @userRoleName,
+	EditDateTime=GETDATE(),
+	EditUserMasterId=@entryUserMasterId,
+	EditVersion=@entryVersion,
+	DeActivated=@deActivated,
+	HistoryId=@historyId
+	WHERE UserRoleId = @userRoleId
+
+	SET @returnValue = @userRoleId
+
+	END
+
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 40/42: Master\UserRole\WMS_UserRoleDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDelete')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserRoleDelete
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserRoleDelete 
+* PURPOSE	: For delete the user role records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserRoleDelete
+(
+		@userRoleId numeric(18,0),
+		@returnValue bit out,
+		@actionByUserMasterId BIGINT = NULL,
+		@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @historyId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (select 1 from UserRole  WITH(NOLOCK) where UserRoleId=@userRoleId)
+	BEGIN
+		SET @effActionBy = ISNULL(@actionByUserMasterId, 0);
+
+		INSERT INTO UserRoleHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+			EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			UserRoleId, UserRoleName, EntryUserMasterId, EntryDateTime, EntryVersion,
+			EditUserMasterId, EditDateTime, EditVersion, DeActivated, HistoryId
+		FROM UserRole WITH(NOLOCK)
+		WHERE UserRoleId = @userRoleId;
+
+		SET @historyId = SCOPE_IDENTITY();
+
+		INSERT INTO UserRoleDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserRoleDetailsId, UserRoleId, FormId, MenuType,
+			AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, UserRoleHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			UserRoleDetailsId, UserRoleId, FormId, MenuType,
+			AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, @historyId
+		FROM UserRoleDetails WITH(NOLOCK)
+		WHERE UserRoleId = @userRoleId;
+
+		DELETE FROM UserRoleDetails where UserRoleId=@userRoleId
+		DELETE FROM UserRole where UserRoleId=@userRoleId
+		
+		SET @returnValue=1
+	
+	END
+	RETURN @returnValue
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 41/42: Master\UserRoleDetails\WMS_UserRoleDetailsInsertUpdate.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsInsertUpdate')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserRoleDetailsInsertUpdate
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserRoleDetailsInsertUpdate 
+* PURPOSE	: For insert the user role records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserRoleDetailsInsertUpdate(
+	@userRoleDetailsId NUMERIC(18,0),
+	@userRoleId NUMERIC(18,0),
+	@formId NUMERIC(18,0),
+	@allowRights BIT,
+	@allowAdd BIT,
+	@allowView BIT,
+	@allowEdit BIT,
+	@allowDelete BIT,
+	@menuType CHAR(1),
+	@returnValue NUMERIC(18,0) out,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
+
+)
+
+WITH ENCRYPTION
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+
+	IF NOT EXISTS (SELECT 1 FROM UserRoleDetails WITH(NOLOCK) WHERE FormId = (SELECT ParentID FROM MenuMaster WHERE FormId = @formId AND UserRoleId = @userRoleId))
+	BEGIN
+
+		DECLARE @parentID NUMERIC(18,0) = 0
+		
+		SELECT @parentID = ParentID FROM MenuMaster WHERE FormId = @formId
+
+
+		INSERT INTO UserRoleDetails (
+		UserRoleId,
+		FormId,
+		AllowRights,
+		AllowAdd,
+		AllowView,
+		AllowEdit,
+		AllowDelete,
+		MenuType
+		)
+		SELECT 
+		@userRoleId as UserRoleId,
+		FormId,
+		1 AllowRights,
+		1 AllowAdd,
+		1 AllowView,
+		1 AllowEdit,
+		1 AllowDelete,
+		Case when  MenuText ='Report' THEN 'R' ELSE @menuType END MenuType
+		FROM MenuMaster WHERE FormId = @parentID
+	 
+	
+
+	END
+
+
+	IF NOT EXISTS (SELECT 1 FROM UserRoleDetails WITH(NOLOCK) WHERE UserRoleDetailsId = @userRoleDetailsId)
+	BEGIN
+	 
+	 INSERT INTO UserRoleDetails (
+	 UserRoleId,
+	 FormId,
+	 AllowRights,
+	 AllowAdd,
+	 AllowView,
+	 AllowEdit,
+	 AllowDelete,
+	 MenuType
+	 )values
+	 (@userRoleId,
+	 @formId,
+	 @allowRights,
+	 @allowAdd,
+	 @allowView,
+	 @allowEdit,
+	 @allowDelete,
+	 @menuType
+	 )
+	
+	SET @returnValue = @@IDENTITY
+	
+	END
+	ELSE
+	BEGIN
+	SELECT @parentHistoryId = UR.HistoryId,
+	       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+	FROM UserRole UR WITH(NOLOCK)
+	WHERE UR.UserRoleId = @userRoleId;
+
+	INSERT INTO UserRoleDetailsHistory
+	(
+		ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+		UserRoleDetailsId, UserRoleId, FormId, MenuType,
+		AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, UserRoleHistoryId
+	)
+	SELECT
+		ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+		UserRoleDetailsId, UserRoleId, FormId, MenuType,
+		AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, @parentHistoryId
+	FROM UserRoleDetails WITH(NOLOCK)
+	WHERE UserRoleDetailsId = @userRoleDetailsId;
+
+	UPDATE UserRoleDetails 
+	SET
+	UserRoleId=@userRoleId,
+	AllowAdd=@allowAdd,
+	AllowDelete=@allowDelete,
+	AllowEdit=@allowEdit,
+	AllowRights=@allowRights,
+	AllowView=@allowView,
+	MenuType = @menuType
+	WHERE
+	UserRoleDetailsId=@userRoleDetailsId
+
+	SET @returnValue = @userRoleDetailsId
+	END
+
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- SP 42/42: Master\UserRoleDetails\WMS_UserRoleDetailsDelete.sql
+-- -----------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_UserRoleDetailsDelete')
+BEGIN
+	
+	DROP PROCEDURE WMS_UserRoleDetailsDelete
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_UserRoleDetailsDelete 
+* PURPOSE	: For delete the user records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE WMS_UserRoleDetailsDelete(
+		@userRoleId NUMERIC(18,0),
+		@returnValue BIT out,
+		@actionByUserMasterId BIGINT = NULL,
+		@actionReason VARCHAR(1000) = NULL
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
+
+	IF EXISTS (SELECT 1 FROM UserRoleDetails  WITH(NOLOCK) WHERE UserRoleId=@userRoleId)
+	BEGIN
+		SELECT @parentHistoryId = UR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM UserRole UR WITH(NOLOCK)
+		WHERE UR.UserRoleId = @userRoleId;
+
+		INSERT INTO UserRoleDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			UserRoleDetailsId, UserRoleId, FormId, MenuType,
+			AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, UserRoleHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			UserRoleDetailsId, UserRoleId, FormId, MenuType,
+			AllowRights, AllowAdd, AllowView, AllowEdit, AllowDelete, @parentHistoryId
+		FROM UserRoleDetails WITH(NOLOCK)
+		WHERE UserRoleId = @userRoleId;
+
+		DELETE FROM UserRoleDetails WHERE UserRoleId=@userRoleId		
+		SET @returnValue=1	
+	END
+	RETURN @returnValue
+
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+
+
+-- =============================================================================
+-- SECTION 6: UserDefineValidation & UserDefineEvent SPs (2 SPs)
+-- =============================================================================
+
+-- WMS UserDefineValidation & UserDefineEvent SPs (26-12-2026)
+-- Supports @Actions: 'Add', 'Edit', 'BEFORE DELETE', 'AFTER DELETE' (plus 'Get' via API)
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_UserDefineValidation')
+BEGIN
+	DROP PROCEDURE WMS_UserDefineValidation
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_UserDefineValidation]
+(
+	@ReferenceFormId BIGINT,
+	@ReferenceId BIGINT,
+	@Actions VARCHAR(20),
+	@UserMasterId BIGINT,
+	@EntryVersion VARCHAR(20) = '',
+	@CreatedDeviceId VARCHAR(50) = '',
+	@ReturnValue INT OUTPUT
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	-- Supported @Actions values:
+	-- 'ADD', 'EDIT', 'BEFORE DELETE', 'AFTER DELETE', 'GET'
+	-- Example:
+	-- IF @ReferenceFormId = 10 AND UPPER(@Actions) = 'BEFORE DELETE'
+	-- BEGIN
+	--     RAISERROR('User-defined validation message.', 16, 1);
+	-- END
+
+	SET @ReturnValue = 1;
+	RETURN;
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_UserDefineEvent')
+BEGIN
+	DROP PROCEDURE WMS_UserDefineEvent
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_UserDefineEvent]
+(
+	@ReferenceFormId BIGINT,
+	@ReferenceId BIGINT,
+	@Actions VARCHAR(20) = 'EDIT',
+	@UserMasterId BIGINT,
+	@EntryVersion VARCHAR(20) = '',
+	@CreatedDeviceId VARCHAR(50) = '',
+	@ReturnValue INT OUTPUT
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	-- Supported @Actions values:
+	-- 'ADD', 'EDIT', 'BEFORE DELETE', 'AFTER DELETE'
+	-- Example:
+	-- IF @ReferenceFormId = 10
+	-- BEGIN
+	--     IF UPPER(@Actions) IN ('ADD', 'EDIT', 'AMEND', 'INSERT', 'UPDATE')
+	--     BEGIN
+	--         -- Post save event
+	--     END
+	--     ELSE IF UPPER(@Actions) = 'BEFORE DELETE'
+	--     BEGIN
+	--         -- Pre delete event
+	--     END
+	--     ELSE IF UPPER(@Actions) = 'AFTER DELETE'
+	--     BEGIN
+	--         -- Post delete event
+	--     END
+	-- END
+
+	SET @ReturnValue = 1;
+	RETURN;
+END
+GO
+
+-- =============================================================================
+-- SECTION 7: Ignore *History tables in Delete Usage Validation (2 SPs)
+-- =============================================================================
+
+SET ANSI_NULLS, QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_CheckMasterDeleteValidation')
+BEGIN
+	DROP PROCEDURE WMS_CheckMasterDeleteValidation
+END
+GO
+
+CREATE  PROCEDURE WMS_CheckMasterDeleteValidation
+(
+	@tableName VARCHAR(MAX),
+	@ignoreTablelist VARCHAR(max),
+	@referenceId NUMERIC(18,0),
+	@returnValue NUMERIC(18,0) out
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+		
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
+	
+	CREATE TABLE #temp(  
+		ID INT IDENTITY(1, 1),   
+		TableName VARCHAR(MAX),
+		ColumName VARCHAR(MAX),
+	)  
+
+	INSERT INTO #temp
+	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
+	INNER JOIN sys.columns AS SC 
+	ON SC.object_id = ST.object_id
+	WHERE (SC.name like '%'+@tableName+'Id')
+	AND ST.type_desc = 'USER_TABLE'
+	AND ST.name NOT LIKE '%History'
+	AND ST.Name not in (
+	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
+
+	DECLARE @NumberofRow INT= (SELECT COUNT(*) FROM #temp) 
+	DECLARE @inirow INT=1;  
+
+
+	WHILE @inirow<= @NumberofRow  
+	BEGIN
+
+		DECLARE @table VARCHAR(MAX)=(SELECT TableName FROM #temp WHERE ID=@inirow)  
+		DECLARE @columName VARCHAR(MAX)=(SELECT ColumName FROM #temp WHERE ID=@inirow)  
+		DECLARE @sql NVARCHAR(MAX) = '';
+		SET @sql = @sql + 
+		'SELECT @Status = CASE WHEN Count(1) > 0 THEN '+ CONVERT(VARCHAR(18), 1)+' ELSE '+ CONVERT(VARCHAR(18), 0)+' END FROM '+@table+' WHERE '+ @columName + ' = ''' + CONVERT(VARCHAR(18), @referenceId)+''''
+		--PRINT @sql
+		exec sp_executesql @sql,N'@Status int out', @returnValue out
+	
+		IF(@returnValue=1)
+		BEGIN
+			Break;
+		END
+
+		SET @inirow = @inirow + 1; 
+	END;
+
+	
+	IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+    DROP TABLE #temp
+
+	RETURN @returnValue
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='ERP_CheckMasterDeleteValidation')
+BEGIN
+	
+	DROP PROCEDURE ERP_CheckMasterDeleteValidation
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_CheckMasterDeleteValidation 
+* PURPOSE	: For gets the user records 
+* REMARKS	: 
+* CREATED ON: 26.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE  PROCEDURE ERP_CheckMasterDeleteValidation
+(
+	@tableName varchar(MAX),
+	@ignoreTablelist varchar(max),
+	@referenceId numeric(18,0),
+	@returnValue numeric(18,0) out
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+		
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	
+	
+	CREATE TABLE #temp(  
+		ID INT IDENTITY(1, 1),   
+		TableName VARCHAR(MAX),
+		ColumName VARCHAR(MAX),
+	)  
+
+	INSERT INTO #temp
+	SELECT ST.name as TableName ,SC.name as ColumnName  FROM sys.tables AS ST 
+	INNER JOIN sys.columns AS SC 
+	ON SC.object_id = ST.object_id
+	WHERE (SC.name like '%'+@tableName+'Id')
+	AND ST.type_desc = 'USER_TABLE'
+	AND ST.name NOT LIKE '%History'
+	AND ST.Name not in (
+	SELECT * FROM WMSF_Split(@ignoreTablelist,','))
+
+	DECLARE @NumberofRow INT= (select COUNT(*) from #temp) 
+	DECLARE @inirow INT=1;  
+
+
+	WHILE @inirow<= @NumberofRow  
+	BEGIN
+
+		DECLARE @table VARCHAR(MAX)=(select TableName from #temp where ID=@inirow)  
+		DECLARE @columName VARCHAR(MAX)=(select ColumName from #temp where ID=@inirow)  
+		DECLARE @sql NVARCHAR(MAX) = '';
+		SET @sql = @sql + 
+		'SELECT @Status = CASE WHEN Count(1) > 0 THEN '+ convert(varchar(18), 1)+' ELSE '+ convert(varchar(18), 0)+' END FROM '+@table+' WHERE '+ @columName + ' = ''' + convert(varchar(18), @referenceId)+''''
+		--PRINT @sql
+		exec sp_executesql @sql,N'@Status int out', @returnValue out
+	
+		IF(@returnValue=1)
+		BEGIN
+			Break;
+		END
+
+		SET @inirow = @inirow + 1; 
+	END;
+
+	
+	IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+    DROP TABLE #temp
+    
+	RETURN @returnValue
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+
+-- =============================================================================
+-- SECTION 8: LoginSession Table & 3 Session SPs (EthicsConnect pattern)
+-- =============================================================================
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('dbo.LoginSession', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[LoginSession](
+	[LoginSessionId] [bigint] IDENTITY(1,1) NOT NULL,
+	[UserMasterId] [numeric](18, 0) NOT NULL,
+	[TokenJti] [varchar](100) NOT NULL,
+	[ExpiresAt] [datetime] NOT NULL,
+	[IsRevoked] [bit] NOT NULL,
+	[RevokedReason] [varchar](200) NULL,
+	[RevokedDateTime] [datetime] NULL,
+	[CreatedDateTime] [datetime] NOT NULL,
+ CONSTRAINT [PK_LoginSession] PRIMARY KEY CLUSTERED 
+(
+	[LoginSessionId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[LoginSession] ADD CONSTRAINT [DF_LoginSession_IsRevoked] DEFAULT ((0)) FOR [IsRevoked]
+ALTER TABLE [dbo].[LoginSession] ADD CONSTRAINT [DF_LoginSession_CreatedDateTime] DEFAULT (getdate()) FOR [CreatedDateTime]
+CREATE NONCLUSTERED INDEX [IX_LoginSession_TokenJti] ON [dbo].[LoginSession] ([TokenJti] ASC)
+CREATE NONCLUSTERED INDEX [IX_LoginSession_UserMasterId] ON [dbo].[LoginSession] ([UserMasterId] ASC, [IsRevoked] ASC)
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_LoginSessionInsert')
+BEGIN
+	DROP PROCEDURE WMS_LoginSessionInsert
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_LoginSessionInsert]
+(
+	@UserMasterId NUMERIC(18, 0),
+	@TokenJti VARCHAR(100),
+	@ExpiresAt DATETIME
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	-- Revoke any previous active session for concurrent login control (EthicsConnect pattern)
+	UPDATE dbo.LoginSession
+	SET IsRevoked = 1,
+	    RevokedReason = 'New login - session replaced',
+	    RevokedDateTime = GETDATE()
+	WHERE UserMasterId = @UserMasterId
+	  AND IsRevoked = 0;
+
+	INSERT INTO dbo.LoginSession (UserMasterId, TokenJti, ExpiresAt, IsRevoked, CreatedDateTime)
+	VALUES (@UserMasterId, @TokenJti, @ExpiresAt, 0, GETDATE());
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_LoginSessionGetStatus')
+BEGIN
+	DROP PROCEDURE WMS_LoginSessionGetStatus
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_LoginSessionGetStatus]
+(
+	@TokenJti VARCHAR(100)
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT TOP 1
+		LoginSessionId,
+		UserMasterId,
+		TokenJti,
+		ExpiresAt,
+		IsRevoked,
+		RevokedReason
+	FROM dbo.LoginSession WITH (NOLOCK)
+	WHERE TokenJti = @TokenJti;
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_LoginSessionRevoke')
+BEGIN
+	DROP PROCEDURE WMS_LoginSessionRevoke
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_LoginSessionRevoke]
+(
+	@TokenJti VARCHAR(100),
+	@RevokedReason VARCHAR(200) = 'User logged out'
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	UPDATE dbo.LoginSession
+	SET IsRevoked = 1,
+	    RevokedReason = @RevokedReason,
+	    RevokedDateTime = GETDATE()
+	WHERE TokenJti = @TokenJti
+	  AND IsRevoked = 0;
+END
+GO

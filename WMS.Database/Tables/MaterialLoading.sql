@@ -24,6 +24,10 @@ CREATE TABLE [dbo].[MaterialLoading](
 	[EditDateTime] [datetime] NULL,
 	[EditUserMasterId] [numeric](18, 0) NOT NULL,
 	[EditVersion] [varchar](12) NOT NULL,
+	[FromDate] [date] NULL,
+	[ToDate] [date] NULL,
+	[DocNo] [varchar](100) NULL,
+	[HistoryId] [bigint] NULL,
  CONSTRAINT [PK_MaterialLoading_MaterialLoadingId] PRIMARY KEY CLUSTERED 
 (
 	[MaterialLoadingId] ASC

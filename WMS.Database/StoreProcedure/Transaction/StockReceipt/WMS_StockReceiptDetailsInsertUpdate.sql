@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_StockReceiptDetailsInsertUpdate
@@ -36,7 +36,9 @@ CREATE PROCEDURE [WMS_StockReceiptDetailsInsertUpdate]
 	@palletMasterId NUMERIC(18,0),
 	@locationMasterId NUMERIC(18,0),
 	@batchStatus VARCHAR(25),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -46,6 +48,8 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE	@return_value NUMERIC(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 		
 	DECLARE @previousQuantity numeric(18,3) = 0 -- new added
 	DECLARE @differenceQuantity numeric(18,3) = 0 -- new added
@@ -106,6 +110,25 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		SELECT @parentHistoryId = SR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM StockReceipt SR WITH(NOLOCK)
+		WHERE SR.StockReceiptId = @stockReceiptId;
+
+		INSERT INTO StockReceiptDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, StockReceiptHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM StockReceiptDetails WITH(NOLOCK)
+		WHERE StockReceiptDetailsId = @stockReceiptDetailsId;
 
 		SET @previousQuantity =  (SELECT top 1 Quantity FROM stockReceiptDetails WHERE stockReceiptDetailsId=@stockReceiptDetailsId	)
 

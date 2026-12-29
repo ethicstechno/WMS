@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using NuGet.Packaging;
 using System.Net;
 using WMS.BLL.Common;
@@ -6,6 +6,7 @@ using WMS.BLL.Master;
 using WMS.BLL.Transaction;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Global;
 using WMS.Model.Master;
 using WMS.Model.Tansaction;
@@ -101,7 +102,7 @@ namespace WMS.Web.Controllers
             {
                 model.YearId = this.GetFinancialYearDatewise(model.DocumentDate);// this.YearId;
                 model.EntryUserMasterId = this.UserMasterID;
-                statusCode = bllStockReceipt.InsertUpdate(model);
+                statusCode = bllStockReceipt.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
             }
             catch (Exception ex)
             {
@@ -115,7 +116,7 @@ namespace WMS.Web.Controllers
         public IActionResult DeleteStockReceipt(decimal Id = 0)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllStockReceipt.DeleteStockReceipt(Id);
+            statusCode = bllStockReceipt.DeleteStockReceipt(Id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
         [HttpGet]

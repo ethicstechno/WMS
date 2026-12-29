@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_StockReceiptDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_StockReceiptDetailsDelete]
 (
 	@stockReceiptDetailsId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -38,6 +40,8 @@ BEGIN
 	DECLARE @mTotalDetailsQuantity DECIMAL(18,3) = 0
 	DECLARE @mTotalItemAmount NUMERIC(18, 2) = 0	
 	DECLARE @transactionMode VARCHAR(2) = ''
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 	
 	-- set Qty & Batchno from WMS 
 	SELECT @WMSQty = Quantity
@@ -124,6 +128,27 @@ BEGIN
 			DELETE FROM Munim003..StockReceiptDetails WHERE StockReceiptDetailsId = @mStockReceiptDetailsId And Quantity = 0
 		END
 		-- Delete from WMS
+		SELECT @parentHistoryId = SR.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM StockReceiptDetails SRD WITH(NOLOCK)
+		LEFT JOIN StockReceipt SR WITH(NOLOCK) ON SR.StockReceiptId = SRD.StockReceiptId
+		WHERE SRD.StockReceiptDetailsId = @stockReceiptDetailsId;
+
+		INSERT INTO StockReceiptDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, StockReceiptHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			StockReceiptDetailsId, StockReceiptId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, Remarks,
+			DivisionMasterId, PalletMasterId, LocationMasterId, BatchStatus, @parentHistoryId
+		FROM StockReceiptDetails WITH(NOLOCK)
+		WHERE StockReceiptDetailsId = @stockReceiptDetailsId;
+
 		DELETE FROM StockReceiptDetails where StockReceiptDetailsId=@stockReceiptDetailsId
 	
 		SET @returnValue=1

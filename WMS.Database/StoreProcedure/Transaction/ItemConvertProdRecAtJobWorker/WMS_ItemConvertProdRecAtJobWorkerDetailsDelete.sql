@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsDelete')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsDelete')
 BEGIN
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsDelete
 END
@@ -18,7 +18,9 @@ GO
 CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDetailsDelete]
 (
 	@itemConvertProdRecAtJobWorkerDetailsId NUMERIC(18,0),
-	@returnValue bit OUT
+	@returnValue bit OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -37,9 +39,35 @@ BEGIN
 	DECLARE @outQuantity DECIMAL(18,3) = 0
 	DECLARE @mProdRecAtJobWorkerDetailsId DECIMAL(18,0) = 0
 	DECLARE @mProdRecAtJobWorkerBatchDetailsId DECIMAL(18,0) = 0
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 
 	IF EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorkerDetails  WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerDetailsId =@itemConvertProdRecAtJobWorkerDetailsId)
 	BEGIN
+		SELECT @parentHistoryId = ICP.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvertProdRecAtJobWorkerDetails ICPD WITH(NOLOCK)
+		LEFT JOIN ItemConvertProdRecAtJobWorker ICP WITH(NOLOCK) ON ICP.ItemConvertProdRecAtJobWorkerId = ICPD.ItemConvertProdRecAtJobWorkerId
+		WHERE ICPD.ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId;
+
+		INSERT INTO ItemConvertProdRecAtJobWorkerDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertProdRecAtJobWorkerHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
+			ItemConvertProdRecAtJobWorkerDetailsId, ItemConvertProdRecAtJobWorkerId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertProdRecAtJobWorkerDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertProdRecAtJobWorkerDetails WITH(NOLOCK)
+		WHERE ItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId OR ParentItemConvertProdRecAtJobWorkerDetailsId = @itemConvertProdRecAtJobWorkerDetailsId;
 		/*
 		SELECT @inProdRecAtJobWorkerBatchDetailsStockId = 
 		ReferanceBatchDetailsStockId FROM ItemConvertProdRecAtJobWorkerDetails 

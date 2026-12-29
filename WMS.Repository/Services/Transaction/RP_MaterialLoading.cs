@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -27,7 +27,7 @@ namespace WMS.Repository.Services.Transaction
             context = _context;
         }
         #endregion
-        public bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteMaterialLoading(decimal materialLoadingId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -40,6 +40,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_MaterialLoadingDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@materialLoadingId", materialLoadingId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -55,7 +57,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteMaterialLoadingDetails(decimal materialLoadingDetailsId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteMaterialLoadingDetails(decimal materialLoadingDetailsId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -68,6 +70,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_MaterialLoadingDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@materialLoadingDetailsId", materialLoadingDetailsId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -83,7 +87,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return returnValue;
         }
-        public bool DeleteMaterialLoadingAdviceDetails(decimal materialLoadingDetailsPalletLinkId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteMaterialLoadingAdviceDetails(decimal materialLoadingDetailsPalletLinkId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -96,6 +100,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.CommandText = "WMS_MaterialLoadingAdviceDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@materialLoadingDetailsPalletLinkId", materialLoadingDetailsPalletLinkId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -253,7 +259,7 @@ namespace WMS.Repository.Services.Transaction
             return materialLoading.MaterialLoadingId ;
 
         }
-        public decimal InsertUpdateMaterialLoadingDetails(GlobalDetailList materialLoadingDetails, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdateMaterialLoadingDetails(GlobalDetailList materialLoadingDetails, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -275,6 +281,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@salesAdviceDetailsId", materialLoadingDetails.SalesAdviceDetailsId, DbType.Decimal);
                 parameter.AddParam("@salesAdviceDetailsCalculationId", materialLoadingDetails.SalesAdviceDetailsCalculationId, DbType.Decimal);
                 parameter.AddParam("@divisionMasterId", materialLoadingDetails.DivisionMasterId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -289,7 +297,7 @@ namespace WMS.Repository.Services.Transaction
             }
             return materialLoadingDetails.MaterialLoadingDetailsId;
         }
-        public decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdateMaterialLoadingDetailsPalletLink(MaterialLoadingDetailsPalletLink itemDetailsPalletLink, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -313,6 +321,8 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@referanceType", itemDetailsPalletLink.ReferanceType);
                 parameter.AddParam("@documentDetailsId", itemDetailsPalletLink.DocumentDetailsId, DbType.Decimal);
                 parameter.AddParam("@documentType", itemDetailsPalletLink.DocumentType);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

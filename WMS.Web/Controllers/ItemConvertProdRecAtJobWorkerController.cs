@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using NuGet.Packaging;
 using System.Net;
 using WMS.BLL.Common;
@@ -6,6 +6,7 @@ using WMS.BLL.Master;
 using WMS.BLL.Transaction;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Global;
 using WMS.Model.Tansaction;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
@@ -72,7 +73,7 @@ namespace WMS.Web.Controllers
                 model.EntryUserMasterId = this.UserMasterID;
                 model.CompanyMasterId = this.CompanyMasterId;
                 model.BranchGodownMasterId = this.BranchGodownMasterId;
-                statusCode = bllItemConvertProdRecAtJobWorker.InsertUpdate(model);
+                statusCode = bllItemConvertProdRecAtJobWorker.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
             }
             catch (Exception ex)
             {
@@ -86,7 +87,7 @@ namespace WMS.Web.Controllers
         public IActionResult DeleteItemConvertProdRecAtJobWorker(decimal Id = 0)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(Id);
+            statusCode = bllItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorker(Id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
         [HttpGet]

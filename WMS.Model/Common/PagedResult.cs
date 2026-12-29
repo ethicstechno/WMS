@@ -12,6 +12,11 @@ namespace WMS.Model.Common
         public int RecordsFiltered { get; set; }
         public IReadOnlyList<T> Data { get; set; } = Array.Empty<T>();
 
+        /// <summary>
+        /// Optional grand totals across all filtered records (e.g. totalQuantity, totalOWQuantity, totalIWQuantity).
+        /// </summary>
+        public Dictionary<string, decimal>? Totals { get; set; }
+
         public int TotalPages => PageSize > 0 ? (int)Math.Ceiling((double)RecordsFiltered / PageSize) : 0;
     }
 }

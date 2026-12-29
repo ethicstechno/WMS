@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -52,6 +52,7 @@ namespace WMS.Model.Tansaction
         public string DocNo { get; set; }
         [DisplayName("Advice Category")]
         public decimal CategoryMasterId { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
         public string ToDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public string FromDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);
         public decimal LocationMasterId { get; set; }

@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationTransferGet
@@ -26,7 +26,13 @@ CREATE PROCEDURE [WMS_LocationTransferGet]
 	@palletMasterId NUMERIC(18,0)=0,
 	@itemMasterId NUMERIC(18,0)=0,
 	@companyMasterId NUMERIC(18,0)=0,
-	@branchGodownMasterId NUMERIC(18,0)=0
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
 )
 WITH ENCRYPTION
 AS
@@ -34,6 +40,117 @@ BEGIN
 	
 	SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			LocationTransferId      NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo              INT,
+			DocumentDate            DATE,
+			CurrentLocationMasterId NUMERIC(18,0),
+			ToLocationMasterId      NUMERIC(18,0),
+			PalletMasterId          NUMERIC(18,0),
+			TotalCount              INT
+		);
+
+		SELECT
+			SR.LocationTransferId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.CurrentLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.PalletMasterId
+		INTO #Filtered
+		FROM dbo.LocationTransfer SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.CurrentLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON SR.ToLocationMasterId      = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON SR.PalletMasterId          = PM.PalletMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@currentLocationMasterId = 0 OR SR.CurrentLocationMasterId = @currentLocationMasterId)
+		  AND (@tolocationMasterId      = 0 OR SR.ToLocationMasterId      = @tolocationMasterId)
+		  AND (@palletMasterId          = 0 OR SR.PalletMasterId          = @palletMasterId)
+		  AND (@itemMasterId            = 0 OR EXISTS (
+				SELECT 1 FROM dbo.LocationTransferDetails d WITH (NOLOCK)
+				WHERE d.LocationTransferId = SR.LocationTransferId AND d.ItemMasterId = @itemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		INSERT INTO #PageHeaders
+		SELECT
+			LocationTransferId, DocumentNo, DocumentDate,
+			CurrentLocationMasterId, ToLocationMasterId,
+			PalletMasterId, @TotalRecords
+		FROM #Filtered
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+			LocationTransferId DESC
+		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+		OPTION (RECOMPILE);
+
+		SELECT
+			PH.LocationTransferId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FROMLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName,
+			ISNULL(Agg.UsedQuantity, 0)  AS UsedQuantity,
+			ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				LTD.LocationTransferId,
+				ISNULL(SUM(LTD.Quantity), 0) - ISNULL(SUM(LTD.PendingQuantity), 0) AS UsedQuantity,
+				ISNULL(SUM(LTD.Quantity), 0) AS TotalQuantity
+			FROM dbo.LocationTransferDetails LTD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.LocationTransferId = LTD.LocationTransferId
+			GROUP BY LTD.LocationTransferId
+		) Agg ON Agg.LocationTransferId = PH.LocationTransferId
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON PH.CurrentLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON PH.ToLocationMasterId      = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON PH.PalletMasterId          = PM.PalletMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			PH.LocationTransferId DESC;
+
+		SELECT ISNULL(SUM(LTD.Quantity), 0) AS totalQuantity
+		FROM dbo.LocationTransferDetails LTD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.LocationTransferId = LTD.LocationTransferId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
 	DECLARE @sqlString NVARCHAR(max) =''
 
 	SET @sqlString = '

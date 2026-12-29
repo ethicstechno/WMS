@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsInsertUpdate')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsInsertUpdate')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertDetailsInsertUpdate
@@ -42,7 +42,9 @@ CREATE PROCEDURE [WMS_ItemConvertDetailsInsertUpdate]
 	@toPalletMasterId NUMERIC(18,0),
 	@toLocationMasterId NUMERIC(18,0),
 	@iReferanceBatchDetailsStockId NUMERIC(18,0),
-	@returnValue NUMERIC(18,0) OUT
+	@returnValue NUMERIC(18,0) OUT,
+	@actionByUserMasterId BIGINT = NULL,
+	@actionReason VARCHAR(1000) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -52,6 +54,8 @@ BEGIN
 	SET XACT_ABORT ON    
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 	DECLARE	@return_value NUMERIC(18,0)
+	DECLARE @parentHistoryId BIGINT = NULL;
+	DECLARE @effActionBy BIGINT = 0;
 	DECLARE @InwardId NUMERIC(18,0) = 0
 	DECLARE @itemConvertDetailsId1  NUMERIC(18,0) = 0
 	DECLARE @inwardPreviousQty Decimal(18, 3) = 0
@@ -207,7 +211,30 @@ BEGIN
 	ELSE
 	BEGIN
 	--print 'else';
-	
+		SELECT @parentHistoryId = IC.HistoryId,
+		       @effActionBy = ISNULL(@actionByUserMasterId, 0)
+		FROM ItemConvert IC WITH(NOLOCK)
+		WHERE IC.ItemConvertId = @itemConvertId;
+
+		INSERT INTO ItemConvertDetailsHistory
+		(
+			ActionByUserMasterId, ActionDateTime, ActionType, ActionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			ItemConvertHistoryId
+		)
+		SELECT
+			ISNULL(@effActionBy, 0), GETDATE(), 'UPDATE', @actionReason,
+			ItemConvertDetailsId, ItemConvertId, ItemMasterId, Quantity, PendingQuantity,
+			Unit, BatchNo, ReferanceBatchDetailsStockId, ReferanceType, TransactionType,
+			ParentItemConvertDetailsId, Remarks, DocumentDetailsId, DocumentType, DivisionMasterId,
+			FromPalletMasterId, FromLocationMasterId, ToPalletMasterId, ToLocationMasterId,
+			@parentHistoryId
+		FROM ItemConvertDetails WITH(NOLOCK)
+		WHERE ItemConvertDetailsId = @itemConvertDetailsId OR ParentItemConvertDetailsId = @itemConvertDetailsId;
+
 		SELECT @InwardId = itemConvertDetailsId,@inwardPreviousQty = Quantity 
 		FROM itemConvertDetails
 		WHERE  ParentItemConvertDetailsId = @itemConvertDetailsId
@@ -331,7 +358,7 @@ BEGIN
 		Select 
 		@WMS_AvailableQuantity=SUM(SID.AvailableQuantity)
 		From RptView_StockInwardDetails SID 
-		Inner Join #TempAllotedDetails TAD on Replace(SID.TableName,'BatchDetails','')=TAD.TableName and SID.ReferenceId=TAD.ReferenceId
+		Inner Join #TempAllotedDetails TAD on Replace(SID.TableName,'BatchDetails','') COLLATE DATABASE_DEFAULT =TAD.TableName and SID.ReferenceId=TAD.ReferenceId
 		
 				
 		--Print (@WMS_AvailableQuantity)

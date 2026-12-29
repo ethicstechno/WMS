@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Reflection;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model;
+using WMS.Web.Models;
 using WMS.Model.Common;
 using WMS.Model.Master;
 using IHostingEnvironment = Microsoft.AspNetCore.Hosting.IHostingEnvironment;
@@ -74,7 +75,7 @@ namespace WMS.Web.Controllers
                     //model.Password = encryptPass;
 
                     model.EntryUserMasterId = this.UserMasterID;
-                    var result = bllUserMaster.InsertUpdate(model);
+                    var result = bllUserMaster.InsertUpdate(model, SessionUtility.FormID.ToDecimal());
                     if (result.Code == (int)HttpStatusCode.OK)
                     {
                         ViewBag.MessageType = ErrorType.S.ToString();
@@ -109,7 +110,7 @@ namespace WMS.Web.Controllers
         public IActionResult Delete(decimal id)
         {
             StatusCode statusCode = new StatusCode();
-            statusCode = bllUserMaster.Delete(id);
+            statusCode = bllUserMaster.Delete(id, (long)UserMasterID, SessionUtility.FormID.ToDecimal());
             return Json(statusCode);
         }
         [HttpPost]

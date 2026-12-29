@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -22,7 +22,7 @@ namespace WMS.Repository.Services.Master
         {
             context = _context;
         }
-        public bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext)
+        public bool Delete(decimal userRoleId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -35,6 +35,8 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandText = "WMS_UserRoleDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userRoleId", userRoleId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -49,7 +51,7 @@ namespace WMS.Repository.Services.Master
             }
             return returnValue;
         }
-        public bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext)
+        public bool DeleteAllUserRoleDetails(decimal userRoleId, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             bool returnValue = false;
             try
@@ -62,6 +64,8 @@ namespace WMS.Repository.Services.Master
                 parameter.CommandText = "WMS_UserRoleDetailsDelete";
                 parameter.CommandType = CommandType.StoredProcedure;
                 parameter.AddParam("@userRoleId", userRoleId, DbType.Decimal);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Boolean, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
@@ -140,7 +144,7 @@ namespace WMS.Repository.Services.Master
             }
             return userRole.UserRoleId;
         }
-        public decimal InsertUpdate(UserRoleDetails userRole, string connectionString, SqlDbConnection dbContext)
+        public decimal InsertUpdate(UserRoleDetails userRole, string connectionString, SqlDbConnection dbContext, long? actionByUserMasterId = null)
         {
             try
             {
@@ -160,6 +164,8 @@ namespace WMS.Repository.Services.Master
                 parameter.AddParam("@allowDelete", userRole.AllowDelete, DbType.Boolean);
                 parameter.AddParam("@allowView", userRole.AllowView, DbType.Boolean);
                 parameter.AddParam("@menuType", userRole.MenuType, DbType.Boolean);
+                if (actionByUserMasterId.HasValue && actionByUserMasterId.Value > 0)
+                    parameter.AddParam("@actionByUserMasterId", actionByUserMasterId.Value, DbType.Int64);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
