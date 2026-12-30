@@ -1,9 +1,11 @@
 # ====================================================================
 # WMS LIVE SINGLE-PORT DEPLOYMENT (PowerShell - Run as Administrator)
-# Port: 6054  |  Folder: C:\inetpub\wwwroot\WMS\API
+# Port: 6054
+# API : C:\inetpub\wwwroot\WMS\API
+# UI  : C:\inetpub\wwwroot\WMS\API\wwwroot\WEB  (Attachment/uploads safe!)
 # ====================================================================
 
-# 1. Project folder ma jao & build/publish karo
+# 1. Build & Publish (API + UI -> wwwroot\WEB)
 Set-Location "D:\Divyesh\Projects\WMS"
 
 $publishDir = "D:\Publish\WMS_SinglePort"
@@ -15,28 +17,39 @@ Push-Location "WMS.UI"
 npm run build
 Pop-Location
 
-$wwwroot = Join-Path $publishDir "wwwroot"
-New-Item -ItemType Directory -Path $wwwroot -Force | Out-Null
-Get-ChildItem "WMS.UI\dist" -Exclude "web.config" | Copy-Item -Destination $wwwroot -Recurse -Force
+$webUiDir = Join-Path $publishDir "wwwroot\WEB"
+New-Item -ItemType Directory -Path $webUiDir -Force | Out-Null
+Get-ChildItem "WMS.UI\dist" -Exclude "web.config" | Copy-Item -Destination $webUiDir -Recurse -Force
 
-# 2. IIS stop kari C:\inetpub\wwwroot\WMS\API ma copy karo
+# 2. Live Server (C:\inetpub\wwwroot\WMS\API) ma deploy karo
 iisreset /stop
 
 Copy-Item "$publishDir\*" "C:\inetpub\wwwroot\WMS\API" -Recurse -Force
 
-# (Safety check: wwwroot andar web.config hoy to delete karo)
-if (Test-Path "C:\inetpub\wwwroot\WMS\API\wwwroot\web.config") {
-    Remove-Item "C:\inetpub\wwwroot\WMS\API\wwwroot\web.config" -Force
+# Old wwwroot\WEB clean kari fresh UI mukva (Attachment safe rahese)
+$liveWeb = "C:\inetpub\wwwroot\WMS\API\wwwroot\WEB"
+if (Test-Path $liveWeb) { Remove-Item $liveWeb -Recurse -Force }
+New-Item -ItemType Directory -Path $liveWeb -Force | Out-Null
+Copy-Item "$webUiDir\*" $liveWeb -Recurse -Force
+
+# Juna root wwwroot ma UI files padi hoy to clean karva mate (Attachment/uploads ne touch nahi kare)
+foreach ($oldFile in @("index.html","config.json","favicon.ico","favicon-32x32.png","favicon-192x192.png","apple-touch-icon.png","web.config")) {
+    $p = Join-Path "C:\inetpub\wwwroot\WMS\API\wwwroot" $oldFile
+    if (Test-Path $p) { Remove-Item $p -Force }
+}
+foreach ($oldDir in @("assets","img")) {
+    $p = Join-Path "C:\inetpub\wwwroot\WMS\API\wwwroot" $oldDir
+    if (Test-Path $p) { Remove-Item $p -Recurse -Force }
 }
 
 iisreset /start
 
-Write-Host "LIVE DEPLOY DONE!" -ForegroundColor Green
+Write-Host "LIVE DEPLOY DONE! (UI is now cleanly in wwwroot\WEB)" -ForegroundColor Green
 
 # ====================================================================
-# IIS MANAGER MA 2 CHECK (First time only):
-# 1. 6053 (API) site -> STOP karo
-# 2. 6054 site -> Basic Settings -> Physical path = C:\inetpub\wwwroot\WMS\API
-#    (AppPool -> .NET CLR version = No Managed Code)
-# Test: http://192.168.1.73:6054/
+# PACHHI ONLY UI UPDATE KARVU HOY TO (NO IIS RESTART NEEDED):
+#   Set-Location "D:\Divyesh\Projects\WMS\WMS.UI"
+#   npm run build
+#   Remove-Item "C:\inetpub\wwwroot\WMS\API\wwwroot\WEB\*" -Recurse -Force
+#   Get-ChildItem "dist" -Exclude "web.config" | Copy-Item -Destination "C:\inetpub\wwwroot\WMS\API\wwwroot\WEB" -Recurse -Force
 # ====================================================================

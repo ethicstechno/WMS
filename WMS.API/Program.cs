@@ -189,13 +189,43 @@ app.UseSwaggerUI(c =>
 
 app.UseResponseCompression();
 app.UseCors("CorsPolicy");
-app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(); // Serves wwwroot (e.g. /Attachment, /uploads)
+
+var webUiPath = Path.Combine(app.Environment.WebRootPath, "WEB");
+if (Directory.Exists(webUiPath))
+{
+    var webFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webUiPath);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webFileProvider });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = webFileProvider });
+}
+else
+{
+    app.UseDefaultFiles();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapFallbackToFile("index.html");
+if (Directory.Exists(webUiPath))
+{
+    app.MapFallback(async context =>
+    {
+        var indexPath = Path.Combine(webUiPath, "index.html");
+        if (File.Exists(indexPath))
+        {
+            context.Response.ContentType = "text/html";
+            await context.Response.SendFileAsync(indexPath);
+        }
+        else
+        {
+            context.Response.StatusCode = 404;
+        }
+    });
+}
+else
+{
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();
