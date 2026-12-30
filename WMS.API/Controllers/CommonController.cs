@@ -418,6 +418,33 @@ namespace WMS.API.Controllers
 
             return Ok(new { code = 200, data = new { totalCount, items } });
         }
+
+        [HttpGet("data-lock")]
+        public async Task<IActionResult> DataLockGet(
+            [FromQuery] decimal formId = 0,
+            CancellationToken cancellationToken = default)
+        {
+            using var conn = (Microsoft.Data.SqlClient.SqlConnection)_dapper.CreateConnection();
+            await conn.OpenAsync(cancellationToken);
+
+            var rows = (await conn.QueryAsync<DataLockDto>(new CommandDefinition(
+                "WMS_DataLockGet",
+                new
+                {
+                    FormId = formId > 0 ? formId : CurrentFormId,
+                    CompanyMasterId = CompanyMasterId
+                },
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: cancellationToken))).AsList();
+
+            return Ok(new { code = 200, data = rows });
+        }
+    }
+
+    public class DataLockDto
+    {
+        public decimal CategoryMasterId { get; set; }
+        public string DataLockTillDate { get; set; } = string.Empty;
     }
 
     public class DropDownPagedItem

@@ -7,6 +7,7 @@ export interface DetailColumn<TRow> {
   key: string
   header: string
   headerNode?: ReactNode
+  required?: boolean
   sortKey?: string
   align?: 'left' | 'right' | 'center'
   headerClassName?: string
@@ -120,6 +121,7 @@ export function ResponsiveDetailTable<TRow>({
                       {primaryCol.mobileLabel
                         ? primaryCol.mobileLabel(row, origIdx)
                         : primaryCol.header}
+                      {primaryCol.required ? <span className="ml-0.5 text-rose-500">*</span> : null}
                     </label>
                     {primaryCol.render(row, origIdx)}
                   </div>
@@ -141,6 +143,7 @@ export function ResponsiveDetailTable<TRow>({
                   >
                     <label className="wms-label">
                       {col.mobileLabel ? col.mobileLabel(row, origIdx) : col.header}
+                      {col.required ? <span className="ml-0.5 text-rose-500">*</span> : null}
                     </label>
                     {col.render(row, origIdx)}
                   </div>
@@ -192,6 +195,7 @@ export function ResponsiveDetailTable<TRow>({
                       } ${stickyCls} ${col.headerClassName || ''}`}
                   >
                     {col.headerNode ?? col.header}
+                    {col.required ? <span className="ml-0.5 text-rose-500">*</span> : null}
                     {sortable && renderSortIcon ? renderSortIcon(col.sortKey!) : null}
                   </th>
                 )

@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { api } from '../api/client'
 import { API_ENDPOINTS } from '../api/endpoints'
+import { toInputDate } from '../common/dateUtils'
 import { useAuth } from '../contexts/AuthContext'
 
 /**
@@ -23,11 +24,13 @@ export function useDocumentNo(
       const companyId = user?.companyMasterId || 0
       if (!companyId) return
       const reqId = ++reqIdRef.current
+      // Convert dd/MM/yyyy -> yyyy-MM-dd so server Convert.ToDateTime parses cleanly in any OS culture
+      const isoDate = toInputDate(docDate)
       const qs = new URLSearchParams({
         tableName,
         companyMasterId: String(companyId),
         categoryMasterId: String(categoryId || 0),
-        documentDate: docDate,
+        documentDate: isoDate,
       }).toString()
       try {
         const res = await api.get<number>(`${API_ENDPOINTS.COMMON_DOCUMENT_NO}?${qs}`)

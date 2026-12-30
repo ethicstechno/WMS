@@ -100,8 +100,9 @@ namespace WMS.BLL.Master
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRole.UserRoleId, actionText, userRole.EntryUserMasterId, userRole.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, userRole.UserRoleId, actionText, userRole.EntryUserMasterId, userRole.EntryVersion);
 				statusCode.Code = (int)HttpStatusCode.OK;
+				statusCode.Data = userRole.UserRoleId;
 				statusCode.Message = MessageResources.Recordsave;
 			}
 			catch (Exception e)
@@ -165,8 +166,6 @@ namespace WMS.BLL.Master
 				    statusCode.Message = _beforeDelValMsg;
 				    return statusCode;
 				}
-				// UserDefineEvent: BEFORE DELETE (new connection)
-				BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRoleId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
 				bool result = rp_UserRole.Delete(userRoleId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
@@ -183,7 +182,7 @@ namespace WMS.BLL.Master
 				{
 				    context.CommitTransaction();
 				    // UserDefineEvent: AFTER DELETE (post-commit)
-				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, userRoleId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+				    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, userRoleId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
 					statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userRole), this.ToString(), "Delete");

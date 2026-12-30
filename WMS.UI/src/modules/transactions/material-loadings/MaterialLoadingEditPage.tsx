@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
+import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useTableSort, compareValues } from '../../../hooks/useTableSort'
 import { EditPageHeader } from '../../../common/EditPageHeader'
@@ -179,6 +180,16 @@ export function MaterialLoadingEditPage() {
     setForm((prev) => ({ ...prev, documentNo: docNo }))
   }, [])
   const fetchDocNo = useDocumentNo('MaterialLoading', isEdit, handleDocNo)
+  const { checkDateLock } = useDataLock(getFormId('MaterialLoading'), !isViewOnly)
+
+  useEffect(() => {
+    if (!isEdit || loading || serverViewOnly) return
+    const lock = checkDateLock(form.documentDate, form.categoryMasterId)
+    if (lock.locked) {
+      setIsViewOnly(true)
+      setAlert({ type: 'warning', message: lock.message! })
+    }
+  }, [isEdit, loading, serverViewOnly, form.documentDate, form.categoryMasterId, checkDateLock])
 
   useEffect(() => {
     let active = true
@@ -743,6 +754,11 @@ export function MaterialLoadingEditPage() {
     e.preventDefault()
     if (isViewOnly) return
     if (saving) return
+    const dateLock = checkDateLock(form.documentDate, form.categoryMasterId)
+    if (dateLock.locked) {
+      setAlert({ type: 'warning', message: dateLock.message! })
+      return
+    }
     const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
@@ -845,6 +861,11 @@ export function MaterialLoadingEditPage() {
               documentDateMax={fyBounds.max}
               documentDateError={fieldErrors.documentDate}
               onDocumentDateChange={(d) => {
+                const lock = checkDateLock(d, form.categoryMasterId)
+                if (lock.locked) {
+                  setAlert({ type: 'warning', message: lock.message! })
+                  return
+                }
                 setForm((p) => ({ ...p, documentDate: d }))
                 clearFieldError('documentDate')
                 fetchDocNo(0, d)
@@ -908,6 +929,10 @@ export function MaterialLoadingEditPage() {
                   setForm({ ...form, categoryMasterId: id })
                   if (id > 0 && String(form.docNo ?? '').trim()) clearFilterErrors()
                   else clearFieldError('categoryMasterId')
+                  const lock = checkDateLock(form.documentDate, id)
+                  if (lock.locked) {
+                    setAlert({ type: 'warning', message: lock.message! })
+                  }
                 },
               }}
               dateRange={{

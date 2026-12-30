@@ -25,6 +25,7 @@ export const API_ENDPOINTS = {
   LOOKUPS: '/lookups',
   AUDIT_HISTORY: '/common/audit-history',
   COMMON_DOCUMENT_NO: '/common/document-no',
+  COMMON_DATA_LOCK: '/common/data-lock',
   COMMON_PALLETS: '/common/pallets',
   COMMON_PALLETS_PAGED: '/common/pallets/paged',
   COMMON_LOCATIONS: '/common/locations',

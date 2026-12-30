@@ -160,8 +160,9 @@ namespace WMS.BLL.Master
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMaster.UserMasterId, actionText, userMaster.EntryUserMasterId, userMaster.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, userMaster.UserMasterId, actionText, userMaster.EntryUserMasterId, userMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
+                statusCode.Data = userMaster.UserMasterId;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
@@ -193,8 +194,6 @@ namespace WMS.BLL.Master
                     statusCode.Message = _beforeDelValMsg;
                     return statusCode;
                 }
-                // UserDefineEvent: BEFORE DELETE (new connection)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
                 bool response = irp_UserMaster.Delete(userMasterId, connectionString,context, actionByUserMasterId);
                 if (response)
                 {
@@ -211,7 +210,7 @@ namespace WMS.BLL.Master
                 {
                     context.CommitTransaction();
                     // UserDefineEvent: AFTER DELETE (post-commit)
-                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, userMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+                    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, userMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(userMaster), this.ToString(), "Delete");

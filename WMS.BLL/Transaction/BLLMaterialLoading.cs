@@ -86,8 +86,9 @@ namespace WMS.BLL.Transaction
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, itemConvert.MaterialLoadingId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, itemConvert.MaterialLoadingId, actionText, itemConvert.EntryUserMasterId, itemConvert.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Data = itemConvert.MaterialLoadingId;
 					statusCode.Message = MessageResources.Recordsave;
 				}
 				else
@@ -270,8 +271,6 @@ namespace WMS.BLL.Transaction
 				    statusCode.Message = _beforeDelValMsg;
 				    return statusCode;
 				}
-				// UserDefineEvent: BEFORE DELETE (new connection)
-				BLLAfterInsertUpdate.RunEvent(connectionString, formId, materialLoadingId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
 				bool result = rp_MaterialLoading.DeleteMaterialLoading(materialLoadingId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
@@ -288,7 +287,7 @@ namespace WMS.BLL.Transaction
 				{
                     context.CommitTransaction();
 				    // UserDefineEvent: AFTER DELETE (post-commit)
-				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, materialLoadingId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+				    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, materialLoadingId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(materialLoading), this.ToString(), "Delete");

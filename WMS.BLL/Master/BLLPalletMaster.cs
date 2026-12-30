@@ -141,8 +141,9 @@ namespace WMS.BLL.Master
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMaster.PalletMasterId, actionText, palletMaster.EntryUserMasterId, palletMaster.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, palletMaster.PalletMasterId, actionText, palletMaster.EntryUserMasterId, palletMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
+                statusCode.Data = palletMaster.PalletMasterId;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
@@ -182,8 +183,6 @@ namespace WMS.BLL.Master
                     statusCode.Message = _beforeDelValMsg;
                     return statusCode;
                 }
-                // UserDefineEvent: BEFORE DELETE (new connection)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
                 bool response = irp_PalletMaster.Delete(palletMasterId, connectionString, context, actionByUserMasterId);
                 if (response)
                 {
@@ -200,7 +199,7 @@ namespace WMS.BLL.Master
                 {
                     context.CommitTransaction();
                     // UserDefineEvent: AFTER DELETE (post-commit)
-                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, palletMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+                    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, palletMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(palletMaster), this.ToString(), "Delete");

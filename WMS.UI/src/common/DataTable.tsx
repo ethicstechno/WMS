@@ -376,12 +376,12 @@ export function DataTable<T extends Record<string, unknown>>({
             <div
               key={idx}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-slate-50/70 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_14px_28px_-12px_rgba(14,76,161,0.24)] hover:ring-2 hover:ring-brand-400/25 active:scale-[0.99] dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950/60 dark:hover:border-brand-500/60 dark:hover:shadow-[0_14px_28px_-12px_rgba(59,130,246,0.28)] dark:hover:ring-brand-500/30 ${onRowClick ? 'cursor-pointer' : ''}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-slate-50/70 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_28px_-12px_rgba(14,76,161,0.24)] active:scale-[0.99] dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950/60 dark:hover:shadow-[0_14px_28px_-12px_rgba(59,130,246,0.28)] ${onRowClick ? 'cursor-pointer' : ''}`}
             >
               {/* Animated top accent stripe on hover */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#b71b1f] via-brand-500 to-rose-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand-700 via-brand-500 to-brand-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
               />
 
               {/* Subtle sheen sweep on hover */}
@@ -401,7 +401,7 @@ export function DataTable<T extends Record<string, unknown>>({
                         </div>
                         <div
                           title={title}
-                          className="mt-0.5 whitespace-normal break-words text-[15px] font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-[#ed3237] dark:text-white dark:group-hover:text-brand-300"
+                          className="mt-0.5 whitespace-normal break-words text-[15px] font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300"
                         >
                           {content}
                         </div>
@@ -711,7 +711,7 @@ export function DataTable<T extends Record<string, unknown>>({
                       <tr
                         key={idx}
                         onClick={onRowClick ? () => onRowClick(row) : undefined}
-                        className={`${isCompact ? 'h-[30px]' : 'h-[39px]'} transition-all duration-150 even:bg-slate-50/45 hover:bg-brand-50/75 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:even:bg-slate-800/20 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6] ${onRowClick ? 'cursor-pointer' : ''}`}
+                        className={`${isCompact ? 'h-[30px]' : 'h-[39px]'} transition-all duration-150 even:bg-slate-50/45 hover:bg-brand-50/75 hover:shadow-[inset_3px_0_0_0_theme(colors.brand.600)] dark:even:bg-slate-800/20 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_theme(colors.brand.500)] ${onRowClick ? 'cursor-pointer' : ''}`}
                       >
                         {effectiveColumns.map((col) => {
                           const { content, title } = renderCellContent(col, row)

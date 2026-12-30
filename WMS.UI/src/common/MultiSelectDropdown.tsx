@@ -15,6 +15,7 @@ interface MultiSelectDropdownProps {
   placeholder?: string
   searchPlaceholder?: string
   className?: string
+  disabled?: boolean
 }
 
 /**
@@ -28,6 +29,7 @@ export function MultiSelectDropdown({
   placeholder = 'Please Select',
   searchPlaceholder = 'Search...',
   className = '',
+  disabled = false,
 }: MultiSelectDropdownProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -46,6 +48,10 @@ export function MultiSelectDropdown({
     return () => document.removeEventListener('mousedown', onOutside)
   }, [])
 
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
+
   const filtered = options.filter(
     (d) =>
       Number(d.value) > 0 &&
@@ -58,10 +64,12 @@ export function MultiSelectDropdown({
       <div
         ref={triggerRef}
         role="combobox"
-        tabIndex={0}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        tabIndex={disabled ? -1 : 0}
+        aria-expanded={open && !disabled}
+        aria-disabled={disabled}
+        onClick={() => !disabled && setOpen((o) => !o)}
         onKeyDown={(e) => {
+          if (disabled) return
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
             e.preventDefault()
             setOpen(true)
@@ -71,7 +79,11 @@ export function MultiSelectDropdown({
             setOpen(false)
           }
         }}
-        className="flex min-h-[35px] w-full cursor-pointer flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[13px] outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus-within:border-brand-500 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-brand-400"
+        className={`flex min-h-[35px] w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-[13px] outline-none transition dark:border-slate-700 ${
+          disabled
+            ? 'cursor-not-allowed bg-slate-100 text-slate-500 dark:bg-slate-800/60 dark:text-slate-400'
+            : 'cursor-pointer bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus-within:border-brand-500 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-brand-400'
+        }`}
       >
         {selectedIds.length === 0 && (
           <span className="px-1 text-slate-400 dark:text-slate-500">{placeholder}</span>
@@ -81,30 +93,34 @@ export function MultiSelectDropdown({
           return (
             <span
               key={idNum}
-              className="inline-flex items-center gap-1 rounded bg-brand-600 px-2 py-0.5 text-[11px] font-medium text-white"
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white ${
+                disabled ? 'bg-brand-600/70' : 'bg-brand-600'
+              }`}
             >
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onToggle(idNum)
-                }}
-                className="hover:text-brand-200"
-              >
-                <FontAwesomeIcon icon={faTimes} className="text-[9px]" />
-              </button>
+              {!disabled && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggle(idNum)
+                  }}
+                  className="hover:text-brand-200"
+                >
+                  <FontAwesomeIcon icon={faTimes} className="text-[9px]" />
+                </button>
+              )}
               {item?.displayName || idNum}
             </span>
           )
         })}
         <FontAwesomeIcon
           icon={faChevronDown}
-          className={`ml-auto mr-1 text-[10px] text-slate-400 transition dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
+          className={`ml-auto mr-1 text-[10px] text-slate-400 transition dark:text-slate-500 ${open && !disabled ? 'rotate-180' : ''}`}
         />
       </div>
 
-      {open && (
+      {open && !disabled && (
         <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
           <div className="relative border-b border-slate-100 p-2 dark:border-slate-800">
             <FontAwesomeIcon

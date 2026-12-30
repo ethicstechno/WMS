@@ -72,6 +72,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
     {
       key: 'itemName',
       header: 'Item Name',
+      required: true,
       sortKey: 'itemName',
       sticky: 'left',
       mobile: 'primary',
@@ -102,6 +103,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
     {
       key: 'batchNo',
       header: 'Batch No',
+      required: true,
       sortKey: 'batchNo',
       headerClassName: 'min-w-[115px]',
       render: (d) => {
@@ -124,6 +126,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
     {
       key: 'quantity',
       header: 'Qty',
+      required: true,
       sortKey: 'quantity',
       align: 'right',
       headerClassName: 'min-w-[105px]',
@@ -161,6 +164,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
     {
       key: 'palletName',
       header: 'Pallet',
+      required: true,
       sortKey: 'palletName',
       mobile: 'full',
       headerClassName: 'min-w-[180px]',
@@ -200,6 +204,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
     {
       key: 'locationName',
       header: 'Location',
+      required: true,
       sortKey: 'locationName',
       mobile: 'full',
       headerClassName: 'min-w-[180px]',
@@ -354,6 +359,7 @@ export function buildItemConvertDetailColumns<TRow extends ItemConvertDetailRowB
     {
       key: 'itemName',
       header: 'Item Name',
+      required: true,
       sortKey: 'itemName',
       sticky: 'left',
       mobile: 'primary',

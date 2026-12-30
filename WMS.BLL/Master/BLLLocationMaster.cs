@@ -146,8 +146,9 @@ namespace WMS.BLL.Master
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMaster.LocationMasterId, actionText, locationMaster.EntryUserMasterId, locationMaster.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, locationMaster.LocationMasterId, actionText, locationMaster.EntryUserMasterId, locationMaster.EntryVersion);
                 statusCode.Code = (int)HttpStatusCode.OK;
+                statusCode.Data = locationMaster.LocationMasterId;
                 statusCode.Message = MessageResources.Recordsave;
             }
             catch (Exception e)
@@ -188,8 +189,6 @@ namespace WMS.BLL.Master
                     statusCode.Message = _beforeDelValMsg;
                     return statusCode;
                 }
-                // UserDefineEvent: BEFORE DELETE (new connection)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMasterId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
                 bool response = irp_LocationMaster.Delete(locationMasterId, connectionString, context, actionByUserMasterId);
                 if (response)
                 {
@@ -206,7 +205,7 @@ namespace WMS.BLL.Master
                 {
                     context.CommitTransaction();
                     // UserDefineEvent: AFTER DELETE (post-commit)
-                    BLLAfterInsertUpdate.RunEvent(connectionString, formId, locationMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+                    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, locationMasterId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
                     statusCode.Message = MessageResources.Recorddelete;
                     ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(locationMaster), this.ToString(), "Delete");

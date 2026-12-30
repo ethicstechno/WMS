@@ -1,5 +1,7 @@
 using System;
+using System.Data;
 using System.Net;
+using System.Threading.Tasks;
 using WMS.Helper;
 using WMS.Model;
 using WMS.Model.Global;
@@ -83,7 +85,7 @@ namespace WMS.BLL.Common
             return rp.UserDefineValidation(req, connectionString, context, out validationMessage);
         }
 
-        public static void RunEvent(
+        public static void ExecuteUserDefineEventIsolated(
             string connectionString,
             decimal formId,
             decimal referenceId,
@@ -91,25 +93,51 @@ namespace WMS.BLL.Common
             decimal userMasterId,
             string entryVersion)
         {
-            try
+            _ = Task.Run(() =>
             {
                 var eventContext = new SqlDbConnection();
-                var rp = new RP_AfterInsertUpdate(eventContext);
-                var req = new UserDefineRequest
+                bool transactionStarted = false;
+                try
                 {
-                    ReferenceFormId = formId,
-                    ReferenceId = referenceId,
-                    Actions = actions,
-                    UserMasterId = userMasterId,
-                    EntryVersion = entryVersion ?? string.Empty,
-                    CreatedDeviceId = string.Empty
-                };
-                rp.UserDefineEvent(req, connectionString, eventContext, out _);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLog.WriteErrorLog(ex);
-            }
+                    eventContext.BeginTransaction(connectionString, IsolationLevel.ReadCommitted);
+                    transactionStarted = true;
+
+                    var rp = new RP_AfterInsertUpdate(eventContext);
+                    var req = new UserDefineRequest
+                    {
+                        ReferenceFormId = formId,
+                        ReferenceId = referenceId,
+                        Actions = actions,
+                        UserMasterId = userMasterId,
+                        EntryVersion = entryVersion ?? string.Empty,
+                        CreatedDeviceId = string.Empty
+                    };
+
+                    bool result = rp.UserDefineEvent(req, connectionString, eventContext, out string errorMessage);
+                    if (result)
+                    {
+                        eventContext.CommitTransaction();
+                        transactionStarted = false;
+                    }
+                    else
+                    {
+                        eventContext.RollbackTransaction();
+                        transactionStarted = false;
+                        if (!string.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            ExceptionLog.WriteErrorLog(new Exception($"WMS_UserDefineEvent failed ({actions}, FormId={formId}, RefId={referenceId}): {errorMessage}"));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (transactionStarted)
+                    {
+                        try { eventContext.RollbackTransaction(); } catch (Exception rollbackEx) { ExceptionLog.WriteErrorLog(rollbackEx); }
+                    }
+                    ExceptionLog.WriteErrorLog(ex);
+                }
+            });
         }
     }
 }

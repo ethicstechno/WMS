@@ -72,8 +72,9 @@ namespace WMS.BLL.Transaction
                 }
                 context.CommitTransaction();
                 // UserDefineEvent: Add/Edit (post-commit)
-                BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion);
+                BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion);
 					statusCode.Code = (int)HttpStatusCode.OK;
+					statusCode.Data = stockReceipt.StockReceiptId;
 					statusCode.Message = MessageResources.Recordsave;
 				}
 				else
@@ -184,8 +185,6 @@ namespace WMS.BLL.Transaction
 				    statusCode.Message = _beforeDelValMsg;
 				    return statusCode;
 				}
-				// UserDefineEvent: BEFORE DELETE (new connection)
-				BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceiptId, "BEFORE DELETE", actionByUserMasterId ?? 0, string.Empty);
 				bool result = rp_StockReceipt.DeleteStockReceipt(stockReceiptId, connectionString, context, actionByUserMasterId);
 				if (result)
 				{
@@ -202,7 +201,7 @@ namespace WMS.BLL.Transaction
 				{
                     context.CommitTransaction();
 				    // UserDefineEvent: AFTER DELETE (post-commit)
-				    BLLAfterInsertUpdate.RunEvent(connectionString, formId, stockReceiptId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
+				    BLLAfterInsertUpdate.ExecuteUserDefineEventIsolated(connectionString, formId, stockReceiptId, "AFTER DELETE", actionByUserMasterId ?? 0, string.Empty);
                     statusCode.Code = (int)HttpStatusCode.OK;
 					statusCode.Message = MessageResources.Recorddelete;
 					ExceptionLog.WriteInfoLog(statusCode.Message + " : " + JsonConvert.SerializeObject(stockReceipt), this.ToString(), "Delete");

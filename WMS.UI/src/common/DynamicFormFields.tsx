@@ -120,6 +120,7 @@ export function DynamicFormFields<T extends Record<string, unknown>>({
                   selectedIds={Array.isArray(rawVal) ? (rawVal as number[]) : []}
                   onToggle={(id) => onMultiSelectToggle?.(key, id)}
                   searchPlaceholder={item.placeholder ?? 'Search...'}
+                  disabled={isDisabled}
                 />
               )
 

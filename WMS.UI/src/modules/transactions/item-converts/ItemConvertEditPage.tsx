@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
+import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
@@ -156,6 +157,16 @@ export function ItemConvertEditPage() {
     setForm((prev) => ({ ...prev, documentNo: docNo }))
   }, [])
   const fetchDocNo = useDocumentNo('ItemConvert', isEdit, handleDocNo)
+  const { checkDateLock } = useDataLock(getFormId('ItemConvert'), !isViewOnly)
+
+  useEffect(() => {
+    if (!isEdit || loading || serverViewOnly) return
+    const lock = checkDateLock(form.documentDate)
+    if (lock.locked) {
+      setIsViewOnly(true)
+      setAlert({ type: 'warning', message: lock.message! })
+    }
+  }, [isEdit, loading, serverViewOnly, form.documentDate, checkDateLock])
 
   useEffect(() => {
     let active = true
@@ -415,6 +426,11 @@ export function ItemConvertEditPage() {
     e.preventDefault()
     if (isViewOnly) return
     if (saving) return
+    const dateLock = checkDateLock(form.documentDate)
+    if (dateLock.locked) {
+      setAlert({ type: 'warning', message: dateLock.message! })
+      return
+    }
     const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
@@ -526,6 +542,11 @@ export function ItemConvertEditPage() {
               documentDateMax={fyBounds.max}
               documentDateError={fieldErrors.documentDate}
               onDocumentDateChange={(d) => {
+                const lock = checkDateLock(d)
+                if (lock.locked) {
+                  setAlert({ type: 'warning', message: lock.message! })
+                  return
+                }
                 clearFieldError('documentDate')
                 setForm((p) => ({ ...p, documentDate: d }))
                 fetchDocNo(0, d)

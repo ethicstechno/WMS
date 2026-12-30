@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
+import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
@@ -307,6 +308,16 @@ export function StockReceiptEditPage() {
   const fetchDocNo = useDocumentNo('StockReceipt', isEdit, (docNo) => {
     setForm((prev) => ({ ...prev, documentNo: docNo }))
   })
+  const { checkDateLock } = useDataLock(getFormId('StockReceipt'), !isViewOnly)
+
+  useEffect(() => {
+    if (!isEdit || loading || serverViewOnly) return
+    const lock = checkDateLock(form.documentDate, form.categoryMasterId)
+    if (lock.locked) {
+      setIsViewOnly(true)
+      setAlert({ type: 'warning', message: lock.message! })
+    }
+  }, [isEdit, loading, serverViewOnly, form.documentDate, form.categoryMasterId, checkDateLock])
 
   useEffect(() => {
     let active = true
@@ -477,6 +488,11 @@ export function StockReceiptEditPage() {
     e.preventDefault()
     if (isViewOnly) return
     if (saving) return
+    const dateLock = checkDateLock(form.documentDate, form.categoryMasterId)
+    if (dateLock.locked) {
+      setAlert({ type: 'warning', message: dateLock.message! })
+      return
+    }
     const headerError = validateTransactionHeader(form.companyMasterId, form.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
@@ -496,9 +512,9 @@ export function StockReceiptEditPage() {
       if (!row.itemMasterId || row.itemMasterId <= 0) errs[`row_${i}_item`] = 'Required'
       if (!row.batchNo || row.batchNo.replace(/\s+/g, '').length === 0) errs[`row_${i}_batchNo`] = 'Required'
       if (!Number(row.quantity) || Number(row.quantity) <= 0) errs[`row_${i}_quantity`] = 'Must be > 0'
-      const resolvedPalletId = row.palletMasterId || form.palletMasterId
+      const resolvedPalletId = row.palletMasterId || 0
       if (!resolvedPalletId || resolvedPalletId <= 0) errs[`row_${i}_pallet`] = 'Required'
-      const resolvedLocationId = row.locationMasterId || form.locationMasterId
+      const resolvedLocationId = row.locationMasterId || 0
       if (!resolvedLocationId || resolvedLocationId <= 0) errs[`row_${i}_location`] = 'Required'
 
       if (!firstBusinessError) {
@@ -541,10 +557,10 @@ export function StockReceiptEditPage() {
       stockReceiptDetails: form.stockReceiptDetails.map((d) => ({
         ...d,
         divisionMasterId: form.divisionMasterId,
-        palletMasterId: d.palletMasterId || form.palletMasterId,
-        palletName: d.palletName || form.palletName,
-        locationMasterId: d.locationMasterId || form.locationMasterId,
-        locationName: d.locationName || form.locationName,
+        palletMasterId: d.palletMasterId,
+        palletName: d.palletName,
+        locationMasterId: d.locationMasterId,
+        locationName: d.locationName,
       })),
     }
 
@@ -627,6 +643,11 @@ export function StockReceiptEditPage() {
               documentDateMax={fyBounds.max}
               documentDateError={fieldErrors.documentDate}
               onDocumentDateChange={(nextDate) => {
+                const lock = checkDateLock(nextDate, form.categoryMasterId)
+                if (lock.locked) {
+                  setAlert({ type: 'warning', message: lock.message! })
+                  return
+                }
                 setForm((prev) => ({ ...prev, documentDate: nextDate }))
                 clearFieldError('documentDate')
                 fetchDocNo(form.categoryMasterId, nextDate)
@@ -709,6 +730,10 @@ export function StockReceiptEditPage() {
                   const catId = Number(val)
                   setForm((prev) => ({ ...prev, categoryMasterId: catId }))
                   clearFieldError('category')
+                  const lock = checkDateLock(form.documentDate, catId)
+                  if (lock.locked) {
+                    setAlert({ type: 'warning', message: lock.message! })
+                  }
                   fetchDocNo(catId, form.documentDate)
                 },
               }}
