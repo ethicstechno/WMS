@@ -1,0 +1,42 @@
+# ====================================================================
+# WMS LIVE SINGLE-PORT DEPLOYMENT (PowerShell - Run as Administrator)
+# Port: 6054  |  Folder: C:\inetpub\wwwroot\WMS\API
+# ====================================================================
+
+# 1. Project folder ma jao & build/publish karo
+Set-Location "D:\Divyesh\Projects\WMS"
+
+$publishDir = "D:\Publish\WMS_SinglePort"
+if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
+
+dotnet publish "WMS.API\WMS.API.csproj" -c Release -o $publishDir
+
+Push-Location "WMS.UI"
+npm run build
+Pop-Location
+
+$wwwroot = Join-Path $publishDir "wwwroot"
+New-Item -ItemType Directory -Path $wwwroot -Force | Out-Null
+Get-ChildItem "WMS.UI\dist" -Exclude "web.config" | Copy-Item -Destination $wwwroot -Recurse -Force
+
+# 2. IIS stop kari C:\inetpub\wwwroot\WMS\API ma copy karo
+iisreset /stop
+
+Copy-Item "$publishDir\*" "C:\inetpub\wwwroot\WMS\API" -Recurse -Force
+
+# (Safety check: wwwroot andar web.config hoy to delete karo)
+if (Test-Path "C:\inetpub\wwwroot\WMS\API\wwwroot\web.config") {
+    Remove-Item "C:\inetpub\wwwroot\WMS\API\wwwroot\web.config" -Force
+}
+
+iisreset /start
+
+Write-Host "LIVE DEPLOY DONE!" -ForegroundColor Green
+
+# ====================================================================
+# IIS MANAGER MA 2 CHECK (First time only):
+# 1. 6053 (API) site -> STOP karo
+# 2. 6054 site -> Basic Settings -> Physical path = C:\inetpub\wwwroot\WMS\API
+#    (AppPool -> .NET CLR version = No Managed Code)
+# Test: http://192.168.1.73:6054/
+# ====================================================================

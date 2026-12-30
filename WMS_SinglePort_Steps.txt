@@ -1,0 +1,72 @@
+====================================================================
+WMS SINGLE PORT SETUP (http://192.168.1.73:6054/) - SIMPLE STEPS
+====================================================================
+
+STEP 1: WMS.API\Program.cs ma aa 3 change karo
+--------------------------------------------------------------------
+1) Swagger line (around line 156) badlo:
+   Junu:
+       if (!app.Environment.IsDevelopment())
+       {
+           c.RoutePrefix = "";
+           c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
+       }
+
+   Navu:
+       c.RoutePrefix = "swagger";
+       c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
+
+2) HTTP-only (6054) chhe etle aa line comment karo (around line 164):
+   // if (!app.Environment.IsDevelopment())
+   // {
+   //     app.UseHttpsRedirection();
+   // }
+
+3) Static files & React fallback add karo (around line 170):
+   app.UseResponseCompression();
+   app.UseCors("CorsPolicy");
+   app.UseDefaultFiles();
+   app.UseStaticFiles();
+
+   app.UseAuthentication();
+   app.UseAuthorization();
+
+   app.MapControllers();
+   app.MapFallbackToFile("index.html");
+
+
+STEP 2: WMS.UI\public\config.json ma BASE_URL badlo
+--------------------------------------------------------------------
+   Junu: "BASE_URL": "https://localhost:44300/api",
+   Navu: "BASE_URL": "/api",
+
+
+STEP 3: PowerShell kholi ne aa commands run karo (D:\Divyesh\Projects\WMS ma)
+--------------------------------------------------------------------
+$publishDir = "D:\Publish\WMS_SinglePort"
+if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
+
+dotnet publish "WMS.API\WMS.API.csproj" -c Release -o $publishDir
+
+Push-Location "WMS.UI"
+npm run build
+Pop-Location
+
+$wwwroot = Join-Path $publishDir "wwwroot"
+New-Item -ItemType Directory -Path $wwwroot -Force | Out-Null
+Get-ChildItem "WMS.UI\dist" -Exclude "web.config" | Copy-Item -Destination $wwwroot -Recurse -Force
+
+Write-Host "READY! Folder: $publishDir" -ForegroundColor Green
+
+
+STEP 4: Server (192.168.1.73) par IIS ma set karo
+--------------------------------------------------------------------
+1) D:\Publish\WMS_SinglePort folder server par copy karo.
+2) IIS Manager ma 6053 wali API site STOP karo.
+3) 6054 wali site no Physical Path = aa navo folder set karo.
+   (AppPool: .NET CLR version = "No Managed Code", Integrated)
+4) Browser ma kholo:
+   - UI  : http://192.168.1.73:6054/
+   - API : http://192.168.1.73:6054/api/auth/login
+   - Docs: http://192.168.1.73:6054/swagger
+====================================================================

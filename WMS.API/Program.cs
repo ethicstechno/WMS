@@ -178,24 +178,24 @@ app.UseExceptionHandler(errorApp =>
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    if (!app.Environment.IsDevelopment())
-    {
-        c.RoutePrefix = "";
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
-    }
+    c.RoutePrefix = "swagger";
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
 });
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
+// Disabled for HTTP-only single-port hosting (enable if HTTPS binding is configured)
+// if (!app.Environment.IsDevelopment())
+// {
+//     app.UseHttpsRedirection();
+// }
 
 app.UseResponseCompression();
 app.UseCors("CorsPolicy");
+app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 
 app.Run();

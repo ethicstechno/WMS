@@ -381,7 +381,7 @@ export function DataTable<T extends Record<string, unknown>>({
               {/* Animated top accent stripe on hover */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#0e4ca1] via-brand-500 to-sky-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#b71b1f] via-brand-500 to-rose-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
               />
 
               {/* Subtle sheen sweep on hover */}
@@ -401,7 +401,7 @@ export function DataTable<T extends Record<string, unknown>>({
                         </div>
                         <div
                           title={title}
-                          className="mt-0.5 whitespace-normal break-words text-[15px] font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-[#0e4ca1] dark:text-white dark:group-hover:text-brand-300"
+                          className="mt-0.5 whitespace-normal break-words text-[15px] font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-[#ed3237] dark:text-white dark:group-hover:text-brand-300"
                         >
                           {content}
                         </div>

@@ -317,7 +317,7 @@ export function AppLayout() {
                 title="Dashboard"
                 className={`flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1.5' : ''
                   } ${isDashboardActive
-                    ? 'bg-gradient-to-r from-[#0e4ca1] to-[#1a68d1] font-semibold text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#ed3237] to-[#c81e23] font-semibold text-white shadow-sm'
                     : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                   }`}
               >
@@ -363,7 +363,7 @@ export function AppLayout() {
                   onClick={() => handleGroupClick(group.formId)}
                   className={`flex w-full items-center rounded-full px-2.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1.5' : 'justify-between'
                     } ${hasActiveChild
-                      ? 'bg-gradient-to-r from-[#0e4ca1] to-[#1a68d1] font-semibold text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#ed3237] to-[#c81e23] font-semibold text-white shadow-sm'
                       : isGroupOpen
                         ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
@@ -410,7 +410,7 @@ export function AppLayout() {
                           to={to}
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center gap-2.5 rounded-lg px-2 py-1 text-sm transition-colors duration-100 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${active
-                            ? 'bg-brand-50 font-semibold text-[#0e4ca1] dark:bg-brand-950/70 dark:text-brand-300'
+                            ? 'bg-brand-50 font-semibold text-[#ed3237] dark:bg-brand-950/70 dark:text-brand-300'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                             }`}
                         >
@@ -588,7 +588,7 @@ export function AppLayout() {
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0e4ca1] to-[#1a68d1] text-sm font-bold text-white shadow-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ed3237] to-[#c81e23] text-sm font-bold text-white shadow-sm">
                   {(user?.userName || 'U').slice(0, 1).toUpperCase()}
                 </div>
               )}

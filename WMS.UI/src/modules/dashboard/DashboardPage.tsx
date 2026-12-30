@@ -82,7 +82,7 @@ export function DashboardPage() {
               {/* Animated bottom gradient bar */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#0e4ca1] via-brand-500 to-sky-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#b71b1f] via-brand-500 to-rose-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
               />
 
               <div className="relative z-10">
@@ -98,14 +98,14 @@ export function DashboardPage() {
                     {visual.badge}
                   </span>
                 </div>
-                <h2 className="mt-3.5 text-sm font-semibold leading-snug text-slate-800 transition-colors duration-200 group-hover:text-[#0e4ca1] dark:text-slate-100 dark:group-hover:text-brand-400">
+                <h2 className="mt-3.5 text-sm font-semibold leading-snug text-slate-800 transition-colors duration-200 group-hover:text-[#ed3237] dark:text-slate-100 dark:group-hover:text-brand-400">
                   {item.menuText}
                 </h2>
               </div>
 
-              <div className="relative z-10 mt-4 flex items-center justify-between pt-2 text-xs font-medium text-slate-500 transition-colors duration-200 group-hover:text-[#0e4ca1] dark:text-slate-400 dark:group-hover:text-brand-400">
+              <div className="relative z-10 mt-4 flex items-center justify-between pt-2 text-xs font-medium text-slate-500 transition-colors duration-200 group-hover:text-[#ed3237] dark:text-slate-400 dark:group-hover:text-brand-400">
                 <span className="transition-transform duration-200 group-hover:translate-x-0.5">Open module</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow-sm ring-1 ring-slate-200/60 transition-all duration-300 ease-out group-hover:scale-110 group-hover:bg-gradient-to-tr group-hover:from-[#0e4ca1] group-hover:to-[#2563eb] group-hover:text-white group-hover:shadow-md group-hover:ring-transparent dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow-sm ring-1 ring-slate-200/60 transition-all duration-300 ease-out group-hover:scale-110 group-hover:bg-gradient-to-tr group-hover:from-[#ed3237] group-hover:to-[#c81e23] group-hover:text-white group-hover:shadow-md group-hover:ring-transparent dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
                   <FontAwesomeIcon icon={faArrowRight} className="text-[10px] transition-transform duration-300 group-hover:-rotate-45" />
                 </span>
               </div>

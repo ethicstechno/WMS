@@ -136,7 +136,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0e4ca1] to-[#2563eb] text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:from-[#0b3f87] hover:to-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ed3237] to-[#c81e23] text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:from-[#d92328] hover:to-[#a5161a] focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
                 {submitting ? (
                   <span>Signing In...</span>
