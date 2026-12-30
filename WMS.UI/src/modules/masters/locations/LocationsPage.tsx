@@ -5,6 +5,7 @@ import { RowActions } from '../../../common/RowActions'
 import { StatusBadge } from '../../../common/StatusBadge'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { QrPreviewModal, useQrPreview } from '../../../common/QrPreviewModal'
 
 interface LocationRow extends Record<string, unknown> {
@@ -21,7 +22,7 @@ export function LocationsPage() {
   const { hasPermission } = useAuth()
 
   const list = usePagedList<LocationRow>({
-    endpoint: '/locations',
+    endpoint: API_ENDPOINTS.LOCATIONS,
     defaultSortColumn: 'locationCode',
     defaultSortDirection: 'ASC',
     loadErrorMessage: 'Failed to load locations.',
@@ -73,6 +74,7 @@ export function LocationsPage() {
         exportFileName="locations"
         onAdd={hasPermission('Location', 'add') ? () => navigate('/masters/locations/new') : undefined}
         addLabel="Create New"
+        onRowClick={(row) => navigate(`/masters/locations/${row.locationMasterId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onQr={() => handleQr(row)}

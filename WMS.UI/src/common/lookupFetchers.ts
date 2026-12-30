@@ -1,4 +1,5 @@
 import { api } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { PagedResult } from '../api/types'
 import { LookupPagedResult } from './AsyncLookupInput'
 
@@ -57,7 +58,7 @@ export async function fetchPalletsPaged(
     pageNumber: String(pageNumber),
     pageSize: String(pageSize),
   }).toString()
-  const res = await api.get<PagedResult<PalletLookupRaw>>(`/common/pallets/paged?${qs}`, signal)
+  const res = await api.get<PagedResult<PalletLookupRaw>>(`${API_ENDPOINTS.COMMON_PALLETS_PAGED}?${qs}`, signal)
   const list = Array.isArray(res.data?.data) ? res.data.data : []
   return {
     total: res.data?.recordsTotal ?? list.length,
@@ -85,7 +86,7 @@ export async function fetchLocationsPaged(
     pageNumber: String(pageNumber),
     pageSize: String(pageSize),
   }).toString()
-  const res = await api.get<PagedResult<LocationLookupRaw>>(`/common/locations/paged?${qs}`, signal)
+  const res = await api.get<PagedResult<LocationLookupRaw>>(`${API_ENDPOINTS.COMMON_LOCATIONS_PAGED}?${qs}`, signal)
   const list = Array.isArray(res.data?.data) ? res.data.data : []
   return {
     total: res.data?.recordsTotal ?? list.length,
@@ -111,7 +112,7 @@ export async function fetchItemsPaged(
     pageNumber: String(pageNumber),
     pageSize: String(pageSize),
   }).toString()
-  const res = await api.get<PagedResult<ItemLookupRaw>>(`/common/items/paged?${qs}`, signal)
+  const res = await api.get<PagedResult<ItemLookupRaw>>(`${API_ENDPOINTS.COMMON_ITEMS_PAGED}?${qs}`, signal)
   const list = Array.isArray(res.data?.data) ? res.data.data : []
   return {
     total: res.data?.recordsTotal ?? list.length,
@@ -137,7 +138,7 @@ export async function fetchPartiesPaged(
     pageNumber: String(pageNumber),
     pageSize: String(pageSize),
   }).toString()
-  const res = await api.get<PagedResult<PartyLookupRaw>>(`/common/parties/paged?${qs}`, signal)
+  const res = await api.get<PagedResult<PartyLookupRaw>>(`${API_ENDPOINTS.COMMON_PARTIES_PAGED}?${qs}`, signal)
   const list = Array.isArray(res.data?.data) ? res.data.data : []
   return {
     total: res.data?.recordsTotal ?? list.length,
@@ -186,7 +187,7 @@ export async function lookupPalletByCode<T extends PalletLookupRaw = PalletLooku
   if (extra?.batchNo !== undefined) params.batchNo = extra.batchNo
   if (extra?.topRecord !== undefined) params.topRecord = String(extra.topRecord)
   const qs = new URLSearchParams(params).toString()
-  const res = await api.get<T[]>(`/common/pallets?${qs}`)
+  const res = await api.get<T[]>(`${API_ENDPOINTS.COMMON_PALLETS}?${qs}`)
   return Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null
 }
 
@@ -204,7 +205,7 @@ export async function lookupLocationByCode<T extends LocationLookupRaw = Locatio
   if (extra?.palletMasterId !== undefined) params.palletMasterId = String(extra.palletMasterId)
   if (extra?.godownMasterId !== undefined) params.godownMasterId = String(extra.godownMasterId)
   const qs = new URLSearchParams(params).toString()
-  const res = await api.get<T[]>(`/common/locations?${qs}`)
+  const res = await api.get<T[]>(`${API_ENDPOINTS.COMMON_LOCATIONS}?${qs}`)
   return Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null
 }
 
@@ -219,6 +220,6 @@ export async function lookupItemByCode<T extends ItemLookupRaw = ItemLookupRaw>(
     itemName: code,
     type: String(type),
   }).toString()
-  const res = await api.get<T[]>(`/common/items?${qs}`)
+  const res = await api.get<T[]>(`${API_ENDPOINTS.COMMON_ITEMS}?${qs}`)
   return Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null
 }

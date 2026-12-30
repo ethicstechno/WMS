@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCamera, faCopy, faRotateRight, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCamera, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { WmsButton } from './WmsButton'
 import { WmsInput } from './WmsInput'
 import { useToast } from './Toast'
+import { APP_ICONS } from './appIcons'
 
 const FORMATS_TO_SUPPORT = [
   Html5QrcodeSupportedFormats.CODE_39,
@@ -158,17 +159,17 @@ export function QrScannerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <FontAwesomeIcon icon={faCamera} className="text-brand-600" />
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm dark:bg-black/70" onClick={onClose} />
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+            <FontAwesomeIcon icon={faCamera} className="text-brand-600 dark:text-brand-400" />
             <span>{title}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <FontAwesomeIcon icon={faXmark} />
           </button>
@@ -181,8 +182,8 @@ export function QrScannerModal({
           />
 
           {error && (
-            <div className="flex flex-col items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-5 text-center text-xs text-amber-800">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+            <div className="flex flex-col items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-5 text-center text-xs text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/60 dark:text-amber-400">
                 <FontAwesomeIcon icon={faCamera} className="text-base" />
               </span>
               <p className="leading-relaxed">{error}</p>
@@ -190,7 +191,8 @@ export function QrScannerModal({
                 {errorKind !== 'insecure' && (
                   <WmsButton
                     variant="secondary"
-                    icon={faRotateRight}
+                    iconSrc={APP_ICONS.refresh}
+                    iconClassName="dark:invert"
                     onClick={() => setRetryCount((c) => c + 1)}
                   >
                     Allow / Retry Camera

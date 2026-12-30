@@ -16,8 +16,8 @@ const TOAST_STYLES = {
     icon: faCircleCheck,
     close: 'text-white/75 hover:bg-white/15 hover:text-white',
     progress: 'bg-white/60',
-    inline: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    inlineIcon: 'text-emerald-500',
+    inline: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200',
+    inlineIcon: 'text-emerald-500 dark:text-emerald-400',
   },
   error: {
     label: 'Error',
@@ -26,8 +26,8 @@ const TOAST_STYLES = {
     icon: faCircleXmark,
     close: 'text-white/75 hover:bg-white/15 hover:text-white',
     progress: 'bg-white/60',
-    inline: 'border-rose-200 bg-rose-50 text-rose-800',
-    inlineIcon: 'text-rose-500',
+    inline: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200',
+    inlineIcon: 'text-rose-500 dark:text-rose-400',
   },
   warning: {
     label: 'Warning',
@@ -36,8 +36,8 @@ const TOAST_STYLES = {
     icon: faTriangleExclamation,
     close: 'text-white/80 hover:bg-white/15 hover:text-white',
     progress: 'bg-white/60',
-    inline: 'border-amber-200 bg-amber-50 text-amber-800',
-    inlineIcon: 'text-amber-500',
+    inline: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200',
+    inlineIcon: 'text-amber-500 dark:text-amber-400',
   },
 } as const
 

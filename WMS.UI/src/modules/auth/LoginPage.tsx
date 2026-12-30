@@ -1,12 +1,22 @@
 import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { appConfig } from '../../common/appConfig'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowRight, faEye, faEyeSlash, faLock, faUser } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowRight,
+  faEye,
+  faEyeSlash,
+  faLock,
+  faMoon,
+  faSun,
+  faUser,
+} from '@fortawesome/free-solid-svg-icons'
+import { appConfig } from '../../common/appConfig'
 import { useAuth } from '../../contexts/AuthContext'
+import { useTheme } from '../../contexts/ThemeContext'
 
 export function LoginPage() {
   const { login } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -28,116 +38,152 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-y-auto px-4 py-6">
-      {/* Blurred Background Image matching old _LoginLayout.cshtml */}
-      <div
-        className="fixed inset-0 scale-105 bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/img/background.jpg')",
-          filter: 'blur(6px) brightness(0.75)',
-        }}
-      />
-      <div
-        className="fixed inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 30% 20%, rgba(37, 99, 235, 0.25), rgba(15, 23, 42, 0.65))',
-        }}
-      />
+    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-y-auto bg-[linear-gradient(166.24deg,#E8F0EF_0.28%,#DFDFED_99.72%)] px-4 py-5 transition-colors duration-200 dark:bg-none dark:bg-[#060a12] sm:px-6">
+      {/* Subtle decorative glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand-400/15 blur-3xl dark:bg-brand-600/10" />
+        <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-sky-400/15 blur-3xl dark:bg-indigo-600/10" />
+      </div>
 
-      {/* Glassmorphic Card */}
-      <div
-        className="relative z-10 w-[400px] max-w-[92vw] rounded-[20px] px-6 pb-7 pt-9 text-white sm:px-8"
-        style={{
-          background: 'rgba(255, 255, 255, 0.16)',
-          backdropFilter: 'blur(20px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(160%)',
-          border: '1px solid rgba(255, 255, 255, 0.35)',
-          boxShadow:
-            '0 25px 50px -12px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-        }}
-      >
-        {/* Header Logo & Subtitle */}
-        <div className="mb-6 text-center">
-          <img
-            src={appConfig.logoUrl}
-            alt={appConfig.companyName}
-            className="mx-auto mb-2.5 h-10 object-contain"
-            style={{ filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25))' }}
-          />
-          <p className="text-[13px] font-medium tracking-[0.03em] text-white/85">
-            {appConfig.appName}
-          </p>
+      {/* Main Split Card — Dynamic viewport-scaled proportions */}
+      <div className="relative z-10 flex w-full max-w-[440px] flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] transition-colors duration-200 dark:border-slate-800 dark:bg-[#111827] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] lg:h-[85dvh] lg:min-h-[620px] lg:max-h-[860px] lg:w-[88vw] lg:max-w-[1380px] lg:flex-row">
+        {/* Left Form Panel */}
+        <div className="relative z-10 flex w-full flex-col justify-between bg-white px-6 py-8 transition-colors duration-200 dark:bg-[#111827] sm:px-10 sm:py-10 lg:w-[39%] xl:w-[37%] lg:shrink-0 lg:rounded-r-[28px] lg:px-11 lg:py-10 lg:shadow-[10px_0_30px_-10px_rgba(15,23,42,0.12)] dark:lg:shadow-[10px_0_30px_-10px_rgba(0,0,0,0.45)]">
+          {/* Top Brand Row */}
+          <div className="flex items-center">
+            <img
+              src={appConfig.logoUrl}
+              alt={appConfig.companyName}
+              className="h-9 w-auto max-w-[165px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2.5 dark:py-1"
+            />
+          </div>
+
+          {/* Center Form */}
+          <div className="my-10 w-full">
+            <div className="mb-6">
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[22px]">
+                Welcome to{' '}
+                <span className="text-brand-600 dark:text-brand-400">
+                  {appConfig.companyShortName}
+                </span>
+              </h1>
+              <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
+                Please enter your credentials to continue
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
+              {/* Username */}
+              <div>
+                <label
+                  htmlFor="wms-login-username"
+                  className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  <FontAwesomeIcon icon={faUser} className="text-[11px] text-slate-500 dark:text-slate-400" />
+                  <span>Username</span>
+                </label>
+                <input
+                  id="wms-login-username"
+                  type="text"
+                  required
+                  autoFocus
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter your username"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-900"
+                />
+              </div>
+
+              {/* Password */}
+              <div>
+                <label
+                  htmlFor="wms-login-password"
+                  className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  <FontAwesomeIcon icon={faLock} className="text-[11px] text-slate-500 dark:text-slate-400" />
+                  <span>Password</span>
+                </label>
+                <div className="relative">
+                  <input
+                    id="wms-login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-900"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setShowPassword((s) => !s)}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition hover:bg-slate-200/60 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="text-sm" />
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-center text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300">
+                  {error}
+                </div>
+              )}
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0e4ca1] to-[#2563eb] text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:from-[#0b3f87] hover:to-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              >
+                {submitting ? (
+                  <span>Signing In...</span>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* Bottom Footer */}
+          <div className="text-center text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+            <div>Version {appConfig.version}</div>
+            <div>
+              &copy; {new Date().getFullYear()}{' '}
+              <span className="font-semibold text-brand-600 dark:text-brand-400">
+                {appConfig.companyName}
+              </span>
+              . All rights reserved.
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
-          {/* Username */}
-          <div className="relative">
-            <FontAwesomeIcon
-              icon={faUser}
-              className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[15px] text-slate-600"
-            />
-            <input
-              type="text"
-              required
-              autoFocus
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
-              className="h-[46px] w-full rounded-[10px] border border-white/45 bg-white/90 pl-[42px] pr-4 text-[14.5px] font-medium text-slate-900 placeholder-slate-500 shadow-[0_4px_12px_rgba(15,23,42,0.12)] outline-none transition focus:border-blue-400 focus:bg-white focus:ring-[3px] focus:ring-blue-500/35"
-            />
-          </div>
-
-          {/* Password with Show/Hide Toggle */}
-          <div className="relative">
-            <FontAwesomeIcon
-              icon={faLock}
-              className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[15px] text-slate-600"
-            />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="h-[46px] w-full rounded-[10px] border border-white/45 bg-white/90 pl-[42px] pr-10 text-[14.5px] font-medium text-slate-900 placeholder-slate-500 shadow-[0_4px_12px_rgba(15,23,42,0.12)] outline-none transition focus:border-blue-400 focus:bg-white focus:ring-[3px] focus:ring-blue-500/35"
-            />
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => setShowPassword((s) => !s)}
-              title="Show/Hide Password"
-              className="absolute right-3 top-1/2 z-10 -translate-y-1/2 p-1 text-slate-500 transition hover:text-slate-800"
-            >
-              <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="text-sm" />
-            </button>
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-1.5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold tracking-[0.02em] text-white transition hover:-translate-y-0.5 disabled:opacity-60"
-            style={{
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              boxShadow: '0 8px 20px rgba(37, 99, 235, 0.4)',
-            }}
-          >
-            {submitting ? 'Signing In...' : (
-              <>
-                <span>Sign In</span>
-                <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-              </>
-            )}
-          </button>
-
-          {error && (
-            <div className="mt-3 rounded-lg bg-red-500/90 px-3 py-2.5 text-center text-[13px] font-medium text-white">
-              {error}
-            </div>
-          )}
-        </form>
+        {/* Right Showcase Panel (Hidden on mobile, visible on lg+) */}
+        <div className="relative hidden min-w-0 flex-1 overflow-hidden bg-slate-900 lg:-ml-7 lg:block">
+          <img
+            src={appConfig.loginBgUrl}
+            alt={appConfig.companyName}
+            className="h-full w-full object-cover object-center"
+          />
+        </div>
       </div>
+
+      {/* Floating Theme Toggle Pill (bottom-right, matching reference) */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        className="fixed bottom-5 right-5 z-20 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur-md transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900/95 dark:text-amber-300 dark:hover:border-amber-400/50"
+      >
+        <FontAwesomeIcon icon={isDark ? faSun : faMoon} className="text-sm" />
+        <span>{isDark ? 'Light' : 'Dark'}</span>
+      </button>
     </div>
   )
 }

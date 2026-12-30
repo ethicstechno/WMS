@@ -1,10 +1,8 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33205.214
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Web", "WMS.Web\WMS.Web.csproj", "{593FC952-88E2-45E7-976B-D426A2F2EEED}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.BLL", "WMS.BLL\WMS.BLL.csproj", "{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMS.Helper", "WMS.Helper\WMS.Helper.csproj", "{E5C7413E-B75E-4A94-8FAB-348698B72171}"
@@ -27,18 +25,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|x64.Build.0 = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Debug|x86.Build.0 = Debug|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|Any CPU.Build.0 = Release|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|x64.ActiveCfg = Release|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|x64.Build.0 = Release|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|x86.ActiveCfg = Release|Any CPU
-		{593FC952-88E2-45E7-976B-D426A2F2EEED}.Release|x86.Build.0 = Release|Any CPU
 		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{47BE0F75-F9E6-4482-96DC-FEC92B61EBB6}.Debug|x64.ActiveCfg = Debug|Any CPU

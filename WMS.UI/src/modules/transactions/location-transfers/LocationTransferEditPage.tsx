@@ -16,6 +16,9 @@ import { validateTransactionHeader } from '../shared/transactionValidation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQrcode } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
@@ -62,7 +65,7 @@ interface LocationTransferForm {
 }
 
 export function LocationTransferEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
   const removeDetailRow = useRemoveDetailRow()
@@ -88,7 +91,8 @@ export function LocationTransferEditPage() {
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
   const [scanTarget, setScanTarget] = useState<'pallet' | 'toLocation' | null>(null)
@@ -126,12 +130,12 @@ export function LocationTransferEditPage() {
       return
     }
     setLoading(true)
-    api
-      .get<LocationTransferForm>(`/location-transfers/${numericId}`)
+    commonService
+      .getById<LocationTransferForm>(API_ENDPOINTS.LOCATION_TRANSFERS, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: res.data.itemTransferDetails || [] })
         } else {
           setAlert({ type: 'error', message: res.message || 'Location transfer not found.' })
@@ -160,7 +164,7 @@ export function LocationTransferEditPage() {
     const reqId = ++palletReqRef.current
     setLoadingDetails(true)
     try {
-      const res = await api.get<GlobalDetailRow[]>(`/location-transfers/item-details?palletMasterId=${palletMasterId}`)
+      const res = await api.get<GlobalDetailRow[]>(`${API_ENDPOINTS.LOCATION_TRANSFERS}/item-details?palletMasterId=${palletMasterId}`)
       if (reqId !== palletReqRef.current) return
       setForm((prev) => ({
         ...prev,
@@ -218,7 +222,7 @@ export function LocationTransferEditPage() {
 
   const removeDetail = (idx: number, detail: GlobalDetailRow) =>
     removeDetailRow({
-      endpoint: '/location-transfers/details',
+      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.LOCATION_TRANSFERS),
       rowCount: form.itemTransferDetails.length,
       detailId: detail.locationTransferDetailsId,
       setAlert,
@@ -274,7 +278,7 @@ export function LocationTransferEditPage() {
     }
     setSaving(true)
     try {
-      const res = await api.post('/location-transfers', form)
+      const res = await commonService.save(API_ENDPOINTS.LOCATION_TRANSFERS, form)
       if (res.code === 200) {
         navigate('/transactions/location-transfers', { replace: true })
       } else {
@@ -300,6 +304,7 @@ export function LocationTransferEditPage() {
             fallbackTitle="Location Transfer"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/location-transfers')}
@@ -307,6 +312,8 @@ export function LocationTransferEditPage() {
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
+              controller="LocationTransfer"
+              mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
               companyName={user?.companyName || ''}
               branchName={user?.branchGodownName || ''}
               documentNo={form.documentNo}
@@ -384,6 +391,7 @@ export function LocationTransferEditPage() {
               collapsedSummary={`${form.itemTransferDetails.length} item${form.itemTransferDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
             >
               <ResponsiveDetailTable
+                controller="LocationTransfer"
                 rows={sortedDetails}
                 rowKey={(d) => {
                   const id = Number(d.locationTransferDetailsId || 0)
@@ -405,7 +413,7 @@ export function LocationTransferEditPage() {
                     sticky: 'left',
                     mobile: 'primary',
                     headerClassName: 'min-w-[260px]',
-                    cellClassName: 'font-medium text-slate-800',
+                    cellClassName: 'font-medium text-slate-800 dark:text-slate-100',
                     footer: () => 'Total',
                     render: (d) => d.itemName,
                   },
@@ -414,7 +422,7 @@ export function LocationTransferEditPage() {
                     header: 'Batch No',
                     sortKey: 'batchNo',
                     headerClassName: 'min-w-[110px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => d.batchNo || '—',
                   },
                   {
@@ -435,7 +443,7 @@ export function LocationTransferEditPage() {
                     sortKey: 'unit',
                     mobile: 'hide',
                     headerClassName: 'min-w-[70px]',
-                    cellClassName: 'text-slate-500',
+                    cellClassName: 'text-slate-500 dark:text-slate-400',
                     render: (d) => d.unit,
                   },
                   {
@@ -443,7 +451,7 @@ export function LocationTransferEditPage() {
                     header: 'Pallet',
                     sortKey: 'palletName',
                     headerClassName: 'min-w-[110px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => d.palletName || form.palletName || '—',
                   },
                   {
@@ -451,7 +459,7 @@ export function LocationTransferEditPage() {
                     header: 'Location',
                     sortKey: 'locationName',
                     headerClassName: 'min-w-[130px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => d.locationName || form.currentLocationName || '—',
                   },
                   {
@@ -459,7 +467,7 @@ export function LocationTransferEditPage() {
                     header: 'Division Name',
                     sortKey: 'divisionName',
                     headerClassName: 'min-w-[120px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => String((d as { divisionName?: string }).divisionName || '') || '—',
                   },
                   {

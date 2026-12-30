@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { isValidFilterDate } from '../common/dateUtils'
+import { appConfig } from '../common/appConfig'
 
 /**
  * Debounces a DD/MM/YYYY date filter string and ignores incomplete/invalid
  * intermediate values typed into <input type="date"> (e.g. 0002, 0020, 0202).
  */
-export function useDebouncedDate(value: string, delayMs = 400): string {
+export function useDebouncedDate(value: string, delayMs = appConfig.debounceTime): string {
   const [debounced, setDebounced] = useState(value)
 
   useEffect(() => {

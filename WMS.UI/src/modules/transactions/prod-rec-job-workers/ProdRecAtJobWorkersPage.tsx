@@ -7,6 +7,7 @@ import { LookupSelect } from '../../../common/LookupSelect'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface ProdRecRow extends Record<string, unknown> {
   docNo: number
@@ -28,7 +29,7 @@ export function ProdRecAtJobWorkersPage() {
   const [partyFilter, setPartyFilter] = useState('0')
 
   const list = usePagedList<ProdRecRow>({
-    endpoint: '/prod-rec-job-workers',
+    endpoint: API_ENDPOINTS.PROD_REC_JOB_WORKERS,
     defaultSortColumn: 'DocumentDate',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load job worker receipts.',
@@ -92,6 +93,7 @@ export function ProdRecAtJobWorkersPage() {
             <LookupSelect label="Party" value={partyFilter} apiType="PartyAccountMaster" formId={getFormId('ProdRecAtJobWorker')} onChange={(v) => { setPartyFilter(v); list.setPageNumber(1) }} />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/prod-rec-job-workers/${row.prodRecAtJobWorkerId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('ProdRecAtJobWorker', 'edit') ? () => navigate(`/transactions/prod-rec-job-workers/${row.prodRecAtJobWorkerId}`) : undefined}

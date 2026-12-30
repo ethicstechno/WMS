@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faDownload, faPrint, faQrcode } from '@fortawesome/free-solid-svg-icons'
-import { api } from '../../api/client'
+import { commonService } from '../../api/commonService'
 import { AlertBanner } from '../../common/AlertBanner'
 import { CollapsibleCard } from '../../common/CollapsibleCard'
 import { WmsButton } from '../../common/WmsButton'
@@ -20,7 +20,7 @@ export function QrCodePage() {
     setError('')
     setLoading(true)
     try {
-      const res = await api.post<string>('/qr-codes/generate', {
+      const res = await commonService.generateQr({
         data: data.trim(),
       })
       if (res.code === 200 && res.data) {
@@ -76,8 +76,8 @@ export function QrCodePage() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-slate-50 px-3.5 py-1.5 shadow-sm">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-100">
           QR Code Generate
         </h2>
       </div>
@@ -105,8 +105,8 @@ export function QrCodePage() {
         <CollapsibleCard title="Preview" bodyClassName="flex min-h-[180px] flex-col items-center justify-center px-3.5 py-4">
           {qrUrl ? (
             <div className="flex flex-col items-center gap-3">
-              <img src={qrUrl} alt={generatedCode} className="h-56 w-56 rounded-md border border-slate-200 p-2" />
-              <div className="text-center text-xs font-semibold text-slate-800">{generatedCode}</div>
+              <img src={qrUrl} alt={generatedCode} className="h-56 w-56 rounded-md border border-slate-200 bg-white p-2 dark:border-slate-700" />
+              <div className="text-center text-xs font-semibold text-slate-800 dark:text-slate-100">{generatedCode}</div>
               <div className="flex gap-1.5">
                 <a
                   href={qrUrl}
@@ -122,8 +122,8 @@ export function QrCodePage() {
               </div>
             </div>
           ) : (
-            <div className="text-center text-xs text-slate-400">
-              <FontAwesomeIcon icon={faQrcode} className="mb-2 text-3xl text-slate-200" />
+            <div className="text-center text-xs text-slate-400 dark:text-slate-500">
+              <FontAwesomeIcon icon={faQrcode} className="mb-2 text-3xl text-slate-200 dark:text-slate-700" />
               <p>Enter a code and click Generate to preview QR code</p>
             </div>
           )}

@@ -1,7 +1,6 @@
 import { ApiResponse } from './types'
 import { appConfig } from '../common/appConfig'
 
-const API_BASE_URL = appConfig.apiBaseUrl
 const TOKEN_KEY = 'wms_access_token'
 const USER_KEY = 'wms_user'
 const MENU_KEY = 'wms_menu'
@@ -62,10 +61,44 @@ export async function apiRequest<T>(
     headers['Authorization'] = `Bearer ${token}`
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  })
+  const controller = new AbortController()
+  let timedOut = false
+  const callerSignal = options.signal
+  const onCallerAbort = () => controller.abort(callerSignal?.reason)
+
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      controller.abort(callerSignal.reason)
+    } else {
+      callerSignal.addEventListener('abort', onCallerAbort, { once: true })
+    }
+  }
+
+  const timeoutMs = appConfig.timeout
+  const timeoutId =
+    timeoutMs > 0
+      ? window.setTimeout(() => {
+          timedOut = true
+          controller.abort()
+        }, timeoutMs)
+      : undefined
+
+  let response: Response
+  try {
+    response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    })
+  } catch (err) {
+    if (timedOut) {
+      return { code: 408, message: 'Request timed out. Please try again.' }
+    }
+    throw err
+  } finally {
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+    if (callerSignal) callerSignal.removeEventListener('abort', onCallerAbort)
+  }
 
   if (response.status === 401) {
     setToken(null)
@@ -98,12 +131,12 @@ export const api = {
     const baseBody =
       !isAuth && body !== undefined && body !== null && typeof body === 'object' && !Array.isArray(body)
         ? {
-            ...(body as Record<string, unknown>),
-            ...(loginUserId ? { actionByUserMasterId: loginUserId } : {}),
-            ...(currentFormId > 0 && (body as Record<string, unknown>).formId === undefined
-              ? { formId: currentFormId }
-              : {}),
-          }
+          ...(body as Record<string, unknown>),
+          ...(loginUserId ? { actionByUserMasterId: loginUserId } : {}),
+          ...(currentFormId > 0 && (body as Record<string, unknown>).formId === undefined
+            ? { formId: currentFormId }
+            : {}),
+        }
         : body
     return apiRequest<T>(appendFormId(path), {
       method: 'POST',

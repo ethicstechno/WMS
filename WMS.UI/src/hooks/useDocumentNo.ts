@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react'
 import { api } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { useAuth } from '../contexts/AuthContext'
 
 /**
@@ -29,7 +30,7 @@ export function useDocumentNo(
         documentDate: docDate,
       }).toString()
       try {
-        const res = await api.get<number>(`/common/document-no?${qs}`)
+        const res = await api.get<number>(`${API_ENDPOINTS.COMMON_DOCUMENT_NO}?${qs}`)
         if (reqId === reqIdRef.current && res.code === 200 && res.data) {
           onDocNoRef.current(Number(res.data))
         }

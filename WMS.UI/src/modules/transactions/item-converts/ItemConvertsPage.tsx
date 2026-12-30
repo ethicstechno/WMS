@@ -10,6 +10,7 @@ import { PalletRaw } from '../../../types/lookups'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface ItemConvertRow extends Record<string, unknown> {
   itemConvertId: number
@@ -50,7 +51,7 @@ export function ItemConvertsPage() {
   }
 
   const list = usePagedList<ItemConvertRow>({
-    endpoint: '/item-converts',
+    endpoint: API_ENDPOINTS.ITEM_CONVERTS,
     defaultSortColumn: 'DocumentDate',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load item converts.',
@@ -138,6 +139,7 @@ export function ItemConvertsPage() {
             />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/item-converts/${row.itemConvertId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('ItemConvert', 'edit') ? () => navigate(`/transactions/item-converts/${row.itemConvertId}`) : undefined}

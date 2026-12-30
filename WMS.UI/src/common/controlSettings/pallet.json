@@ -1,0 +1,119 @@
+{
+  "formId": 5,
+  "controller": "Pallet",
+  "header": {
+    "title": "Pallet Master",
+    "showHistory": true,
+    "historyLabel": "History",
+    "submitLabel": "Submit",
+    "cancelLabel": "Cancel",
+    "editLabel": "Edit"
+  },
+  "list": {
+    "searchPlaceholder": "Search records...",
+    "showExport": true,
+    "exportLabel": "Export",
+    "addLabel": "Create New"
+  },
+  "pages": {
+    "LIST": [
+      {
+        "controlName": "palletCode",
+        "controlType": "TextBox",
+        "fieldName": "palletCode",
+        "fieldCaption": "Pallet Code",
+        "displayOrder": 1,
+        "columnWidth": 160,
+        "isVisible": true,
+        "isEditable": false,
+        "isMandatory": true,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "palletName",
+        "controlType": "TextBox",
+        "fieldName": "palletName",
+        "fieldCaption": "Pallet Name",
+        "displayOrder": 2,
+        "columnWidth": 220,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "Active",
+        "displayOrder": 3,
+        "columnWidth": 100,
+        "isVisible": true,
+        "isEditable": false,
+        "isMandatory": false,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": false,
+        "isFrozen": false
+      }
+    ],
+    "ADD": [
+      {
+        "controlName": "palletCode",
+        "controlType": "TextBox",
+        "fieldName": "palletCode",
+        "fieldCaption": "Pallet Code",
+        "sectionName": "Details",
+        "maxLength": 10,
+        "displayOrder": 1,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": false,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "palletName",
+        "controlType": "TextBox",
+        "fieldName": "palletName",
+        "fieldCaption": "Pallet Name",
+        "sectionName": "Details",
+        "maxLength": 50,
+        "displayOrder": 2,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": false,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "DeActivated",
+        "sectionName": "Details",
+        "displayOrder": 3,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": false,
+        "isSortable": false,
+        "isFilterable": false,
+        "isSearchable": false,
+        "isFrozen": false
+      }
+    ]
+  }
+}

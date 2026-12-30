@@ -7,6 +7,7 @@ import { LookupSelect } from '../../../common/LookupSelect'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface MaterialLoadingRow extends Record<string, unknown> {
   materialLoadingId: number
@@ -29,7 +30,7 @@ export function MaterialLoadingsPage() {
   const [partyFilter, setPartyFilter] = useState('0')
 
   const list = usePagedList<MaterialLoadingRow>({
-    endpoint: '/material-loadings',
+    endpoint: API_ENDPOINTS.MATERIAL_LOADINGS,
     defaultSortColumn: 'DocumentNo',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load material loadings.',
@@ -113,6 +114,7 @@ export function MaterialLoadingsPage() {
             />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/material-loadings/${row.materialLoadingId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('MaterialLoading', 'edit') ? () => navigate(`/transactions/material-loadings/${row.materialLoadingId}`) : undefined}

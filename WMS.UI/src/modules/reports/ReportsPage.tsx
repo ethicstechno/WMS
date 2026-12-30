@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { faFilePdf } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../../api/client'
+import { API_ENDPOINTS } from '../../api/endpoints'
 import { DropDownKeyValue } from '../../api/types'
 import { DataTable, Column } from '../../common/DataTable'
 import { AlertBanner } from '../../common/AlertBanner'
@@ -55,7 +56,7 @@ export function ReportsPage() {
     setPrinting(false)
 
     api
-      .get<ReportConfig>(`/reports/${encodeURIComponent(reportType)}`)
+      .get<ReportConfig>(`${API_ENDPOINTS.REPORTS}/${encodeURIComponent(reportType)}`)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
@@ -86,7 +87,7 @@ export function ReportsPage() {
         reportName: config.report.reportName,
       }).toString()
 
-      const res = await api.get<{ columns: string[]; rows: Array<Record<string, unknown>> }>(`/reports/data?${qs}`)
+      const res = await api.get<{ columns: string[]; rows: Array<Record<string, unknown>> }>(`${API_ENDPOINTS.REPORTS_DATA}?${qs}`)
       if (reqId !== dataReqRef.current) return
       if (res.code === 200 && res.data) {
         setColumns(res.data.columns || [])
@@ -110,7 +111,7 @@ export function ReportsPage() {
     try {
       const criteria = buildReportCriteria(config.parameters || [], params, config.lookups, config.pagedLookups)
       const crystalReportName = `${config.report.reportId}_${config.report.reportName.replace(/\s+/g, '')}`
-      const res = await api.post<string>('/reports/crystal', {
+      const res = await api.post<string>(API_ENDPOINTS.REPORTS_CRYSTAL, {
         reportName: crystalReportName,
         criteria,
         exportType: 'PDF',
@@ -118,7 +119,7 @@ export function ReportsPage() {
       })
       if (reqId !== pdfReqRef.current) return
       if (res.code === 200 && res.data) {
-        if (typeof res.data === 'string' && (res.data.startsWith('http') || res.data.startsWith('data:'))) {
+        if (typeof res.data === 'string' && (res.data.startsWith('http') || res.data.startsWith('data:') || res.data.startsWith('/'))) {
           window.open(res.data, '_blank', 'noopener,noreferrer')
         } else {
           setInfo(res.message || 'Crystal report generated.')
@@ -238,7 +239,7 @@ export function ReportsPage() {
                 icon={faFilePdf}
                 onClick={handleCrystalPdf}
                 disabled={printing}
-                className="w-full border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 sm:w-auto"
+                className="w-full border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60 sm:w-auto"
               >
                 {printing ? 'Generating...' : 'Print / PDF'}
               </WmsButton>

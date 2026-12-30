@@ -148,12 +148,12 @@ function WmsCustomSelect({
         onClick={() => !disabled && setOpen((o) => !o)}
         className={`wms-input flex items-center justify-between gap-2 text-left${errCls}${disabledCls}${className ? ` ${className}` : ''}`}
       >
-        <span className={`truncate ${isPlaceholder ? 'text-slate-400' : 'text-slate-800'}`}>
+        <span className={`truncate ${isPlaceholder ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}`}>
           {displayLabel}
         </span>
         <FontAwesomeIcon
           icon={faChevronDown}
-          className={`shrink-0 text-[10px] text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-[10px] text-slate-400 transition-transform dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -169,7 +169,7 @@ function WmsCustomSelect({
               ...(pos.openUp ? { bottom: window.innerHeight - pos.top } : { top: pos.top }),
               zIndex: 9999,
             }}
-            className="max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+            className="max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
           >
             {options.map((opt) => {
               const isSelected = String(opt.value) === strValue
@@ -181,8 +181,8 @@ function WmsCustomSelect({
                   aria-selected={isSelected}
                   onClick={() => emitSelect(String(opt.value))}
                   className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${isSelected
-                      ? 'bg-brand-50 font-semibold text-brand-700'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
+                      : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span className="truncate">{opt.label}</span>
@@ -220,8 +220,8 @@ export const WmsInput = forwardRef<HTMLElement, WmsInputProps>(function WmsInput
   ref
 ) {
   const errCls = error ? ' wms-input-error' : ''
-  const readOnlyCls = readOnly ? ' read-only:cursor-not-allowed read-only:bg-slate-100 read-only:text-slate-500' : ''
-  const disabledCls = disabled ? ' disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500' : ''
+  const readOnlyCls = readOnly ? ' read-only:cursor-not-allowed read-only:bg-slate-100 read-only:text-slate-500 dark:read-only:bg-slate-800/60 dark:read-only:text-slate-400' : ''
+  const disabledCls = disabled ? ' disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400' : ''
   const hoverTitle = title ?? (typeof value === 'string' && value.trim() ? value : undefined)
 
   const renderLabel = () => {

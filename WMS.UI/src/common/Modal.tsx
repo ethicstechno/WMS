@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { isTopDialog, pushDialog } from './dialogStack'
@@ -21,6 +21,24 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+
+  const [rendered, setRendered] = useState(open)
+  const [closing, setClosing] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true)
+      setClosing(false)
+      return
+    }
+    if (!rendered) return
+    setClosing(true)
+    const timer = window.setTimeout(() => {
+      setRendered(false)
+      setClosing(false)
+    }, 150)
+    return () => window.clearTimeout(timer)
+  }, [open, rendered])
 
   useEffect(() => {
     if (!open) return
@@ -46,23 +64,26 @@ export function Modal({
     }
   }, [open])
 
-  if (!open) return null
+  if (!rendered) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className={`fixed inset-0 bg-slate-900/50 backdrop-blur-sm dark:bg-black/65 ${closing ? 'wms-backdrop-exit' : 'wms-backdrop-enter'}`}
+        onClick={onClose}
+      />
       <div
         ref={panelRef}
-        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-xl sm:rounded-lg bg-white shadow-xl border border-slate-200`}
+        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-xl bg-white shadow-xl border border-slate-200/90 dark:border-slate-800 dark:bg-slate-900 ${closing ? 'wms-modal-exit' : 'wms-modal-enter'}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5 shrink-0">
-          <h2 className="min-w-0 flex-1 truncate text-base font-bold text-slate-900">{title}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5 shrink-0 dark:border-slate-800 dark:bg-slate-800/70">
+          <h2 className="min-w-0 flex-1 truncate text-base font-bold text-slate-900 dark:text-slate-100">{title}</h2>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             {headerExtra}
             <button
               type="button"
               onClick={onClose}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-transparent text-slate-400 transition-colors duration-100 hover:border-slate-200 hover:bg-white hover:text-slate-700"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-transparent text-slate-400 outline-none transition-all duration-150 hover:scale-105 hover:border-slate-200 hover:bg-white hover:text-slate-700 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-100"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>

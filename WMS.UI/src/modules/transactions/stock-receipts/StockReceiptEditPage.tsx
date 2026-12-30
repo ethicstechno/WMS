@@ -8,11 +8,15 @@ import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
+import { buildReceiptDetailColumns } from '../../../common/DynamicDetailColumns'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
 import { LocationRaw, PalletRaw } from '../../../types/lookups'
 import { findPalletLocationConflict, round3 } from '../shared/palletRules'
 import { validateTransactionHeader } from '../shared/transactionValidation'
 import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { DropDownKeyValue, PagedResult } from '../../../api/types'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
@@ -85,7 +89,7 @@ const emptyLookups: Lookups = {
 }
 
 export function StockReceiptEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
   const removeDetailRow = useRemoveDetailRow()
@@ -114,7 +118,8 @@ export function StockReceiptEditPage() {
   const [lookups, setLookups] = useState<Lookups>(emptyLookups)
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
   const [historyOpen, setHistoryOpen] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
@@ -294,7 +299,7 @@ export function StockReceiptEditPage() {
   }
 
   useEffect(() => {
-    api.get<Lookups>('/stock-receipts/lookups').then((res) => {
+    commonService.getLookups<Lookups>(API_ENDPOINTS.STOCK_RECEIPTS).then((res) => {
       if (res.code === 200 && res.data) setLookups(res.data)
     })
   }, [])
@@ -345,12 +350,12 @@ export function StockReceiptEditPage() {
       }
     }
     setLoading(true)
-    api
-      .get<StockReceiptForm>(`/stock-receipts/${numericId}`)
+    commonService
+      .getById<StockReceiptForm>(API_ENDPOINTS.STOCK_RECEIPTS, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           setForm({
             ...createEmptyForm(),
             ...res.data,
@@ -385,7 +390,7 @@ export function StockReceiptEditPage() {
     const queryBatch = (overrideBatch ?? batchNoInput).trim()
     if (!queryItem) return
     const qs = new URLSearchParams({ itemName: queryItem, batchNo: queryBatch, type: '1' }).toString()
-    const res = await api.get<StockReceiptDetail[]>(`/stock-receipts/item-details?${qs}`)
+    const res = await api.get<StockReceiptDetail[]>(`${API_ENDPOINTS.STOCK_RECEIPTS}/item-details?${qs}`)
     if (res.code === 200 && Array.isArray(res.data) && res.data.length > 0) {
       const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
       const dupFound = res.data.some((d) =>
@@ -441,7 +446,7 @@ export function StockReceiptEditPage() {
 
   const removeDetail = (idx: number, detail: StockReceiptDetail) =>
     removeDetailRow({
-      endpoint: '/stock-receipts/details',
+      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS),
       rowCount: form.stockReceiptDetails.length,
       detailId: detail.stockReceiptDetailsId,
       setAlert,
@@ -545,12 +550,12 @@ export function StockReceiptEditPage() {
 
     setSaving(true)
     try {
-      const res = await api.post('/stock-receipts', payload)
+      const res = await commonService.save(API_ENDPOINTS.STOCK_RECEIPTS, payload)
       if (res.code === 200) {
         const failedIds: number[] = []
         for (const oldId of swappedDeleteIds) {
           try {
-            const delRes = await api.del(`/stock-receipts/details/${oldId}`)
+            const delRes = await api.del(`${API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS)}/${oldId}`)
             if (delRes.code !== 200) failedIds.push(oldId)
           } catch {
             failedIds.push(oldId)
@@ -560,7 +565,7 @@ export function StockReceiptEditPage() {
         if (failedIds.length > 0) {
           if (isEdit && numericId > 0) {
             try {
-              const reloadRes = await api.get<StockReceiptForm>(`/stock-receipts/${numericId}`)
+              const reloadRes = await commonService.getById<StockReceiptForm>(API_ENDPOINTS.STOCK_RECEIPTS, numericId)
               if (reloadRes.code === 200 && reloadRes.data) {
                 setForm({
                   ...createEmptyForm(),
@@ -603,6 +608,7 @@ export function StockReceiptEditPage() {
             fallbackTitle="Stock Receipt"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/stock-receipts')}
@@ -610,6 +616,8 @@ export function StockReceiptEditPage() {
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
+              controller="StockReceipt"
+              mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
               companyName={form.companyName || user?.companyName || ''}
               branchName={form.branchGodownName || user?.branchGodownName || ''}
               documentNo={form.documentNo}
@@ -746,6 +754,7 @@ export function StockReceiptEditPage() {
               }
             >
               <ResponsiveDetailTable
+                controller="StockReceipt"
                 rows={sortedDetails}
                 rowKey={(d) => {
                   const id = Number(d.stockReceiptDetailsId || 0)
@@ -756,226 +765,29 @@ export function StockReceiptEditPage() {
                 renderSortIcon={renderSortIcon}
                 mobileSummaryLeft={`Total Items (${form.stockReceiptDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
-                columns={[
-                  {
-                    key: 'itemName',
-                    header: 'Item Name',
-                    sortKey: 'itemName',
-                    sticky: 'left',
-                    mobile: 'primary',
-                    headerClassName: 'min-w-[260px]',
-                    cellClassName: 'min-w-[260px]',
-                    footer: () => 'Total',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      const rowLocked = Number(d.usedQuantity || 0) > 0
-                      return (
-                        <AsyncLookupInput<{ itemMasterId: number; itemCode?: string; itemName: string; unit?: string }>
-                          label=""
-                          value={d.itemName || ''}
-                          disabled={rowLocked}
-                          minChars={0}
-                          dropdownMode
-                          placeholder="Search item name or code..."
-                          fetchPaged={fetchItems}
-                          onSelect={(opt) => {
-                            handleRowItemSelect(origIdx, opt.raw)
-                            clearFieldError(`row_${origIdx}_item`)
-                          }}
-                          error={fieldErrors[`row_${origIdx}_item`]}
-                        />
-                      )
-                    },
+                columns={buildReceiptDetailColumns({
+                  getOrigIdx,
+                  totalQty,
+                  fieldErrors,
+                  clearFieldError,
+                  updateDetail,
+                  removeDetail,
+                  batchStatuses: lookups.batchStatuses,
+                  fetchItems,
+                  fetchPallets,
+                  fetchLocations: async (d, q, pn, ps, sig) => {
+                    if (!d.palletMasterId || d.palletMasterId <= 0) {
+                      setAlert({ type: 'error', message: 'Please Select Pallet Name' })
+                      return { total: 0, items: [] }
+                    }
+                    return fetchLocationsPaged(q, pn, ps, { palletMasterId: d.palletMasterId, type: 1 }, sig)
                   },
-                  {
-                    key: 'batchNo',
-                    header: 'Batch No',
-                    sortKey: 'batchNo',
-                    headerClassName: 'min-w-[115px]',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      const rowLocked = Number(d.usedQuantity || 0) > 0
-                      return (
-                        <WmsInput
-                          value={d.batchNo || ''}
-                          disabled={rowLocked}
-                          error={fieldErrors[`row_${origIdx}_batchNo`]}
-                          onChange={(e) => {
-                            updateDetail(origIdx, { batchNo: e.target.value })
-                            clearFieldError(`row_${origIdx}_batchNo`)
-                          }}
-                          className="md:w-24"
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'quantity',
-                    header: 'Qty',
-                    sortKey: 'quantity',
-                    align: 'right',
-                    headerClassName: 'min-w-[105px]',
-                    footerClassName: 'tabular-nums',
-                    footer: () => totalQty.toFixed(3),
-                    mobileLabel: (d) => (d.unit ? `Qty (${d.unit})` : 'Qty'),
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      const rowLocked = Number(d.usedQuantity || 0) > 0
-                      return (
-                        <WmsInput
-                          type="number"
-                          step="any"
-                          value={d.quantity}
-                          disabled={rowLocked}
-                          error={fieldErrors[`row_${origIdx}_quantity`]}
-                          onChange={(e) => {
-                            updateDetail(origIdx, { quantity: Number(e.target.value) })
-                            clearFieldError(`row_${origIdx}_quantity`)
-                          }}
-                          className="md:w-24"
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'unit',
-                    header: 'Unit',
-                    sortKey: 'unit',
-                    mobile: 'hide',
-                    headerClassName: 'min-w-[70px]',
-                    cellClassName: 'text-slate-500',
-                    render: (d) => d.unit,
-                  },
-                  {
-                    key: 'palletName',
-                    header: 'Pallet',
-                    sortKey: 'palletName',
-                    mobile: 'full',
-                    headerClassName: 'min-w-[180px]',
-                    cellClassName: 'min-w-[170px]',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      const rowLocked = Number(d.usedQuantity || 0) > 0
-                      return (
-                        <AsyncLookupInput<PalletRaw>
-                          label=""
-                          value={d.palletName || ''}
-                          disabled={rowLocked}
-                          minChars={1}
-                          fetchPaged={fetchPallets}
-                          onSelect={(opt) => {
-                            applyRowPallet(origIdx, opt.raw)
-                            clearFieldError(`row_${origIdx}_pallet`)
-                            if (opt.raw.locationMasterId) clearFieldError(`row_${origIdx}_location`)
-                          }}
-                          onClear={() =>
-                            updateDetail(origIdx, {
-                              palletMasterId: 0,
-                              palletName: '',
-                              locationMasterId: 0,
-                              locationName: '',
-                              locationLocked: false,
-                            })
-                          }
-                          error={fieldErrors[`row_${origIdx}_pallet`]}
-                          onQrClick={() => setScanTarget({ type: 'rowPallet', idx: origIdx })}
-                          qrTitle="Scan Row Pallet QR"
-                          hideQrWhenDisabled
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'locationName',
-                    header: 'Location',
-                    sortKey: 'locationName',
-                    mobile: 'full',
-                    headerClassName: 'min-w-[180px]',
-                    cellClassName: 'min-w-[170px]',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      const rowLocLocked = Number(d.usedQuantity || 0) > 0 || Boolean(d.locationLocked)
-                      return (
-                        <AsyncLookupInput<LocationRaw>
-                          label=""
-                          value={d.locationName || ''}
-                          disabled={rowLocLocked}
-                          minChars={1}
-                          fetchPaged={async (q, pn, ps, sig) => {
-                            if (!d.palletMasterId || d.palletMasterId <= 0) {
-                              setAlert({ type: 'error', message: 'Please Select Pallet Name' })
-                              return { total: 0, items: [] }
-                            }
-                            return fetchLocationsPaged(q, pn, ps, { palletMasterId: d.palletMasterId, type: 1 }, sig)
-                          }}
-                          onSelect={(opt) => {
-                            applyRowLocation(origIdx, opt.raw)
-                            clearFieldError(`row_${origIdx}_location`)
-                          }}
-                          onClear={() => updateDetail(origIdx, { locationMasterId: 0, locationName: '' })}
-                          error={fieldErrors[`row_${origIdx}_location`]}
-                          onQrClick={() => setScanTarget({ type: 'rowLocation', idx: origIdx })}
-                          qrTitle="Scan Row Location QR"
-                          hideQrWhenDisabled
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'batchStatus',
-                    header: 'Status',
-                    sortKey: 'batchStatus',
-                    headerClassName: 'min-w-[125px]',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      return (
-                        <WmsInput
-                          type="select"
-                          value={d.batchStatus === 'Please Select' ? '' : d.batchStatus || ''}
-                          onChange={(e) => updateDetail(origIdx, { batchStatus: e.target.value })}
-                          options={lookups.batchStatuses.map((b) => ({
-                            value: String(b.value) === '0' ? '' : b.displayName,
-                            label: b.displayName,
-                          }))}
-                          className="md:min-w-[115px]"
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'remarks',
-                    header: 'Remarks',
-                    sortKey: 'remarks',
-                    headerClassName: 'min-w-[170px]',
-                    render: (d) => {
-                      const origIdx = getOrigIdx(d)
-                      return (
-                        <WmsInput
-                          type="textarea"
-                          rows={1}
-                          maxLength={250}
-                          value={d.remarks || ''}
-                          onChange={(e) => updateDetail(origIdx, { remarks: e.target.value })}
-                          className="md:w-36"
-                        />
-                      )
-                    },
-                  },
-                  {
-                    key: 'action',
-                    header: 'Action',
-                    align: 'right',
-                    sticky: 'right',
-                    mobile: 'action',
-                    headerClassName: 'w-14',
-                    render: (d) => {
-                      const rowLocked = Number(d.usedQuantity || 0) > 0
-                      if (rowLocked) return null
-                      const origIdx = getOrigIdx(d)
-                      return <RowActions onDelete={() => removeDetail(origIdx, d)} />
-                    },
-                  },
-                ]}
+                  handleRowItemSelect,
+                  applyRowPallet,
+                  applyRowLocation,
+                  onScanPallet: (idx) => setScanTarget({ type: 'rowPallet', idx }),
+                  onScanLocation: (idx) => setScanTarget({ type: 'rowLocation', idx }),
+                })}
               />
             </CollapsibleCard>
 

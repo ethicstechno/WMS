@@ -23,17 +23,17 @@ const VARIANT_STYLES: Record<
 > = {
   danger: {
     icon: faTrash,
-    badge: 'bg-rose-50 text-rose-600 border-rose-200',
+    badge: 'bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/70',
     button: 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-500/30 text-white',
   },
   warning: {
     icon: faTriangleExclamation,
-    badge: 'bg-amber-50 text-amber-600 border-amber-200',
+    badge: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70',
     button: 'bg-amber-600 hover:bg-amber-700 focus:ring-amber-500/30 text-white',
   },
   info: {
     icon: faCircleInfo,
-    badge: 'bg-brand-50 text-brand-600 border-brand-200',
+    badge: 'bg-brand-50 text-brand-600 border-brand-200 dark:bg-brand-950/60 dark:text-brand-400 dark:border-brand-800/70',
     button: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-500/30 text-white',
   },
 }
@@ -108,10 +108,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           aria-labelledby="wms-confirm-title"
         >
           <div
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity dark:bg-black/65"
             onClick={() => closeWith(false)}
           />
-          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl">
+          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
             <div className="flex items-start gap-3.5 p-5">
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border ${style.badge}`}
@@ -121,11 +121,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               <div className="min-w-0 flex-1 pt-0.5">
                 <h3
                   id="wms-confirm-title"
-                  className="text-sm font-bold text-slate-900"
+                  className="text-sm font-bold text-slate-900 dark:text-slate-100"
                 >
                   {state.title}
                 </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
                   {state.message}
                 </p>
               </div>
@@ -133,13 +133,13 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 aria-label="Close"
                 onClick={() => closeWith(false)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <FontAwesomeIcon icon={faXmark} className="text-xs" />
               </button>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3">
+            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3 dark:border-slate-800 dark:bg-slate-800/60">
               <button
                 type="button"
                 onClick={() => closeWith(false)}

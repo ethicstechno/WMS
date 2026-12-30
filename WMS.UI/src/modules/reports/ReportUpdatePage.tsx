@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { EditPageHeader } from '../../common/EditPageHeader'
 import { api } from '../../api/client'
+import { API_ENDPOINTS } from '../../api/endpoints'
 import { DropDownKeyValue } from '../../api/types'
 import { AlertBanner } from '../../common/AlertBanner'
 import { FormSkeleton } from '../../common/WmsSkeleton'
@@ -38,9 +39,7 @@ export function ReportUpdatePage() {
     setAlert(null)
     setLoading(true)
     api
-      .get<ReportUpdateConfig>(
-        `/reports/update/${encodeURIComponent(type)}/${encodeURIComponent(table)}/${encodeURIComponent(id)}`
-      )
+      .get<ReportUpdateConfig>(API_ENDPOINTS.REPORTS_UPDATE(type, table, id))
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
@@ -75,7 +74,7 @@ export function ReportUpdatePage() {
     setSaving(true)
     try {
       const criteria = buildReportCriteria(config.parameters || [], values, config.lookups, config.pagedLookups)
-      const res = await api.post('/reports/edit', {
+      const res = await api.post(API_ENDPOINTS.REPORTS_EDIT, {
         spName: config.report.reportSPName,
         tableName: table,
         id,
@@ -100,7 +99,7 @@ export function ReportUpdatePage() {
   }))
 
   return (
-    <form onSubmit={handleSave} className="space-y-3">
+    <form onSubmit={handleSave} noValidate className="space-y-3">
       {alert && <AlertBanner type={alert.type} message={alert.message} onClose={() => setAlert(null)} />}
 
       <EditPageHeader
@@ -123,9 +122,9 @@ export function ReportUpdatePage() {
             title={config?.report?.reportName || `Update ${type}`}
             collapsedSummary={`Record: ${table} #${id}`}
             headerCenter={
-              <span className="text-xs text-slate-500">
-                <span className="text-slate-300 mr-2">|</span>
-                Record: <span className="font-semibold text-slate-800">{table} #{id}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="mr-2 text-slate-300 dark:text-slate-600">|</span>
+                Record: <span className="font-semibold text-slate-800 dark:text-slate-100">{table} #{id}</span>
               </span>
             }
           >

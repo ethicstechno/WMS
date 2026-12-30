@@ -186,6 +186,7 @@ BEGIN
     FROM @Lookups l
     WHERE (l.NeedMunim = 0 OR @HasMunim = 1)
       AND (l.SkipTable IS NULL OR l.SkipTable <> @baseTableName)
+      AND l.IdCol COLLATE DATABASE_DEFAULT NOT IN (@fkIdColumn COLLATE DATABASE_DEFAULT, @historyPkColumn COLLATE DATABASE_DEFAULT)
       AND COL_LENGTH(N'[dbo].' + QUOTENAME(@historyTableName), l.IdCol) IS NOT NULL;
 
     -- Header metadata flags
@@ -207,6 +208,7 @@ BEGIN
     DECLARE @childPkCol         SYSNAME = NULL;
     DECLARE @hasChildHistory    BIT = 0;
     DECLARE @hasChildItem       BIT = 0;
+    DECLARE @hasChildMenu       BIT = 0;
 
     IF OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName), 'U') IS NOT NULL
        AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), @childParentFkCol) IS NOT NULL
@@ -220,6 +222,15 @@ BEGIN
         INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
         WHERE i.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName)) AND i.is_primary_key = 1
         ORDER BY ic.key_ordinal ASC;
+
+        -- UserRoleDetails rows are deleted & re-inserted on save with new UserRoleDetailsId;
+        -- match by FormId and display MenuMaster.MenuText instead of raw Row #ID.
+        IF @childEntityIdCol = 'UserRoleDetailsId'
+           AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), 'FormId') IS NOT NULL
+        BEGIN
+            SET @childEntityIdCol = 'FormId';
+            SET @hasChildMenu = 1;
+        END
 
         IF @HasMunim = 1 AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), 'ItemMasterId') IS NOT NULL
             SET @hasChildItem = 1;
@@ -235,35 +246,54 @@ BEGIN
             @childAnyChangeSql +=
                 N' OR ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ',
             @childJsonRowsSql +=
-                CASE WHEN l.IdCol IS NOT NULL THEN
-                    N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) ' +
-                    N'THEN N'',{"field":"' + l.FieldLabel + N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
-                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
-                ELSE
-                    N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ' +
-                    N'THEN N'',{"field":"' +
-                        CASE c.name
-                            WHEN 'Quantity'        THEN 'Qty'
-                            WHEN 'PendingQuantity' THEN 'Pending Qty'
-                            WHEN 'BatchNo'         THEN 'Batch No'
-                            WHEN 'BatchStatus'     THEN 'Batch Status'
-                            ELSE c.name
-                        END +
-                        CASE WHEN @hasChildItem = 1 THEN
-                            N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
-                        ELSE
-                            N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
-                        END +
-                    N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
-                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+                CASE
+                    WHEN l.IdCol IS NOT NULL THEN
+                        N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) ' +
+                        N'THEN N'',{"field":"' + l.FieldLabel + N' ('' + REPLACE(REPLACE(' +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N'ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)))'
+                                WHEN @hasChildMenu = 1 THEN N'ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)))'
+                                ELSE N'N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))'
+                            END +
+                        N', ''\'', ''\\''), ''"'', ''\"'') + N'')","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                        N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+                    WHEN ty.name = 'bit' THEN
+                        N'+ ISNULL(CASE WHEN ISNULL(CAST(C.' + QUOTENAME(c.name) + N' AS INT), -1) <> ISNULL(CAST(P.' + QUOTENAME(c.name) + N' AS INT), -1) ' +
+                        N'THEN N'',{"field":"' + c.name +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                WHEN @hasChildMenu = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                ELSE N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
+                            END +
+                        N'","oldValue":"'' + CASE WHEN P.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + ' +
+                        N'N''","newValue":"'' + CASE WHEN C.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + N''"}'' END, N'''') '
+                    ELSE
+                        N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ' +
+                        N'THEN N'',{"field":"' +
+                            CASE c.name
+                                WHEN 'Quantity'        THEN 'Qty'
+                                WHEN 'PendingQuantity' THEN 'Pending Qty'
+                                WHEN 'BatchNo'         THEN 'Batch No'
+                                WHEN 'BatchStatus'     THEN 'Batch Status'
+                                ELSE c.name
+                            END +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                WHEN @hasChildMenu = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                ELSE N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
+                            END +
+                        N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                        N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
                 END
         FROM sys.columns c
+        INNER JOIN sys.types ty ON c.user_type_id = ty.user_type_id
         LEFT JOIN @Lookups l
             ON l.IdCol COLLATE DATABASE_DEFAULT = c.name COLLATE DATABASE_DEFAULT
            AND (l.NeedMunim = 0 OR @HasMunim = 1)
         WHERE c.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName))
           AND c.name COLLATE DATABASE_DEFAULT NOT IN (
               @childPkCol COLLATE DATABASE_DEFAULT, @childParentFkCol COLLATE DATABASE_DEFAULT, @childEntityIdCol COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+              @baseTableName + 'DetailsId',
               'ItemMasterId',
               'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
               'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
@@ -385,19 +415,27 @@ BEGIN
             II.SeqNo,
             C.' + QUOTENAME(@childPkCol) + N' AS C_Pk,
             P.' + QUOTENAME(@childPkCol) + N' AS P_Pk,
-            ' + CASE WHEN @hasChildItem = 1 THEN
-                N'ISNULL(CIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS C_ItemName,
-                  ISNULL(PIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS P_ItemName'
-            ELSE
-                N'N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS C_ItemName,
-                  N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS P_ItemName'
+            ' + CASE
+                WHEN @hasChildItem = 1 THEN
+                    N'ISNULL(CIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                      ISNULL(PIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                WHEN @hasChildMenu = 1 THEN
+                    N'ISNULL(CMM.MenuText, N''Form #'' + CAST(II.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                      ISNULL(PMM.MenuText, N''Form #'' + CAST(II.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                ELSE
+                    N'N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS C_ItemName,
+                      N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS P_ItemName'
             END + N',
             CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
             N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
         FROM ItemIds II
         OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.HistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) C
         OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.PrevHistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
-        ' + CASE WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId' ELSE N'' END + N'
+        ' + CASE
+                WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId'
+                WHEN @hasChildMenu = 1 THEN N'LEFT JOIN [dbo].[MenuMaster] CMM WITH (NOLOCK) ON CMM.FormId = C.FormId LEFT JOIN [dbo].[MenuMaster] PMM WITH (NOLOCK) ON PMM.FormId = P.FormId'
+                ELSE N''
+            END + N'
         ' + ISNULL(@childJoinsSql, N'') + N'
     ),
     ItemChanges AS
@@ -568,19 +606,27 @@ BEGIN
                 LI.DetailId,
                 C.' + QUOTENAME(@childEntityIdCol) + N' AS C_Pk,
                 P.' + QUOTENAME(@childPkCol) + N' AS P_Pk,
-                ' + CASE WHEN @hasChildItem = 1 THEN
-                    N'ISNULL(CIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
-                      ISNULL(PIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
-                ELSE
-                    N'N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS C_ItemName,
-                      N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS P_ItemName'
+                ' + CASE
+                    WHEN @hasChildItem = 1 THEN
+                        N'ISNULL(CIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                          ISNULL(PIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                    WHEN @hasChildMenu = 1 THEN
+                        N'ISNULL(CMM.MenuText, N''Form #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                          ISNULL(PMM.MenuText, N''Form #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                    ELSE
+                        N'N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS C_ItemName,
+                          N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS P_ItemName'
                 END + N',
                 CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
                 N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
             FROM LiveItemIds LI
             OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childBaseTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId) C
             OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = @latestHistId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
-            ' + CASE WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId' ELSE N'' END + N'
+            ' + CASE
+                    WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId'
+                    WHEN @hasChildMenu = 1 THEN N'LEFT JOIN [dbo].[MenuMaster] CMM WITH (NOLOCK) ON CMM.FormId = C.FormId LEFT JOIN [dbo].[MenuMaster] PMM WITH (NOLOCK) ON PMM.FormId = P.FormId'
+                    ELSE N''
+                END + N'
             ' + ISNULL(@childJoinsSql, N'') + N'
         ),
         LiveItemChanges AS

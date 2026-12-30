@@ -71,10 +71,10 @@ export function MultiSelectDropdown({
             setOpen(false)
           }
         }}
-        className="flex min-h-[35px] w-full cursor-pointer flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[13px] outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus-within:border-brand-500"
+        className="flex min-h-[35px] w-full cursor-pointer flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[13px] outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus-within:border-brand-500 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-brand-400"
       >
         {selectedIds.length === 0 && (
-          <span className="px-1 text-slate-400">{placeholder}</span>
+          <span className="px-1 text-slate-400 dark:text-slate-500">{placeholder}</span>
         )}
         {selectedIds.map((idNum) => {
           const item = options.find((d) => Number(d.value) === idNum)
@@ -100,16 +100,16 @@ export function MultiSelectDropdown({
         })}
         <FontAwesomeIcon
           icon={faChevronDown}
-          className={`ml-auto mr-1 text-[10px] text-slate-400 transition ${open ? 'rotate-180' : ''}`}
+          className={`ml-auto mr-1 text-[10px] text-slate-400 transition dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
         />
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl">
-          <div className="relative border-b border-slate-100 p-2">
+        <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <div className="relative border-b border-slate-100 p-2 dark:border-slate-800">
             <FontAwesomeIcon
               icon={faSearch}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
             />
             <input
               type="text"
@@ -144,12 +144,12 @@ export function MultiSelectDropdown({
                 }
               }}
               placeholder={searchPlaceholder}
-              className="h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-800 outline-none focus:border-brand-500 focus:bg-white"
+              className="h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-brand-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-950"
             />
           </div>
           <div className="max-h-48 overflow-y-auto py-1">
             {filtered.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-slate-400">No records found</div>
+              <div className="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-500">No records found</div>
             )}
             {filtered.map((d, idx) => {
               const idNum = Number(d.value)
@@ -166,14 +166,14 @@ export function MultiSelectDropdown({
                   onClick={() => onToggle(idNum)}
                   className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${
                     selected
-                      ? 'bg-brand-50 font-semibold text-brand-700'
+                      ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : active
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'text-slate-700 hover:bg-slate-50'
-                  }${active && selected ? ' ring-1 ring-inset ring-brand-300' : ''}`}
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/70'
+                  }${active && selected ? ' ring-1 ring-inset ring-brand-300 dark:ring-brand-600' : ''}`}
                 >
                   <span className="truncate">{d.displayName}</span>
-                  {selected && <span className="text-[10px] text-brand-600">Selected</span>}
+                  {selected && <span className="text-[10px] text-brand-600 dark:text-brand-400">Selected</span>}
                 </button>
               )
             })}

@@ -10,6 +10,7 @@ import { PalletRaw } from '../../../types/lookups'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface PrajwRow extends Record<string, unknown> {
   itemConvertProdRecAtJobWorkerId: number
@@ -50,7 +51,7 @@ export function ItemConvertPrajwPage() {
   }
 
   const list = usePagedList<PrajwRow>({
-    endpoint: '/item-convert-prajw',
+    endpoint: API_ENDPOINTS.ITEM_CONVERT_PRAJW,
     defaultSortColumn: 'DocumentDate',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load PRAJW item converts.',
@@ -138,6 +139,7 @@ export function ItemConvertPrajwPage() {
             />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/item-convert-prajw/${row.itemConvertProdRecAtJobWorkerId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('ItemConvertProdRecAtJobWorker', 'edit') ? () => navigate(`/transactions/item-convert-prajw/${row.itemConvertProdRecAtJobWorkerId}`) : undefined}

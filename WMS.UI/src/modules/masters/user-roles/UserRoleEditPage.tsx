@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { useAuth } from '../../../contexts/AuthContext'
@@ -9,15 +10,15 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faChevronDown,
   faChevronRight,
-  faFolderOpen,
-  faHome,
-  faLock,
 } from '@fortawesome/free-solid-svg-icons'
-import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 import { CollapsibleCard } from '../../../common/CollapsibleCard'
-import { WmsInput } from '../../../common/WmsInput'
+import { DynamicFormFields } from '../../../common/DynamicFormFields'
+import { DASHBOARD_ICON_SRC, getGroupIconSrc } from '../../../common/appIcons'
 
 interface UserRoleRow {
   userRoleId: number
@@ -54,7 +55,7 @@ const rowKey = (r: Pick<RoleDetailRow, 'menuType' | 'formId'>) =>
   `${(r.menuType || 'M').trim().toUpperCase()}:${r.formId}`
 
 export function UserRoleEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
   const [roleName, setRoleName] = useState('')
@@ -65,7 +66,11 @@ export function UserRoleEditPage() {
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const { getFormId } = useAuth()
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
+  const formMode = isViewOnly ? 'view' : isEdit ? 'edit' : 'add'
+  const { getField } = useControlSetting('UserRole', formMode)
+  const sectionTitle = getField('userRoleName').sectionName ?? 'Details'
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
 
@@ -79,12 +84,12 @@ export function UserRoleEditPage() {
     setIsViewOnly(false)
     setFieldErrors({})
     setLoading(true)
-    api
-      .get<{ role?: UserRoleRow; menus?: RoleDetailRow[] }>(`/user-roles/${numericId}`)
+    commonService
+      .getById<{ role?: UserRoleRow; menus?: RoleDetailRow[] }>(API_ENDPOINTS.USER_ROLES, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           if (res.data.role) {
             setRoleName(res.data.role.userRoleName || '')
             setDeActivated(Boolean(res.data.role.deActivated))
@@ -202,7 +207,7 @@ export function UserRoleEditPage() {
     setFieldErrors({})
     setSaving(true)
     try {
-      const res = await api.post('/user-roles', {
+      const res = await commonService.save(API_ENDPOINTS.USER_ROLES, {
         userRoleId: numericId,
         userRoleName: roleName.trim(),
         deActivated,
@@ -233,31 +238,31 @@ export function UserRoleEditPage() {
             fallbackTitle="User Role Master"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
             onCancel={() => navigate('/masters/user-roles')}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
             <CollapsibleCard
-              title="Details"
+              title={sectionTitle}
               collapsedSummary={`${roleName || 'Untitled Role'}${deActivated ? ' • Inactive' : ''}`}
             >
               <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-                <WmsInput
-                  label="User Role"
-                  required
-                  value={roleName}
-                  error={fieldErrors.userRoleName}
-                  onChange={(e) => {
-                    setRoleName(e.target.value)
-                    clearFieldError('userRoleName')
+                <DynamicFormFields
+                  controller="UserRole"
+                  mode={formMode}
+                  form={{ userRoleName: roleName, deActivated }}
+                  formId={getFormId('UserRole')}
+                  errors={fieldErrors}
+                  onChange={(field, value) => {
+                    if (field === 'userRoleName') {
+                      setRoleName(String(value ?? ''))
+                      clearFieldError('userRoleName')
+                    } else if (field === 'deActivated') {
+                      setDeActivated(Boolean(value))
+                    }
                   }}
-                />
-                <WmsInput
-                  type="checkbox"
-                  label="DeActivated"
-                  checked={deActivated}
-                  onChange={(e) => setDeActivated((e.target as HTMLInputElement).checked)}
                 />
               </div>
             </CollapsibleCard>
@@ -265,21 +270,21 @@ export function UserRoleEditPage() {
             {/* 2-Panel Access Rights Layout */}
             <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:items-start">
               {/* Left Panel: Access Rights Tree */}
-              <div className="overflow-hidden rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-white shadow-sm lg:sticky lg:top-12 lg:col-span-4 xl:col-span-3">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-3.5 py-1.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-800">
+              <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:sticky lg:top-14 lg:col-span-4 xl:col-span-3">
+                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-2 dark:border-slate-800 dark:bg-slate-800/50">
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
                     Access Rights Tree
                   </span>
-                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600 dark:bg-brand-950/70 dark:text-brand-300">
                     {groupedTree.reduce((acc, g) => acc + g.children.length, 0)} menus
                   </span>
                 </div>
                 <div className="max-h-[62vh] overflow-y-auto p-2.5 text-sm">
-                  <div className="flex items-center gap-1.5 rounded bg-slate-50 px-2 py-1 font-semibold text-slate-800">
-                    <FontAwesomeIcon icon={faHome} className="text-[11px] text-brand-500" />
+                  <div className="flex items-center gap-2 rounded bg-slate-50 px-2 py-1 font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-100">
+                    <img src={DASHBOARD_ICON_SRC} alt="" className="h-3.5 w-3.5 object-contain" />
                     <span>Home</span>
                   </div>
-                  <div className="ml-2.5 mt-1 space-y-1 border-l border-slate-200 pl-2">
+                  <div className="ml-2.5 mt-1 space-y-1 border-l border-slate-200 pl-2 dark:border-slate-700">
                     {groupedTree.map(({ group, children }) =>
                       group ? (
                         <div key={rowKey(group)} className="space-y-0.5">
@@ -289,34 +294,34 @@ export function UserRoleEditPage() {
                               const gKey = rowKey(group)
                               setExpanded((prev) => ({ ...prev, [gKey]: !prev[gKey] }))
                             }}
-                            className="flex w-full items-center justify-between rounded px-1.5 py-0.5 font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-brand-700"
+                            className="flex w-full items-center justify-between rounded px-1.5 py-0.5 font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-brand-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-brand-300"
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <FontAwesomeIcon
                                 icon={expanded[rowKey(group)] ? faChevronDown : faChevronRight}
-                                className="w-3 text-xs text-slate-400"
+                                className="w-3 text-xs text-slate-400 dark:text-slate-500"
                               />
-                              <FontAwesomeIcon icon={faLock} className="text-xs text-brand-500" />
+                              <img src={getGroupIconSrc(group.menuText)} alt="" className="h-3.5 w-3.5 shrink-0 object-contain" />
                               <span className="truncate">{group.menuText}</span>
                             </span>
-                            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                               {children.filter((c) => c.allowRights).length}/{children.length}
                             </span>
                           </button>
                           {expanded[rowKey(group)] && children.length > 0 && (
-                            <div className="ml-4 space-y-0.5 border-l border-slate-200 pl-2.5">
+                            <div className="ml-4 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-slate-700">
                               {children.map((child) => (
                                 <button
                                   key={rowKey(child)}
                                   type="button"
                                   onClick={() => updateRowRight(rowKey(child), 'allowRights')}
                                   className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left transition ${child.allowRights
-                                    ? 'bg-brand-50/90 font-medium text-brand-700'
-                                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                                    ? 'bg-brand-50/90 font-medium text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
+                                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
                                     }`}
                                 >
                                   <span
-                                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${child.allowRights ? 'bg-brand-600' : 'bg-slate-300'
+                                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${child.allowRights ? 'bg-brand-600 dark:bg-brand-400' : 'bg-slate-300 dark:bg-slate-600'
                                       }`}
                                   />
                                   <span className="truncate">{child.menuText}</span>
@@ -332,26 +337,26 @@ export function UserRoleEditPage() {
               </div>
 
               {/* Right Panel: Access Rights Matrix Table */}
-              <div className="overflow-hidden rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-white shadow-sm lg:col-span-8 xl:col-span-9">
+              <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:col-span-8 xl:col-span-9">
                 {/* Mobile Card View (< md) */}
                 <div className="space-y-2.5 p-2.5 md:hidden">
                   {groupedTree.map(({ group, children }) => {
                     const gKey = group ? rowKey(group) : 'flat'
                     const isExpanded = group ? !!expanded[gKey] : true
                     return (
-                      <div key={gKey} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      <div key={gKey} className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                         {group && (
-                          <div className="border-b border-slate-100 bg-slate-50/80 px-3 py-2">
+                          <div className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/70">
                             <button
                               type="button"
                               onClick={() => setExpanded((prev) => ({ ...prev, [gKey]: !prev[gKey] }))}
-                              className="flex w-full items-center gap-2 text-left text-xs font-bold text-slate-800"
+                              className="flex w-full items-center gap-2 text-left text-xs font-bold text-slate-800 dark:text-slate-100"
                             >
                               <FontAwesomeIcon
                                 icon={isExpanded ? faChevronDown : faChevronRight}
-                                className="w-3 text-[10px] text-slate-400"
+                                className="w-3 text-[10px] text-slate-400 dark:text-slate-500"
                               />
-                              <FontAwesomeIcon icon={faFolderOpen} className="text-[11px] text-brand-500" />
+                              <img src={getGroupIconSrc(group.menuText)} alt="" className="h-3.5 w-3.5 shrink-0 object-contain" />
                               <span className="truncate">{group.menuText}</span>
                             </button>
                             <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
@@ -361,7 +366,7 @@ export function UserRoleEditPage() {
                                     ? children.every((c) => Boolean(c[col.key]))
                                     : Boolean(group[col.key])
                                 return (
-                                  <label key={col.key} className="flex items-center gap-1.5 text-[11px] text-slate-600">
+                                  <label key={col.key} className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                                     <input
                                       type="checkbox"
                                       checked={allChecked}
@@ -376,15 +381,15 @@ export function UserRoleEditPage() {
                           </div>
                         )}
                         {isExpanded && (
-                          <div className="divide-y divide-slate-100">
+                          <div className="divide-y divide-slate-100 dark:divide-slate-800">
                             {children.map((child) => {
                               const cKey = rowKey(child)
                               return (
                                 <div key={cKey} className="space-y-1.5 px-3 py-2.5">
-                                  <div className="text-sm font-medium text-slate-700">{child.menuText}</div>
+                                  <div className="text-sm font-medium text-slate-700 dark:text-slate-200">{child.menuText}</div>
                                   <div className="grid grid-cols-3 gap-x-2 gap-y-1.5">
                                     {RIGHT_COLS.map((col) => (
-                                      <label key={col.key} className="flex items-center gap-1.5 text-[11px] text-slate-600">
+                                      <label key={col.key} className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                                         <input
                                           type="checkbox"
                                           checked={Boolean(child[col.key])}
@@ -404,7 +409,7 @@ export function UserRoleEditPage() {
                     )
                   })}
                   {rights.length === 0 && (
-                    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-4 py-8 text-center text-xs text-slate-400">
+                    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-4 py-8 text-center text-xs text-slate-400 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-500">
                       No menus found.
                     </div>
                   )}
@@ -413,7 +418,7 @@ export function UserRoleEditPage() {
                 {/* Desktop / Tablet Matrix Table (md+) */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[540px] table-fixed text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                       <tr>
                         <th className="w-[260px] px-3 py-1.5">Menu Name</th>
                         {RIGHT_COLS.map((col) => (
@@ -423,7 +428,7 @@ export function UserRoleEditPage() {
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {groupedTree.map(({ group, children }) => (
                         <GroupRows
                           key={group ? rowKey(group) : 'flat'}
@@ -443,7 +448,7 @@ export function UserRoleEditPage() {
                       ))}
                       {rights.length === 0 && (
                         <tr>
-                          <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">
+                          <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
                             No menus found.
                           </td>
                         </tr>
@@ -462,6 +467,7 @@ export function UserRoleEditPage() {
         formId={getFormId('UserRole')}
         recordId={numericId}
         title="User Role"
+        groupLabel="Menu"
         onClose={() => setHistoryOpen(false)}
       />
     </form>
@@ -486,18 +492,18 @@ function GroupRows({
   return (
     <>
       {group && (
-        <tr className="bg-slate-50/70 font-semibold text-slate-800">
+        <tr className="bg-slate-50/70 font-semibold text-slate-800 dark:bg-slate-800/60 dark:text-slate-100">
           <td className="px-4 py-2">
             <button
               type="button"
               onClick={onToggleExpand}
-              className="inline-flex items-center gap-2 hover:text-brand-600"
+              className="inline-flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400"
             >
               <FontAwesomeIcon
                 icon={isExpanded ? faChevronDown : faChevronRight}
-                className="w-3 text-[10px] text-slate-400"
+                className="w-3 text-[10px] text-slate-400 dark:text-slate-500"
               />
-              <FontAwesomeIcon icon={faFolderOpen} className="text-[11px] text-brand-500" />
+              <img src={getGroupIconSrc(group.menuText)} alt="" className="h-3.5 w-3.5 shrink-0 object-contain" />
               <span>{group.menuText}</span>
             </button>
           </td>
@@ -524,8 +530,8 @@ function GroupRows({
         childrenRows.map((child) => {
           const cKey = rowKey(child)
           return (
-            <tr key={cKey} className="hover:bg-brand-50/30">
-              <td className="px-4 py-2 pl-10 text-slate-700">{child.menuText}</td>
+            <tr key={cKey} className="hover:bg-brand-50/30 dark:hover:bg-slate-800/50">
+              <td className="px-4 py-2 pl-10 text-slate-700 dark:text-slate-200">{child.menuText}</td>
               {RIGHT_COLS.map((col) => (
                 <td key={col.key} className="px-3 py-2 text-center">
                   <input

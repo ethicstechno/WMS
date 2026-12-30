@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { formatFieldError } from './WmsInput'
+import { appConfig } from './appConfig'
 import { faChevronDown, faQrcode, faSearch, faSpinner, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 export interface LookupOption<T = Record<string, unknown>> {
@@ -23,7 +24,7 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
   required,
   disabled,
   minChars = 0,
-  debounceMs = 300,
+  debounceMs = appConfig.debounceTime,
   pageSize = 20,
   fetchOptions,
   fetchPaged,
@@ -354,9 +355,9 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
                 }
               }
             }}
-            className={`wms-input flex w-full items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${error ? 'wms-input-error' : ''}`}
+            className={`wms-input flex w-full items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400 ${error ? 'wms-input-error' : ''}`}
           >
-            <span className={value ? 'truncate text-slate-800' : 'truncate text-slate-400'}>
+            <span className={value ? 'truncate text-slate-800 dark:text-slate-100' : 'truncate text-slate-400 dark:text-slate-500'}>
               {value || placeholder}
             </span>
             <FontAwesomeIcon
@@ -444,15 +445,15 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
         <div
           ref={dropdownRef}
           style={dropdownStyle}
-          className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl"
+          className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {dropdownMode && (
-            <div className="border-b border-slate-100 bg-slate-50/70 p-2">
+            <div className="border-b border-slate-100 bg-slate-50/70 p-2 dark:border-slate-800 dark:bg-slate-800/60">
               <div className="relative">
                 <FontAwesomeIcon
                   icon={loading ? faSpinner : faSearch}
                   spin={loading}
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
                 />
                 <input
                   ref={menuSearchRef}
@@ -461,14 +462,14 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
                   onChange={(e) => setMenuSearch(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={placeholder}
-                  className="w-full rounded-md border border-slate-200 bg-white py-1.5 pl-7 pr-7 text-xs text-slate-800 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                  className="w-full rounded-md border border-slate-200 bg-white py-1.5 pl-7 pr-7 text-xs text-slate-800 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400"
                 />
                 {menuSearch && (
                   <button
                     type="button"
                     tabIndex={-1}
                     onClick={() => setMenuSearch('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
                   </button>
@@ -478,15 +479,15 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
           )}
           <div onScroll={handleScroll} className="max-h-56 overflow-y-auto">
             {belowMin && (
-              <div className="px-3 py-3 text-center text-xs text-slate-400">
+              <div className="px-3 py-3 text-center text-xs text-slate-400 dark:text-slate-500">
                 Type at least {minChars} character{minChars > 1 ? 's' : ''} to search...
               </div>
             )}
             {!belowMin && loading && (
-              <div className="px-3 py-3 text-center text-xs text-slate-400">Searching...</div>
+              <div className="px-3 py-3 text-center text-xs text-slate-400 dark:text-slate-500">Searching...</div>
             )}
             {!belowMin && !loading && options.length === 0 && (
-              <div className="px-3 py-3 text-center text-xs text-slate-400">No matches found</div>
+              <div className="px-3 py-3 text-center text-xs text-slate-400 dark:text-slate-500">No matches found</div>
             )}
             {!belowMin && !loading &&
               options.map((opt, idx) => {
@@ -498,23 +499,23 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => selectOption(opt)}
-                    className={`flex w-full flex-col items-start border-b border-slate-50 px-3 py-2 text-left text-xs transition last:border-b-0 ${
-                      isActive ? 'bg-brand-50 ring-1 ring-inset ring-brand-200' : 'hover:bg-brand-50'
+                    className={`flex w-full flex-col items-start border-b border-slate-50 px-3 py-2 text-left text-xs transition last:border-b-0 dark:border-slate-800 ${
+                      isActive ? 'bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-950/60 dark:ring-brand-700' : 'hover:bg-brand-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className="font-semibold text-slate-800">{opt.label}</span>
-                    {opt.subLabel && <span className="text-[11px] text-slate-500">{opt.subLabel}</span>}
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">{opt.label}</span>
+                    {opt.subLabel && <span className="text-[11px] text-slate-500 dark:text-slate-400">{opt.subLabel}</span>}
                   </button>
                 )
               })}
             {!belowMin && !loading && loadingMore && (
-              <div className="px-3 py-2 text-center text-[11px] text-slate-400">
+              <div className="px-3 py-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
                 <FontAwesomeIcon icon={faSpinner} spin className="mr-1.5" />
                 Loading more...
               </div>
             )}
             {!belowMin && !loading && !loadingMore && fetchPaged && options.length > 0 && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center text-[11px] text-slate-400">
+              <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center text-[11px] text-slate-400 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-500">
                 Showing {options.length} of {total}
               </div>
             )}

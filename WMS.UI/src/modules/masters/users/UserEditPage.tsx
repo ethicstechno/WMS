@@ -3,16 +3,17 @@ import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { useControlSetting } from '../../../hooks/useControlSetting'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
+import { DropDownKeyValue } from '../../../api/types'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
-import { MultiSelectDropdown } from '../../../common/MultiSelectDropdown'
-import { api } from '../../../api/client'
-import { DropDownKeyValue } from '../../../api/types'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
-import { LookupSelect } from '../../../common/LookupSelect'
 import { CollapsibleCard } from '../../../common/CollapsibleCard'
-import { WmsInput } from '../../../common/WmsInput'
+import { DynamicFormFields } from '../../../common/DynamicFormFields'
 
 interface UserForm {
   userMasterId: number
@@ -56,7 +57,7 @@ const emptyLookups: UserLookups = {
 
 export function UserEditPage() {
   const { getFormId } = useAuth()
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
   const [form, setForm] = useState<UserForm>(emptyForm)
@@ -64,12 +65,16 @@ export function UserEditPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
+  const formMode = isViewOnly ? 'view' : isEdit ? 'edit' : 'add'
+  const { getField } = useControlSetting('User', formMode)
+  const sectionTitle = getField('userName').sectionName ?? 'Details'
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
 
   const loadLookups = useCallback(async (branchId = 0) => {
-    const res = await api.get<UserLookups>(`/users/lookups?branchGodownMasterId=${branchId}`)
+    const res = await commonService.getLookups<UserLookups>(API_ENDPOINTS.USERS, `branchGodownMasterId=${branchId}`)
     if (res.code === 200 && res.data) setLookups(res.data)
   }, [])
 
@@ -80,12 +85,12 @@ export function UserEditPage() {
     setIsViewOnly(false)
     setFieldErrors({})
     setLoading(true)
-    api
-      .get<UserForm>(`/users/${numericId}`)
+    commonService
+      .getById<UserForm>(API_ENDPOINTS.USERS, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           setForm({
             ...emptyForm,
             ...res.data,
@@ -138,7 +143,7 @@ export function UserEditPage() {
     setFieldErrors({})
     setSaving(true)
     try {
-      const res = await api.post('/users', form)
+      const res = await commonService.save(API_ENDPOINTS.USERS, form)
       if (res.code === 200) {
         navigate('/masters/users', { replace: true })
       } else if (res.code === 302) {
@@ -166,123 +171,55 @@ export function UserEditPage() {
             fallbackTitle="User Master"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
             onCancel={() => navigate('/masters/users')}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
-          <CollapsibleCard title="Details">
-            <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-              <WmsInput
-                label="User Name"
-                required
-                maxLength={50}
-                value={form.userName}
-                error={fieldErrors.userName}
-                onChange={(e) => {
-                  setForm({ ...form, userName: e.target.value })
-                  clearFieldError('userName')
-                }}
-              />
-
-              <WmsInput
-                type="password"
-                label="Password"
-                required
-                maxLength={50}
-                value={form.password || ''}
-                error={fieldErrors.password}
-                onChange={(e) => {
-                  setForm({ ...form, password: e.target.value })
-                  clearFieldError('password')
-                }}
-              />
-
-              <LookupSelect
-                label="User Role"
-                value={form.userRoleId}
-                initialLabel={form.userRoleName}
-                apiType="UserRole"
-                formId={getFormId('User')}
-                onChange={(val) => {
-                  setForm({ ...form, userRoleId: Number(val) })
-                  clearFieldError('userRoleId')
-                }}
-                error={fieldErrors.userRoleId}
-                required
-              />
-
-              <LookupSelect
-                label="Employee Name"
-                value={form.accountMasterId}
-                initialLabel={form.employeeName}
-                apiType="AccountMaster"
-                formId={getFormId('User')}
-                onChange={(val) => {
-                  setForm({ ...form, accountMasterId: Number(val) })
-                  clearFieldError('accountMasterId')
-                }}
-                error={fieldErrors.accountMasterId}
-                required
-              />
-
-              <LookupSelect
-                label="Company Name"
-                value={form.companyMasterId}
-                initialLabel={form.companyName}
-                apiType="CompanyMaster"
-                formId={getFormId('User')}
-                onChange={(val) => {
-                  setForm({ ...form, companyMasterId: Number(val) })
-                  clearFieldError('companyMasterId')
-                }}
-                error={fieldErrors.companyMasterId}
-                required
-              />
-
-              <LookupSelect
-                label="Branch Name"
-                value={form.branchGodownMasterId}
-                initialLabel={form.branchGodownName}
-                apiType="BranchGodownMaster"
-                formId={getFormId('User')}
-                onChange={(val) => {
-                  const branchId = Number(val)
-                  setForm({ ...form, branchGodownMasterId: branchId, godownMasterId: 0, godownName: '' })
-                  clearFieldError('branchGodownMasterId')
-                  loadLookups(branchId)
-                }}
-                error={fieldErrors.branchGodownMasterId}
-                required
-              />
-
-              <LookupSelect
-                label="Godown Name"
-                value={form.godownMasterId}
-                initialLabel={form.godownName}
-                apiType="GodownMaster"
-                searchCriteria={`And BranchGodownMasterId =${form.branchGodownMasterId || 0}`}
-                formId={getFormId('User')}
-                onChange={(val) => setForm({ ...form, godownMasterId: Number(val) })}
-              />
-
-              <WmsInput
-                type="checkbox"
-                label="DeActivated"
-                checked={Boolean(form.deActivated)}
-                onChange={(e) => setForm({ ...form, deActivated: (e.target as HTMLInputElement).checked })}
-              />
-
-              <MultiSelectDropdown
-                label="Division Name"
-                options={lookups.divisionMasters}
-                selectedIds={form.divisionMasterId}
-                onToggle={toggleDivision}
-                searchPlaceholder="Search division..."
-                className="sm:col-span-2 lg:col-span-1"
-              />
-            </div>
-          </CollapsibleCard>
+            <CollapsibleCard title={sectionTitle}>
+              <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+                <DynamicFormFields
+                  controller="User"
+                  mode={formMode}
+                  form={form as unknown as Record<string, unknown>}
+                  formId={getFormId('User')}
+                  errors={fieldErrors}
+                  lookupLabels={{
+                    userRoleId: form.userRoleName,
+                    accountMasterId: form.employeeName,
+                    companyMasterId: form.companyName,
+                    branchGodownMasterId: form.branchGodownName,
+                    godownMasterId: form.godownName,
+                  }}
+                  lookupCriteria={{
+                    godownMasterId: `And BranchGodownMasterId =${form.branchGodownMasterId || 0}`,
+                  }}
+                  multiSelectOptions={{ divisionMasterId: lookups.divisionMasters }}
+                  onMultiSelectToggle={(field, id) => {
+                    if (field === 'divisionMasterId') toggleDivision(id)
+                  }}
+                  fieldClassNames={{ divisionMasterId: 'sm:col-span-2 lg:col-span-1' }}
+                  defaultMaxLength={{ userName: 50, password: 50 }}
+                  onChange={(field, value) => {
+                    if (field === 'branchGodownMasterId') {
+                      const branchId = Number(value)
+                      setForm((prev) => ({
+                        ...prev,
+                        branchGodownMasterId: branchId,
+                        godownMasterId: 0,
+                        godownName: '',
+                      }))
+                      clearFieldError('branchGodownMasterId')
+                      loadLookups(branchId)
+                      return
+                    }
+                    setForm((prev) => ({ ...prev, [field]: value }))
+                    clearFieldError(field)
+                  }}
+                />
+              </div>
+            </CollapsibleCard>
 
           </fieldset>
         </>

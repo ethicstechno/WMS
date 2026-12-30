@@ -7,6 +7,7 @@ import { LookupSelect } from '../../../common/LookupSelect'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface StockReceiptListRow extends Record<string, unknown> {
   docNo: number
@@ -28,7 +29,7 @@ export function StockReceiptsPage() {
   const [partyFilter, setPartyFilter] = useState('0')
 
   const list = usePagedList<StockReceiptListRow>({
-    endpoint: '/stock-receipts',
+    endpoint: API_ENDPOINTS.STOCK_RECEIPTS,
     defaultSortColumn: 'DocumentDate',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load stock receipts.',
@@ -92,6 +93,7 @@ export function StockReceiptsPage() {
             <LookupSelect label="Party" value={partyFilter} apiType="PartyAccountMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setPartyFilter(v); list.setPageNumber(1) }} />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/stock-receipts/${row.stockReceiptId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('StockReceipt', 'edit') ? () => navigate(`/transactions/stock-receipts/${row.stockReceiptId}`) : undefined}

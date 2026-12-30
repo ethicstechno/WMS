@@ -3,13 +3,15 @@ import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
-import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
-import { LookupSelect } from '../../../common/LookupSelect'
 import { CollapsibleCard } from '../../../common/CollapsibleCard'
-import { WmsInput } from '../../../common/WmsInput'
+import { DynamicFormFields } from '../../../common/DynamicFormFields'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 
 interface LocationForm {
@@ -33,14 +35,19 @@ const emptyForm: LocationForm = {
 
 export function LocationEditPage() {
   const { getFormId } = useAuth()
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
   const [form, setForm] = useState<LocationForm>(emptyForm)
+  const [codeReadOnly, setCodeReadOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
+  const formMode = isViewOnly ? 'view' : isEdit ? 'edit' : 'add'
+  const { getField } = useControlSetting('Location', formMode)
+  const sectionTitle = getField('locationCode').sectionName ?? 'Details'
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
 
@@ -51,16 +58,18 @@ export function LocationEditPage() {
     setIsViewOnly(false)
     setFieldErrors({})
     setLoading(true)
-    api
-      .get<LocationForm>(`/locations/${numericId}`)
+    commonService
+      .getById<LocationForm>(API_ENDPOINTS.LOCATIONS, numericId)
       .then((locRes) => {
         if (!active) return
         if (locRes.code === 200 && locRes.data) {
-          if (locRes.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: locRes.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(locRes, setIsViewOnly, setAlert)
+          const loadedCode = locRes.data.locationCode ?? ''
+          setCodeReadOnly(loadedCode.trim() !== '')
           setForm({
             ...emptyForm,
             ...locRes.data,
-            locationCode: locRes.data.locationCode ?? '',
+            locationCode: loadedCode,
             locationName: locRes.data.locationName ?? '',
             godownName: locRes.data.godownName ?? '',
           })
@@ -92,7 +101,7 @@ export function LocationEditPage() {
     setFieldErrors({})
     setSaving(true)
     try {
-      const res = await api.post('/locations', form)
+      const res = await commonService.save(API_ENDPOINTS.LOCATIONS, form)
       if (res.code === 200) {
         navigate('/masters/locations', { replace: true })
       } else if (res.code === 302) {
@@ -120,58 +129,28 @@ export function LocationEditPage() {
             fallbackTitle="Location Master"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
             onCancel={() => navigate('/masters/locations')}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
-          <CollapsibleCard title="Details">
+          <CollapsibleCard title={sectionTitle}>
             <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-              <WmsInput
-                label="Location Code"
-                required
-                maxLength={10}
-                readOnly={isEdit}
-                value={form.locationCode}
-                error={fieldErrors.locationCode}
-                onChange={(e) => {
-                  setForm({ ...form, locationCode: e.target.value })
-                  clearFieldError('locationCode')
-                }}
-              />
-
-              <WmsInput
-                label="Location Name"
-                required
-                maxLength={50}
-                value={form.locationName}
-                error={fieldErrors.locationName}
-                onChange={(e) => {
-                  setForm({ ...form, locationName: e.target.value })
-                  clearFieldError('locationName')
-                }}
-              />
-
-              <LookupSelect
-                label="Godown"
-                value={form.godownMasterId}
-                initialLabel={form.godownName || ''}
-                apiType="GodownMaster"
+              <DynamicFormFields
+                controller="Location"
+                mode={formMode}
+                form={form as unknown as Record<string, unknown>}
                 formId={getFormId('Location')}
-                disabled={Boolean(form.allowDelete)}
-                onChange={(val) => {
-                  setForm({ ...form, godownMasterId: Number(val) })
-                  clearFieldError('godownMasterId')
+                errors={fieldErrors}
+                lookupLabels={{ godownMasterId: form.godownName || '' }}
+                readOnlyFields={isEdit || codeReadOnly ? { locationCode: true } : undefined}
+                disabledFields={{ godownMasterId: Boolean(form.allowDelete) }}
+                defaultMaxLength={{ locationCode: 10, locationName: 50 }}
+                onChange={(field, value) => {
+                  setForm((prev) => ({ ...prev, [field]: value }))
+                  clearFieldError(field)
                 }}
-                error={fieldErrors.godownMasterId}
-                required
-              />
-
-              <WmsInput
-                type="checkbox"
-                label="DeActivated"
-                checked={Boolean(form.deActivated)}
-                onChange={(e) => setForm({ ...form, deActivated: (e.target as HTMLInputElement).checked })}
               />
             </div>
           </CollapsibleCard>

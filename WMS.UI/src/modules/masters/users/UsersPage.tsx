@@ -5,6 +5,7 @@ import { RowActions } from '../../../common/RowActions'
 import { StatusBadge } from '../../../common/StatusBadge'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface UserRow extends Record<string, unknown> {
   userMasterId: number
@@ -22,7 +23,7 @@ export function UsersPage() {
   const { hasPermission } = useAuth()
 
   const list = usePagedList<UserRow>({
-    endpoint: '/users',
+    endpoint: API_ENDPOINTS.USERS,
     defaultSortColumn: 'UserName',
     defaultSortDirection: 'ASC',
     loadErrorMessage: 'Failed to load users.',
@@ -64,6 +65,7 @@ export function UsersPage() {
         exportFileName="users"
         onAdd={hasPermission('User', 'add') ? () => navigate('/masters/users/new') : undefined}
         addLabel="Create New"
+        onRowClick={(row) => navigate(`/masters/users/${row.userMasterId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('User', 'edit') ? () => navigate(`/masters/users/${row.userMasterId}`) : undefined}

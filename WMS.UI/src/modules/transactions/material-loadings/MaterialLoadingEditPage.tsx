@@ -13,8 +13,12 @@ import { ItemRaw, PalletRaw, PartyRaw } from '../../../types/lookups'
 import { round3 } from '../shared/palletRules'
 import { validateTransactionHeader } from '../shared/transactionValidation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLayerGroup, faQrcode, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faQrcode, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { APP_ICONS } from '../../../common/appIcons'
 import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { LookupSelect } from '../../../common/LookupSelect'
 import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
@@ -99,7 +103,7 @@ const linkKey = (r: AdviceDetailRow, fallbackCalcId = 0) =>
   `${r.documentDetailsId || 0}|${r.documentType || ''}|${r.referanceBatchDetailsStockId || 0}|${r.referanceType || ''}|${r.palletMasterId || 0}|${r.locationMasterId || 0}|${r.salesAdviceDetailsCalculationId || fallbackCalcId || 0}`
 
 export function MaterialLoadingEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
 
@@ -130,7 +134,8 @@ export function MaterialLoadingEditPage() {
   const [detailsLoaded, setDetailsLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
   const [scanTarget, setScanTarget] = useState<'pallet' | 'item' | null>(null)
@@ -194,12 +199,12 @@ export function MaterialLoadingEditPage() {
       return
     }
     setLoading(true)
-    api
-      .get<MaterialLoadingForm>(`/material-loadings/${numericId}`)
+    commonService
+      .getById<MaterialLoadingForm>(API_ENDPOINTS.MATERIAL_LOADINGS, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           const d = res.data
           const rows = (d.itemTransferDetails || []).map((r) => ({
             ...r,
@@ -306,7 +311,7 @@ export function MaterialLoadingEditPage() {
         toDate: form.toDate || '',
         categoryMasterId: String(form.categoryMasterId || 0),
       }).toString()
-      const res = await api.get<AdviceDetailRow[]>(`/material-loadings/item-details?${qs}`)
+      const res = await api.get<AdviceDetailRow[]>(`${API_ENDPOINTS.MATERIAL_LOADINGS}/item-details?${qs}`)
       if (reqId !== getDataReqRef.current) return
       const rows = res.code === 200 && Array.isArray(res.data) ? res.data : []
       setForm((prev) => ({
@@ -345,7 +350,7 @@ export function MaterialLoadingEditPage() {
         salesAdviceDetailsCalculationId: Number(lnk.salesAdviceDetailsCalculationId || row.salesAdviceDetailsCalculationId || 0),
         salesAdviceId: Number(lnk.salesAdviceId || row.salesAdviceId || 0),
       }))
-      const res = await api.post<AdviceDetailRow[]>(`/material-loadings/advice-details?${qs}`, {
+      const res = await api.post<AdviceDetailRow[]>(`${API_ENDPOINTS.MATERIAL_LOADINGS}/advice-details?${qs}`, {
         materialLoadingDetailsId: row.materialLoadingDetailsId || 0,
         partyAccountMasterId: form.partyAccountMasterId || 0,
         docNo: form.docNo || '',
@@ -700,7 +705,7 @@ export function MaterialLoadingEditPage() {
         itemName: parsed.itemCode,
         distinct: '1',
       }).toString()
-      const res = await api.get<ItemRaw[]>(`/material-loadings/items?${qs}`)
+      const res = await api.get<ItemRaw[]>(`${API_ENDPOINTS.MATERIAL_LOADINGS}/items?${qs}`)
       const match = Array.isArray(res.data) ? res.data[0] : undefined
       if (!match) {
         setAlert({ type: 'warning', message: 'Item not found.' })
@@ -798,7 +803,7 @@ export function MaterialLoadingEditPage() {
           }
         }),
       }))
-      const res = await api.post('/material-loadings', { ...form, itemTransferDetails: payloadRows })
+      const res = await commonService.save(API_ENDPOINTS.MATERIAL_LOADINGS, { ...form, itemTransferDetails: payloadRows })
       if (res.code === 200) navigate('/transactions/material-loadings', { replace: true })
       else setAlert({ type: 'error', message: res.message || 'Failed to save material loading.' })
     } catch {
@@ -821,6 +826,7 @@ export function MaterialLoadingEditPage() {
             fallbackTitle="Material Loading"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/material-loadings')}
@@ -828,6 +834,8 @@ export function MaterialLoadingEditPage() {
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
             <TransactionHeaderCard
+              controller="MaterialLoading"
+              mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
               companyName={user?.companyName || ''}
               branchName={user?.branchGodownName || ''}
               documentNo={form.documentNo}
@@ -949,6 +957,7 @@ export function MaterialLoadingEditPage() {
               }
             >
               <ResponsiveDetailTable
+                controller="MaterialLoading"
                 rows={sortedDetails}
                 loading={loadingDetails}
                 tableClassName="min-w-[1100px]"
@@ -963,10 +972,10 @@ export function MaterialLoadingEditPage() {
                   const isFull = loadedTotal > 0 && loadedTotal >= Number(d.adviceQty || 0)
                   const isPartial = loadedTotal > 0 && !isFull
                   return isFull
-                    ? 'bg-violet-100 hover:bg-violet-200/70'
+                    ? 'bg-violet-100 hover:bg-violet-200 dark:bg-violet-950 dark:hover:bg-violet-900'
                     : isPartial
-                      ? 'bg-fuchsia-100 hover:bg-fuchsia-200/70'
-                      : 'bg-white hover:bg-slate-50'
+                      ? 'bg-fuchsia-100 hover:bg-fuchsia-200 dark:bg-fuchsia-950 dark:hover:bg-fuchsia-900'
+                      : 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/60'
                 }}
                 columns={[
                   {
@@ -974,7 +983,7 @@ export function MaterialLoadingEditPage() {
                     header: 'Advice No',
                     sortKey: 'adviceNo',
                     headerClassName: 'min-w-[100px]',
-                    cellClassName: 'font-medium text-slate-800',
+                    cellClassName: 'font-medium text-slate-800 dark:text-slate-100',
                     footer: () => 'Total',
                     render: (d) => String(d.docNo ?? d.adviceNo ?? d.documentNo ?? ''),
                   },
@@ -983,7 +992,7 @@ export function MaterialLoadingEditPage() {
                     header: 'Advice Date',
                     sortKey: 'adviceDate',
                     headerClassName: 'min-w-[110px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => String(d.adviceDate ?? d.documentDate ?? ''),
                   },
                   {
@@ -993,7 +1002,7 @@ export function MaterialLoadingEditPage() {
                     sticky: 'left',
                     mobile: 'primary',
                     headerClassName: 'min-w-[260px]',
-                    cellClassName: 'text-slate-800',
+                    cellClassName: 'text-slate-800 dark:text-slate-100',
                     render: (d) => String(d.itemName ?? ''),
                   },
                   {
@@ -1001,7 +1010,7 @@ export function MaterialLoadingEditPage() {
                     header: 'Batch No',
                     sortKey: 'batchNo',
                     headerClassName: 'min-w-[100px]',
-                    cellClassName: 'text-slate-600',
+                    cellClassName: 'text-slate-600 dark:text-slate-300',
                     render: (d) => String(d.batchNo ?? '') || '—',
                   },
                   {
@@ -1010,7 +1019,7 @@ export function MaterialLoadingEditPage() {
                     sortKey: 'unit',
                     mobile: 'hide',
                     headerClassName: 'min-w-[70px]',
-                    cellClassName: 'text-slate-500',
+                    cellClassName: 'text-slate-500 dark:text-slate-400',
                     render: (d) => String(d.unit ?? ''),
                   },
                   {
@@ -1083,9 +1092,9 @@ export function MaterialLoadingEditPage() {
                       <button
                         type="button"
                         onClick={() => openAdviceAllocation(d, origIdx)}
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 md:w-auto md:py-1"
+                        className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/70 dark:text-brand-300 dark:hover:bg-brand-900/70 md:w-auto md:py-1"
                       >
-                        <FontAwesomeIcon icon={faLayerGroup} />
+                        <img src={APP_ICONS.stock} alt="" className="h-3.5 w-3.5 object-contain" />
                         Pallet Allocation{d.materialLoadingDetailsPalletLink?.length ? ` (${d.materialLoadingDetailsPalletLink.length})` : ''}
                       </button>
                     ),
@@ -1108,7 +1117,7 @@ export function MaterialLoadingEditPage() {
           <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
             <FontAwesomeIcon
               icon={faSearch}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
             />
             <input
               type="text"
@@ -1116,14 +1125,14 @@ export function MaterialLoadingEditPage() {
               onChange={(e) => setAdviceSearch(e.target.value)}
               placeholder="Search pallet or location..."
               aria-label="Search pallet, location, batch, or advice number"
-              className="h-8 w-full rounded-md border border-slate-300 bg-white pl-8 pr-7 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+              className="wms-input h-8 pl-8 pr-7 text-xs"
             />
             {adviceSearch && (
               <button
                 type="button"
                 onClick={() => setAdviceSearch('')}
                 title="Clear search"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <FontAwesomeIcon icon={faXmark} className="text-[11px]" />
               </button>
@@ -1156,31 +1165,32 @@ export function MaterialLoadingEditPage() {
           const diffQty = round3(adviceTarget - loadingTotal)
           const diffCls =
             diffQty > 0
-              ? 'border-amber-200 bg-amber-50 text-amber-700'
+              ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300'
               : diffQty < 0
-                ? 'border-rose-200 bg-rose-50 text-rose-700'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
           const diffLabel = diffQty > 0 ? 'Remaining' : diffQty < 0 ? 'Excess' : 'Matched'
 
           return (
             <>
               {activeParent && (
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-slate-800/60">
                   <div className="min-w-0 truncate">
-                    <span className="font-medium text-slate-500">Item:</span>{' '}
-                    <span className="font-bold text-slate-800">{String(activeParent.itemName ?? '')}</span>
+                    <span className="font-medium text-slate-500 dark:text-slate-400">Item:</span>{' '}
+                    <span className="font-bold text-slate-800 dark:text-slate-100">{String(activeParent.itemName ?? '')}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 dark:text-slate-300">
                     {Boolean(activeParent.batchNo) && (
-                      <span><span className="font-medium text-slate-500">Batch:</span> <span className="font-semibold text-slate-800">{String(activeParent.batchNo)}</span></span>
+                      <span><span className="font-medium text-slate-500 dark:text-slate-400">Batch:</span> <span className="font-semibold text-slate-800 dark:text-slate-100">{String(activeParent.batchNo)}</span></span>
                     )}
-                    <span><span className="font-medium text-slate-500">Advice Qty:</span> <span className="font-bold tabular-nums text-slate-800">{adviceTarget.toFixed(3)}</span></span>
+                    <span><span className="font-medium text-slate-500 dark:text-slate-400">Advice Qty:</span> <span className="font-bold tabular-nums text-slate-800 dark:text-slate-100">{adviceTarget.toFixed(3)}</span></span>
                   </div>
                 </div>
               )}
 
-              <div className="max-h-[65vh] overflow-auto rounded-md border border-slate-200">
+              <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
                 <ResponsiveDetailTable
+                  controller="MaterialLoadingPalletAllocation"
                   rows={filteredAdviceRows.map(({ row, idx }) => ({ row, origIdx: idx }))}
                   loading={adviceLoading}
                   tableClassName="min-w-[980px]"
@@ -1203,7 +1213,7 @@ export function MaterialLoadingEditPage() {
                   }}
                   rowClassName={(a) => {
                     const lockCheck = isLocked || Number(a.materialLoadingDetailsPalletLinkId || 0) > 0
-                    return `${lockCheck ? '' : 'cursor-pointer '}${a.select ? 'bg-brand-50/40 hover:bg-brand-50/70' : 'bg-white hover:bg-slate-50'}`
+                    return `${lockCheck ? '' : 'cursor-pointer '}${a.select ? 'bg-brand-50/90 hover:bg-brand-100/80 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:bg-brand-950/60 dark:hover:bg-brand-950/80 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]' : 'bg-white hover:bg-brand-50/50 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:bg-slate-900 dark:hover:bg-brand-950/30 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]'}`
                   }}
                   columns={[
                     {
@@ -1240,14 +1250,14 @@ export function MaterialLoadingEditPage() {
                     {
                       key: 'adviceNo',
                       header: 'Advice No',
-                      cellClassName: 'font-medium text-slate-800 whitespace-nowrap',
+                      cellClassName: 'font-medium text-slate-800 whitespace-nowrap dark:text-slate-100',
                       footer: () => 'Total',
                       render: (a) => String(a.adviceNo ?? activeParent?.docNo ?? ''),
                     },
                     {
                       key: 'adviceDate',
                       header: 'Advice Date',
-                      cellClassName: 'text-slate-600 whitespace-nowrap',
+                      cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.adviceDate ?? activeParent?.adviceDate ?? activeParent?.documentDate ?? ''),
                     },
                     {
@@ -1320,20 +1330,20 @@ export function MaterialLoadingEditPage() {
                     {
                       key: 'batchNo',
                       header: 'Batch No',
-                      cellClassName: 'text-slate-600 whitespace-nowrap',
+                      cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.batchNo ?? '') || '—',
                     },
                     {
                       key: 'palletName',
                       header: 'Pallet Name',
                       mobile: 'primary',
-                      cellClassName: 'font-medium text-slate-800 whitespace-nowrap',
+                      cellClassName: 'font-medium text-slate-800 whitespace-nowrap dark:text-slate-100',
                       render: (a) => String(a.palletName ?? ''),
                     },
                     {
                       key: 'locationName',
                       header: 'Location Name',
-                      cellClassName: 'text-slate-600 whitespace-nowrap',
+                      cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.locationName ?? '') || '—',
                     },
                   ]}

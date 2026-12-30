@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { api } from '../api/client'
+import { commonService } from '../api/commonService'
 import { Modal } from './Modal'
 
 export interface QrPreviewState {
@@ -16,7 +16,7 @@ export function useQrPreview(setAlert: (alert: { type: 'success' | 'error' | 'wa
   const openQrPreview = useCallback(
     async (params: { data: string; name: string; folderName: string; title: string }) => {
       try {
-        const res = await api.post<string>('/qr-codes/generate', {
+        const res = await commonService.generateQr({
           data: params.data,
           name: params.name,
           folderName: params.folderName,
@@ -52,7 +52,7 @@ export function QrPreviewModal({
     <Modal open={!!preview} title={preview?.title || 'QR Code'} onClose={onClose} maxWidth="max-w-sm">
       {preview && (
         <div className="flex flex-col items-center gap-4">
-          <img src={preview.image} alt={preview.title} className="h-56 w-56 rounded-md border border-slate-200 p-2" />
+          <img src={preview.image} alt={preview.title} className="h-56 w-56 rounded-md border border-slate-200 bg-white p-2 dark:border-slate-700" />
           <a
             href={preview.image}
             download={`${preview.title}.png`}

@@ -5,6 +5,7 @@ import { RowActions } from '../../../common/RowActions'
 import { StatusBadge } from '../../../common/StatusBadge'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface UserRoleRow extends Record<string, unknown> {
   userRoleId: number
@@ -17,7 +18,7 @@ export function UserRolesPage() {
   const { hasPermission } = useAuth()
 
   const list = usePagedList<UserRoleRow>({
-    endpoint: '/user-roles',
+    endpoint: API_ENDPOINTS.USER_ROLES,
     defaultSortColumn: 'UserRoleName',
     defaultSortDirection: 'ASC',
     loadErrorMessage: 'Failed to load user roles.',
@@ -58,6 +59,7 @@ export function UserRolesPage() {
         exportFileName="user-roles"
         onAdd={hasPermission('UserRole', 'add') ? () => navigate('/masters/user-roles/new') : undefined}
         addLabel="Create New"
+        onRowClick={(row) => navigate(`/masters/user-roles/${row.userRoleId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('UserRole', 'edit') ? () => navigate(`/masters/user-roles/${row.userRoleId}`) : undefined}

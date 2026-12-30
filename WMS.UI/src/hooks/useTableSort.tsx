@@ -37,11 +37,11 @@ export function useTableSort<T>() {
 
   const renderSortIcon = useCallback(
     (col: string) => {
-      if (sortCol !== col) return <FontAwesomeIcon icon={faSort} className="ml-1 text-[10px] text-slate-300" />
+      if (sortCol !== col) return <FontAwesomeIcon icon={faSort} className="ml-1 text-[10px] text-slate-300 dark:text-slate-600" />
       return (
         <FontAwesomeIcon
           icon={sortDir === 'asc' ? faSortUp : faSortDown}
-          className="ml-1 text-[10px] text-brand-600"
+          className="ml-1 text-[10px] text-brand-600 dark:text-brand-400"
         />
       )
     },

@@ -2,13 +2,16 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { useAuth } from '../../../contexts/AuthContext'
-import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { CollapsibleCard } from '../../../common/CollapsibleCard'
-import { WmsInput } from '../../../common/WmsInput'
+import { DynamicFormFields } from '../../../common/DynamicFormFields'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 
 interface PalletForm {
@@ -28,15 +31,20 @@ const emptyForm: PalletForm = {
 }
 
 export function PalletEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
   const [form, setForm] = useState<PalletForm>(emptyForm)
+  const [codeReadOnly, setCodeReadOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const { getFormId } = useAuth()
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
+  const formMode = isViewOnly ? 'view' : isEdit ? 'edit' : 'add'
+  const { getField } = useControlSetting('Pallet', formMode)
+  const sectionTitle = getField('palletCode').sectionName ?? 'Details'
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
   const { fieldErrors, setFieldErrors, clearFieldError, scrollToFirstError } = useFieldErrors()
 
@@ -47,16 +55,18 @@ export function PalletEditPage() {
     setIsViewOnly(false)
     setFieldErrors({})
     setLoading(true)
-    api
-      .get<PalletForm>(`/pallets/${numericId}`)
+    commonService
+      .getById<PalletForm>(API_ENDPOINTS.PALLETS, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
+          const loadedCode = res.data.palletCode ?? ''
+          setCodeReadOnly(loadedCode.trim() !== '')
           setForm({
             ...emptyForm,
             ...res.data,
-            palletCode: res.data.palletCode ?? '',
+            palletCode: loadedCode,
             palletName: res.data.palletName ?? '',
           })
         }
@@ -86,7 +96,7 @@ export function PalletEditPage() {
     setFieldErrors({})
     setSaving(true)
     try {
-      const res = await api.post('/pallets', form)
+      const res = await commonService.save(API_ENDPOINTS.PALLETS, form)
       if (res.code === 200) {
         navigate('/masters/pallets', { replace: true })
       } else if (res.code === 302) {
@@ -114,43 +124,26 @@ export function PalletEditPage() {
             fallbackTitle="Pallet Master"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
             onCancel={() => navigate('/masters/pallets')}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
-            <CollapsibleCard title="Details">
+            <CollapsibleCard title={sectionTitle}>
               <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-                <WmsInput
-                  label="Pallet Code"
-                  required
-                  maxLength={10}
-                  readOnly={isEdit}
-                  value={form.palletCode}
-                  error={fieldErrors.palletCode}
-                  onChange={(e) => {
-                    setForm({ ...form, palletCode: e.target.value })
-                    clearFieldError('palletCode')
+                <DynamicFormFields
+                  controller="Pallet"
+                  mode={formMode}
+                  form={form as unknown as Record<string, unknown>}
+                  formId={getFormId('Pallet')}
+                  errors={fieldErrors}
+                  readOnlyFields={isEdit || codeReadOnly ? { palletCode: true } : undefined}
+                  defaultMaxLength={{ palletCode: 10, palletName: 50 }}
+                  onChange={(field, value) => {
+                    setForm((prev) => ({ ...prev, [field]: value }))
+                    clearFieldError(field)
                   }}
-                />
-
-                <WmsInput
-                  label="Pallet Name"
-                  required
-                  maxLength={50}
-                  value={form.palletName}
-                  error={fieldErrors.palletName}
-                  onChange={(e) => {
-                    setForm({ ...form, palletName: e.target.value })
-                    clearFieldError('palletName')
-                  }}
-                />
-
-                <WmsInput
-                  type="checkbox"
-                  label="DeActivated"
-                  checked={Boolean(form.deActivated)}
-                  onChange={(e) => setForm({ ...form, deActivated: (e.target as HTMLInputElement).checked })}
                 />
               </div>
             </CollapsibleCard>

@@ -21,7 +21,7 @@ export function TableSkeletonRows({ columns, rows = 6, compact = false }: TableS
             const widthCls = colIdx === 0 ? 'w-14' : colIdx % 3 === 0 ? 'w-20' : colIdx % 2 === 0 ? 'w-24' : 'w-28'
             return (
               <td key={`sk-col-${colIdx}`} className={`${cellPad} align-middle`}>
-                <div className={`block h-3.5 max-w-full rounded bg-slate-200/80 ${widthCls}`} />
+                <div className={`block h-3.5 max-w-full rounded bg-slate-200/80 dark:bg-slate-700 ${widthCls}`} />
               </td>
             )
           })}
@@ -46,39 +46,39 @@ export function FormSkeleton({
 }: FormSkeletonProps) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="animate-pulse rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-          <div className="h-4 w-44 rounded bg-slate-200/80" />
-          <div className="h-3.5 w-32 rounded bg-slate-200/80" />
+      <div className="animate-pulse rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
+          <div className="h-4 w-44 rounded bg-slate-200/80 dark:bg-slate-700" />
+          <div className="h-3.5 w-32 rounded bg-slate-200/80 dark:bg-slate-700" />
         </div>
         <div className="grid grid-cols-1 gap-x-3 gap-y-3 p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: fields }).map((_, idx) => (
             <div key={`sk-field-${idx}`} className="space-y-1.5">
-              <div className="h-3 w-20 rounded bg-slate-200/80" />
-              <div className="h-8 w-full rounded-md bg-slate-200/80" />
+              <div className="h-3 w-20 rounded bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-8 w-full rounded-md bg-slate-200/80 dark:bg-slate-700" />
             </div>
           ))}
         </div>
       </div>
 
       {showTable && (
-        <div className="animate-pulse rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-            <div className="h-4 w-40 rounded bg-slate-200/80" />
-            <div className="h-6 w-24 rounded bg-slate-200/80" />
+        <div className="animate-pulse rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+          <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
+            <div className="h-4 w-40 rounded bg-slate-200/80 dark:bg-slate-700" />
+            <div className="h-6 w-24 rounded bg-slate-200/80 dark:bg-slate-700" />
           </div>
           <div className="overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50">
+              <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80">
                 <tr>
                   {Array.from({ length: tableColumns }).map((_, colIdx) => (
                     <th key={`sk-th-${colIdx}`} className="px-3 py-2.5">
-                      <div className="h-3 w-16 rounded bg-slate-200/80" />
+                      <div className="h-3 w-16 rounded bg-slate-200/80 dark:bg-slate-700" />
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 <TableSkeletonRows columns={tableColumns} rows={tableRows} />
               </tbody>
             </table>
@@ -106,16 +106,16 @@ export function DashboardSkeleton() {
         {Array.from({ length: 12 }).map((_, idx) => (
           <div
             key={`sk-card-${idx}`}
-            className="animate-pulse rounded-xl border border-slate-200/90 bg-white px-4 pb-3.5 pt-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+            className="animate-pulse rounded-xl border border-slate-200/90 bg-white px-4 pb-3.5 pt-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="h-10 w-10 shrink-0 rounded-lg bg-slate-200/80" />
-              <div className="h-4 w-16 rounded-full bg-slate-200/80" />
+              <div className="h-10 w-10 shrink-0 rounded-lg bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-4 w-16 rounded-full bg-slate-200/80 dark:bg-slate-700" />
             </div>
-            <div className="mt-3.5 h-4 w-36 max-w-full rounded bg-slate-200/80" />
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5">
-              <div className="h-3 w-20 rounded bg-slate-200/80" />
-              <div className="h-3 w-4 rounded bg-slate-200/80" />
+            <div className="mt-3.5 h-4 w-36 max-w-full rounded bg-slate-200/80 dark:bg-slate-700" />
+            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+              <div className="h-3 w-20 rounded bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-3 w-4 rounded bg-slate-200/80 dark:bg-slate-700" />
             </div>
           </div>
         ))}
@@ -134,32 +134,32 @@ export function PageSkeleton() {
 
 export function AppShellSkeleton({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-slate-50" aria-busy="true" aria-label="Loading application">
+    <div className="flex h-[100dvh] overflow-hidden bg-slate-50 dark:bg-[#0b1120]" aria-busy="true" aria-label="Loading application">
       {/* Desktop Sidebar Skeleton */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-14 items-center justify-center border-b border-slate-200 px-4">
-          <div className="h-7 w-28 animate-pulse rounded bg-slate-200/80" />
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
+        <div className="flex h-14 items-center justify-center border-b border-slate-200 px-4 dark:border-slate-800">
+          <div className="h-7 w-28 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
         </div>
         <div className="flex-1 space-y-2.5 p-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={`sk-nav-${i}`} className="h-9 w-full animate-pulse rounded-lg bg-slate-100" />
+            <div key={`sk-nav-${i}`} className="h-9 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
           ))}
         </div>
-        <div className="border-t border-slate-200 p-3">
-          <div className="h-9 w-full animate-pulse rounded-lg bg-slate-100" />
+        <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+          <div className="h-9 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
         </div>
       </aside>
 
       {/* Main Column Skeleton */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <div className="h-6 w-6 animate-pulse rounded bg-slate-200/80 lg:hidden" />
-            <div className="h-4 w-56 max-w-[50vw] animate-pulse rounded bg-slate-200/80" />
+            <div className="h-6 w-6 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700 lg:hidden" />
+            <div className="h-4 w-56 max-w-[50vw] animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="hidden h-4 w-20 animate-pulse rounded bg-slate-200/80 sm:block" />
-            <div className="h-8 w-8 animate-pulse rounded-full bg-slate-200/80" />
+            <div className="hidden h-4 w-20 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700 sm:block" />
+            <div className="h-8 w-8 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-700" />
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-3 sm:p-4">{children}</main>

@@ -5,6 +5,7 @@ import { RowActions } from '../../../common/RowActions'
 import { StatusBadge } from '../../../common/StatusBadge'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { QrPreviewModal, useQrPreview } from '../../../common/QrPreviewModal'
 
 interface PalletRow extends Record<string, unknown> {
@@ -21,7 +22,7 @@ export function PalletsPage() {
   const { hasPermission } = useAuth()
 
   const list = usePagedList<PalletRow>({
-    endpoint: '/pallets',
+    endpoint: API_ENDPOINTS.PALLETS,
     defaultSortColumn: 'palletCode',
     defaultSortDirection: 'ASC',
     loadErrorMessage: 'Failed to load pallets.',
@@ -72,6 +73,7 @@ export function PalletsPage() {
         exportFileName="pallets"
         onAdd={hasPermission('Pallet', 'add') ? () => navigate('/masters/pallets/new') : undefined}
         addLabel="Create New"
+        onRowClick={(row) => navigate(`/masters/pallets/${row.palletMasterId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onQr={() => handleQr(row)}

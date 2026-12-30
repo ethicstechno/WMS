@@ -9,6 +9,7 @@ import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
+import { buildItemConvertDetailColumns } from '../../../common/DynamicDetailColumns'
 import { WmsButton } from '../../../common/WmsButton'
 import { TransactionHeaderCard } from '../../../common/TransactionHeaderCard'
 import { ItemRaw, LocationRaw, PalletRaw } from '../../../types/lookups'
@@ -17,6 +18,9 @@ import { validateTransactionHeader } from '../shared/transactionValidation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQrcode, faSearch } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../../../api/client'
+import { commonService } from '../../../api/commonService'
+import { applyViewOnlyBanner } from '../../../common/viewOnly'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
@@ -88,10 +92,10 @@ interface PrajwForm {
   itemTransferDetails: GlobalDetailRow[]
 }
 
-const disabledInputCls = 'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
+const disabledInputCls = 'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400'
 
 export function ItemConvertPrajwEditPage() {
-  const { numericId, isEdit } = useRouteId()
+  const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
   const removeDetailRow = useRemoveDetailRow()
@@ -123,7 +127,8 @@ export function ItemConvertPrajwEditPage() {
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [saving, setSaving] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [isViewOnly, setIsViewOnly] = useState(false)
+  const [serverViewOnly, setIsViewOnly] = useState(false)
+  const isViewOnly = serverViewOnly || isViewMode
   const [detailsLoaded, setDetailsLoaded] = useState(false)
   const [toLocationLockedByPallet, setToLocationLockedByPallet] = useState(false)
   const { handleSort, renderSortIcon, sortRows } = useTableSort<GlobalDetailRow>()
@@ -164,12 +169,12 @@ export function ItemConvertPrajwEditPage() {
       return
     }
     setLoading(true)
-    api
-      .get<PrajwForm>(`/item-convert-prajw/${numericId}`)
+    commonService
+      .getById<PrajwForm>(API_ENDPOINTS.ITEM_CONVERT_PRAJW, numericId)
       .then((res) => {
         if (!active) return
         if (res.code === 200 && res.data) {
-          if (res.isViewOnly) { setIsViewOnly(true); setAlert({ type: 'warning', message: res.message || 'This record is opened in view-only mode.' }) }
+          applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: res.data.itemTransferDetails || [] })
         } else {
           setAlert({ type: 'error', message: res.message || 'Item convert not found.' })
@@ -240,7 +245,7 @@ export function ItemConvertPrajwEditPage() {
         fromDate: docDate || '',
         batchNo: batchNo || '',
       }).toString()
-      const res = await api.get<GlobalDetailRow[]>(`/item-convert-prajw/item-details?${qs}`)
+      const res = await api.get<GlobalDetailRow[]>(`${API_ENDPOINTS.ITEM_CONVERT_PRAJW}/item-details?${qs}`)
       if (reqId !== loadReqRef.current) return
       const rawRows = res.code === 200 && Array.isArray(res.data) ? res.data : []
       const hydrated = rawRows.map((r) => ({
@@ -369,7 +374,7 @@ export function ItemConvertPrajwEditPage() {
 
   const removeDetail = (idx: number, detail: GlobalDetailRow) =>
     removeDetailRow({
-      endpoint: '/item-convert-prajw/details',
+      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.ITEM_CONVERT_PRAJW),
       rowCount: form.itemTransferDetails.length,
       detailId: detail.itemConvertProdRecAtJobWorkerDetailsId,
       setAlert,
@@ -469,7 +474,7 @@ export function ItemConvertPrajwEditPage() {
 
     setSaving(true)
     try {
-      const res = await api.post('/item-convert-prajw', { ...form, itemTransferDetails: activeRows })
+      const res = await commonService.save(API_ENDPOINTS.ITEM_CONVERT_PRAJW, { ...form, itemTransferDetails: activeRows })
       if (res.code === 200) navigate('/transactions/item-convert-prajw', { replace: true })
       else setAlert({ type: 'error', message: res.message || 'Failed to save convert.' })
     } catch {
@@ -492,6 +497,7 @@ export function ItemConvertPrajwEditPage() {
             fallbackTitle="Item Convert (PRAJW)"
             isEdit={isEdit}
             isViewOnly={isViewOnly}
+            onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
             onCancel={() => navigate('/transactions/item-convert-prajw')}
@@ -499,6 +505,8 @@ export function ItemConvertPrajwEditPage() {
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">
           <TransactionHeaderCard
+            controller="ItemConvertProdRecAtJobWorker"
+            mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
             companyName={user?.companyName || ''}
             branchName={user?.branchGodownName || ''}
             documentNo={form.documentNo}
@@ -604,6 +612,7 @@ export function ItemConvertPrajwEditPage() {
             }
           >
             <ResponsiveDetailTable
+              controller="ItemConvertProdRecAtJobWorker"
               rows={sortedDetails}
               rowKey={(d) => {
                 const id = Number(d.itemConvertProdRecAtJobWorkerDetailsId || 0)
@@ -617,297 +626,48 @@ export function ItemConvertPrajwEditPage() {
               emptyHint='Click "Get Data" to load available stock items.'
               mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
               mobileSummaryRight={`OW: ${totalOWQty.toFixed(3)} | IW: ${totalIWQty.toFixed(3)}`}
-              columns={[
-                {
-                  key: 'itemName',
-                  header: 'Item Name',
-                  sortKey: 'itemName',
-                  sticky: 'left',
-                  mobile: 'primary',
-                  headerClassName: 'min-w-[260px]',
-                  cellClassName: 'font-medium text-slate-800',
-                  footer: () => 'Total',
-                  render: (d) => d.itemName,
-                },
-                {
-                  key: 'pendingQuantity',
-                  header: 'Stock Qty',
-                  sortKey: 'pendingQuantity',
-                  align: 'right',
-                  headerClassName: 'min-w-[90px]',
-                  cellClassName: 'tabular-nums text-slate-600',
-                  render: (d) => Number(d.pendingQuantity || 0).toFixed(3),
-                },
-                {
-                  key: 'toItemName',
-                  header: 'To Item',
-                  sortKey: 'toItemName',
-                  mobile: 'full',
-                  headerClassName: 'min-w-[260px]',
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    const rowUsed = Number(d.usedQuantity || 0) > 0
-                    const isSavedRow = Number(d.itemConvertProdRecAtJobWorkerDetailsId || 0) > 0
-                    return (
-                      <AsyncLookupInput<ItemRaw>
-                        label=""
-                        value={d.toItemName || ''}
-                        disabled={rowUsed || isSavedRow}
-                        minChars={1}
-                        fetchPaged={fetchItems}
-                        onSelect={(opt) => {
-                          updateRow(origIdx, { toItemMasterId: opt.raw.itemMasterId, toItemName: opt.raw.itemName, inwardUnit: opt.raw.unit || '' })
-                          clearFieldError(`row_${origIdx}_toItem`)
-                        }}
-                        onClear={() => updateRow(origIdx, { toItemMasterId: 0, toItemName: '', inwardUnit: '' })}
-                        error={fieldErrors[`row_${origIdx}_toItem`]}
-                        onQrClick={() => setScanTarget({ rowIdx: origIdx })}
-                        qrTitle="Scan To Item QR"
-                        hideQrWhenDisabled
-                      />
+              columns={buildItemConvertDetailColumns({
+                getOrigIdx,
+                isSavedRow: (d) => Number(d.itemConvertProdRecAtJobWorkerDetailsId || 0) > 0,
+                errorKey: (idx, field) => `row_${idx}_${field}`,
+                totalOWQty,
+                totalIWQty,
+                fromPalletName: form.fromPalletName,
+                fromLocationName: form.fromLocationName,
+                fieldErrors,
+                clearFieldError,
+                updateRow,
+                removeDetail,
+                fetchItems,
+                fetchToPallets,
+                fetchToLocations: (d, q, pn, ps, sig) =>
+                  fetchLocationsPaged(q, pn, ps, { type: 1, palletMasterId: d.toPalletMasterId || 0 }, sig),
+                onToPalletSelect: (origIdx, raw) => {
+                  const hasLoc = Boolean(raw.locationMasterId && raw.locationMasterId > 0)
+                  const conflict = hasLoc
+                    ? findToPalletLocationConflict(
+                      form.itemTransferDetails,
+                      origIdx,
+                      raw.palletMasterId,
+                      Number(raw.locationMasterId)
                     )
-                  },
+                    : null
+                  if (conflict) {
+                    setAlert({ type: 'error', message: `Please Select Location Name as ${conflict.toLocationName}` })
+                    return false
+                  }
+                  updateRow(origIdx, {
+                    toPalletMasterId: raw.palletMasterId,
+                    toPalletName: raw.palletName,
+                    toLocationMasterId: raw.locationMasterId || 0,
+                    toLocationName: raw.locationName || '',
+                    toLocationLocked: hasLoc,
+                  })
+                  return true
                 },
-                {
-                  key: 'quantity',
-                  header: 'OW Qty',
-                  sortKey: 'quantity',
-                  align: 'right',
-                  headerClassName: 'min-w-[100px]',
-                  footerClassName: 'tabular-nums',
-                  footer: () => totalOWQty.toFixed(3),
-                  mobileLabel: (d) => (d.unit ? `OW Qty (${d.unit})` : 'OW Qty'),
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <WmsInput
-                        type="number"
-                        step="any"
-                        value={Number(d.quantity ?? 0)}
-                        disabled={Number(d.usedQuantity || 0) > 0}
-                        error={fieldErrors[`row_${origIdx}_quantity`]}
-                        onChange={(e) => {
-                          updateRow(origIdx, { quantity: Number(e.target.value) })
-                          clearFieldError(`row_${origIdx}_quantity`)
-                        }}
-                      />
-                    )
-                  },
-                },
-                {
-                  key: 'unit',
-                  header: 'OW Unit',
-                  sortKey: 'unit',
-                  mobile: 'hide',
-                  headerClassName: 'min-w-[75px]',
-                  cellClassName: 'text-slate-500',
-                  render: (d) => d.unit,
-                },
-                {
-                  key: 'batchNo',
-                  header: 'OW BatchNo',
-                  sortKey: 'batchNo',
-                  headerClassName: 'min-w-[100px]',
-                  cellClassName: 'text-slate-600',
-                  render: (d) => d.batchNo || '—',
-                },
-                {
-                  key: 'inwardQuantity',
-                  header: 'IW Qty',
-                  sortKey: 'inwardQuantity',
-                  align: 'right',
-                  headerClassName: 'min-w-[100px]',
-                  footerClassName: 'tabular-nums',
-                  footer: () => totalIWQty.toFixed(3),
-                  mobileLabel: (d) => (d.inwardUnit ? `IW Qty (${d.inwardUnit})` : 'IW Qty'),
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <WmsInput
-                        type="number"
-                        step="any"
-                        value={Number(d.inwardQuantity ?? 0)}
-                        disabled={Number(d.usedQuantity || 0) > 0}
-                        error={fieldErrors[`row_${origIdx}_inwardQuantity`]}
-                        onChange={(e) => {
-                          updateRow(origIdx, { inwardQuantity: Number(e.target.value) })
-                          clearFieldError(`row_${origIdx}_inwardQuantity`)
-                        }}
-                      />
-                    )
-                  },
-                },
-                {
-                  key: 'inwardUnit',
-                  header: 'IW Unit',
-                  sortKey: 'inwardUnit',
-                  mobile: 'hide',
-                  headerClassName: 'min-w-[75px]',
-                  cellClassName: 'text-slate-500',
-                  render: (d) => d.inwardUnit || '',
-                },
-                {
-                  key: 'inwardBatchNo',
-                  header: 'IW BatchNo',
-                  sortKey: 'inwardBatchNo',
-                  headerClassName: 'min-w-[120px]',
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <div>
-                        <input
-                          type="text"
-                          value={d.inwardBatchNo || ''}
-                          disabled={Number(d.usedQuantity || 0) > 0}
-                          onChange={(e) => {
-                            updateRow(origIdx, { inwardBatchNo: e.target.value })
-                            clearFieldError(`row_${origIdx}_inwardBatchNo`)
-                          }}
-                          className={`wms-input${fieldErrors[`row_${origIdx}_inwardBatchNo`] ? ' wms-input-error' : ''}`}
-                        />
-                        {fieldErrors[`row_${origIdx}_inwardBatchNo`] && <p className="wms-field-error">{fieldErrors[`row_${origIdx}_inwardBatchNo`]}</p>}
-                      </div>
-                    )
-                  },
-                },
-                {
-                  key: 'palletName',
-                  header: 'From Pallet',
-                  sortKey: 'palletName',
-                  headerClassName: 'min-w-[110px]',
-                  cellClassName: 'text-slate-600',
-                  render: (d) => d.palletName || form.fromPalletName || '—',
-                },
-                {
-                  key: 'locationName',
-                  header: 'From Location',
-                  sortKey: 'locationName',
-                  headerClassName: 'min-w-[130px]',
-                  cellClassName: 'text-slate-600',
-                  render: (d) => d.locationName || form.fromLocationName || '—',
-                },
-                {
-                  key: 'toPalletName',
-                  header: 'To Pallet',
-                  sortKey: 'toPalletName',
-                  mobile: 'full',
-                  headerClassName: 'min-w-[155px]',
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <AsyncLookupInput<PalletRaw>
-                        label=""
-                        value={d.toPalletName || ''}
-                        disabled={Number(d.usedQuantity || 0) > 0}
-                        minChars={1}
-                        fetchPaged={fetchToPallets}
-                        onSelect={(opt) => {
-                          const hasLoc = Boolean(opt.raw.locationMasterId && opt.raw.locationMasterId > 0)
-                          const conflict = hasLoc
-                            ? findToPalletLocationConflict(
-                              form.itemTransferDetails,
-                              origIdx,
-                              opt.raw.palletMasterId,
-                              Number(opt.raw.locationMasterId)
-                            )
-                            : null
-                          if (conflict) {
-                            setAlert({ type: 'error', message: `Please Select Location Name as ${conflict.toLocationName}` })
-                            return
-                          }
-                          updateRow(origIdx, {
-                            toPalletMasterId: opt.raw.palletMasterId,
-                            toPalletName: opt.raw.palletName,
-                            toLocationMasterId: opt.raw.locationMasterId || 0,
-                            toLocationName: opt.raw.locationName || '',
-                            toLocationLocked: hasLoc,
-                          })
-                          clearFieldError(`row_${origIdx}_toPallet`)
-                          if (hasLoc) clearFieldError(`row_${origIdx}_toLocation`)
-                        }}
-                        onClear={() =>
-                          updateRow(origIdx, {
-                            toPalletMasterId: 0,
-                            toPalletName: '',
-                            toLocationMasterId: 0,
-                            toLocationName: '',
-                            toLocationLocked: false,
-                          })
-                        }
-                        error={fieldErrors[`row_${origIdx}_toPallet`]}
-                      />
-                    )
-                  },
-                },
-                {
-                  key: 'toLocationName',
-                  header: 'To Location',
-                  sortKey: 'toLocationName',
-                  mobile: 'full',
-                  headerClassName: 'min-w-[155px]',
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <AsyncLookupInput<LocationRaw>
-                        label=""
-                        value={d.toLocationName || ''}
-                        disabled={Number(d.usedQuantity || 0) > 0 || !d.toPalletMasterId || Boolean(d.toLocationLocked)}
-                        minChars={1}
-                        fetchPaged={(q, pn, ps, sig) => fetchLocationsPaged(q, pn, ps, { type: 1, palletMasterId: d.toPalletMasterId || 0 }, sig)}
-                        onSelect={(opt) => {
-                          handleRowToLocationSelect(origIdx, opt.raw)
-                          clearFieldError(`row_${origIdx}_toLocation`)
-                        }}
-                        onClear={() => updateRow(origIdx, { toLocationMasterId: 0, toLocationName: '' })}
-                        error={fieldErrors[`row_${origIdx}_toLocation`]}
-                      />
-                    )
-                  },
-                },
-                {
-                  key: 'divisionName',
-                  header: 'Division',
-                  sortKey: 'divisionName',
-                  headerClassName: 'min-w-[90px]',
-                  cellClassName: 'text-slate-600',
-                  render: (d) => d.divisionName || '—',
-                },
-                {
-                  key: 'remarks',
-                  header: 'Remarks',
-                  sortKey: 'remarks',
-                  mobile: 'full',
-                  headerClassName: 'min-w-[170px]',
-                  render: (d) => {
-                    const origIdx = getOrigIdx(d)
-                    return (
-                      <WmsInput
-                        type="textarea"
-                        rows={1}
-                        maxLength={250}
-                        value={d.remarks || ''}
-                        onChange={(e) => updateRow(origIdx, { remarks: e.target.value })}
-                        className="md:min-w-[140px]"
-                      />
-                    )
-                  },
-                },
-                {
-                  key: 'action',
-                  header: 'Action',
-                  align: 'right',
-                  sticky: 'right',
-                  mobile: 'action',
-                  headerClassName: 'w-14',
-                  render: (d) => {
-                    const rowUsed = Number(d.usedQuantity || 0) > 0
-                    const isSavedRow = Number(d.itemConvertProdRecAtJobWorkerDetailsId || 0) > 0
-                    if (!isSavedRow || rowUsed) return null
-                    const origIdx = getOrigIdx(d)
-                    return <RowActions onDelete={() => removeDetail(origIdx, d)} />
-                  },
-                },
-              ]}
+                onToLocationSelect: handleRowToLocationSelect,
+                onScanToItem: (rowIdx) => setScanTarget({ rowIdx }),
+              })}
             />
           </CollapsibleCard>
 

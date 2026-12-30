@@ -6,18 +6,22 @@ import {
   faCamera,
   faChevronDown,
   faChevronRight,
-  faHome,
+  faDesktop,
   faKey,
-  faRightFromBracket,
+  faMoon,
   faSearch,
+  faSun,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme, type ThemeMode } from '../contexts/ThemeContext'
 import { api, setCurrentFormId } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { ErrorBoundary } from '../common/ErrorBoundary'
 import { useToast } from '../common/Toast'
 import { appConfig, resolveAssetUrl } from '../common/appConfig'
-import { getChildIcon, getGroupIcon, resolveRoute } from '../common/menuMetadata'
+import { APP_ICONS, DASHBOARD_ICON_SRC, getGroupIconSrc } from '../common/appIcons'
+import { resolveCardVisual, resolveRoute } from '../common/menuMetadata'
 import { useFormKeyboardShortcuts } from '../hooks/useFormKeyboardShortcuts'
 import { ChangePasswordModal } from './ChangePasswordModal'
 
@@ -25,6 +29,7 @@ export { resolveRoute }
 
 export function AppLayout() {
   const { user, menus, logout, updateUser } = useAuth()
+  const { theme, isDark, setTheme, toggleTheme } = useTheme()
   const toast = useToast()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -112,19 +117,15 @@ export function AppLayout() {
     }
     try {
       const { dataUrl, fileName } = await compressAvatar(file)
-      const res = await api.post<{ profilePic?: string }>('/users/change-profile', {
+      const res = await api.post<{ profilePic?: string }>(API_ENDPOINTS.USER_CHANGE_PROFILE, {
         userMasterId: user.userMasterId,
         attachmentData: dataUrl,
         attachmentFileName: fileName,
       })
       if (res.code === 200) {
         const newPic = res.data?.profilePic
-        if (newPic) {
-          updateUser({ profilePic: newPic })
-          setAvatarError(false)
-        } else {
-          localStorage.removeItem('wms_user')
-        }
+        updateUser({ profilePic: newPic || dataUrl })
+        setAvatarError(false)
         toast.success('Profile image updated.')
       } else {
         toast.error(res.message || 'Failed to update profile image.')
@@ -159,8 +160,61 @@ export function AppLayout() {
       }) ?? null,
     [location.pathname, menus]
   )
-  // Set synchronously so child pages always have the active formId before their first API call
-  setCurrentFormId(activeMenu?.formId ?? 0)
+  // Sync active formId only when it changes so child pages always have it before their first API call
+  const nextFormId = activeMenu?.formId ?? 0
+  const lastFormIdRef = useRef<number | null>(null)
+  if (lastFormIdRef.current !== nextFormId) {
+    lastFormIdRef.current = nextFormId
+    setCurrentFormId(nextFormId)
+  }
+
+  // Dynamic breadcrumbs derived from activeMenu & current URL
+  const breadcrumb = useMemo(() => {
+    if (!activeMenu) return null
+    const group = topGroups.find((g) => g.formId === activeMenu.parentId) ?? null
+    const baseRoute = resolveRoute(activeMenu)
+    const rest = baseRoute !== '/' && location.pathname.startsWith(`${baseRoute}/`)
+      ? location.pathname.slice(baseRoute.length + 1)
+      : ''
+    let modeLabel: string | null = null
+    if (rest === 'new') modeLabel = 'Create'
+    else if (rest) modeLabel = new URLSearchParams(location.search).get('mode') === 'view' ? 'View' : 'Update'
+    return {
+      groupText: group?.menuText ?? null,
+      menuText: activeMenu.menuText,
+      baseRoute,
+      modeLabel,
+    }
+  }, [activeMenu, topGroups, location.pathname, location.search])
+
+  // Mobile drawer swipe gestures (edge-swipe right to open, swipe left to close)
+  const touchStartRef = useRef<{ x: number; y: number; edge: boolean } | null>(null)
+  useEffect(() => {
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024) return
+      const t = e.touches[0]
+      if (!t) return
+      touchStartRef.current = { x: t.clientX, y: t.clientY, edge: t.clientX <= 28 }
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024 || !touchStartRef.current) return
+      const t = e.changedTouches[0]
+      if (!t) return
+      const { x, y, edge } = touchStartRef.current
+      touchStartRef.current = null
+      const dx = t.clientX - x
+      const dy = Math.abs(t.clientY - y)
+      if (Math.abs(dx) < 60 || Math.abs(dx) < dy * 1.5) return
+      if (!mobileOpen && edge && dx > 60) setMobileOpen(true)
+      else if (mobileOpen && dx < -60) setMobileOpen(false)
+    }
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+    }
+  }, [mobileOpen])
 
   // Auto-open ONLY the group that contains the active route (accordion behavior)
   useEffect(() => {
@@ -188,9 +242,9 @@ export function AppLayout() {
     const expanded = isMobile || sidebarOpen || sidebarHovered
 
     return (
-      <div className="flex h-full flex-col border-r border-slate-200/90 bg-white text-slate-700">
+      <div className="flex h-full flex-col border-r border-slate-200/90 bg-white text-slate-700 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
         {/* Brand Header */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800">
           <Link
             to="/"
             className={`flex items-center justify-center ${!expanded ? 'mx-auto' : 'flex-1'}`}
@@ -200,7 +254,7 @@ export function AppLayout() {
               <img
                 src={appConfig.logoUrl}
                 alt={appConfig.companyName}
-                className="h-9 w-auto max-w-[160px] object-contain"
+                className="h-9 w-auto max-w-[160px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2 dark:py-0.5"
               />
             ) : (
               <img
@@ -213,7 +267,7 @@ export function AppLayout() {
           {isMobile && (
             <button
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>
@@ -226,21 +280,21 @@ export function AppLayout() {
             <div className="relative">
               <FontAwesomeIcon
                 icon={faSearch}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
               />
               <input
                 type="text"
                 value={menuSearch}
                 onChange={(e) => setMenuSearch(e.target.value)}
                 placeholder="Search menu..."
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-8 pr-7 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/15"
+                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-8 pr-7 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-950"
               />
               {menuSearch && (
                 <button
                   type="button"
                   aria-label="Clear menu search"
                   onClick={() => setMenuSearch('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                 >
                   <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
                 </button>
@@ -264,16 +318,16 @@ export function AppLayout() {
                 className={`flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1.5' : ''
                   } ${isDashboardActive
                     ? 'bg-gradient-to-r from-[#0e4ca1] to-[#1a68d1] font-semibold text-white shadow-sm'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                   }`}
               >
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isDashboardActive
-                    ? 'bg-white text-[#0e4ca1] shadow-sm'
-                    : 'bg-brand-50 text-brand-600'
+                    ? 'bg-white shadow-sm'
+                    : 'bg-transparent'
                     }`}
                 >
-                  <FontAwesomeIcon icon={faHome} className="text-xs" />
+                  <img src={DASHBOARD_ICON_SRC} alt="" className="h-4 w-4 object-contain" />
                 </span>
                 {expanded && <span className="truncate">Dashboard</span>}
               </Link>
@@ -311,18 +365,18 @@ export function AppLayout() {
                     } ${hasActiveChild
                       ? 'bg-gradient-to-r from-[#0e4ca1] to-[#1a68d1] font-semibold text-white shadow-sm'
                       : isGroupOpen
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${hasActiveChild
-                        ? 'bg-white text-[#0e4ca1] shadow-sm'
-                        : 'bg-slate-100 text-slate-500'
+                        ? 'bg-white shadow-sm'
+                        : 'bg-transparent'
                         }`}
                     >
-                      <FontAwesomeIcon icon={getGroupIcon(group.menuText)} className="text-xs" />
+                      <img src={getGroupIconSrc(group.menuText)} alt="" className="h-4 w-4 object-contain" />
                     </span>
                     {expanded && <span className="truncate">{group.menuText}</span>}
                   </span>
@@ -331,38 +385,51 @@ export function AppLayout() {
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${hasActiveChild
                           ? 'bg-white/20 text-white'
-                          : 'bg-slate-200/80 text-slate-600'
+                          : 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                           }`}
                       >
                         {children.length}
                       </span>
                       <FontAwesomeIcon
                         icon={isGroupOpen ? faChevronDown : faChevronRight}
-                        className={`text-[10px] ${hasActiveChild ? 'text-white/80' : 'text-slate-400'}`}
+                        className={`text-[10px] ${hasActiveChild ? 'text-white/80' : 'text-slate-400 dark:text-slate-500'}`}
                       />
                     </span>
                   )}
                 </button>
 
                 {expanded && isGroupOpen && (
-                  <div className="ml-5 space-y-0.5 border-l border-slate-200 py-1 pl-2.5">
+                  <div className="ml-5 space-y-1 border-l border-slate-200 py-1 pl-2.5 dark:border-slate-700">
                     {children.map((child) => {
                       const to = resolveRoute(child)
                       const active = to !== '/' && (location.pathname === to || location.pathname.startsWith(`${to}/`))
+                      const visual = resolveCardVisual(child)
                       return (
                         <Link
                           key={`${child.formId}-${child.menuText}`}
                           to={to}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-100 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${active
-                            ? 'bg-brand-50 font-semibold text-[#0e4ca1]'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                          className={`flex items-center gap-2.5 rounded-lg px-2 py-1 text-sm transition-colors duration-100 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${active
+                            ? 'bg-brand-50 font-semibold text-[#0e4ca1] dark:bg-brand-950/70 dark:text-brand-300'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                             }`}
                         >
-                          <FontAwesomeIcon
-                            icon={getChildIcon(child)}
-                            className={`w-3.5 shrink-0 text-xs ${active ? 'text-[#0e4ca1]' : 'text-slate-400'}`}
-                          />
+                          <span
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center ${visual.iconSrc ? '' : visual.tone.split(' ').filter((c) => c.startsWith('text-') || c.startsWith('dark:text-')).join(' ')}`}
+                          >
+                            {visual.iconSrc ? (
+                              <img
+                                src={visual.iconSrc}
+                                alt=""
+                                className={`h-4 w-4 object-contain ${visual.iconDarkClass || ''}`}
+                              />
+                            ) : (
+                              <FontAwesomeIcon
+                                icon={visual.icon}
+                                className="text-[12px]"
+                              />
+                            )}
+                          </span>
                           <span className="truncate">{child.menuText}</span>
                         </Link>
                       )
@@ -375,13 +442,17 @@ export function AppLayout() {
         </nav>
 
         {/* Sign Out Footer */}
-        <div className="shrink-0 border-t border-slate-200/80 p-2.5">
+        <div className="shrink-0 border-t border-slate-200/80 p-2.5 dark:border-slate-800">
           <button
             onClick={logout}
             title="Sign Out"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 transition outline-none hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 transition outline-none hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/70 dark:hover:text-rose-300"
           >
-            <FontAwesomeIcon icon={faRightFromBracket} />
+            <img
+              src={APP_ICONS.logout}
+              alt=""
+              className="h-3.5 w-3.5 object-contain [filter:brightness(0)_saturate(100%)_invert(23%)_sepia(89%)_saturate(2697%)_hue-rotate(334deg)_brightness(92%)_contrast(96%)] dark:[filter:brightness(0)_saturate(100%)_invert(64%)_sepia(55%)_saturate(1867%)_hue-rotate(312deg)_brightness(99%)_contrast(99%)]"
+            />
             {expanded && <span>Sign Out</span>}
           </button>
         </div>
@@ -390,7 +461,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[#f4f6fa]">
+    <div className="flex h-[100dvh] overflow-hidden bg-[linear-gradient(166.24deg,#E8F0EF_0.28%,#DFDFED_99.72%)] transition-colors duration-150 dark:bg-none dark:bg-[#060a12]">
       {/* Desktop Sidebar */}
       <aside
         className={`relative hidden shrink-0 transition-all duration-200 lg:block ${sidebarOpen ? 'w-64' : 'w-[72px]'
@@ -408,22 +479,25 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] shadow-2xl">
-            {renderSidebarContent(true)}
-          </aside>
-        </div>
-      )}
+      {/* Mobile Drawer (with smooth slide transition + swipe gesture support) */}
+      <div
+        className={`fixed inset-0 z-50 flex transition-opacity duration-200 lg:hidden ${mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+        aria-hidden={!mobileOpen}
+      >
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+          onClick={() => setMobileOpen(false)}
+        />
+        <aside
+          className={`relative z-10 h-full w-72 max-w-[85vw] shadow-2xl transition-transform duration-200 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        >
+          {renderSidebarContent(true)}
+        </aside>
+      </div>
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-300/80 bg-white px-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-300/80 bg-white px-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:px-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => {
@@ -437,35 +511,80 @@ export function AppLayout() {
                   setSidebarOpen((s) => !s)
                 }
               }}
-              className="rounded-lg p-2 text-navy-800 transition hover:bg-slate-100"
+              className="rounded-lg p-2 text-navy-800 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
               title="Toggle Sidebar"
             >
-              <FontAwesomeIcon icon={faBars} />
+              <FontAwesomeIcon icon={faBars} className="h-4 w-4 text-[15px]" />
             </button>
             <Link to="/" className="flex items-center sm:hidden" title={appConfig.companyName}>
               <img
                 src={appConfig.logoUrl}
                 alt={appConfig.companyName}
-                className="h-7 w-auto object-contain"
+                className="h-7 w-auto object-contain dark:rounded dark:bg-white/95 dark:px-1.5 dark:py-0.5"
               />
             </Link>
+
+            {/* Dynamic Breadcrumbs (Tablet & Desktop) */}
+            <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-xs sm:flex">
+              <Link
+                to="/"
+                className="shrink-0 font-medium text-slate-400 transition-colors hover:text-brand-600 dark:text-slate-500 dark:hover:text-brand-400"
+              >
+                Dashboard
+              </Link>
+              {breadcrumb && (
+                <>
+                  {breadcrumb.groupText && (
+                    <>
+                      <FontAwesomeIcon icon={faChevronRight} className="shrink-0 text-[9px] text-slate-300 dark:text-slate-600" />
+                      <span className="shrink-0 font-medium text-slate-500 dark:text-slate-400">{breadcrumb.groupText}</span>
+                    </>
+                  )}
+                  <FontAwesomeIcon icon={faChevronRight} className="shrink-0 text-[9px] text-slate-300 dark:text-slate-600" />
+                  {breadcrumb.modeLabel ? (
+                    <>
+                      <Link
+                        to={breadcrumb.baseRoute}
+                        className="truncate font-medium text-slate-500 transition-colors hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400"
+                      >
+                        {breadcrumb.menuText}
+                      </Link>
+                      <FontAwesomeIcon icon={faChevronRight} className="shrink-0 text-[9px] text-slate-300 dark:text-slate-600" />
+                      <span className="shrink-0 font-semibold text-slate-800 dark:text-slate-100">{breadcrumb.modeLabel}</span>
+                    </>
+                  ) : (
+                    <span className="truncate font-semibold text-slate-800 dark:text-slate-100">{breadcrumb.menuText}</span>
+                  )}
+                </>
+              )}
+            </nav>
           </div>
 
-          <div ref={profileRef} className="relative flex items-center gap-3 shrink-0">
+          <div ref={profileRef} className="relative flex items-center gap-2 shrink-0 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:border-amber-400/50 dark:hover:bg-slate-700"
+            >
+              <FontAwesomeIcon icon={isDark ? faSun : faMoon} className="text-sm" />
+            </button>
+
             <button
               type="button"
               onClick={() => setProfileOpen((p) => !p)}
-              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-slate-100 sm:pl-4"
+              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-slate-100 dark:hover:bg-slate-800 sm:pl-4"
             >
               <div className="hidden text-right leading-tight sm:block">
-                <div className="text-sm font-semibold text-navy-900">{user?.userName}</div>
+                <div className="text-sm font-semibold text-navy-900 dark:text-slate-100">{user?.userName}</div>
                 {/* <div className="text-xs text-slate-500">Role #{user?.userRoleId}</div> */}
               </div>
               {user?.profilePic && !avatarError ? (
                 <img
                   src={resolveAssetUrl(user.profilePic)}
                   alt={user.userName}
-                  className="h-9 w-9 shrink-0 rounded-full border-2 border-navy-800/15 object-cover"
+                  className="h-9 w-9 shrink-0 rounded-full border-2 border-navy-800/15 object-cover dark:border-slate-600"
                   onError={() => setAvatarError(true)}
                 />
               ) : (
@@ -476,10 +595,37 @@ export function AppLayout() {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
-                <div className="border-b border-slate-100 px-4 py-3">
-                  <div className="text-sm font-bold text-slate-800 truncate">{user?.userName}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{user?.companyName}</div>
+              <div className="absolute right-0 top-full z-50 mt-1.5 w-60 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                  <div className="text-sm font-bold text-slate-800 truncate dark:text-slate-100">{user?.userName}</div>
+                  <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">{user?.companyName}</div>
+                </div>
+                <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800">
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    Appearance
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 rounded-md bg-slate-100 p-1 dark:bg-slate-800">
+                    {(
+                      [
+                        { id: 'light', label: 'Light', icon: faSun },
+                        { id: 'dark', label: 'Dark', icon: faMoon },
+                        { id: 'system', label: 'Auto', icon: faDesktop },
+                      ] as { id: ThemeMode; label: string; icon: typeof faSun }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setTheme(opt.id)}
+                        className={`flex items-center justify-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition ${theme === opt.id
+                          ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-brand-400'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                          }`}
+                      >
+                        <FontAwesomeIcon icon={opt.icon} className="text-[10px]" />
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -487,9 +633,9 @@ export function AppLayout() {
                     setProfileOpen(false)
                     avatarInputRef.current?.click()
                   }}
-                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <FontAwesomeIcon icon={faCamera} className="text-brand-500" />
+                  <FontAwesomeIcon icon={faCamera} className="text-brand-500 dark:text-brand-400" />
                   Change Profile Pic
                 </button>
                 <button
@@ -498,17 +644,21 @@ export function AppLayout() {
                     setProfileOpen(false)
                     setPwOpen(true)
                   }}
-                  className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <FontAwesomeIcon icon={faKey} className="text-amber-500" />
+                  <FontAwesomeIcon icon={faKey} className="text-amber-500 dark:text-amber-400" />
                   Change Password
                 </button>
                 <button
                   type="button"
                   onClick={logout}
-                  className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-rose-600 hover:bg-rose-50"
+                  className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/50"
                 >
-                  <FontAwesomeIcon icon={faRightFromBracket} />
+                  <img
+                    src={APP_ICONS.logout}
+                    alt=""
+                    className="h-3.5 w-3.5 object-contain [filter:brightness(0)_saturate(100%)_invert(23%)_sepia(89%)_saturate(2697%)_hue-rotate(334deg)_brightness(92%)_contrast(96%)] dark:[filter:brightness(0)_saturate(100%)_invert(64%)_sepia(55%)_saturate(1867%)_hue-rotate(312deg)_brightness(99%)_contrast(99%)]"
+                  />
                   Sign Out
                 </button>
               </div>
@@ -525,17 +675,19 @@ export function AppLayout() {
 
         <main className="flex-1 overflow-y-auto p-2.5 pb-6 sm:p-3 sm:pb-6 lg:p-4">
           <ErrorBoundary resetKey={location.pathname}>
-            <Outlet />
+            <div key={location.pathname} className="wms-page-enter">
+              <Outlet />
+            </div>
           </ErrorBoundary>
         </main>
 
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 py-1.5 text-[11px] text-slate-500 lg:px-4">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 py-1.5 text-[11px] text-slate-500 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 lg:px-4">
           <span className="shrink-0">
-            <span className="font-semibold text-slate-700">Version</span> {appConfig.version}
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Version</span> {appConfig.version}
           </span>
-          <span className="truncate font-medium text-slate-700">
+          <span className="truncate font-medium text-slate-700 dark:text-slate-300">
             <span className="hidden sm:inline">Copyright </span>&copy; {new Date().getFullYear()}{' '}
-            <span className="font-semibold text-brand-600">{appConfig.companyName}.</span>
+            <span className="font-semibold text-brand-600 dark:text-brand-400">{appConfig.companyName}.</span>
           </span>
           <span className="hidden shrink-0 sm:inline">All rights reserved.</span>
         </footer>

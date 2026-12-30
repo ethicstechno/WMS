@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { Modal } from '../common/Modal'
 import { AlertBanner } from '../common/AlertBanner'
 import { useToast } from '../common/Toast'
@@ -67,7 +68,7 @@ export function ChangePasswordModal({
     setPwSaving(true)
     setPwMsg(null)
     try {
-      const res = await api.post('/users/change-password', {
+      const res = await api.post(API_ENDPOINTS.AUTH_CHANGE_PASSWORD, {
         userMasterId,
         oldPassword,
         newPassword,
@@ -135,7 +136,7 @@ export function ChangePasswordModal({
               tabIndex={-1}
               aria-label={showOld ? 'Hide old password' : 'Show old password'}
               onClick={() => setShowOld((s) => !s)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:text-slate-200"
             >
               <FontAwesomeIcon icon={showOld ? faEyeSlash : faEye} className="text-xs" />
             </button>
@@ -165,7 +166,7 @@ export function ChangePasswordModal({
               tabIndex={-1}
               aria-label={showNew ? 'Hide new password' : 'Show new password'}
               onClick={() => setShowNew((s) => !s)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:text-slate-200"
             >
               <FontAwesomeIcon icon={showNew ? faEyeSlash : faEye} className="text-xs" />
             </button>
@@ -195,7 +196,7 @@ export function ChangePasswordModal({
               tabIndex={-1}
               aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
               onClick={() => setShowConfirm((s) => !s)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 outline-none transition hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:text-slate-200"
             >
               <FontAwesomeIcon icon={showConfirm ? faEyeSlash : faEye} className="text-xs" />
             </button>

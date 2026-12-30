@@ -1,0 +1,74 @@
+{
+  "formId": 4,
+  "controller": "UserRole",
+  "header": {
+    "title": "User Role Master",
+    "showHistory": true,
+    "historyLabel": "History",
+    "submitLabel": "Submit",
+    "cancelLabel": "Cancel",
+    "editLabel": "Edit"
+  },
+  "list": {
+    "searchPlaceholder": "Search records...",
+    "showExport": true,
+    "exportLabel": "Export",
+    "addLabel": "Create New"
+  },
+  "pages": {
+    "LIST": [
+      {
+        "controlName": "userRoleName",
+        "controlType": "TextBox",
+        "fieldName": "userRoleName",
+        "fieldCaption": "User Role",
+        "displayOrder": 1,
+        "columnWidth": 220,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": true,
+        "isSearchable": true
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "Active",
+        "displayOrder": 2,
+        "columnWidth": 100,
+        "isVisible": true,
+        "isEditable": false,
+        "isMandatory": false,
+        "isSortable": true,
+        "isSearchable": false
+      }
+    ],
+    "ADD": [
+      {
+        "controlName": "userRoleName",
+        "controlType": "TextBox",
+        "fieldName": "userRoleName",
+        "fieldCaption": "User Role",
+        "sectionName": "Details",
+        "displayOrder": 1,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "DeActivated",
+        "sectionName": "Details",
+        "displayOrder": 2,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": false
+      }
+    ]
+  }
+}

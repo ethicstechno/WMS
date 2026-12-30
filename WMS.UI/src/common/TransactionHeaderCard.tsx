@@ -4,6 +4,8 @@ import { CollapsibleCard } from './CollapsibleCard'
 import { LookupSelect } from './LookupSelect'
 import { WmsInput } from './WmsInput'
 import { fromInputDate, toInputDate } from './dateUtils'
+import { type FormMode } from './controlSettings/types'
+import { sortByOrder, useControlSetting } from '../hooks/useControlSetting'
 import type { ItemRaw, LocationRaw, PalletRaw, PartyRaw } from '../types/lookups'
 
 export interface HeaderTextField {
@@ -67,6 +69,10 @@ export interface HeaderDateRangeField {
 }
 
 export interface TransactionHeaderCardProps {
+  /** Optional controller name to enable UI-only field overrides from controlSettings/*.json */
+  controller?: string
+  /** Optional form mode ('add' | 'edit' | 'view') for mode-aware UI overrides */
+  mode?: FormMode
   title?: string
   collapsedSummary?: ReactNode
 
@@ -129,10 +135,10 @@ function LookupWithQr<T>({
       />
       {field.captionValue && (
         <p
-          className="mt-0.5 truncate text-[11px] font-medium text-slate-500"
+          className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400"
           title={`${field.captionLabel || 'Prev'}: ${field.captionValue}`}
         >
-          {field.captionLabel || 'Prev'}: <span className="text-slate-700">{field.captionValue}</span>
+          {field.captionLabel || 'Prev'}: <span className="text-slate-700 dark:text-slate-200">{field.captionValue}</span>
         </p>
       )}
     </div>
@@ -150,7 +156,7 @@ function ReadonlyLocation({ field }: { field: HeaderReadonlyLocationField }) {
       labelRight={
         field.prevValue ? (
           <span
-            className="truncate text-[10px] font-medium text-slate-500"
+            className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400"
             title={`Prev Location: ${field.prevValue}`}
           >
             Prev: {field.prevValue}
@@ -168,6 +174,8 @@ function ReadonlyLocation({ field }: { field: HeaderReadonlyLocationField }) {
  * Row 2: Branch  | Document Date | remaining page fields
  */
 export function TransactionHeaderCard({
+  controller,
+  mode,
   title = 'Header Details',
   collapsedSummary,
   companyName = '',
@@ -199,142 +207,185 @@ export function TransactionHeaderCard({
   party,
   children,
 }: TransactionHeaderCardProps) {
-  const row1Fields: ReactNode[] = []
-  const row2Fields: ReactNode[] = []
+  const { getField } = useControlSetting(controller, mode)
+  const companyCfg = getField('companyName', { label: 'Company', visible: true, disabled: true })
+  const docNoCfg = getField('documentNo', { label: 'Document No', visible: true, disabled: true })
+  const branchCfg = getField('branchName', { label: 'Branch', visible: true, disabled: true })
+  const docDateCfg = getField('documentDate', {
+    label: 'Document Date',
+    visible: true,
+    required: documentDateRequired,
+    disabled: documentDateDisabled,
+  })
+
+  type OrderedNode = { order?: number; node: ReactNode }
+  const row1Entries: OrderedNode[] = []
+  const row2Entries: OrderedNode[] = []
+
+  const pushLookup = <T,>(
+    target: OrderedNode[],
+    fieldKey: string,
+    defaultLabel: string,
+    field?: HeaderLookupField<T>,
+    reactKey = fieldKey
+  ) => {
+    if (!field) return
+    const cfg = getField(fieldKey, {
+      label: field.label ?? defaultLabel,
+      placeholder: field.placeholder,
+      required: field.required,
+      disabled: field.disabled,
+    })
+    if (!cfg.visible) return
+    target.push({
+      order: cfg.order,
+      node: (
+        <LookupWithQr
+          key={reactKey}
+          field={{ ...field, label: cfg.label, placeholder: cfg.placeholder, required: cfg.required, disabled: cfg.disabled }}
+          defaultLabel={defaultLabel}
+        />
+      ),
+    })
+  }
+
+  const pushSelect = (
+    target: OrderedNode[],
+    fieldKey: string,
+    defaultLabel: string,
+    field?: HeaderSelectField
+  ) => {
+    if (!field) return
+    const cfg = getField(fieldKey, {
+      label: field.label ?? defaultLabel,
+      required: field.required,
+      disabled: field.disabled,
+    })
+    if (!cfg.visible) return
+    target.push({
+      order: cfg.order,
+      node: (
+        <div key={fieldKey} className="col-span-2 min-w-0 md:col-span-1">
+          <LookupSelect
+            label={cfg.label ?? defaultLabel}
+            value={field.value}
+            initialLabel={field.initialLabel}
+            apiType={field.apiType}
+            formId={field.formId}
+            required={cfg.required}
+            disabled={cfg.disabled}
+            error={field.error}
+            onChange={field.onChange}
+          />
+        </div>
+      ),
+    })
+  }
+
+  const pushText = (
+    target: OrderedNode[],
+    fieldKey: string,
+    defaultLabel: string,
+    field?: HeaderTextField
+  ) => {
+    if (!field) return
+    const cfg = getField(fieldKey, {
+      label: field.label ?? defaultLabel,
+      placeholder: field.placeholder,
+      required: field.required,
+      disabled: field.disabled,
+    })
+    if (!cfg.visible) return
+    target.push({
+      order: cfg.order,
+      node: (
+        <WmsInput
+          key={fieldKey}
+          label={cfg.label}
+          value={field.value}
+          placeholder={cfg.placeholder}
+          required={cfg.required}
+          disabled={cfg.disabled}
+          error={field.error}
+          wrapperClassName="col-span-2 md:col-span-1"
+          onChange={(e) => field.onChange(e.target.value)}
+        />
+      ),
+    })
+  }
+
+  const pushGodown = (target: OrderedNode[], reactKey: string) => {
+    const cfg = getField('godownName', { label: 'Godown', disabled: true })
+    if (!cfg.visible) return
+    target.push({
+      order: cfg.order,
+      node: <WmsInput key={reactKey} label={cfg.label} readOnly disabled value={godownName ?? ''} wrapperClassName="col-span-2 md:col-span-1" />,
+    })
+  }
 
   // Col 3–6 pairings so vertical pairs stay directly aligned:
   // - Division above Category (SR/PRAJW)
   // - From Item/Pallet/Location above To Item/Pallet/Location (LT/PT/IC/ICP)
   // - Advice No above Advice Category (ML)
 
-  if (adviceNo) {
-    row1Fields.push(
-      <WmsInput
-        key="adviceNo"
-        label={adviceNo.label ?? 'Advice No'}
-        value={adviceNo.value}
-        placeholder={adviceNo.placeholder}
-        required={adviceNo.required}
-        disabled={adviceNo.disabled}
-        error={adviceNo.error}
-        wrapperClassName="col-span-2 md:col-span-1"
-        onChange={(e) => adviceNo.onChange(e.target.value)}
-      />
-    )
+  pushText(row1Entries, 'adviceNo', 'Advice No', adviceNo)
+  pushLookup(row1Entries, 'partyLookup', 'Party Name', partyLookup)
+  pushSelect(row1Entries, 'division', 'Division', division)
+  pushLookup(row1Entries, 'fromItem', 'From Item', fromItem)
+  pushLookup(row1Entries, 'fromPallet', 'From Pallet', fromPallet)
+  if (fromLocation) {
+    const cfg = getField('fromLocation', { label: fromLocation.label ?? 'From Location' })
+    if (cfg.visible) row1Entries.push({ order: cfg.order, node: <ReadonlyLocation key="fromLocation" field={{ ...fromLocation, label: cfg.label }} /> })
   }
-  if (partyLookup) row1Fields.push(<LookupWithQr key="partyLookup" field={partyLookup} defaultLabel="Party Name" />)
-
-  if (division) {
-    row1Fields.push(
-      <div key="division" className="col-span-2 min-w-0 md:col-span-1">
-        <LookupSelect
-          label={division.label ?? 'Division'}
-          value={division.value}
-          initialLabel={division.initialLabel}
-          apiType={division.apiType}
-          formId={division.formId}
-          required={division.required}
-          disabled={division.disabled}
-          error={division.error}
-          onChange={division.onChange}
-        />
-      </div>
-    )
-  }
-
-  if (fromItem) row1Fields.push(<LookupWithQr key="fromItem" field={fromItem} defaultLabel="From Item" />)
-  if (fromPallet) row1Fields.push(<LookupWithQr key="fromPallet" field={fromPallet} defaultLabel="From Pallet" />)
-  if (fromLocation) row1Fields.push(<ReadonlyLocation key="fromLocation" field={fromLocation} />)
-  if (pallet && !partyLookup) row1Fields.push(<LookupWithQr key="pallet" field={pallet} defaultLabel="Pallet" />)
-  if (location) row1Fields.push(<LookupWithQr key="location" field={location} defaultLabel="Location" />)
-  if (item) row1Fields.push(<LookupWithQr key="item" field={item} defaultLabel="Item" />)
-  if (pallet && partyLookup) row1Fields.push(<LookupWithQr key="pallet-ml" field={pallet} defaultLabel="Pallet" />)
-  if (batchNo) {
-    row1Fields.push(
-      <WmsInput
-        key="batchNo"
-        label={batchNo.label ?? 'Batch No'}
-        value={batchNo.value}
-        placeholder={batchNo.placeholder}
-        required={batchNo.required}
-        disabled={batchNo.disabled}
-        error={batchNo.error}
-        wrapperClassName="col-span-2 md:col-span-1"
-        onChange={(e) => batchNo.onChange(e.target.value)}
-      />
-    )
-  }
-  if (party) {
-    row1Fields.push(
-      <div key="party" className="col-span-2 min-w-0 md:col-span-1">
-        <LookupSelect
-          label={party.label ?? 'Party'}
-          value={party.value}
-          initialLabel={party.initialLabel}
-          apiType={party.apiType}
-          formId={party.formId}
-          required={party.required}
-          disabled={party.disabled}
-          error={party.error}
-          onChange={party.onChange}
-        />
-      </div>
-    )
-  }
-  if (godownName !== undefined && !division) {
-    row1Fields.push(<WmsInput key="godown-r1" label="Godown" readOnly disabled value={godownName} wrapperClassName="col-span-2 md:col-span-1" />)
-  }
+  if (!partyLookup) pushLookup(row1Entries, 'pallet', 'Pallet', pallet)
+  pushLookup(row1Entries, 'location', 'Location', location)
+  pushLookup(row1Entries, 'item', 'Item', item)
+  if (partyLookup) pushLookup(row1Entries, 'pallet', 'Pallet', pallet, 'pallet-ml')
+  pushText(row1Entries, 'batchNo', 'Batch No', batchNo)
+  pushSelect(row1Entries, 'party', 'Party', party)
+  if (godownName !== undefined && !division) pushGodown(row1Entries, 'godown-r1')
 
   // Row 2 paired directly under Row 1
-  if (category) {
-    row2Fields.push(
-      <div key="category" className="col-span-2 min-w-0 md:col-span-1">
-        <LookupSelect
-          label={category.label ?? 'Category'}
-          value={category.value}
-          initialLabel={category.initialLabel}
-          apiType={category.apiType}
-          formId={category.formId}
-          required={category.required}
-          disabled={category.disabled}
-          error={category.error}
-          onChange={category.onChange}
-        />
-      </div>
-    )
-  }
-  if (godownName !== undefined && division) {
-    row2Fields.push(<WmsInput key="godown-r2" label="Godown" readOnly disabled value={godownName} wrapperClassName="col-span-2 md:col-span-1" />)
-  }
-  if (toItem) row2Fields.push(<LookupWithQr key="toItem" field={toItem} defaultLabel="To Item" />)
-  if (toPallet) row2Fields.push(<LookupWithQr key="toPallet" field={toPallet} defaultLabel="To Pallet" />)
-  if (toLocation) row2Fields.push(<LookupWithQr key="toLocation" field={toLocation} defaultLabel="To Location" />)
+  pushSelect(row2Entries, 'category', 'Category', category)
+  if (godownName !== undefined && division) pushGodown(row2Entries, 'godown-r2')
+  pushLookup(row2Entries, 'toItem', 'To Item', toItem)
+  pushLookup(row2Entries, 'toPallet', 'To Pallet', toPallet)
+  pushLookup(row2Entries, 'toLocation', 'To Location', toLocation)
   if (dateRange) {
-    row2Fields.push(
-      <div key="dateRange" className="col-span-2 grid w-full min-w-0 grid-cols-2 gap-2 md:col-span-1">
-        <WmsInput
-          type="date"
-          label="From Date"
-          required={dateRange.required !== false}
-          disabled={dateRange.disabled}
-          value={toInputDate(dateRange.fromDate)}
-          error={dateRange.fromError}
-          onChange={(e) => dateRange.onFromChange(fromInputDate(e.target.value))}
-          className="px-1.5 sm:px-3"
-        />
-        <WmsInput
-          type="date"
-          label="To Date"
-          required={dateRange.required !== false}
-          disabled={dateRange.disabled}
-          value={toInputDate(dateRange.toDate)}
-          error={dateRange.toError}
-          onChange={(e) => dateRange.onToChange(fromInputDate(e.target.value))}
-          className="px-1.5 sm:px-3"
-        />
-      </div>
-    )
+    const cfg = getField('dateRange', { required: dateRange.required !== false, disabled: dateRange.disabled })
+    if (cfg.visible) {
+      row2Entries.push({
+        order: cfg.order,
+        node: (
+          <div key="dateRange" className="col-span-2 grid w-full min-w-0 grid-cols-2 gap-2 md:col-span-1">
+            <WmsInput
+              type="date"
+              label="From Date"
+              required={cfg.required}
+              disabled={cfg.disabled}
+              value={toInputDate(dateRange.fromDate)}
+              error={dateRange.fromError}
+              onChange={(e) => dateRange.onFromChange(fromInputDate(e.target.value))}
+              className="px-1.5 sm:px-3"
+            />
+            <WmsInput
+              type="date"
+              label="To Date"
+              required={cfg.required}
+              disabled={cfg.disabled}
+              value={toInputDate(dateRange.toDate)}
+              error={dateRange.toError}
+              onChange={(e) => dateRange.onToChange(fromInputDate(e.target.value))}
+              className="px-1.5 sm:px-3"
+            />
+          </div>
+        ),
+      })
+    }
   }
+
+  const row1Fields = sortByOrder(row1Entries, (e) => e.order).map((e) => e.node)
+  const row2Fields = sortByOrder(row2Entries, (e) => e.order).map((e) => e.node)
 
   // Balance Row 1 & Row 2 evenly (8 fields -> 4-4, 10 -> 5-5, 11 -> 6-5, 12 -> 6-6)
   // while keeping paired columns (Division/Category, From/To, Advice No/Advice Category) locked together.
@@ -360,10 +411,10 @@ export function TransactionHeaderCard({
     >
       <div className={`grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-3 sm:gap-y-2.5 md:grid-cols-3 lg:grid-cols-4 ${xlGridColsClass}`}>
         {/* Row 1 (xl): Company | Document No | balanced extras. Mobile/Tablet/Laptop: Company, Branch, Doc No | Doc Date, then extras */}
-        <WmsInput label="Company" readOnly disabled value={companyName} wrapperClassName="order-[-4] col-span-2 md:col-span-1 xl:order-none" />
+        <WmsInput label={companyCfg.label} readOnly disabled value={companyName} wrapperClassName="order-[-4] col-span-2 md:col-span-1 xl:order-none" />
         <WmsInput
           type="number"
-          label="Document No"
+          label={docNoCfg.label}
           readOnly
           disabled
           value={documentNo}
@@ -376,12 +427,12 @@ export function TransactionHeaderCard({
         ))}
 
         {/* Row 2 (xl): Branch | Document Date | balanced extras */}
-        <WmsInput label="Branch" readOnly disabled value={branchName} wrapperClassName="order-[-3] col-span-2 md:col-span-1 xl:order-none" />
+        <WmsInput label={branchCfg.label} readOnly disabled value={branchName} wrapperClassName="order-[-3] col-span-2 md:col-span-1 xl:order-none" />
         <WmsInput
           type="date"
-          label="Document Date"
-          required={documentDateRequired}
-          disabled={documentDateDisabled}
+          label={docDateCfg.label}
+          required={docDateCfg.required}
+          disabled={docDateCfg.disabled}
           min={documentDateMin}
           max={documentDateMax}
           value={toInputDate(documentDate)}

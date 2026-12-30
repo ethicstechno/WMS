@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { formatFieldError } from './WmsInput'
+import { appConfig } from './appConfig'
 import { faChevronDown, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { DropDownKeyValue, PagedResult } from '../api/types'
 
 interface DropDownPagedRow {
@@ -94,7 +96,7 @@ export function LookupSelect({
           pageNumber: String(page),
           pageSize: String(pageSize),
         }).toString()
-        const res = await api.get<PagedResult<DropDownPagedRow>>(`/common/dropdown/${apiType}/paged?${qs}`, controller.signal)
+        const res = await api.get<PagedResult<DropDownPagedRow>>(`${API_ENDPOINTS.COMMON_DROPDOWN_PAGED(apiType)}?${qs}`, controller.signal)
         if (controller.signal.aborted || reqId !== reqIdRef.current) return
         if (res.code === 200 && res.data) {
           const mapped = (res.data.data || []).map((r) => ({
@@ -155,7 +157,7 @@ export function LookupSelect({
     if (!open || !apiType) return
     const timer = window.setTimeout(() => {
       fetchRemote(1, query, false)
-    }, 250)
+    }, appConfig.debounceTime)
     return () => window.clearTimeout(timer)
   }, [open, apiType, query, fetchRemote])
 
@@ -252,10 +254,10 @@ export function LookupSelect({
         }}
         className={`wms-input flex items-center justify-between gap-2 text-left ${error ? 'wms-input-error' : ''}`}
       >
-        <span className={`truncate ${activeLabel ? 'text-slate-800' : 'text-slate-400'}`}>
+        <span className={`truncate ${activeLabel ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500'}`}>
           {activeLabel || placeholder}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-slate-400">
+        <span className="flex shrink-0 items-center gap-1.5 text-slate-400 dark:text-slate-500">
           {!disabled && strValue && strValue !== '0' && (
             <span
               role="button"
@@ -267,7 +269,7 @@ export function LookupSelect({
                 setSelectedValue('')
                 onChange('0')
               }}
-              className="rounded p-0.5 hover:bg-slate-100 hover:text-rose-500"
+              className="rounded p-0.5 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800 dark:hover:text-rose-400"
             >
               <FontAwesomeIcon icon={faTimes} className="text-[11px]" />
             </span>
@@ -277,11 +279,11 @@ export function LookupSelect({
       </button>
 
       {open && !disabled && (
-        <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
-          <div className="relative border-b border-slate-100 p-2">
+        <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="relative border-b border-slate-100 p-2 dark:border-slate-800">
             <FontAwesomeIcon
               icon={faSearch}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
             />
             <input
               type="text"
@@ -290,13 +292,13 @@ export function LookupSelect({
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
               placeholder={`Search ${label.toLowerCase()}...`}
-              className="h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-800 outline-none transition-colors duration-100 focus:border-brand-500 focus:bg-white"
+              className="h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-800 outline-none transition-colors duration-100 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-950"
             />
           </div>
 
           <div onScroll={handleScroll} className="max-h-60 overflow-y-auto py-1">
             {!loading && displayList.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-slate-400">No records found</div>
+              <div className="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-500">No records found</div>
             )}
 
             {displayList.map((opt, idx) => {
@@ -311,11 +313,11 @@ export function LookupSelect({
                   onClick={() => handleSelect(opt)}
                   className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${
                     isSelected
-                      ? 'bg-brand-50 font-semibold text-brand-700'
+                      ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : isActive
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'text-slate-700 hover:bg-slate-50'
-                  }${isActive && isSelected ? ' ring-1 ring-inset ring-brand-300' : ''}`}
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/70'
+                  }${isActive && isSelected ? ' ring-1 ring-inset ring-brand-300 dark:ring-brand-600' : ''}`}
                 >
                   <span className="truncate">{opt.displayName}</span>
                 </button>
@@ -324,15 +326,15 @@ export function LookupSelect({
 
             {loading && (
               <div className="space-y-1.5 px-3 py-2" aria-busy="true" aria-label="Loading">
-                <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200/80" />
-                <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200/80" />
-                <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200/80" />
+                <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
+                <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
+                <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
               </div>
             )}
           </div>
 
           {apiType && totalRecords > 0 && (
-            <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center text-[11px] font-medium text-slate-400">
+            <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center text-[11px] font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-500">
               {remoteItems.length} / {totalRecords}
               {hasMore ? ' • Scroll for more' : ''}
             </div>

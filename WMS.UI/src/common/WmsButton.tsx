@@ -7,6 +7,9 @@ export type WmsButtonVariant = 'primary' | 'secondary' | 'export' | 'dark'
 interface WmsButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: WmsButtonVariant
   icon?: IconDefinition
+  /** Optional SVG asset path from Dashboard_Icon */
+  iconSrc?: string
+  iconClassName?: string
   children: ReactNode
 }
 
@@ -23,6 +26,8 @@ const VARIANT_CLASSES: Record<WmsButtonVariant, string> = {
 export function WmsButton({
   variant = 'primary',
   icon,
+  iconSrc,
+  iconClassName = '',
   type = 'button',
   className = '',
   children,
@@ -34,7 +39,11 @@ export function WmsButton({
       className={`${VARIANT_CLASSES[variant]} ${className}`.trim()}
       {...props}
     >
-      {icon && <FontAwesomeIcon icon={icon} className="text-[10px]" />}
+      {iconSrc ? (
+        <img src={iconSrc} alt="" className={`h-3.5 w-3.5 shrink-0 object-contain ${iconClassName}`.trim()} />
+      ) : (
+        icon && <FontAwesomeIcon icon={icon} className="text-[10px]" />
+      )}
       {children}
     </button>
   )

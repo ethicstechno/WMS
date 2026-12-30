@@ -1,0 +1,186 @@
+{
+  "formId": 3,
+  "controller": "User",
+  "header": {
+    "title": "User Master",
+    "showHistory": true,
+    "historyLabel": "History",
+    "submitLabel": "Submit",
+    "cancelLabel": "Cancel",
+    "editLabel": "Edit"
+  },
+  "list": {
+    "searchPlaceholder": "Search records...",
+    "showExport": true,
+    "exportLabel": "Export",
+    "addLabel": "Create New"
+  },
+  "pages": {
+    "LIST": [
+      {
+        "controlName": "userName",
+        "controlType": "TextBox",
+        "fieldName": "userName",
+        "fieldCaption": "User Name",
+        "displayOrder": 1,
+        "columnWidth": 180,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "userRoleName",
+        "controlType": "Lookup",
+        "fieldName": "userRoleName",
+        "fieldCaption": "User Role",
+        "lookupSource": "UserRole",
+        "displayOrder": 2,
+        "columnWidth": 180,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": true,
+        "isFrozen": false
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "Active",
+        "displayOrder": 3,
+        "columnWidth": 100,
+        "isVisible": true,
+        "isEditable": false,
+        "isMandatory": false,
+        "isSortable": true,
+        "isFilterable": false,
+        "isSearchable": false,
+        "isFrozen": false
+      }
+    ],
+    "ADD": [
+      {
+        "controlName": "userName",
+        "controlType": "TextBox",
+        "fieldName": "userName",
+        "fieldCaption": "User Name",
+        "sectionName": "Details",
+        "maxLength": 50,
+        "displayOrder": 1,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "password",
+        "controlType": "Password",
+        "fieldName": "password",
+        "fieldCaption": "Password",
+        "sectionName": "Details",
+        "maxLength": 50,
+        "displayOrder": 2,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "userRoleId",
+        "controlType": "Lookup",
+        "fieldName": "userRoleId",
+        "fieldCaption": "User Role",
+        "sectionName": "Details",
+        "lookupSource": "UserRole",
+        "displayOrder": 3,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "accountMasterId",
+        "controlType": "Lookup",
+        "fieldName": "accountMasterId",
+        "fieldCaption": "Employee Name",
+        "sectionName": "Details",
+        "lookupSource": "AccountMaster",
+        "displayOrder": 4,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "companyMasterId",
+        "controlType": "Lookup",
+        "fieldName": "companyMasterId",
+        "fieldCaption": "Company Name",
+        "sectionName": "Details",
+        "lookupSource": "CompanyMaster",
+        "displayOrder": 5,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "branchGodownMasterId",
+        "controlType": "Lookup",
+        "fieldName": "branchGodownMasterId",
+        "fieldCaption": "Branch Name",
+        "sectionName": "Details",
+        "lookupSource": "BranchGodownMaster",
+        "displayOrder": 6,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": true
+      },
+      {
+        "controlName": "godownMasterId",
+        "controlType": "Lookup",
+        "fieldName": "godownMasterId",
+        "fieldCaption": "Godown Name",
+        "sectionName": "Details",
+        "lookupSource": "GodownMaster",
+        "displayOrder": 7,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": false
+      },
+      {
+        "controlName": "deActivated",
+        "controlType": "CheckBox",
+        "fieldName": "deActivated",
+        "fieldCaption": "DeActivated",
+        "sectionName": "Details",
+        "displayOrder": 8,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": false
+      },
+      {
+        "controlName": "divisionMasterId",
+        "controlType": "MultiSelect",
+        "fieldName": "divisionMasterId",
+        "fieldCaption": "Division Name",
+        "sectionName": "Details",
+        "placeholder": "Search division...",
+        "displayOrder": 9,
+        "columnWidth": 1,
+        "isVisible": true,
+        "isEditable": true,
+        "isMandatory": false
+      }
+    ]
+  }
+}

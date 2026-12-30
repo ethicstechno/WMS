@@ -311,6 +311,7 @@ namespace WMS.API.Controllers
     public class CrystalReportRequest
     {
         public decimal UserMasterId { get; set; }
+        public string? DocumentId { get; set; }
         public string? ReportName { get; set; }
         public string? ReportPath { get; set; }
         public string? Criteria { get; set; }

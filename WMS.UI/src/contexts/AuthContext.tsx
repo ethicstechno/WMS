@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { api, getToken, setToken } from '../api/client'
+import { API_ENDPOINTS } from '../api/endpoints'
 import { MenuMaster, UserInfo } from '../api/types'
 
 export type RightType = 'view' | 'add' | 'edit' | 'delete' | 'rights'
@@ -58,19 +59,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return
     }
 
-    // Reuse cached localStorage user + menus to avoid repeated /auth/me calls on refresh
+    // Hydrate immediately from localStorage for fast paint, then refresh /auth/me in background
     const cachedUser = readStoredUser()
     const cachedMenus = readStoredMenus()
     if (cachedUser && cachedMenus.length > 0) {
       setUser(cachedUser)
       setMenus(cachedMenus)
       setLoading(false)
-      return
     }
 
+    let cancelled = false
     api
       .get<{ user: UserInfo; menus: MenuMaster[] }>('/auth/me')
       .then((res) => {
+        if (cancelled) return
         if (res.code === 200 && res.data) {
           const nextMenus = res.data.menus ?? []
           setUser(res.data.user)
@@ -79,17 +81,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem(MENU_KEY, JSON.stringify(nextMenus))
         } else {
           setToken(null)
+          localStorage.removeItem(USER_KEY)
+          localStorage.removeItem(MENU_KEY)
+          setUser(null)
+          setMenus([])
         }
       })
       .catch(() => {
-        setToken(null)
+        if (cancelled) return
+        // Only force logout if there was no cached session or token was rejected (401 handled by interceptor)
+        if (!cachedUser || cachedMenus.length === 0) {
+          setToken(null)
+        }
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const login = async (username: string, password: string) => {
     try {
-      const res = await api.post<LoginPayload>('/auth/login', { username, password })
+      const res = await api.post<LoginPayload>(API_ENDPOINTS.AUTH_LOGIN, { username, password })
       if (res.code === 200 && res.data?.token) {
         const nextMenus = res.data.menus ?? []
         setToken(res.data.token)
@@ -106,12 +122,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const logout = () => {
-    setToken(null)
-    localStorage.clear()
-    sessionStorage.clear()
-    setUser(null)
-    setMenus([])
-    window.location.href = '/login'
+    const finish = () => {
+      setToken(null)
+      localStorage.clear()
+      sessionStorage.clear()
+      setUser(null)
+      setMenus([])
+      window.location.href = '/login'
+    }
+    api.post('/auth/logout').catch(() => {}).finally(finish)
   }
 
   const updateUser = (patch: Partial<UserInfo>) => {

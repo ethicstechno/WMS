@@ -15,6 +15,7 @@ import { LocationRaw, PalletRaw } from '../../../types/lookups'
 import { DateRangeFilter } from '../../../common/DateRangeFilter'
 import { useAuth } from '../../../contexts/AuthContext'
 import { usePagedList } from '../../../hooks/usePagedList'
+import { API_ENDPOINTS } from '../../../api/endpoints'
 
 interface LocationTransferRow extends Record<string, unknown> {
   locationTransferId: number
@@ -73,7 +74,7 @@ export function LocationTransfersPage() {
     fetchLocationsPaged(q, pn, ps, { type: 1 }, signal)
 
   const list = usePagedList<LocationTransferRow>({
-    endpoint: '/location-transfers',
+    endpoint: API_ENDPOINTS.LOCATION_TRANSFERS,
     defaultSortColumn: 'DocumentDate',
     defaultSortDirection: 'DESC',
     loadErrorMessage: 'Failed to load location transfers.',
@@ -167,6 +168,7 @@ export function LocationTransfersPage() {
             />
           </div>
         }
+        onRowClick={(row) => navigate(`/transactions/location-transfers/${row.locationTransferId}?mode=view`)}
         actions={(row) => (
           <RowActions
             onEdit={hasPermission('LocationTransfer', 'edit') ? () => navigate(`/transactions/location-transfers/${row.locationTransferId}`) : undefined}

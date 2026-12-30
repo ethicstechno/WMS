@@ -26,12 +26,12 @@ export function CollapsibleCard({
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
 
   return (
-    <div className="rounded-md border border-slate-300 border-t-2 border-t-brand-600 bg-white shadow-sm">
+    <div className="rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
       <div
-        className={`flex flex-wrap items-center gap-2 bg-slate-50/70 px-3.5 py-1.5 ${collapsed ? '' : 'border-b border-slate-200'
+        className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-4 py-2 dark:bg-slate-800/50 ${collapsed ? 'rounded-b-xl' : 'border-b border-slate-100 dark:border-slate-800'
           }`}
       >
-        <h3 className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-800">
+        <h3 className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
           {title}
         </h3>
 
@@ -42,21 +42,27 @@ export function CollapsibleCard({
         )}
 
         {collapsed && collapsedSummary && (
-          <div className="min-w-0 flex-1 truncate text-xs text-slate-500">
+          <div className="min-w-0 flex-1 truncate text-xs text-slate-500 dark:text-slate-400">
             {collapsedSummary}
           </div>
         )}
 
-        <button
-          type="button"
+        <span
+          role="button"
           tabIndex={-1}
           onClick={() => setCollapsed((c) => !c)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setCollapsed((c) => !c)
+            }
+          }}
           title={collapsed ? 'Expand section' : 'Minimize section'}
           aria-expanded={!collapsed}
-          className="ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-[10px] text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+          className="ml-auto inline-flex h-6 w-6 shrink-0 cursor-pointer select-none items-center justify-center rounded border border-slate-200 bg-white text-[10px] text-slate-500 transition-all duration-150 hover:scale-110 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400"
         >
           <FontAwesomeIcon icon={collapsed ? faPlus : faMinus} />
-        </button>
+        </span>
       </div>
 
       {!collapsed && <div className={bodyClassName}>{children}</div>}
@@ -72,16 +78,16 @@ export function CardCompanyBranch({
   branchName?: string
 }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-slate-600">
-      <span className="hidden text-slate-300 sm:inline">|</span>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-slate-600 dark:text-slate-300">
+      <span className="hidden text-slate-300 dark:text-slate-600 sm:inline">|</span>
       <span className="truncate">
-        <span className="font-medium text-slate-500">Company:</span>{' '}
-        <span className="font-semibold text-slate-800">{companyName || '—'}</span>
+        <span className="font-medium text-slate-500 dark:text-slate-400">Company:</span>{' '}
+        <span className="font-semibold text-slate-800 dark:text-slate-100">{companyName || '—'}</span>
       </span>
-      <span className="text-slate-300">•</span>
+      <span className="text-slate-300 dark:text-slate-600">•</span>
       <span className="truncate">
-        <span className="font-medium text-slate-500">Branch:</span>{' '}
-        <span className="font-semibold text-slate-800">{branchName || '—'}</span>
+        <span className="font-medium text-slate-500 dark:text-slate-400">Branch:</span>{' '}
+        <span className="font-semibold text-slate-800 dark:text-slate-100">{branchName || '—'}</span>
       </span>
     </div>
   )
