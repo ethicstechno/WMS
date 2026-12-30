@@ -42,7 +42,7 @@ export function DashboardPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search modules (e.g. Stock, Pallet, Report)..."
-            className="h-9 w-full rounded-full border border-slate-200/90 bg-white/90 pl-9 pr-8 text-xs text-slate-800 placeholder:text-slate-400 shadow-sm backdrop-blur-sm outline-none transition-all duration-200 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:ring-brand-500/20 sm:text-[13px]"
+            className="h-[35px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-8 text-[13px] text-slate-800 placeholder:text-slate-400 shadow-sm outline-none transition-all duration-150 hover:border-brand-400/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-brand-500/60 dark:focus:border-brand-400 dark:focus:ring-brand-400/25"
           />
           {search && (
             <button
@@ -58,55 +58,37 @@ export function DashboardPage() {
       </div>
 
       {/* Module Cards Grid */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cards.map((item) => {
           const visual = resolveCardVisual(item)
           return (
             <Link
               key={`${item.formId}-${item.menuText}`}
               to={resolveRoute(item)}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300/70 px-4 pb-3.5 pt-4 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] ring-1 ring-inset ring-white/70 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] hover:border-brand-300 hover:shadow-[0_18px_36px_-12px_theme(colors.brand.600/28%)] hover:ring-2 hover:ring-brand-400/35 active:scale-[0.98] dark:border-slate-700/80 dark:ring-white/5 dark:shadow-none dark:hover:shadow-[0_18px_36px_-12px_theme(colors.brand.500/32%)] dark:hover:ring-brand-500/40 ${visual.cardTone}`}
+              className="group flex flex-col justify-between rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-3.5 pb-2.5 pt-3 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-brand-300 hover:border-t-brand-600 hover:shadow-md active:scale-[0.99] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none dark:hover:border-slate-700 dark:hover:border-t-brand-500"
             >
-              {/* Soft corner glow orb on hover */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-brand-400/25 opacity-0 blur-2xl transition-all duration-500 ease-out group-hover:scale-150 group-hover:opacity-100 dark:bg-brand-500/25"
-              />
+              <div className="relative h-[64px]">
+                <span className="absolute left-0 top-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200/80 transition-all duration-300 ease-out group-hover:translate-y-[26px] group-hover:bg-brand-50 group-hover:ring-brand-200 dark:bg-slate-800 dark:ring-slate-700 dark:group-hover:bg-brand-950/60 dark:group-hover:ring-brand-500/40">
+                  {visual.iconSrc ? (
+                    <img src={visual.iconSrc} alt="" className={`h-5 w-5 object-contain ${visual.iconDarkClass || ''}`} />
+                  ) : (
+                    <FontAwesomeIcon icon={visual.icon} className="text-[16px] text-brand-600 dark:text-brand-400" />
+                  )}
+                </span>
 
-              {/* Glossy shimmer sweep on hover */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/55 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full dark:via-white/15"
-              />
+                <span className="absolute right-0 top-0 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {visual.badge}
+                </span>
 
-              {/* Animated top gradient bar */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand-700 via-brand-500 to-brand-400 transition-transform duration-300 ease-out group-hover:scale-x-100"
-              />
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between gap-2">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200/70 transition-all duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:shadow-md dark:bg-white/10 dark:ring-white/10 ${visual.tone}`}>
-                    {visual.iconSrc ? (
-                      <img src={visual.iconSrc} alt="" className={`h-5 w-5 object-contain ${visual.iconDarkClass || ''}`} />
-                    ) : (
-                      <FontAwesomeIcon icon={visual.icon} className="text-[17px] text-rose-500 dark:text-rose-400" />
-                    )}
-                  </span>
-                  <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-slate-200/60 transition-all duration-200 group-hover:bg-white group-hover:text-slate-900 group-hover:shadow-sm dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-700 dark:group-hover:bg-slate-800 dark:group-hover:text-white">
-                    {visual.badge}
-                  </span>
-                </div>
-                <h2 className="mt-3.5 text-sm font-semibold leading-snug text-slate-800 transition-colors duration-200 group-hover:text-brand-600 dark:text-slate-100 dark:group-hover:text-brand-400">
+                <h2 className="absolute left-0 right-0 top-[44px] truncate text-sm font-semibold leading-5 text-slate-800 transition-all duration-300 ease-out group-hover:-translate-y-[44px] group-hover:pr-[78px] group-hover:text-brand-600 dark:text-slate-100 dark:group-hover:text-brand-400">
                   {item.menuText}
                 </h2>
               </div>
 
-              <div className="relative z-10 mt-4 flex items-center justify-between pt-2 text-xs font-medium text-slate-500 transition-colors duration-200 group-hover:text-brand-600 dark:text-slate-400 dark:group-hover:text-brand-400">
-                <span className="transition-transform duration-200 group-hover:translate-x-0.5">Open module</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow-sm ring-1 ring-slate-200/60 transition-all duration-300 ease-out group-hover:scale-110 group-hover:bg-gradient-to-tr group-hover:from-brand-500 group-hover:to-brand-700 group-hover:text-white group-hover:shadow-md group-hover:ring-transparent dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] transition-transform duration-300 group-hover:-rotate-45" />
+              <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-xs font-medium text-slate-500 transition-colors duration-150 group-hover:text-brand-600 dark:border-slate-800 dark:text-slate-400 dark:group-hover:text-brand-400">
+                <span>Open module</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-slate-500 transition-colors duration-150 group-hover:bg-brand-600 group-hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-brand-500">
+                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] transition-transform duration-150 group-hover:translate-x-0.5" />
                 </span>
               </div>
             </Link>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { formatFieldError } from './WmsInput'
-import { appConfig } from './appConfig'
+import { getConfig } from './appConfig'
 import { faChevronDown, faQrcode, faSearch, faSpinner, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 export interface LookupOption<T = Record<string, unknown>> {
@@ -24,7 +24,7 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
   required,
   disabled,
   minChars = 0,
-  debounceMs = appConfig.debounceTime,
+  debounceMs = getConfig().debounceTime,
   pageSize = 20,
   fetchOptions,
   fetchPaged,

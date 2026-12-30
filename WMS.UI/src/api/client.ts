@@ -1,5 +1,5 @@
 import { ApiResponse } from './types'
-import { appConfig } from '../common/appConfig'
+import { getConfig } from '../common/appConfig'
 
 const TOKEN_KEY = 'wms_access_token'
 const USER_KEY = 'wms_user'
@@ -74,7 +74,7 @@ export async function apiRequest<T>(
     }
   }
 
-  const timeoutMs = appConfig.timeout
+  const timeoutMs = getConfig().timeout
   const timeoutId =
     timeoutMs > 0
       ? window.setTimeout(() => {
@@ -85,7 +85,7 @@ export async function apiRequest<T>(
 
   let response: Response
   try {
-    response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
+    response = await fetch(`${getConfig().apiBaseUrl}${path}`, {
       ...options,
       headers,
       signal: controller.signal,

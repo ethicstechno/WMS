@@ -1,17 +1,19 @@
 import { memo } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPen, faQrcode, faTrash } from '@fortawesome/free-solid-svg-icons'
+import { faClone, faPen, faPlus, faQrcode, faTrash } from '@fortawesome/free-solid-svg-icons'
 
 interface RowActionsProps {
   onQr?: () => void
   onEdit?: () => void
+  onClone?: () => void
+  onAdd?: () => void
   onDelete?: () => void
   deleteDisabled?: boolean
 }
 
-export const RowActions = memo(function RowActions({ onQr, onEdit, onDelete, deleteDisabled = false }: RowActionsProps) {
+export const RowActions = memo(function RowActions({ onQr, onEdit, onClone, onAdd, onDelete, deleteDisabled = false }: RowActionsProps) {
   return (
-    <div className="inline-flex items-center gap-1.5">
+    <div className="inline-flex items-center gap-1">
       {onQr && (
         <button
           type="button"
@@ -32,6 +34,28 @@ export const RowActions = memo(function RowActions({ onQr, onEdit, onDelete, del
           className="wms-icon-btn wms-icon-edit"
         >
           <FontAwesomeIcon icon={faPen} />
+        </button>
+      )}
+      {onClone && (
+        <button
+          type="button"
+          onClick={onClone}
+          title="Clone Row"
+          aria-label="Clone Row"
+          className="wms-icon-btn wms-icon-clone"
+        >
+          <FontAwesomeIcon icon={faClone} />
+        </button>
+      )}
+      {onAdd && (
+        <button
+          type="button"
+          onClick={onAdd}
+          title="Add Row"
+          aria-label="Add Row"
+          className="wms-icon-btn wms-icon-add"
+        >
+          <FontAwesomeIcon icon={faPlus} />
         </button>
       )}
       {onDelete && (

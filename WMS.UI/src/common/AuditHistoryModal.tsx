@@ -337,7 +337,7 @@ export function AuditHistoryModal({
                                   </tr>
                                 ) : null}
                                 {grp.rows.map((chg, cIdx) => (
-                                  <tr key={`row-d-${gIdx}-${cIdx}`} className="transition-all duration-150 hover:bg-brand-50/50 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:hover:bg-brand-950/30 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]">
+                                  <tr key={`row-d-${gIdx}-${cIdx}`} className="transition-all duration-150 hover:bg-brand-50/50 hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-600))] dark:hover:bg-brand-950/30 dark:hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-500))]">
                                     <td className={`py-2 align-top font-medium text-slate-700 dark:text-slate-200 ${grp.group ? 'pl-6 pr-3.5' : 'px-3.5'}`}>
                                       {renderFieldLabel(chg.field)}
                                     </td>

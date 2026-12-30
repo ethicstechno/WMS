@@ -19,7 +19,7 @@ import { api, setCurrentFormId } from '../api/client'
 import { API_ENDPOINTS } from '../api/endpoints'
 import { ErrorBoundary } from '../common/ErrorBoundary'
 import { useToast } from '../common/Toast'
-import { appConfig, resolveAssetUrl } from '../common/appConfig'
+import { getConfig, resolveAssetUrl } from '../common/appConfig'
 import { APP_ICONS, DASHBOARD_ICON_SRC, getGroupIconSrc } from '../common/appIcons'
 import { resolveCardVisual, resolveRoute } from '../common/menuMetadata'
 import { useFormKeyboardShortcuts } from '../hooks/useFormKeyboardShortcuts'
@@ -248,18 +248,18 @@ export function AppLayout() {
           <Link
             to="/"
             className={`flex items-center justify-center ${!expanded ? 'mx-auto' : 'flex-1'}`}
-            title={`WMS — ${appConfig.companyName}`}
+            title={`WMS — ${getConfig().companyName}`}
           >
             {expanded ? (
               <img
-                src={appConfig.logoUrl}
-                alt={appConfig.companyName}
+                src={getConfig().logoUrl}
+                alt={getConfig().companyName}
                 className="h-9 w-auto max-w-[160px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2 dark:py-0.5"
               />
             ) : (
               <img
-                src={appConfig.compactLogoUrl}
-                alt={appConfig.companyShortName}
+                src={getConfig().compactLogoUrl}
+                alt={getConfig().companyShortName}
                 className="h-7 w-7 object-contain"
               />
             )}
@@ -516,10 +516,10 @@ export function AppLayout() {
             >
               <FontAwesomeIcon icon={faBars} className="h-4 w-4 text-[15px]" />
             </button>
-            <Link to="/" className="flex items-center sm:hidden" title={appConfig.companyName}>
+            <Link to="/" className="flex items-center sm:hidden" title={getConfig().companyName}>
               <img
-                src={appConfig.logoUrl}
-                alt={appConfig.companyName}
+                src={getConfig().logoUrl}
+                alt={getConfig().companyName}
                 className="h-7 w-auto object-contain dark:rounded dark:bg-white/95 dark:px-1.5 dark:py-0.5"
               />
             </Link>
@@ -673,7 +673,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-2.5 pb-6 sm:p-3 sm:pb-6 lg:p-4">
+        <main className="flex-1 overflow-y-auto p-2.5 pb-6 sm:p-3 sm:pb-6 lg:p-2.5">
           <ErrorBoundary resetKey={location.pathname}>
             <div key={location.pathname} className="wms-page-enter">
               <Outlet />
@@ -683,11 +683,11 @@ export function AppLayout() {
 
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 py-1.5 text-[11px] text-slate-500 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 lg:px-4">
           <span className="shrink-0">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Version</span> {appConfig.version}
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Version</span> {getConfig().version}
           </span>
           <span className="truncate font-medium text-slate-700 dark:text-slate-300">
             <span className="hidden sm:inline">Copyright </span>&copy; {new Date().getFullYear()}{' '}
-            <span className="font-semibold text-brand-600 dark:text-brand-400">{appConfig.companyName}.</span>
+            <span className="font-semibold text-brand-600 dark:text-brand-400">{getConfig().companyName}.</span>
           </span>
           <span className="hidden shrink-0 sm:inline">All rights reserved.</span>
         </footer>

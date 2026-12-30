@@ -10,7 +10,7 @@ import {
   faSun,
   faUser,
 } from '@fortawesome/free-solid-svg-icons'
-import { appConfig } from '../../common/appConfig'
+import { getConfig } from '../../common/appConfig'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -52,8 +52,8 @@ export function LoginPage() {
           {/* Top Brand Row */}
           <div className="flex items-center">
             <img
-              src={appConfig.logoUrl}
-              alt={appConfig.companyName}
+              src={getConfig().logoUrl}
+              alt={getConfig().companyName}
               className="h-9 w-auto max-w-[165px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2.5 dark:py-1"
             />
           </div>
@@ -64,7 +64,7 @@ export function LoginPage() {
               <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[22px]">
                 Welcome to{' '}
                 <span className="text-brand-600 dark:text-brand-400">
-                  {appConfig.companyShortName}
+                  {getConfig().companyShortName}
                 </span>
               </h1>
               <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
@@ -152,11 +152,11 @@ export function LoginPage() {
 
           {/* Bottom Footer */}
           <div className="text-center text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
-            <div>Version {appConfig.version}</div>
+            <div>Version {getConfig().version}</div>
             <div>
               &copy; {new Date().getFullYear()}{' '}
               <span className="font-semibold text-brand-600 dark:text-brand-400">
-                {appConfig.companyName}
+                {getConfig().companyName}
               </span>
               . All rights reserved.
             </div>
@@ -166,8 +166,8 @@ export function LoginPage() {
         {/* Right Showcase Panel (Hidden on mobile, visible on lg+) */}
         <div className="relative hidden min-w-0 flex-1 overflow-hidden bg-slate-900 lg:-ml-7 lg:block">
           <img
-            src={appConfig.loginBgUrl}
-            alt={appConfig.companyName}
+            src={getConfig().loginBgUrl}
+            alt={getConfig().companyName}
             className="h-full w-full object-cover object-center"
           />
         </div>

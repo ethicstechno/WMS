@@ -26,7 +26,7 @@ export function CollapsibleCard({
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
 
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+    <div className="rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
       <div
         className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-4 py-2 dark:bg-slate-800/50 ${collapsed ? 'rounded-b-xl' : 'border-b border-slate-100 dark:border-slate-800'
           }`}

@@ -58,7 +58,11 @@ export function useTableSort<T>() {
     [sortCol, sortDir]
   )
 
-  return { sortCol, sortDir, handleSort, renderSortIcon, sortRows }
+  const resetSort = useCallback(() => {
+    setSort((prev) => (prev.sortCol ? { sortCol: '', sortDir: 'asc' } : prev))
+  }, [])
+
+  return { sortCol, sortDir, handleSort, renderSortIcon, sortRows, resetSort }
 }
 
 /**

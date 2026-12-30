@@ -271,7 +271,7 @@ export function UserRoleEditPage() {
           {/* 2-Panel Access Rights Layout */}
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:items-start">
             {/* Left Panel: Access Rights Tree */}
-            <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:sticky lg:top-14 lg:col-span-4 xl:col-span-3">
+            <div className="overflow-hidden rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none lg:sticky lg:top-14 lg:col-span-4 xl:col-span-3">
               <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-2 dark:border-slate-800 dark:bg-slate-800/50">
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
                   Access Rights Tree
@@ -339,7 +339,7 @@ export function UserRoleEditPage() {
             </div>
 
             {/* Right Panel: Access Rights Matrix Table */}
-            <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:col-span-8 xl:col-span-9">
+            <div className="overflow-hidden rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none lg:col-span-8 xl:col-span-9">
               {/* Mobile Card View (< md) */}
               <div className="space-y-2.5 p-2.5 md:hidden">
                 {groupedTree.map(({ group, children }) => {

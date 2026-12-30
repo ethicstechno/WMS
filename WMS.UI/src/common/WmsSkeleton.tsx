@@ -46,7 +46,7 @@ export function FormSkeleton({
 }: FormSkeletonProps) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      <div className="animate-pulse rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+      <div className="animate-pulse rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
           <div className="h-4 w-44 rounded bg-slate-200/80 dark:bg-slate-700" />
           <div className="h-3.5 w-32 rounded bg-slate-200/80 dark:bg-slate-700" />
@@ -62,7 +62,7 @@ export function FormSkeleton({
       </div>
 
       {showTable && (
-        <div className="animate-pulse rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="animate-pulse rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
           <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
             <div className="h-4 w-40 rounded bg-slate-200/80 dark:bg-slate-700" />
             <div className="h-6 w-24 rounded bg-slate-200/80 dark:bg-slate-700" />
@@ -92,30 +92,27 @@ export function FormSkeleton({
 export function DashboardSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading dashboard">
-      {/* Dark Navy Hero Banner Skeleton */}
-      <div className="flex animate-pulse flex-col gap-4 rounded-xl bg-gradient-to-r from-[#162749] via-[#1c325d] to-[#233f75] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
-        <div className="min-w-0 space-y-2">
-          <div className="h-5 w-64 max-w-full rounded bg-white/20" />
-          <div className="h-3.5 w-80 max-w-full rounded bg-white/15" />
-        </div>
-        <div className="h-9 w-full shrink-0 rounded-lg bg-white/20 sm:w-72 md:w-80" />
+      {/* Page Title & Search Skeleton */}
+      <div className="flex animate-pulse flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="h-7 w-32 rounded bg-slate-200/80 dark:bg-slate-700" />
+        <div className="h-[35px] w-full shrink-0 rounded-md bg-slate-200/80 dark:bg-slate-700 sm:w-72 md:w-80" />
       </div>
 
       {/* Module Cards Grid Skeleton */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 12 }).map((_, idx) => (
           <div
             key={`sk-card-${idx}`}
-            className="animate-pulse rounded-xl border border-slate-200/90 bg-white px-4 pb-3.5 pt-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900"
+            className="animate-pulse rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-3.5 pb-2.5 pt-3 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="h-10 w-10 shrink-0 rounded-lg bg-slate-200/80 dark:bg-slate-700" />
-              <div className="h-4 w-16 rounded-full bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-9 w-9 shrink-0 rounded-lg bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-4 w-16 rounded bg-slate-200/80 dark:bg-slate-700" />
             </div>
-            <div className="mt-3.5 h-4 w-36 max-w-full rounded bg-slate-200/80 dark:bg-slate-700" />
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <div className="mt-2.5 h-4 w-36 max-w-full rounded bg-slate-200/80 dark:bg-slate-700" />
+            <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-800">
               <div className="h-3 w-20 rounded bg-slate-200/80 dark:bg-slate-700" />
-              <div className="h-3 w-4 rounded bg-slate-200/80 dark:bg-slate-700" />
+              <div className="h-6 w-6 rounded-md bg-slate-200/80 dark:bg-slate-700" />
             </div>
           </div>
         ))}

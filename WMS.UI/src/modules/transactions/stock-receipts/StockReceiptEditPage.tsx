@@ -5,7 +5,10 @@ import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/u
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
+import { useDetailRowSelection } from '../../../hooks/useDetailRowSelection'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
@@ -21,7 +24,12 @@ import { API_ENDPOINTS } from '../../../api/endpoints'
 import { DropDownKeyValue, PagedResult } from '../../../api/types'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
-import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
+import { AsyncMultiLookupInput } from '../../../common/AsyncMultiLookupInput'
+import {
+  fetchAndAddMultipleReceiptItems,
+  mergeReceiptDetailRows,
+  type ReceiptItemOptionRaw,
+} from '../shared/receiptItemHelpers'
 import {
   fetchItemsPaged,
   fetchLocationsPaged,
@@ -131,7 +139,7 @@ export function StockReceiptEditPage() {
   >(null)
   const [locationLockedByPallet, setLocationLockedByPallet] = useState(false)
   const [swappedDeleteIds, setSwappedDeleteIds] = useState<number[]>([])
-  const { handleSort, renderSortIcon, sortRows } = useTableSort<StockReceiptDetail>()
+  const { handleSort, renderSortIcon, sortRows, resetSort } = useTableSort<StockReceiptDetail>()
 
   const sortedDetails = useMemo(
     () =>
@@ -448,12 +456,130 @@ export function StockReceiptEditPage() {
     }
   }
 
+  // Disable only items that already have an empty-batch row (multi-select fetches with batchNo='').
+  const existingItemIds = useMemo(
+    () =>
+      new Set(
+        form.stockReceiptDetails
+          .filter((d) => d.itemMasterId > 0 && !(d.batchNo || '').trim())
+          .map((d) => d.itemMasterId)
+      ),
+    [form.stockReceiptDetails]
+  )
+
+  const addMultipleItems = (selected: { id: number; label: string; subLabel?: string; raw: ReceiptItemOptionRaw }[]) => {
+    const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
+    return fetchAndAddMultipleReceiptItems<StockReceiptDetail>({
+      endpoint: API_ENDPOINTS.STOCK_RECEIPTS,
+      selected,
+      defaultStatus,
+      setAlert,
+      onDone: () => {
+        setItemSearch('')
+        setBatchNoInput('')
+      },
+      onMerge: (fetched, status) => {
+        let counts = { addedCount: 0, skippedDupCount: 0 }
+        setForm((prev) => {
+          const merged = mergeReceiptDetailRows({
+            existing: prev.stockReceiptDetails,
+            fetched,
+            defaultStatus: status,
+            palletMasterId: prev.palletMasterId,
+            palletName: prev.palletName,
+            locationMasterId: prev.locationMasterId,
+            locationName: prev.locationName,
+          })
+          counts = { addedCount: merged.addedCount, skippedDupCount: merged.skippedDupCount }
+          return merged.addedCount > 0 ? { ...prev, stockReceiptDetails: merged.rows } : prev
+        })
+        return counts
+      },
+    })
+  }
+
+  const clearRowErrors = useCallback(() => {
+    setFieldErrors((prev) => {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith('row_')) next[k] = v
+      }
+      return next
+    })
+  }, [setFieldErrors])
+
+  const cloneDetail = (idx: number, detail: StockReceiptDetail) => {
+    setForm((prev) => {
+      const next = [...prev.stockReceiptDetails]
+      next.splice(idx + 1, 0, {
+        ...detail,
+        stockReceiptDetailsId: 0,
+        usedQuantity: 0,
+        batchNo: '',
+      })
+      return { ...prev, stockReceiptDetails: next }
+    })
+    clearSelection()
+    clearRowErrors()
+    resetSort()
+  }
+
+  const addRowAfter = (idx: number) => {
+    const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
+    setForm((prev) => {
+      const headerLocConflict = prev.palletMasterId > 0 && prev.locationMasterId > 0
+        ? findPalletLocationConflict(prev.stockReceiptDetails, -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
+        : undefined
+      const emptyRow: StockReceiptDetail = {
+        stockReceiptDetailsId: 0,
+        itemMasterId: 0,
+        itemName: '',
+        unit: '',
+        batchNo: '',
+        quantity: 0,
+        palletMasterId: prev.palletMasterId,
+        palletName: prev.palletName,
+        locationMasterId: headerLocConflict ? 0 : prev.locationMasterId,
+        locationName: headerLocConflict ? '' : prev.locationName,
+        batchStatus: defaultStatus,
+        remarks: '',
+      }
+      const next = [...prev.stockReceiptDetails]
+      next.splice(idx + 1, 0, emptyRow)
+      return { ...prev, stockReceiptDetails: next }
+    })
+    clearSelection()
+    clearRowErrors()
+    resetSort()
+  }
+
   const updateDetail = (idx: number, patch: Partial<StockReceiptDetail>) => {
     setForm((prev) => ({
       ...prev,
       stockReceiptDetails: prev.stockReceiptDetails.map((d, i) => (i === idx ? { ...d, ...patch } : d)),
     }))
   }
+
+  const {
+    selectedRows,
+    toggleRowSelect,
+    toggleSelectAllRows,
+    clearSelection,
+    bulkDeleteSelected,
+  } = useDetailRowSelection({
+    rows: form.stockReceiptDetails,
+    endpoint: API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS),
+    getDetailId: (d) => Number(d.stockReceiptDetailsId || 0),
+    isSelectable: (d) => Number(d.usedQuantity || 0) <= 0,
+    setAlert,
+    onRemoved: (removeSet) => {
+      setForm((prev) => ({
+        ...prev,
+        stockReceiptDetails: prev.stockReceiptDetails.filter((_, i) => !removeSet.has(i)),
+      }))
+      clearRowErrors()
+    },
+  })
 
   const removeDetail = (idx: number, detail: StockReceiptDetail) =>
     removeDetailRow({
@@ -462,13 +588,8 @@ export function StockReceiptEditPage() {
       detailId: detail.stockReceiptDetailsId,
       setAlert,
       onRemoved: () => {
-        setFieldErrors((prev) => {
-          const next: Record<string, string> = {}
-          for (const [k, v] of Object.entries(prev)) {
-            if (!k.startsWith('row_')) next[k] = v
-          }
-          return next
-        })
+        clearRowErrors()
+        clearSelection()
         setForm((prev) => ({
           ...prev,
           stockReceiptDetails: prev.stockReceiptDetails.filter((_, i) => i !== idx),
@@ -759,18 +880,28 @@ export function StockReceiptEditPage() {
               bodyClassName=""
               collapsedSummary={`${form.stockReceiptDetails.length} item${form.stockReceiptDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
               headerCenter={
-                <div className="flex flex-1 max-w-md items-center">
-                  <AsyncLookupInput<{ itemMasterId: number; itemCode?: string; itemName: string; unit?: string }>
-                    label=""
+                <div className="flex flex-1 max-w-md items-center gap-2">
+                  {selectedRows.size > 0 && !isLocked && (
+                    <button
+                      type="button"
+                      onClick={bulkDeleteSelected}
+                      title={`Delete ${selectedRows.size} selected row(s)`}
+                      aria-label={`Delete ${selectedRows.size} selected row(s)`}
+                      className="wms-icon-btn wms-icon-delete !h-[35px] !w-auto gap-1.5 px-2.5 shrink-0"
+                    >
+                      <FontAwesomeIcon icon={faTrash} />
+                      <span className="text-xs font-semibold tabular-nums">{selectedRows.size}</span>
+                    </button>
+                  )}
+                  <AsyncMultiLookupInput<{ itemMasterId: number; itemCode?: string; itemName: string; unit?: string }>
                     value={itemSearch}
                     disabled={isLocked}
                     minChars={1}
-                    clearOnSelect
                     placeholder="Search item name or code..."
                     fetchPaged={fetchItems}
-                    onSelect={(opt) => {
-                      addItemBySearch(opt.raw.itemCode || opt.raw.itemName, '')
-                    }}
+                    existingIds={existingItemIds}
+                    onChange={setItemSearch}
+                    onAddSelected={addMultipleItems}
                     onClear={() => setItemSearch('')}
                     onQrClick={() => setScanTarget('item')}
                     qrTitle="Scan Item QR"
@@ -785,7 +916,13 @@ export function StockReceiptEditPage() {
                   const id = Number(d.stockReceiptDetailsId || 0)
                   return id > 0 ? `id-${id}` : `idx-${getOrigIdx(d)}`
                 }}
-                tableClassName="min-w-[1280px]"
+                tableClassName="min-w-[980px]"
+                showSrNo
+                floatingActions
+                selectedIndices={!isLocked ? selectedRows : undefined}
+                isRowSelectable={(d) => Number(d.usedQuantity || 0) <= 0}
+                onToggleSelect={toggleRowSelect}
+                onToggleSelectAll={toggleSelectAllRows}
                 onSort={handleSort}
                 renderSortIcon={renderSortIcon}
                 mobileSummaryLeft={`Total Items (${form.stockReceiptDetails.length})`}
@@ -796,6 +933,8 @@ export function StockReceiptEditPage() {
                   fieldErrors,
                   clearFieldError,
                   updateDetail,
+                  cloneDetail,
+                  addRowAfter,
                   removeDetail,
                   batchStatuses: lookups.batchStatuses,
                   fetchItems,

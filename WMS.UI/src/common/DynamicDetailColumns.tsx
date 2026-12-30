@@ -34,6 +34,8 @@ export interface ReceiptDetailColumnsParams<TRow extends ReceiptDetailRowBase> {
   fieldErrors: Record<string, string>
   clearFieldError: (key: string) => void
   updateDetail: (idx: number, patch: Partial<TRow>) => void
+  cloneDetail?: (idx: number, row: TRow) => void
+  addRowAfter?: (idx: number) => void
   removeDetail: (idx: number, row: TRow) => void
   batchStatuses: DropDownKeyValue[]
   fetchItems: (q: string, pn: number, ps: number, sig?: AbortSignal) => Promise<LookupPagedResult<ReceiptItemOption>>
@@ -57,6 +59,8 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
   fieldErrors,
   clearFieldError,
   updateDetail,
+  cloneDetail,
+  addRowAfter,
   removeDetail,
   batchStatuses,
   fetchItems,
@@ -74,10 +78,9 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       header: 'Item Name',
       required: true,
       sortKey: 'itemName',
-      sticky: 'left',
       mobile: 'primary',
-      headerClassName: 'min-w-[260px]',
-      cellClassName: 'min-w-[260px]',
+      headerClassName: 'min-w-[210px]',
+      cellClassName: 'min-w-[210px]',
       footer: () => 'Total',
       render: (d) => {
         const origIdx = getOrigIdx(d)
@@ -129,7 +132,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       required: true,
       sortKey: 'quantity',
       align: 'right',
-      headerClassName: 'min-w-[105px]',
+      headerClassName: 'min-w-[82px]',
       footerClassName: 'tabular-nums',
       footer: () => totalQty.toFixed(3),
       mobileLabel: (d) => (d.unit ? `Qty (${d.unit})` : 'Qty'),
@@ -147,7 +150,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
               updateDetail(origIdx, { quantity: Number(e.target.value) } as Partial<TRow>)
               clearFieldError(`row_${origIdx}_quantity`)
             }}
-            className="md:w-24"
+            className="md:w-20"
           />
         )
       },
@@ -157,7 +160,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       header: 'Unit',
       sortKey: 'unit',
       mobile: 'hide',
-      headerClassName: 'min-w-[70px]',
+      headerClassName: 'min-w-[52px]',
       cellClassName: 'text-slate-500 dark:text-slate-400',
       render: (d) => d.unit,
     },
@@ -167,8 +170,8 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       required: true,
       sortKey: 'palletName',
       mobile: 'full',
-      headerClassName: 'min-w-[180px]',
-      cellClassName: 'min-w-[170px]',
+      headerClassName: 'min-w-[155px]',
+      cellClassName: 'min-w-[155px]',
       render: (d) => {
         const origIdx = getOrigIdx(d)
         const rowLocked = Number(d.usedQuantity || 0) > 0
@@ -207,8 +210,8 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       required: true,
       sortKey: 'locationName',
       mobile: 'full',
-      headerClassName: 'min-w-[180px]',
-      cellClassName: 'min-w-[170px]',
+      headerClassName: 'min-w-[155px]',
+      cellClassName: 'min-w-[155px]',
       render: (d) => {
         const origIdx = getOrigIdx(d)
         const rowLocLocked = Number(d.usedQuantity || 0) > 0 || Boolean(d.locationLocked)
@@ -236,7 +239,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       key: 'batchStatus',
       header: 'Status',
       sortKey: 'batchStatus',
-      headerClassName: 'min-w-[125px]',
+      headerClassName: 'min-w-[96px]',
       render: (d) => {
         const origIdx = getOrigIdx(d)
         return (
@@ -248,7 +251,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
               value: String(b.value) === '0' ? '' : b.displayName,
               label: b.displayName,
             }))}
-            className="md:min-w-[115px]"
+            className="md:min-w-[92px]"
           />
         )
       },
@@ -257,7 +260,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       key: 'remarks',
       header: 'Remarks',
       sortKey: 'remarks',
-      headerClassName: 'min-w-[170px]',
+      headerClassName: 'min-w-[120px]',
       render: (d) => {
         const origIdx = getOrigIdx(d)
         return (
@@ -267,7 +270,7 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
             maxLength={250}
             value={d.remarks || ''}
             onChange={(e) => updateDetail(origIdx, { remarks: e.target.value } as Partial<TRow>)}
-            className="md:w-36"
+            className="md:w-28"
           />
         )
       },
@@ -278,12 +281,18 @@ export function buildReceiptDetailColumns<TRow extends ReceiptDetailRowBase>({
       align: 'right',
       sticky: 'right',
       mobile: 'action',
-      headerClassName: 'w-14',
+      headerClassName: 'w-24',
       render: (d) => {
         const rowLocked = Number(d.usedQuantity || 0) > 0
         if (rowLocked) return null
         const origIdx = getOrigIdx(d)
-        return <RowActions onDelete={() => removeDetail(origIdx, d)} />
+        return (
+          <RowActions
+            onClone={cloneDetail ? () => cloneDetail(origIdx, d) : undefined}
+            onAdd={addRowAfter ? () => addRowAfter(origIdx) : undefined}
+            onDelete={() => removeDetail(origIdx, d)}
+          />
+        )
       },
     },
   ]

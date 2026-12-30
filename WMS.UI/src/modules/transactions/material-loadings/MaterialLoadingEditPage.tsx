@@ -1218,7 +1218,8 @@ export function MaterialLoadingEditPage() {
                   controller="MaterialLoadingPalletAllocation"
                   rows={filteredAdviceRows.map(({ row, idx }) => ({ row, origIdx: idx }))}
                   loading={adviceLoading}
-                  tableClassName="min-w-[980px]"
+                  compact
+                  tableClassName="min-w-[920px] table-fixed md:table-auto"
                   scrollClassName="overflow-visible"
                   emptyTitle={
                     adviceRows.length === 0
@@ -1238,7 +1239,7 @@ export function MaterialLoadingEditPage() {
                   }}
                   rowClassName={(a) => {
                     const lockCheck = isLocked || Number(a.materialLoadingDetailsPalletLinkId || 0) > 0
-                    return `${lockCheck ? '' : 'cursor-pointer '}${a.select ? 'bg-brand-50/90 hover:bg-brand-100/80 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:bg-brand-950/60 dark:hover:bg-brand-950/80 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]' : 'bg-white hover:bg-brand-50/50 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:bg-slate-900 dark:hover:bg-brand-950/30 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]'}`
+                    return `${lockCheck ? '' : 'cursor-pointer '}${a.select ? 'bg-brand-50/90 hover:bg-brand-100/80 hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-600))] dark:bg-brand-950/60 dark:hover:bg-brand-950/80 dark:hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-500))]' : 'bg-white hover:bg-brand-50/50 hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-600))] dark:bg-slate-900 dark:hover:bg-brand-950/30 dark:hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-500))]'}`
                   }}
                   columns={[
                     {
@@ -1246,7 +1247,8 @@ export function MaterialLoadingEditPage() {
                       header: 'Select',
                       align: 'center',
                       mobile: 'action',
-                      headerClassName: 'w-10',
+                      headerClassName: 'w-9 px-1.5',
+                      cellClassName: 'w-9 px-1.5',
                       headerNode: (
                         <input
                           type="checkbox"
@@ -1275,6 +1277,7 @@ export function MaterialLoadingEditPage() {
                     {
                       key: 'adviceNo',
                       header: 'Advice No',
+                      headerClassName: 'whitespace-nowrap',
                       cellClassName: 'font-medium text-slate-800 whitespace-nowrap dark:text-slate-100',
                       footer: () => 'Total',
                       render: (a) => String(a.adviceNo ?? activeParent?.docNo ?? ''),
@@ -1282,6 +1285,7 @@ export function MaterialLoadingEditPage() {
                     {
                       key: 'adviceDate',
                       header: 'Advice Date',
+                      headerClassName: 'whitespace-nowrap',
                       cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.adviceDate ?? activeParent?.adviceDate ?? activeParent?.documentDate ?? ''),
                     },
@@ -1289,7 +1293,8 @@ export function MaterialLoadingEditPage() {
                       key: 'adviceQty',
                       header: 'Advice Qty',
                       align: 'right',
-                      cellClassName: 'tabular-nums',
+                      headerClassName: 'w-24 whitespace-nowrap',
+                      cellClassName: 'w-24 tabular-nums whitespace-nowrap',
                       footerClassName: 'tabular-nums',
                       footer: () => adviceTarget.toFixed(3),
                       render: (a) => Number(a.adviceQty ?? 0).toFixed(3),
@@ -1298,7 +1303,8 @@ export function MaterialLoadingEditPage() {
                       key: 'allotedQty',
                       header: 'Alloted Qty',
                       align: 'right',
-                      cellClassName: 'tabular-nums',
+                      headerClassName: 'w-24 whitespace-nowrap',
+                      cellClassName: 'w-24 tabular-nums whitespace-nowrap',
                       footerClassName: 'tabular-nums',
                       footer: () => allotedTotal.toFixed(3),
                       render: (a) => Number(a.allotedQty ?? 0).toFixed(3),
@@ -1307,7 +1313,8 @@ export function MaterialLoadingEditPage() {
                       key: 'lodingQty',
                       header: 'Loading Qty',
                       align: 'right',
-                      headerClassName: 'w-28',
+                      headerClassName: 'w-24 whitespace-nowrap',
+                      cellClassName: 'w-24',
                       footerClassName: 'tabular-nums',
                       footer: () => loadingTotal.toFixed(3),
                       render: (a, idx) => (
@@ -1318,7 +1325,7 @@ export function MaterialLoadingEditPage() {
                             value={Number(a.lodingQty ?? 0)}
                             disabled={isLocked || !a.select}
                             onChange={(e) => updateAdviceQty(idx, 'lodingQty', Number(e.target.value))}
-                            className="md:h-7 md:py-0.5"
+                            className="md:h-7 md:py-0.5 md:px-2"
                           />
                         </div>
                       ),
@@ -1327,7 +1334,8 @@ export function MaterialLoadingEditPage() {
                       key: 'breakageQty',
                       header: 'Breakage Qty',
                       align: 'right',
-                      headerClassName: 'w-28',
+                      headerClassName: 'w-24 whitespace-nowrap',
+                      cellClassName: 'w-24',
                       footerClassName: 'tabular-nums',
                       footer: () => breakageTotal.toFixed(3),
                       render: (a, idx) => (
@@ -1338,7 +1346,7 @@ export function MaterialLoadingEditPage() {
                             value={Number(a.breakageQty ?? 0)}
                             disabled={isLocked || !a.select}
                             onChange={(e) => updateAdviceQty(idx, 'breakageQty', Number(e.target.value))}
-                            className="md:h-7 md:py-0.5"
+                            className="md:h-7 md:py-0.5 md:px-2"
                           />
                         </div>
                       ),
@@ -1347,7 +1355,8 @@ export function MaterialLoadingEditPage() {
                       key: 'pendingQty',
                       header: 'Available Qty',
                       align: 'right',
-                      cellClassName: 'tabular-nums',
+                      headerClassName: 'w-24 whitespace-nowrap',
+                      cellClassName: 'w-24 tabular-nums whitespace-nowrap',
                       footerClassName: 'tabular-nums',
                       footer: () => availTotal.toFixed(3),
                       render: (a) => Number(a.pendingQty ?? 0).toFixed(3),
@@ -1355,6 +1364,7 @@ export function MaterialLoadingEditPage() {
                     {
                       key: 'batchNo',
                       header: 'Batch No',
+                      headerClassName: 'whitespace-nowrap',
                       cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.batchNo ?? '') || '—',
                     },
@@ -1362,12 +1372,14 @@ export function MaterialLoadingEditPage() {
                       key: 'palletName',
                       header: 'Pallet Name',
                       mobile: 'primary',
+                      headerClassName: 'whitespace-nowrap',
                       cellClassName: 'font-medium text-slate-800 whitespace-nowrap dark:text-slate-100',
                       render: (a) => String(a.palletName ?? ''),
                     },
                     {
                       key: 'locationName',
                       header: 'Location Name',
+                      headerClassName: 'whitespace-nowrap',
                       cellClassName: 'text-slate-600 whitespace-nowrap dark:text-slate-300',
                       render: (a) => String(a.locationName ?? '') || '—',
                     },

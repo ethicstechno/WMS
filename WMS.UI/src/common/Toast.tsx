@@ -57,7 +57,7 @@ const TOAST_STYLES: Record<
   },
   warning: {
     label: 'Warning',
-    card: 'bg-amber-500 text-white shadow-amber-900/25 border-amber-600',
+    card: 'bg-amber-800 text-white shadow-amber-950/45 border-amber-900',
     iconWrap: 'bg-white/20 text-white',
     icon: faTriangleExclamation,
     close: 'text-white/80 hover:bg-white/15 hover:text-white',

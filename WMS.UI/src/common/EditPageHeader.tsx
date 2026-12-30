@@ -62,7 +62,7 @@ export function EditPageHeader({
   const effectiveEditLabel = headerConfig.editLabel ?? 'Edit'
 
   return (
-    <div className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:px-4">
+    <div className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-3 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"

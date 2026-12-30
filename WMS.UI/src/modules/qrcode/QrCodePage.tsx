@@ -76,7 +76,7 @@ export function QrCodePage() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-4 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
         <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-100">
           QR Code Generate
         </h2>

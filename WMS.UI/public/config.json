@@ -8,5 +8,6 @@
   "VERSION": "1.0.0",
   "LOGO_URL": "/img/exxaro-white.png",
   "COMPACT_LOGO_URL": "/favicon-192x192.png",
-  "LOGIN_BG_URL": "/img/background.jpg"
+  "LOGIN_BG_URL": "/img/background.jpg",
+  "PRIMARY_COLOR": "#2563eb"
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { formatFieldError } from './WmsInput'
-import { appConfig } from './appConfig'
+import { getConfig } from './appConfig'
 import { faChevronDown, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../api/client'
 import { API_ENDPOINTS } from '../api/endpoints'
@@ -157,7 +157,7 @@ export function LookupSelect({
     if (!open || !apiType) return
     const timer = window.setTimeout(() => {
       fetchRemote(1, query, false)
-    }, appConfig.debounceTime)
+    }, getConfig().debounceTime)
     return () => window.clearTimeout(timer)
   }, [open, apiType, query, fetchRemote])
 
@@ -325,10 +325,15 @@ export function LookupSelect({
             })}
 
             {loading && (
-              <div className="space-y-1.5 px-3 py-2" aria-busy="true" aria-label="Loading">
-                <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
-                <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
-                <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700" />
+              <div aria-busy="true" aria-label="Loading">
+                {(displayList.length > 0
+                  ? ['w-3/4', 'w-1/2', 'w-2/3']
+                  : ['w-3/4', 'w-1/2', 'w-2/3', 'w-3/5', 'w-1/2']
+                ).map((w, i) => (
+                  <div key={i} className="px-3 py-1.5">
+                    <div className={`h-4 ${w} animate-pulse rounded bg-slate-200/80 dark:bg-slate-700`} />
+                  </div>
+                ))}
               </div>
             )}
           </div>

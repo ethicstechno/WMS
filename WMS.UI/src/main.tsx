@@ -1,12 +1,12 @@
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { appConfig, loadConfig } from './common/appConfig'
+import { loadConfig } from './common/appConfig'
 
 async function startApp() {
-  await loadConfig()
-  if (appConfig.appName) {
-    document.title = `WMS — ${appConfig.appName}`
+  const config = await loadConfig()
+  if (config.appName) {
+    document.title = `WMS — ${config.appName}`
   }
   createRoot(document.getElementById('root')!).render(<App />)
 }

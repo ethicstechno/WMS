@@ -74,7 +74,7 @@ export function Modal({
       />
       <div
         ref={panelRef}
-        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-xl bg-white shadow-xl border border-slate-200/90 dark:border-slate-800 dark:bg-slate-900 ${closing ? 'wms-modal-exit' : 'wms-modal-enter'}`}
+        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-xl bg-white shadow-xl border border-slate-200/90 border-t-2 border-t-brand-600 dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 ${closing ? 'wms-modal-exit' : 'wms-modal-enter'}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5 shrink-0 dark:border-slate-800 dark:bg-slate-800/70">
           <h2 className="min-w-0 flex-1 truncate text-base font-bold text-slate-900 dark:text-slate-100">{title}</h2>

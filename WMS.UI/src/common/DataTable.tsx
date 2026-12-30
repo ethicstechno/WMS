@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { WmsButton } from './WmsButton'
 import { WmsInput } from './WmsInput'
 import { APP_ICONS } from './appIcons'
-import { appConfig } from './appConfig'
+import { getConfig } from './appConfig'
 import { sortByOrder, useControlSetting } from '../hooks/useControlSetting'
 import {
   faBars,
@@ -189,7 +189,7 @@ export function DataTable<T extends Record<string, unknown>>({
       if (serverSide && onSearchChangeRef.current) {
         onSearchChangeRef.current(searchInput)
       }
-    }, appConfig.debounceTime)
+    }, getConfig().debounceTime)
     return () => window.clearTimeout(timer)
   }, [searchInput, serverSide])
 
@@ -468,9 +468,9 @@ export function DataTable<T extends Record<string, unknown>>({
   )
 
   return (
-    <div className="flex flex-col gap-2.5 md:max-h-[calc(100dvh-124px)] lg:max-h-[calc(100dvh-120px)]">
+    <div className="flex flex-col gap-2 md:max-h-[calc(100dvh-124px)] lg:max-h-[calc(100dvh-120px)]">
       {compactErp ? (
-        <div className="shrink-0 rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="shrink-0 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
           {/* Compact ERP Header Bar */}
           <div className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-3.5 py-2 dark:bg-slate-800/50 ${filterBar && !filterCollapsed ? 'border-b border-slate-100 dark:border-slate-800' : 'rounded-b-xl'}`}>
             <h1 className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-100">
@@ -622,12 +622,12 @@ export function DataTable<T extends Record<string, unknown>>({
           </div>
         ) : (
           <div className={compactErp
-            ? 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none'
+            ? 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none'
             : 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none'
           }>
             <div className="min-h-0 flex-1 overflow-auto">
               <table className={`w-full min-w-full text-left ${isCompact ? 'text-xs' : 'text-sm'}`}>
-                <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 shadow-[0_1px_0_0_#e2e8f0] dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-300 dark:shadow-[0_1px_0_0_#334155]">
+                <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 shadow-[0_1px_0_0_#e2e8f0] dark:bg-slate-800/95 dark:text-slate-300 dark:shadow-[0_1px_0_0_#334155]">
                   <tr>
                     {effectiveColumns.map((col) => {
                       const sortKey = col.sortKey || col.key
@@ -743,7 +743,7 @@ export function DataTable<T extends Record<string, unknown>>({
                     ))}
                 </tbody>
                 {effectiveColumns.some((c) => !!c.footer) && (loading || displayRows.length > 0) && (
-                  <tfoot className="sticky bottom-0 z-10 border-t border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 shadow-[0_-1px_0_0_#e2e8f0] dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-100 dark:shadow-[0_-1px_0_0_#334155]">
+                  <tfoot className="sticky bottom-0 z-10 bg-slate-50 text-xs font-bold text-slate-900 shadow-[0_-1px_0_0_#e2e8f0] dark:bg-slate-800/95 dark:text-slate-100 dark:shadow-[0_-1px_0_0_#334155]">
                     <tr>
                       {effectiveColumns.map((col, i) => (
                         <td key={col.key} className={`${isCompact ? 'px-2.5 py-1' : 'px-3 py-2'} ${col.className || ''}`}>

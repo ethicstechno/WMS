@@ -6,6 +6,7 @@ import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
+import { useDetailRowSelection } from '../../../hooks/useDetailRowSelection'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
@@ -16,7 +17,7 @@ import { LocationRaw, PalletRaw } from '../../../types/lookups'
 import { findPalletLocationConflict, round3 } from '../shared/palletRules'
 import { validateTransactionHeader } from '../shared/transactionValidation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faQrcode } from '@fortawesome/free-solid-svg-icons'
+import { faQrcode, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { api } from '../../../api/client'
 import { commonService } from '../../../api/commonService'
 import { applyViewOnlyBanner } from '../../../common/viewOnly'
@@ -25,7 +26,12 @@ import { DropDownKeyValue } from '../../../api/types'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { FormSkeleton } from '../../../common/WmsSkeleton'
 import { LookupSelect } from '../../../common/LookupSelect'
-import { AsyncLookupInput } from '../../../common/AsyncLookupInput'
+import { AsyncMultiLookupInput } from '../../../common/AsyncMultiLookupInput'
+import {
+  fetchAndAddMultipleReceiptItems,
+  mergeReceiptDetailRows,
+  type ReceiptItemOptionRaw,
+} from '../shared/receiptItemHelpers'
 import {
   fetchItemsPaged,
   fetchLocationsPaged,
@@ -134,7 +140,7 @@ export function ProdRecAtJobWorkerEditPage() {
   >(null)
   const [locationLockedByPallet, setLocationLockedByPallet] = useState(false)
   const [swappedDeleteIds, setSwappedDeleteIds] = useState<number[]>([])
-  const { handleSort, renderSortIcon, sortRows } = useTableSort<ProdRecDetail>()
+  const { handleSort, renderSortIcon, sortRows, resetSort } = useTableSort<ProdRecDetail>()
 
   const sortedDetails = useMemo(
     () =>
@@ -365,6 +371,48 @@ export function ProdRecAtJobWorkerEditPage() {
     }
   }
 
+  // Disable only items that already have an empty-batch row (multi-select fetches with batchNo='').
+  const existingItemIds = useMemo(
+    () =>
+      new Set(
+        form.prodRecAtJobWorkerDetails
+          .filter((d) => d.itemMasterId > 0 && !(d.batchNo || '').trim())
+          .map((d) => d.itemMasterId)
+      ),
+    [form.prodRecAtJobWorkerDetails]
+  )
+
+  const addMultipleItems = (selected: { id: number; label: string; subLabel?: string; raw: ReceiptItemOptionRaw }[]) => {
+    const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
+    return fetchAndAddMultipleReceiptItems<ProdRecDetail>({
+      endpoint: API_ENDPOINTS.PROD_REC_JOB_WORKERS,
+      selected,
+      defaultStatus,
+      setAlert,
+      onDone: () => {
+        setItemSearch('')
+        setBatchNoInput('')
+      },
+      onMerge: (fetched, status) => {
+        let counts = { addedCount: 0, skippedDupCount: 0 }
+        setForm((prev) => {
+          const merged = mergeReceiptDetailRows({
+            existing: prev.prodRecAtJobWorkerDetails,
+            fetched,
+            defaultStatus: status,
+            palletMasterId: prev.palletMasterId,
+            palletName: prev.palletName,
+            locationMasterId: prev.locationMasterId,
+            locationName: prev.locationName,
+          })
+          counts = { addedCount: merged.addedCount, skippedDupCount: merged.skippedDupCount }
+          return merged.addedCount > 0 ? { ...prev, prodRecAtJobWorkerDetails: merged.rows } : prev
+        })
+        return counts
+      },
+    })
+  }
+
   const handleQrScan = async (code: string) => {
     const clean = code.trim()
     if (!clean) return
@@ -427,12 +475,88 @@ export function ProdRecAtJobWorkerEditPage() {
     }
   }
 
+  const clearRowErrors = useCallback(() => {
+    setFieldErrors((prev) => {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith('row_')) next[k] = v
+      }
+      return next
+    })
+  }, [setFieldErrors])
+
+  const cloneDetail = (idx: number, detail: ProdRecDetail) => {
+    setForm((prev) => {
+      const next = [...prev.prodRecAtJobWorkerDetails]
+      next.splice(idx + 1, 0, {
+        ...detail,
+        prodRecAtJobWorkerDetailsId: 0,
+        usedQuantity: 0,
+        batchNo: '',
+      })
+      return { ...prev, prodRecAtJobWorkerDetails: next }
+    })
+    clearSelection()
+    clearRowErrors()
+    resetSort()
+  }
+
+  const addRowAfter = (idx: number) => {
+    const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
+    setForm((prev) => {
+      const headerLocConflict = prev.palletMasterId > 0 && prev.locationMasterId > 0
+        ? findPalletLocationConflict(prev.prodRecAtJobWorkerDetails, -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
+        : undefined
+      const emptyRow: ProdRecDetail = {
+        prodRecAtJobWorkerDetailsId: 0,
+        itemMasterId: 0,
+        itemName: '',
+        unit: '',
+        batchNo: '',
+        quantity: 0,
+        palletMasterId: prev.palletMasterId,
+        palletName: prev.palletName,
+        locationMasterId: headerLocConflict ? 0 : prev.locationMasterId,
+        locationName: headerLocConflict ? '' : prev.locationName,
+        batchStatus: defaultStatus,
+        remarks: '',
+      }
+      const next = [...prev.prodRecAtJobWorkerDetails]
+      next.splice(idx + 1, 0, emptyRow)
+      return { ...prev, prodRecAtJobWorkerDetails: next }
+    })
+    clearSelection()
+    clearRowErrors()
+    resetSort()
+  }
+
   const updateDetail = (idx: number, patch: Partial<ProdRecDetail>) => {
     setForm((prev) => ({
       ...prev,
       prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.map((d, i) => (i === idx ? { ...d, ...patch } : d)),
     }))
   }
+
+  const {
+    selectedRows,
+    toggleRowSelect,
+    toggleSelectAllRows,
+    clearSelection,
+    bulkDeleteSelected,
+  } = useDetailRowSelection({
+    rows: form.prodRecAtJobWorkerDetails,
+    endpoint: API_ENDPOINTS.details(API_ENDPOINTS.PROD_REC_JOB_WORKERS),
+    getDetailId: (d) => Number(d.prodRecAtJobWorkerDetailsId || 0),
+    isSelectable: (d) => Number(d.usedQuantity || 0) <= 0,
+    setAlert,
+    onRemoved: (removeSet) => {
+      setForm((prev) => ({
+        ...prev,
+        prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.filter((_, i) => !removeSet.has(i)),
+      }))
+      clearRowErrors()
+    },
+  })
 
   const removeDetail = (idx: number, detail: ProdRecDetail) =>
     removeDetailRow({
@@ -441,13 +565,8 @@ export function ProdRecAtJobWorkerEditPage() {
       detailId: detail.prodRecAtJobWorkerDetailsId,
       setAlert,
       onRemoved: () => {
-        setFieldErrors((prev) => {
-          const next: Record<string, string> = {}
-          for (const [k, v] of Object.entries(prev)) {
-            if (!k.startsWith('row_')) next[k] = v
-          }
-          return next
-        })
+        clearRowErrors()
+        clearSelection()
         setForm((prev) => ({
           ...prev,
           prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.filter((_, i) => i !== idx),
@@ -720,18 +839,28 @@ export function ProdRecAtJobWorkerEditPage() {
               bodyClassName=""
               collapsedSummary={`${form.prodRecAtJobWorkerDetails.length} item${form.prodRecAtJobWorkerDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
               headerCenter={
-                <div className="flex flex-1 max-w-md items-center">
-                  <AsyncLookupInput<{ itemMasterId: number; itemCode?: string; itemName: string; unit?: string }>
-                    label=""
+                <div className="flex flex-1 max-w-md items-center gap-2">
+                  {selectedRows.size > 0 && !isLocked && (
+                    <button
+                      type="button"
+                      onClick={bulkDeleteSelected}
+                      title={`Delete ${selectedRows.size} selected row(s)`}
+                      aria-label={`Delete ${selectedRows.size} selected row(s)`}
+                      className="wms-icon-btn wms-icon-delete !h-[35px] !w-auto gap-1.5 px-2.5 shrink-0"
+                    >
+                      <FontAwesomeIcon icon={faTrash} />
+                      <span className="text-xs font-semibold tabular-nums">{selectedRows.size}</span>
+                    </button>
+                  )}
+                  <AsyncMultiLookupInput<{ itemMasterId: number; itemCode?: string; itemName: string; unit?: string }>
                     value={itemSearch}
                     disabled={isLocked}
                     minChars={1}
-                    clearOnSelect
                     placeholder="Search item name or code..."
                     fetchPaged={fetchItems}
-                    onSelect={(opt) => {
-                      addItemBySearch(opt.raw.itemCode || opt.raw.itemName, '')
-                    }}
+                    existingIds={existingItemIds}
+                    onChange={setItemSearch}
+                    onAddSelected={addMultipleItems}
                     onClear={() => setItemSearch('')}
                     onQrClick={() => setScanTarget('item')}
                     qrTitle="Scan Item QR"
@@ -746,7 +875,13 @@ export function ProdRecAtJobWorkerEditPage() {
                   const id = Number(d.prodRecAtJobWorkerDetailsId || 0)
                   return id > 0 ? `id-${id}` : `idx-${getOrigIdx(d)}`
                 }}
-                tableClassName="min-w-[1280px]"
+                tableClassName="min-w-[980px]"
+                showSrNo
+                floatingActions
+                selectedIndices={!isLocked ? selectedRows : undefined}
+                isRowSelectable={(d) => Number(d.usedQuantity || 0) <= 0}
+                onToggleSelect={toggleRowSelect}
+                onToggleSelectAll={toggleSelectAllRows}
                 onSort={handleSort}
                 renderSortIcon={renderSortIcon}
                 emptyTitle="No line items added yet"
@@ -759,6 +894,8 @@ export function ProdRecAtJobWorkerEditPage() {
                   fieldErrors,
                   clearFieldError,
                   updateDetail,
+                  cloneDetail,
+                  addRowAfter,
                   removeDetail,
                   batchStatuses: lookups.batchStatuses,
                   fetchItems,

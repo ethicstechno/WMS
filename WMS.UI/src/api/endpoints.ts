@@ -1,6 +1,6 @@
 /**
  * Centralized API endpoint registry for WMS.UI (single source of truth).
- * All paths are relative to `appConfig.apiBaseUrl` (defined in `common/appConfig.ts`).
+ * All paths are relative to `getConfig().apiBaseUrl` (defined in `common/appConfig.ts`).
  */
 export const API_ENDPOINTS = {
   // Masters (4)

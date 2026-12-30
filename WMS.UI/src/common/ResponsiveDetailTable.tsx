@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from 'react'
+import { ReactNode, useEffect, useMemo, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQrcode } from '@fortawesome/free-solid-svg-icons'
 import { sortByOrder, useControlSetting } from '../hooks/useControlSetting'
@@ -40,6 +40,21 @@ interface ResponsiveDetailTableProps<TRow> {
   mobileSummaryRight?: ReactNode
   loading?: boolean
   loadingRows?: number
+  /** Show a leading sticky Sr No column (1, 2, 3...) */
+  showSrNo?: boolean
+  /** Header label for the leading Sr No column. Default: '#' */
+  srNoLabel?: string
+  /** Fixed pixel width for the leading Sr No / checkbox column. Default: 48 */
+  srNoWidth?: number
+  /** Tighter vertical row padding for dense grids and modals */
+  compact?: boolean
+  /** When true, hides the permanent desktop Action column and shows a floating hover pill on each row */
+  floatingActions?: boolean
+  /** When provided with toggle handlers, renders row & header checkboxes inside the Sr No column */
+  selectedIndices?: Set<number>
+  isRowSelectable?: (row: TRow, origIdx: number) => boolean
+  onToggleSelect?: (origIdx: number) => void
+  onToggleSelectAll?: (checked: boolean) => void
 }
 
 /**
@@ -65,8 +80,51 @@ export function ResponsiveDetailTable<TRow>({
   mobileSummaryRight,
   loading = false,
   loadingRows = 5,
+  showSrNo = false,
+  srNoLabel = '#',
+  srNoWidth = 48,
+  compact = false,
+  floatingActions = false,
+  selectedIndices,
+  isRowSelectable,
+  onToggleSelect,
+  onToggleSelectAll,
 }: ResponsiveDetailTableProps<TRow>) {
   const { detailColumns } = useControlSetting(controller)
+  const hasCheckbox = Boolean(selectedIndices && onToggleSelect && onToggleSelectAll)
+  const hasLeadingCol = showSrNo || hasCheckbox
+  const leadingColStyle = hasLeadingCol
+    ? { width: srNoWidth, minWidth: srNoWidth, maxWidth: srNoWidth }
+    : undefined
+  const getStickyLeftStyle = (colMetaWidth?: number, isFrozenLeft?: boolean): React.CSSProperties | undefined => {
+    const base: React.CSSProperties = colMetaWidth ? { width: colMetaWidth, minWidth: colMetaWidth } : {}
+    if (isFrozenLeft && hasLeadingCol) {
+      base.left = srNoWidth
+    }
+    return Object.keys(base).length > 0 ? base : undefined
+  }
+  const selectAllRef = useRef<HTMLInputElement>(null)
+
+  const selectableIndices = useMemo(() => {
+    if (!hasCheckbox) return []
+    return rows
+      .filter(({ row, origIdx }) => (isRowSelectable ? isRowSelectable(row, origIdx) : true))
+      .map(({ origIdx }) => origIdx)
+  }, [hasCheckbox, rows, isRowSelectable])
+
+  const selectedSelectableCount = useMemo(() => {
+    if (!selectedIndices || selectableIndices.length === 0) return 0
+    return selectableIndices.filter((idx) => selectedIndices.has(idx)).length
+  }, [selectedIndices, selectableIndices])
+
+  const allSelected = selectableIndices.length > 0 && selectedSelectableCount === selectableIndices.length
+  const someSelected = selectedSelectableCount > 0 && !allSelected
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someSelected
+    }
+  }, [someSelected])
   const effectiveColumns = useMemo(() => {
     const hasOverrides = Object.keys(detailColumns).length > 0
     if (!hasOverrides) return columns
@@ -81,11 +139,16 @@ export function ResponsiveDetailTable<TRow>({
 
   const primaryCol = effectiveColumns.find((c) => c.mobile === 'primary')
   const actionCol = effectiveColumns.find((c) => c.mobile === 'action')
+  const useFloatingActions = Boolean(floatingActions && actionCol)
+  const desktopColumns = useMemo(
+    () => (useFloatingActions ? effectiveColumns.filter((c) => c.mobile !== 'action') : effectiveColumns),
+    [effectiveColumns, useFloatingActions]
+  )
   const bodyCols = effectiveColumns.filter(
     (c) => c.mobile !== 'primary' && c.mobile !== 'action' && c.mobile !== 'hide'
   )
 
-  const hasFooter = effectiveColumns.some((c) => typeof c.footer === 'function')
+  const hasFooter = desktopColumns.some((c) => typeof c.footer === 'function')
 
   const getAlignCls = (align?: 'left' | 'right' | 'center') =>
     align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'
@@ -176,13 +239,34 @@ export function ResponsiveDetailTable<TRow>({
         <table className={`w-full text-left text-xs ${tableClassName}`}>
           <thead className="wms-detail-thead">
             <tr className="select-none whitespace-nowrap">
-              {effectiveColumns.map((col) => {
+              {hasLeadingCol && (
+                <th
+                  style={leadingColStyle}
+                  className="whitespace-nowrap px-1.5 py-2.5 text-center md:sticky md:left-0 md:z-40 md:bg-slate-50 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]"
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    {hasCheckbox && (
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        checked={allSelected}
+                        disabled={selectableIndices.length === 0}
+                        onChange={(e) => onToggleSelectAll?.(e.target.checked)}
+                        aria-label="Select all rows"
+                        className="wms-checkbox shrink-0"
+                      />
+                    )}
+                    {showSrNo && <span>{srNoLabel}</span>}
+                  </div>
+                </th>
+              )}
+              {desktopColumns.map((col) => {
                 const sortable = Boolean(col.sortKey && onSort)
                 const colMeta = detailColumns[col.key]
                 const isFrozenLeft = col.sticky === 'left' || Boolean(colMeta?.frozen)
                 const stickyCls =
                   isFrozenLeft
-                    ? 'md:sticky md:left-0 md:z-40 md:bg-slate-50 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]'
+                    ? 'md:sticky md:z-40 md:bg-slate-50 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]'
                     : col.sticky === 'right'
                       ? 'sticky right-0 z-40 bg-slate-50 shadow-[-1px_0_0_0_#e2e8f0] dark:bg-slate-800 dark:shadow-[-1px_0_0_0_#334155]'
                       : ''
@@ -190,8 +274,8 @@ export function ResponsiveDetailTable<TRow>({
                   <th
                     key={col.key}
                     onClick={sortable ? () => onSort!(col.sortKey!) : undefined}
-                    style={colMeta?.width ? { width: colMeta.width, minWidth: colMeta.width } : undefined}
-                    className={`px-3 py-2.5 ${getAlignCls(col.align)} ${sortable ? 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/70' : ''
+                    style={getStickyLeftStyle(colMeta?.width, isFrozenLeft)}
+                    className={`px-2 ${compact ? 'py-1.5' : 'py-2'} ${getAlignCls(col.align)} ${sortable ? 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/70' : ''
                       } ${stickyCls} ${col.headerClassName || ''}`}
                   >
                     {col.headerNode ?? col.header}
@@ -200,6 +284,7 @@ export function ResponsiveDetailTable<TRow>({
                   </th>
                 )
               })}
+              {useFloatingActions && <th aria-hidden className="w-0 p-0" />}
             </tr>
           </thead>
 
@@ -207,45 +292,92 @@ export function ResponsiveDetailTable<TRow>({
             {loading &&
               Array.from({ length: loadingRows }).map((_, rIdx) => (
                 <tr key={`sk-row-${rIdx}`} className="animate-pulse">
-                  {effectiveColumns.map((col, cIdx) => (
-                    <td key={col.key} className="px-3 py-2.5">
+                  {hasLeadingCol && (
+                    <td className="px-2.5 py-2.5">
+                      <div className="h-3.5 w-8 rounded bg-slate-200/80 dark:bg-slate-700" />
+                    </td>
+                  )}
+                  {desktopColumns.map((col, cIdx) => (
+                    <td key={col.key} className="px-2 py-2">
                       <div className={`h-3.5 rounded bg-slate-200/80 dark:bg-slate-700 ${cIdx === 0 ? 'w-32' : 'w-16'}`} />
                     </td>
                   ))}
+                  {useFloatingActions && <td className="w-0 p-0" />}
                 </tr>
               ))}
 
-            {!loading && rows.map(({ row, origIdx }) => (
-              <tr
-                key={rowKey(row, origIdx)}
-                onClick={onRowClick ? () => onRowClick(row, origIdx) : undefined}
-                className={`group transition-all duration-150 ${rowClassName ? rowClassName(row, origIdx) : 'bg-white hover:bg-brand-50/60 hover:shadow-[inset_3px_0_0_0_#2563eb] dark:bg-slate-900 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_#3b82f6]'}`}
-              >
-                {effectiveColumns.map((col) => {
-                  const colMeta = detailColumns[col.key]
-                  const isFrozenLeft = col.sticky === 'left' || Boolean(colMeta?.frozen)
-                  const stickyCls =
-                    isFrozenLeft
-                      ? 'bg-inherit md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:shadow-[1px_0_0_0_#334155]'
-                      : col.sticky === 'right'
-                        ? 'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_#e2e8f0] dark:shadow-[-1px_0_0_0_#334155]'
-                        : ''
-                  return (
+            {!loading && rows.map(({ row, origIdx }, displayIdx) => {
+              const rowSelectable = hasCheckbox && (isRowSelectable ? isRowSelectable(row, origIdx) : true)
+              const rowChecked = Boolean(selectedIndices?.has(origIdx))
+              return (
+                <tr
+                  key={rowKey(row, origIdx)}
+                  onClick={onRowClick ? () => onRowClick(row, origIdx) : undefined}
+                  className={`group transition-all duration-150 ${rowClassName ? rowClassName(row, origIdx) : rowChecked ? 'bg-brand-50/70 dark:bg-brand-950/40' : 'bg-white hover:bg-brand-50/60 hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-600))] dark:bg-slate-900 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_rgb(var(--brand-500))]'}`}
+                >
+                  {hasLeadingCol && (
                     <td
-                      key={col.key}
-                      style={colMeta?.width ? { width: colMeta.width, minWidth: colMeta.width } : undefined}
-                      className={`px-3 py-2 ${getAlignCls(col.align)} ${stickyCls} ${col.cellClassName || ''}`}
+                      onClick={(e) => e.stopPropagation()}
+                      style={leadingColStyle}
+                      className="bg-inherit px-1.5 py-2 text-center md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:shadow-[1px_0_0_0_#334155]"
                     >
-                      {col.render(row, origIdx)}
+                      <div className="flex items-center justify-center gap-1">
+                        {hasCheckbox && (
+                          <input
+                            type="checkbox"
+                            checked={rowChecked}
+                            disabled={!rowSelectable}
+                            onChange={() => onToggleSelect?.(origIdx)}
+                            aria-label={`Select row ${displayIdx + 1}`}
+                            className="wms-checkbox shrink-0"
+                          />
+                        )}
+                        {showSrNo && (
+                          <span className="font-medium tabular-nums text-slate-600 dark:text-slate-300">
+                            {displayIdx + 1}
+                          </span>
+                        )}
+                      </div>
                     </td>
-                  )
-                })}
-              </tr>
-            ))}
+                  )}
+                  {desktopColumns.map((col) => {
+                    const colMeta = detailColumns[col.key]
+                    const isFrozenLeft = col.sticky === 'left' || Boolean(colMeta?.frozen)
+                    const stickyCls =
+                      isFrozenLeft
+                        ? 'bg-inherit md:sticky md:z-10 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:shadow-[1px_0_0_0_#334155]'
+                        : col.sticky === 'right'
+                          ? 'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_#e2e8f0] dark:shadow-[-1px_0_0_0_#334155]'
+                          : ''
+                    return (
+                      <td
+                        key={col.key}
+                        style={getStickyLeftStyle(colMeta?.width, isFrozenLeft)}
+                        className={`px-2 ${compact ? 'py-1' : useFloatingActions ? 'py-1.5' : 'py-2'} ${getAlignCls(col.align)} ${stickyCls} ${col.cellClassName || ''}`}
+                      >
+                        {col.render(row, origIdx)}
+                      </td>
+                    )
+                  })}
+                  {useFloatingActions && actionCol && (
+                    <td
+                      onClick={(e) => e.stopPropagation()}
+                      className="sticky right-0 z-30 w-0 overflow-visible border-0 p-0 align-top"
+                    >
+                      <div className="pointer-events-none relative w-0">
+                        <div className="pointer-events-auto invisible absolute right-1 top-0.5 flex items-center gap-0.5 rounded-md border border-slate-200 bg-white/95 px-1 py-0.5 opacity-0 shadow-md backdrop-blur-sm transition-all duration-150 group-hover:visible group-hover:opacity-100 dark:border-slate-700 dark:bg-slate-900/95 [&_.wms-icon-btn]:!h-[20px] [&_.wms-icon-btn]:!w-[20px] [&_.wms-icon-btn]:!border-0 [&_.wms-icon-btn]:!bg-transparent [&_.wms-icon-btn]:!text-[10.5px] [&_.wms-icon-btn]:!shadow-none">
+                          {actionCol.render(row, origIdx)}
+                        </div>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              )
+            })}
 
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={effectiveColumns.length} className="px-3 py-10 text-center">
+                <td colSpan={desktopColumns.length + (hasLeadingCol ? 1 : 0) + (useFloatingActions ? 1 : 0)} className="px-3 py-10 text-center">
                   <div className="mx-auto flex max-w-xs flex-col items-center gap-1.5 text-slate-400 dark:text-slate-500">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                       <FontAwesomeIcon icon={emptyIcon} className="text-base" />
@@ -261,25 +393,32 @@ export function ResponsiveDetailTable<TRow>({
           {hasFooter && (
             <tfoot className="wms-detail-tfoot">
               <tr>
-                {effectiveColumns.map((col) => {
+                {hasLeadingCol && (
+                  <td
+                    style={leadingColStyle}
+                    className="bg-slate-50 px-1.5 py-2.5 md:sticky md:left-0 md:z-20 md:shadow-[1px_0_0_0_#e2e8f0] dark:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]"
+                  />
+                )}
+                {desktopColumns.map((col) => {
                   const colMeta = detailColumns[col.key]
                   const isFrozenLeft = col.sticky === 'left' || Boolean(colMeta?.frozen)
                   const stickyCls =
                     isFrozenLeft
-                      ? 'bg-slate-50 md:sticky md:left-0 md:z-20 md:shadow-[1px_0_0_0_#e2e8f0] dark:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]'
+                      ? 'bg-slate-50 md:sticky md:z-20 md:shadow-[1px_0_0_0_#e2e8f0] dark:bg-slate-800 dark:md:shadow-[1px_0_0_0_#334155]'
                       : col.sticky === 'right'
                         ? 'sticky right-0 z-20 bg-slate-50 shadow-[-1px_0_0_0_#e2e8f0] dark:bg-slate-800 dark:shadow-[-1px_0_0_0_#334155]'
                         : ''
                   return (
                     <td
                       key={col.key}
-                      style={colMeta?.width ? { width: colMeta.width, minWidth: colMeta.width } : undefined}
-                      className={`px-3 py-2.5 ${getAlignCls(col.align)} ${stickyCls} ${col.footerClassName || ''}`}
+                      style={getStickyLeftStyle(colMeta?.width, isFrozenLeft)}
+                      className={`px-2 ${compact ? 'py-1.5' : 'py-2'} ${getAlignCls(col.align)} ${stickyCls} ${col.footerClassName || ''}`}
                     >
                       {col.footer ? col.footer() : null}
                     </td>
                   )
                 })}
+                {useFloatingActions && <td className="w-0 p-0" />}
               </tr>
             </tfoot>
           )}
