@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using WMS.API.oAuthHelper;
@@ -28,6 +29,7 @@ namespace WMS.API.Controllers
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting("login")]
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginUser login)
         {

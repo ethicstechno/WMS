@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using System.Threading.RateLimiting;
 using WMS.API.oAuthHelper;
 using WMS.API.Services;
 using WMS.Helper;
@@ -83,6 +85,30 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// Rate Limiting for login brute-force protection
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            code = 429,
+            message = "Too many login attempts. Please try again after 1 minute."
+        }, token);
+    };
+});
+
 // Swagger + JWT Bearer Support
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -126,16 +152,16 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
-        if (!builder.Environment.IsDevelopment() && allowedOrigins.Length > 0)
+        if (builder.Environment.IsDevelopment())
         {
-            policy.WithOrigins(allowedOrigins)
+            policy.SetIsOriginAllowed(_ => true)
                   .AllowAnyMethod()
                   .AllowAnyHeader()
                   .AllowCredentials();
         }
-        else
+        else if (allowedOrigins.Length > 0)
         {
-            policy.SetIsOriginAllowed(_ => true)
+            policy.WithOrigins(allowedOrigins)
                   .AllowAnyMethod()
                   .AllowAnyHeader()
                   .AllowCredentials();
@@ -175,12 +201,38 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// Security headers & block direct access to config/binary/hidden files
+app.Use(async (context, next) =>
 {
-    c.RoutePrefix = "swagger";
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
+    var path = context.Request.Path.Value ?? string.Empty;
+    if (path.Contains("appsettings", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith("web.config", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/.", StringComparison.Ordinal) ||
+        path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["X-Permitted-Cross-Domain-Policies"] = "none";
+    context.Response.Headers.Remove("X-Powered-By");
+    await next();
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.RoutePrefix = "swagger";
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "WMS API v1");
+    });
+}
 // Disabled for HTTP-only single-port hosting (enable if HTTPS binding is configured)
 // if (!app.Environment.IsDevelopment())
 // {
@@ -203,6 +255,7 @@ else
     app.UseDefaultFiles();
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
