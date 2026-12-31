@@ -17,13 +17,15 @@ namespace WMS.API.Controllers
     public class ReportsController : BaseApiController
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        // Max lookup rows loaded eagerly; above this threshold, UI switches to server-side paged search
+        private readonly int _eagerLookupLimit;
 
-        public ReportsController(ICurrentUserService currentUser, IHttpClientFactory httpClientFactory) : base(currentUser)
+        public ReportsController(ICurrentUserService currentUser, IHttpClientFactory httpClientFactory, IConfiguration config) : base(currentUser)
         {
             _httpClientFactory = httpClientFactory;
+            _eagerLookupLimit = config.GetValue<int?>("Reports:EagerLookupLimit")
+                ?? throw new InvalidOperationException("Configuration key 'Reports:EagerLookupLimit' is not configured.");
         }
-
-        private const int EagerLookupLimit = 200;
 
         [HttpGet("{type}")]
         public IActionResult GetReportConfig(string type)
@@ -258,7 +260,7 @@ namespace WMS.API.Controllers
                 var status = bllReport.GetReportDataTable(item.SPName, item.Criteria, UserMasterId);
                 if (status.Code == (int)HttpStatusCode.OK && status.Data is DataTable dt)
                 {
-                    if (dt.Rows.Count > EagerLookupLimit)
+                    if (dt.Rows.Count > _eagerLookupLimit)
                     {
                         pagedLookups.Add(key);
                         continue;

@@ -78,6 +78,10 @@ interface AdviceDetailRow {
 
 interface MaterialLoadingForm {
   materialLoadingId: number
+  companyMasterId: number
+  companyName: string
+  branchGodownMasterId: number
+  branchGodownName: string
   salesAdviceId: number
   documentNo: number
   documentDate: string
@@ -110,6 +114,10 @@ export function MaterialLoadingEditPage() {
 
   const createEmptyForm = useCallback((): MaterialLoadingForm => ({
     materialLoadingId: 0,
+    companyMasterId: user?.companyMasterId || 0,
+    companyName: user?.companyName || '',
+    branchGodownMasterId: user?.branchGodownMasterId || 0,
+    branchGodownName: user?.branchGodownName || '',
     salesAdviceId: 0,
     documentNo: 0,
     documentDate: todayDdMmYyyy(),
@@ -127,7 +135,7 @@ export function MaterialLoadingEditPage() {
     itemMasterId: 0,
     itemName: '',
     itemTransferDetails: [],
-  }), [])
+  }), [user])
 
   const [form, setForm] = useState<MaterialLoadingForm>(createEmptyForm)
   const [loading, setLoading] = useState(isEdit)
@@ -236,6 +244,10 @@ export function MaterialLoadingEditPage() {
           setForm({
             ...createEmptyForm(),
             ...d,
+            companyMasterId: Number(d.companyMasterId || 0),
+            companyName: d.companyName ?? '',
+            branchGodownMasterId: Number(d.branchGodownMasterId || 0),
+            branchGodownName: d.branchGodownName ?? '',
             documentDate: d.documentDate ?? '',
             fromDate: d.fromDate ?? startOfMonthDdMmYyyy(),
             toDate: d.toDate ?? todayDdMmYyyy(),
@@ -759,7 +771,7 @@ export function MaterialLoadingEditPage() {
       setAlert({ type: 'warning', message: dateLock.message! })
       return
     }
-    const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
+    const headerError = validateTransactionHeader(form.companyMasterId, form.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
       return
@@ -819,7 +831,11 @@ export function MaterialLoadingEditPage() {
           }
         }),
       }))
-      const res = await commonService.save(API_ENDPOINTS.MATERIAL_LOADINGS, { ...form, itemTransferDetails: payloadRows })
+      const { itemTransferDetails: _unused, ...header } = form
+      const res = await commonService.save(API_ENDPOINTS.MATERIAL_LOADINGS, {
+        ...header,
+        itemTransferDetailsJson: JSON.stringify(payloadRows),
+      })
       if (res.code === 200) navigate('/transactions/material-loadings', { replace: true })
       else setAlert({ type: 'error', message: res.message || 'Failed to save material loading.' })
     } catch {
@@ -852,8 +868,8 @@ export function MaterialLoadingEditPage() {
             <TransactionHeaderCard
               controller="MaterialLoading"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={user?.companyName || ''}
-              branchName={user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled={isEdit || isLocked}
@@ -972,7 +988,7 @@ export function MaterialLoadingEditPage() {
             />
 
             <CollapsibleCard
-              title="Material Loading Details"
+              title="Product Details"
               bodyClassName=""
               collapsedSummary={`${form.itemTransferDetails.length} item${form.itemTransferDetails.length === 1 ? '' : 's'} • Loading: ${totals.loading.toFixed(3)} • Breakage: ${totals.breakage.toFixed(3)}`}
               headerCenter={
@@ -1109,17 +1125,15 @@ export function MaterialLoadingEditPage() {
                   {
                     key: 'action',
                     header: 'Action',
-                    align: 'right',
-                    sticky: 'right',
+                    align: 'center',
                     mobile: 'full',
-                    headerClassName: 'min-w-[90px]',
                     render: (d, origIdx) => (
                       <button
                         type="button"
                         onClick={() => openAdviceAllocation(d, origIdx)}
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/70 dark:text-brand-300 dark:hover:bg-brand-900/70 md:w-auto md:py-1"
+                        className="inline-flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/70 dark:text-brand-300 dark:hover:bg-brand-900/70 md:w-auto md:py-1"
                       >
-                        <img src={APP_ICONS.stock} alt="" className="h-3.5 w-3.5 object-contain" />
+                        <img src={APP_ICONS.stock} alt="" className="h-3.5 w-3.5 shrink-0 object-contain" />
                         Pallet Allocation{d.materialLoadingDetailsPalletLink?.length ? ` (${d.materialLoadingDetailsPalletLink.length})` : ''}
                       </button>
                     ),

@@ -5,7 +5,6 @@ import {
   faCheck,
   faPlus,
   faQrcode,
-  faSearch,
   faSpinner,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
@@ -340,68 +339,71 @@ export function AsyncMultiLookupInput<T = Record<string, unknown>>({
   }
 
   const word = selectedCount === 1 ? itemWordSingular : itemWordPlural
+  const showInlineQr = Boolean(onQrClick)
+  const hasClearBtn = Boolean((input || selectedCount > 0) && !disabled && !submitting)
+  const hasRightAdornment = loading || hasClearBtn
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
-      <div className={onQrClick ? 'flex items-center gap-1' : undefined}>
-        <div ref={inputWrapRef} className={onQrClick ? 'relative min-w-0 flex-1' : 'relative'}>
-          <FontAwesomeIcon
-            icon={loading ? faSpinner : faSearch}
-            spin={loading}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
-          />
-          <input
-            type="text"
-            value={input ?? ''}
-            disabled={disabled || submitting}
-            placeholder={placeholder}
-            title={input || undefined}
-            onFocus={() => {
-              if (!disabled) setOpen(true)
-            }}
-            onChange={(e) => {
-              const nextVal = e.target.value
-              setInput(nextVal)
-              onChange?.(nextVal)
-              if (tab !== 'all') setTab('all')
-              setOpen(true)
-            }}
-            onKeyDown={handleKeyDown}
-            className="wms-input pl-8 pr-8"
-          />
-          {(input || selectedCount > 0) && !disabled && !submitting && (
-            <button
-              type="button"
-              tabIndex={-1}
-              title={input ? 'Clear search' : 'Clear selection'}
-              onClick={() => {
-                reqIdRef.current += 1
-                abortRef.current?.abort()
-                setLoading(false)
-                setLoadingMore(false)
-                loadingMoreRef.current = false
-                setInput('')
-                onChange?.('')
-                setOptions([])
-                setTotal(0)
-                setPage(1)
-                onClear?.()
-              }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-xs" />
-            </button>
-          )}
-        </div>
-        {onQrClick && (
+      <div ref={inputWrapRef} className="relative">
+        {showInlineQr && (
           <button
             type="button"
+            tabIndex={-1}
             disabled={qrDisabled ?? disabled}
             title={qrTitle}
             onClick={onQrClick}
-            className="wms-btn-qr shrink-0"
+            className="absolute left-0.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-brand-600 transition hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-400 dark:hover:bg-brand-950/60 dark:hover:text-brand-300"
           >
-            <FontAwesomeIcon icon={faQrcode} />
+            <FontAwesomeIcon icon={faQrcode} className="text-[11px]" />
+          </button>
+        )}
+        <input
+          type="text"
+          value={input ?? ''}
+          disabled={disabled || submitting}
+          placeholder={placeholder}
+          title={input || undefined}
+          onFocus={() => {
+            if (!disabled) setOpen(true)
+          }}
+          onChange={(e) => {
+            const nextVal = e.target.value
+            setInput(nextVal)
+            onChange?.(nextVal)
+            if (tab !== 'all') setTab('all')
+            setOpen(true)
+          }}
+          onKeyDown={handleKeyDown}
+          className={`wms-input ${showInlineQr ? 'pl-6' : ''} ${hasRightAdornment ? 'pr-4' : 'pr-1.5'}`}
+        />
+        {loading ? (
+          <FontAwesomeIcon
+            icon={faSpinner}
+            spin
+            className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
+          />
+        ) : hasClearBtn && (
+          <button
+            type="button"
+            tabIndex={-1}
+            title={input ? 'Clear search' : 'Clear selection'}
+            onClick={() => {
+              reqIdRef.current += 1
+              abortRef.current?.abort()
+              setLoading(false)
+              setLoadingMore(false)
+              loadingMoreRef.current = false
+              setInput('')
+              onChange?.('')
+              setOptions([])
+              setTotal(0)
+              setPage(1)
+              onClear?.()
+            }}
+            className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+          >
+            <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
           </button>
         )}
       </div>

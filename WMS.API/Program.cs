@@ -54,16 +54,18 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("Configuration key 'Jwt:Issuer' is not configured."),
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("Configuration key 'Jwt:Audience' is not configured."),
         IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is not configured"))
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Configuration key 'Jwt:Key' is not configured."))
         ),
         ValidateIssuer = true,
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ClockSkew = TimeSpan.FromMinutes(1)
+        // Grace period after token expiry to tolerate minor server clock differences
+        ClockSkew = TimeSpan.FromMinutes(builder.Configuration.GetValue<int?>("Jwt:ClockSkewMinutes")
+            ?? throw new InvalidOperationException("Configuration key 'Jwt:ClockSkewMinutes' is not configured."))
     };
 
     options.Events = new JwtBearerEvents
@@ -94,8 +96,11 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
-                Window = TimeSpan.FromMinutes(1),
+                // Max login attempts allowed per IP within the time window (brute-force protection)
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:LoginPermitLimit")
+                    ?? throw new InvalidOperationException("Configuration key 'RateLimiting:LoginPermitLimit' is not configured."),
+                Window = TimeSpan.FromMinutes(builder.Configuration.GetValue<int?>("RateLimiting:LoginWindowMinutes")
+                    ?? throw new InvalidOperationException("Configuration key 'RateLimiting:LoginWindowMinutes' is not configured.")),
                 QueueLimit = 0
             }));
     options.OnRejected = async (context, token) =>

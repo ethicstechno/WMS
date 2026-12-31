@@ -46,20 +46,6 @@ namespace WMS.BLL.Transaction
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string actionText = prodRecAtJobWorker.ProdRecAtJobWorkerId > 0 ? "Edit" : "Add";
 				prodRecAtJobWorker.ProdRecAtJobWorkerId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorker(prodRecAtJobWorker,connectionString, context);
-				if(prodRecAtJobWorker.ProdRecAtJobWorkerDetails!=null && prodRecAtJobWorker.ProdRecAtJobWorkerDetails.Count>0)
-                {
-                    foreach (var item in prodRecAtJobWorker.ProdRecAtJobWorkerDetails)
-                    {
-						item.ProdRecAtJobWorkerId = prodRecAtJobWorker.ProdRecAtJobWorkerId;
-						item.GodownMasterId = prodRecAtJobWorker.GodownMasterId;
-						item.PartyAccountMasterId = prodRecAtJobWorker.PartyAccountMasterId;
-                        item.ProdRecAtJobWorkerDetailsId = rp_ProdRecAtJobWorker.InsertUpdateProdRecAtJobWorkerDetails(item,connectionString, context, (long)prodRecAtJobWorker.EntryUserMasterId);
-                        if(item.Quantity<=0)
-                        {
-							rp_ProdRecAtJobWorker.DeleteProdRecAtJobWorkerDetails(item.ProdRecAtJobWorkerDetailsId, connectionString, context, (long)prodRecAtJobWorker.EntryUserMasterId);
-						}
-					}
-                }
 				if (prodRecAtJobWorker.ProdRecAtJobWorkerId>0)
 				{ 
 					                // UserDefineValidation: Add/Edit (rollback on failure)

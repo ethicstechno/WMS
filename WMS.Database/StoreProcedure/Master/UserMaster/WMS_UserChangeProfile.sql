@@ -50,7 +50,7 @@ BEGIN
 			RestrictedDivisionMasterId, HistoryId
 		)
 		SELECT
-			@effActionBy, GETDATE(), 'UPDATE', ISNULL(@actionReason, 'ChangeProfile'),
+			@effActionBy, GETDATE(), 'UPDATE', @actionReason,
 			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
 			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
 			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,

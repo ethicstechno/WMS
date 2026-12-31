@@ -49,21 +49,6 @@ namespace WMS.BLL.Transaction
                 string actionText = itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId > 0 ? "Edit" : "Add";
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorker(itemConvertProdRecAtJobWorker,TransID, connectionString, context);
-				if(itemConvertProdRecAtJobWorker.ItemTransferDetails != null && itemConvertProdRecAtJobWorker.ItemTransferDetails.Count>0)
-                {
-                    foreach (var item in itemConvertProdRecAtJobWorker.ItemTransferDetails)
-                    {
-                        ArrayList arrayList = new ArrayList();
-                        item.ItemConvertProdRecAtJobWorkerId = itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId;
-                        
-							item.ItemConvertProdRecAtJobWorkerDetailsId = rp_ItemConvertProdRecAtJobWorker.InsertUpdateItemConvertProdRecAtJobWorkerDetails(item, TransID, connectionString, context, (long)itemConvertProdRecAtJobWorker.EntryUserMasterId);
-							if (item.Quantity<=0)
-							{
-								rp_ItemConvertProdRecAtJobWorker.DeleteItemConvertProdRecAtJobWorkerDetails(item.ItemConvertProdRecAtJobWorkerDetailsId, connectionString, context, (long)itemConvertProdRecAtJobWorker.EntryUserMasterId);
-							}
-                      
-                    }
-                }
 				if (itemConvertProdRecAtJobWorker.ItemConvertProdRecAtJobWorkerId>0)
 				{
                                     // UserDefineValidation: Add/Edit (rollback on failure)

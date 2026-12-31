@@ -79,7 +79,7 @@ export function MultiSelectDropdown({
             setOpen(false)
           }
         }}
-        className={`flex min-h-[35px] w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-[13px] outline-none transition dark:border-slate-700 ${
+        className={`flex min-h-[var(--wms-control-h)] w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 px-2.5 py-0.5 text-xs outline-none transition dark:border-slate-700 ${
           disabled
             ? 'cursor-not-allowed bg-slate-100 text-slate-500 dark:bg-slate-800/60 dark:text-slate-400'
             : 'cursor-pointer bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus-within:border-brand-500 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-brand-400'
@@ -180,7 +180,7 @@ export function MultiSelectDropdown({
                   type="button"
                   onMouseEnter={() => setActiveIdx(idx)}
                   onClick={() => onToggle(idNum)}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${
+                  className={`flex w-full items-center justify-between border-b border-slate-200/80 px-2.5 py-1 text-left text-xs transition last:border-b-0 dark:border-slate-700/70 ${
                     selected
                       ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : active

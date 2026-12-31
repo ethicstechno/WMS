@@ -62,16 +62,16 @@ export function EditPageHeader({
   const effectiveEditLabel = headerConfig.editLabel ?? 'Edit'
 
   return (
-    <div className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-3 py-2 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none sm:px-4">
+    <div className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white px-2.5 py-1.5 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none sm:px-3">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
           onClick={onCancel}
           title="Back"
           aria-label="Back"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-transparent text-slate-500 transition-all duration-150 hover:-translate-x-0.5 hover:border-slate-200 hover:bg-white hover:text-slate-900 hover:shadow-sm active:scale-95 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-transparent text-slate-500 transition-all duration-150 hover:-translate-x-0.5 hover:border-slate-200 hover:bg-white hover:text-slate-900 hover:shadow-sm active:scale-95 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
         >
-          <FontAwesomeIcon icon={faChevronLeft} className="text-[11px]" />
+          <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
         </button>
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
           <h2 className="truncate text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-100">
@@ -96,12 +96,12 @@ export function EditPageHeader({
             onClick={onHistoryClick}
             title="Audit Trail / History"
             aria-label="Audit Trail / History"
-            className="px-2.5 sm:px-3"
+            className="px-2 sm:px-2.5"
           >
             <span className="hidden sm:inline">{effectiveHistoryLabel}</span>
           </WmsButton>
         ) : null}
-        <WmsButton variant="secondary" onClick={onCancel} className="px-2.5 sm:px-3.5">
+        <WmsButton variant="secondary" onClick={onCancel} className="px-2 sm:px-2.5">
           {isViewOnly ? 'Back' : effectiveCancelLabel}
         </WmsButton>
         {isViewOnly ? (
@@ -111,7 +111,7 @@ export function EditPageHeader({
               icon={faPen}
               onClick={onEditClick}
               title={effectiveEditLabel}
-              className="px-2.5 sm:px-3.5"
+              className="px-2 sm:px-2.5"
             >
               <span>{effectiveEditLabel}</span>
             </WmsButton>
@@ -123,7 +123,7 @@ export function EditPageHeader({
             icon={faFloppyDisk}
             disabled={saving || disabled}
             title="Save"
-            className="px-2.5 sm:px-3.5"
+            className="px-2 sm:px-2.5"
           >
             <span>{saving ? savingLabel : effectiveSubmitLabel}</span>
             {/* {!saving && (

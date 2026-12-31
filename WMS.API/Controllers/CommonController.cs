@@ -90,10 +90,12 @@ namespace WMS.API.Controllers
             [FromQuery] string tableName,
             [FromQuery] decimal companyMasterId = 0,
             [FromQuery] decimal categoryMasterId = 0,
-            [FromQuery] string documentDate = "")
+            [FromQuery] string documentDate = "",
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var resolvedCompanyId = companyMasterId > 0 ? companyMasterId : CompanyMasterId;
-            var result = BLLCommonAttribute.GetDocumentNo(tableName, resolvedCompanyId, categoryMasterId, GetFinancialYear(), documentDate);
+            var resolvedBranchId = branchGodownMasterId > 0 ? branchGodownMasterId : BranchGodownMasterId;
+            var result = BLLCommonAttribute.GetDocumentNo(tableName, resolvedCompanyId, categoryMasterId, GetFinancialYear(), documentDate, resolvedBranchId);
             return FromStatusCode(result);
         }
 

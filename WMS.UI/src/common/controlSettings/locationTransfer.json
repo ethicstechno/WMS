@@ -35,15 +35,15 @@
       { "controlName": "godownName", "controlType": "TextBox", "fieldName": "godownName", "fieldCaption": "Godown", "sectionName": "Header Details", "displayOrder": 8, "isVisible": true, "isEditable": false }
     ],
     "DETAIL": [
-      { "controlName": "itemName", "controlType": "TextBox", "fieldName": "itemName", "fieldCaption": "Item Name", "displayOrder": 1, "isVisible": true, "isEditable": false },
-      { "controlName": "batchNo", "controlType": "TextBox", "fieldName": "batchNo", "fieldCaption": "Batch No", "displayOrder": 2, "isVisible": true, "isEditable": false },
-      { "controlName": "quantity", "controlType": "Number", "fieldName": "quantity", "fieldCaption": "Qty", "displayOrder": 3, "isVisible": true, "isEditable": true },
-      { "controlName": "unit", "controlType": "TextBox", "fieldName": "unit", "fieldCaption": "Unit", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "palletName", "controlType": "TextBox", "fieldName": "palletName", "fieldCaption": "Pallet", "displayOrder": 5, "isVisible": true, "isEditable": false },
-      { "controlName": "locationName", "controlType": "TextBox", "fieldName": "locationName", "fieldCaption": "Location", "displayOrder": 6, "isVisible": true, "isEditable": false },
-      { "controlName": "divisionName", "controlType": "TextBox", "fieldName": "divisionName", "fieldCaption": "Division Name", "displayOrder": 7, "isVisible": true, "isEditable": false },
-      { "controlName": "remarks", "controlType": "TextBox", "fieldName": "remarks", "fieldCaption": "Remarks", "displayOrder": 8, "isVisible": true, "isEditable": true },
-      { "controlName": "action", "controlType": "ButtonGroup", "fieldName": "action", "fieldCaption": "Action", "displayOrder": 9, "isVisible": true, "isEditable": true }
+      { "controlName": "itemName", "controlType": "TextBox", "fieldName": "itemName", "fieldCaption": "Item Name", "displayOrder": 1, "columnWidth": 290, "isVisible": true, "isEditable": false },
+      { "controlName": "batchNo", "controlType": "TextBox", "fieldName": "batchNo", "fieldCaption": "Batch No", "displayOrder": 2, "columnWidth": 100, "isVisible": true, "isEditable": false },
+      { "controlName": "quantity", "controlType": "Number", "fieldName": "quantity", "fieldCaption": "Qty", "displayOrder": 3, "columnWidth": 85, "isVisible": true, "isEditable": true },
+      { "controlName": "unit", "controlType": "TextBox", "fieldName": "unit", "fieldCaption": "Unit", "displayOrder": 4, "columnWidth": 52, "isVisible": true, "isEditable": false },
+      { "controlName": "palletName", "controlType": "TextBox", "fieldName": "palletName", "fieldCaption": "Pallet", "displayOrder": 5, "columnWidth": 120, "isVisible": true, "isEditable": false },
+      { "controlName": "locationName", "controlType": "TextBox", "fieldName": "locationName", "fieldCaption": "Location", "displayOrder": 6, "columnWidth": 120, "isVisible": true, "isEditable": false },
+      { "controlName": "divisionName", "controlType": "TextBox", "fieldName": "divisionName", "fieldCaption": "Division Name", "displayOrder": 7, "columnWidth": 120, "isVisible": true, "isEditable": false },
+      { "controlName": "remarks", "controlType": "TextBox", "fieldName": "remarks", "fieldCaption": "Remarks", "displayOrder": 8, "columnWidth": 100, "isVisible": true, "isEditable": true },
+      { "controlName": "action", "controlType": "ButtonGroup", "fieldName": "action", "fieldCaption": "Action", "displayOrder": 9, "columnWidth": 64, "isVisible": true, "isEditable": true }
     ]
   }
 }

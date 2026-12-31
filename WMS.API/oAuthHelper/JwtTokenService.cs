@@ -17,12 +17,32 @@ namespace WMS.API.oAuthHelper
 
         public JwtTokenService(IConfiguration config)
         {
-            _secretKey = config["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is not configured");
-            _issuer = config["Jwt:Issuer"] ?? "WMS.API";
-            _audience = config["Jwt:Audience"] ?? "WMS.UI";
-            _accessTokenMinutes = int.TryParse(config["Jwt:AccessTokenMinutes"], out var mins) ? mins : 120;
-            _idleTimeoutMinutes = int.TryParse(config["Jwt:IdleTimeoutMinutes"], out var idle) ? idle : 120;
-            _warningCountdownSeconds = int.TryParse(config["Jwt:WarningCountdownSeconds"], out var warn) ? warn : 120;
+            _secretKey = GetRequiredString(config, "Jwt:Key");
+            _issuer = GetRequiredString(config, "Jwt:Issuer");
+            _audience = GetRequiredString(config, "Jwt:Audience");
+            _accessTokenMinutes = GetRequiredInt(config, "Jwt:AccessTokenMinutes");
+            _idleTimeoutMinutes = GetRequiredInt(config, "Jwt:IdleTimeoutMinutes");
+            _warningCountdownSeconds = GetRequiredInt(config, "Jwt:WarningCountdownSeconds");
+        }
+
+        private static string GetRequiredString(IConfiguration config, string key)
+        {
+            var value = config[key];
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new InvalidOperationException($"Configuration key '{key}' is missing or empty in appsettings.json.");
+            }
+            return value;
+        }
+
+        private static int GetRequiredInt(IConfiguration config, string key)
+        {
+            var raw = config[key];
+            if (!int.TryParse(raw, out var value) || value <= 0)
+            {
+                throw new InvalidOperationException($"Configuration key '{key}' must be a positive integer in appsettings.json.");
+            }
+            return value;
         }
 
         public (string accessToken, DateTime expiresAt, string jti) GenerateAccessToken(UserMaster user)

@@ -42,7 +42,7 @@ export function DashboardPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search modules (e.g. Stock, Pallet, Report)..."
-            className="h-[35px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-8 text-[13px] text-slate-800 placeholder:text-slate-400 shadow-sm outline-none transition-all duration-150 hover:border-brand-400/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-brand-500/60 dark:focus:border-brand-400 dark:focus:ring-brand-400/25"
+            className="h-[var(--wms-control-h)] w-full rounded-md border border-slate-300 bg-white pl-9 pr-8 text-xs text-slate-800 placeholder:text-slate-400 shadow-sm outline-none transition-all duration-150 hover:border-brand-400/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-brand-500/60 dark:focus:border-brand-400 dark:focus:ring-brand-400/25"
           />
           {search && (
             <button

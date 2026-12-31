@@ -17,54 +17,428 @@
   },
   "pages": {
     "LIST": [
-      { "controlName": "documentNo", "controlType": "TextBox", "fieldName": "documentNo", "fieldCaption": "ML NO", "displayOrder": 1, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
-      { "controlName": "documentDate", "controlType": "Date", "fieldName": "documentDate", "fieldCaption": "ML Date", "displayOrder": 2, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
-      { "controlName": "adviceNo", "controlType": "TextBox", "fieldName": "adviceNo", "fieldCaption": "Advice No", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "adviceDate", "controlType": "Date", "fieldName": "adviceDate", "fieldCaption": "Advice Date", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "branchName", "controlType": "TextBox", "fieldName": "branchName", "fieldCaption": "Branch Name", "displayOrder": 5, "isVisible": true, "isEditable": false, "isSortable": true },
-      { "controlName": "divisionName", "controlType": "TextBox", "fieldName": "divisionName", "fieldCaption": "Division Name", "displayOrder": 6, "isVisible": true, "isEditable": false },
-      { "controlName": "accountName", "controlType": "TextBox", "fieldName": "accountName", "fieldCaption": "Party Name", "displayOrder": 7, "isVisible": true, "isEditable": false, "isSortable": true },
-      { "controlName": "totalAdviceQty", "controlType": "Number", "fieldName": "totalAdviceQty", "fieldCaption": "Total Advice Qty", "displayOrder": 8, "isVisible": true, "isEditable": false },
-      { "controlName": "totalLodingQty", "controlType": "Number", "fieldName": "totalLodingQty", "fieldCaption": "Total Loading Qty", "displayOrder": 9, "isVisible": true, "isEditable": false },
-      { "controlName": "totalBreakageQty", "controlType": "Number", "fieldName": "totalBreakageQty", "fieldCaption": "Total Breakage Qty", "displayOrder": 10, "isVisible": true, "isEditable": false }
+      {
+        "controlName": "documentNo",
+        "controlType": "TextBox",
+        "fieldName": "documentNo",
+        "fieldCaption": "ML NO",
+        "displayOrder": 1,
+        "isVisible": true,
+        "isEditable": false,
+        "isSortable": true,
+        "isSearchable": true
+      },
+      {
+        "controlName": "documentDate",
+        "controlType": "Date",
+        "fieldName": "documentDate",
+        "fieldCaption": "ML Date",
+        "displayOrder": 2,
+        "isVisible": true,
+        "isEditable": false,
+        "isSortable": true,
+        "isSearchable": true
+      },
+      {
+        "controlName": "adviceNo",
+        "controlType": "TextBox",
+        "fieldName": "adviceNo",
+        "fieldCaption": "Advice No",
+        "displayOrder": 3,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "adviceDate",
+        "controlType": "Date",
+        "fieldName": "adviceDate",
+        "fieldCaption": "Advice Date",
+        "displayOrder": 4,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "branchName",
+        "controlType": "TextBox",
+        "fieldName": "branchName",
+        "fieldCaption": "Branch Name",
+        "displayOrder": 5,
+        "isVisible": true,
+        "isEditable": false,
+        "isSortable": true
+      },
+      {
+        "controlName": "divisionName",
+        "controlType": "TextBox",
+        "fieldName": "divisionName",
+        "fieldCaption": "Division Name",
+        "displayOrder": 6,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "accountName",
+        "controlType": "TextBox",
+        "fieldName": "accountName",
+        "fieldCaption": "Party Name",
+        "displayOrder": 7,
+        "isVisible": true,
+        "isEditable": false,
+        "isSortable": true
+      },
+      {
+        "controlName": "totalAdviceQty",
+        "controlType": "Number",
+        "fieldName": "totalAdviceQty",
+        "fieldCaption": "Total Advice Qty",
+        "displayOrder": 8,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "totalLodingQty",
+        "controlType": "Number",
+        "fieldName": "totalLodingQty",
+        "fieldCaption": "Total Loading Qty",
+        "displayOrder": 9,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "totalBreakageQty",
+        "controlType": "Number",
+        "fieldName": "totalBreakageQty",
+        "fieldCaption": "Total Breakage Qty",
+        "displayOrder": 10,
+        "isVisible": true,
+        "isEditable": false
+      }
     ],
     "ADD": [
-      { "controlName": "companyName", "controlType": "TextBox", "fieldName": "companyName", "fieldCaption": "Company", "sectionName": "Header Details", "displayOrder": 1, "isVisible": true, "isEditable": false },
-      { "controlName": "branchName", "controlType": "TextBox", "fieldName": "branchName", "fieldCaption": "Branch", "sectionName": "Header Details", "displayOrder": 2, "isVisible": true, "isEditable": false },
-      { "controlName": "documentNo", "controlType": "TextBox", "fieldName": "documentNo", "fieldCaption": "Document No", "sectionName": "Header Details", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "documentDate", "controlType": "Date", "fieldName": "documentDate", "fieldCaption": "Document Date", "sectionName": "Header Details", "displayOrder": 4, "isVisible": true, "isEditable": true },
-      { "controlName": "adviceNo", "controlType": "TextBox", "fieldName": "adviceNo", "fieldCaption": "Advice No", "sectionName": "Header Details", "displayOrder": 5, "isVisible": true, "isEditable": true },
-      { "controlName": "partyLookup", "controlType": "Lookup", "fieldName": "partyLookup", "fieldCaption": "Party Name", "sectionName": "Header Details", "displayOrder": 6, "isVisible": true, "isEditable": true },
-      { "controlName": "item", "controlType": "Lookup", "fieldName": "item", "fieldCaption": "Item", "sectionName": "Header Details", "displayOrder": 7, "isVisible": true, "isEditable": true },
-      { "controlName": "category", "controlType": "Dropdown", "fieldName": "category", "fieldCaption": "Advice Category", "sectionName": "Header Details", "displayOrder": 8, "isVisible": true, "isEditable": true },
-      { "controlName": "dateRange", "controlType": "Date", "fieldName": "dateRange", "fieldCaption": "From Date / To Date", "sectionName": "Header Details", "displayOrder": 9, "isVisible": true, "isEditable": true },
-      { "controlName": "pallet", "controlType": "Lookup", "fieldName": "pallet", "fieldCaption": "Pallet", "sectionName": "Header Details", "displayOrder": 10, "isVisible": true, "isEditable": true }
+      {
+        "controlName": "companyName",
+        "controlType": "TextBox",
+        "fieldName": "companyName",
+        "fieldCaption": "Company",
+        "sectionName": "Header Details",
+        "displayOrder": 1,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "branchName",
+        "controlType": "TextBox",
+        "fieldName": "branchName",
+        "fieldCaption": "Branch",
+        "sectionName": "Header Details",
+        "displayOrder": 2,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "documentNo",
+        "controlType": "TextBox",
+        "fieldName": "documentNo",
+        "fieldCaption": "Document No",
+        "sectionName": "Header Details",
+        "displayOrder": 3,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "documentDate",
+        "controlType": "Date",
+        "fieldName": "documentDate",
+        "fieldCaption": "Document Date",
+        "sectionName": "Header Details",
+        "displayOrder": 4,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "adviceNo",
+        "controlType": "TextBox",
+        "fieldName": "adviceNo",
+        "fieldCaption": "Advice No",
+        "sectionName": "Header Details",
+        "displayOrder": 5,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "partyLookup",
+        "controlType": "Lookup",
+        "fieldName": "partyLookup",
+        "fieldCaption": "Party Name",
+        "sectionName": "Header Details",
+        "displayOrder": 6,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "item",
+        "controlType": "Lookup",
+        "fieldName": "item",
+        "fieldCaption": "Item",
+        "sectionName": "Header Details",
+        "displayOrder": 7,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "category",
+        "controlType": "Dropdown",
+        "fieldName": "category",
+        "fieldCaption": "Advice Category",
+        "sectionName": "Header Details",
+        "displayOrder": 8,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "dateRange",
+        "controlType": "Date",
+        "fieldName": "dateRange",
+        "fieldCaption": "From Date / To Date",
+        "sectionName": "Header Details",
+        "displayOrder": 9,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "pallet",
+        "controlType": "Lookup",
+        "fieldName": "pallet",
+        "fieldCaption": "Pallet",
+        "sectionName": "Header Details",
+        "displayOrder": 10,
+        "isVisible": true,
+        "isEditable": true
+      }
     ],
     "DETAIL": [
-      { "controlName": "adviceNo", "controlType": "TextBox", "fieldName": "adviceNo", "fieldCaption": "Advice No", "displayOrder": 1, "isVisible": true, "isEditable": false },
-      { "controlName": "adviceDate", "controlType": "Date", "fieldName": "adviceDate", "fieldCaption": "Advice Date", "displayOrder": 2, "isVisible": true, "isEditable": false },
-      { "controlName": "itemName", "controlType": "TextBox", "fieldName": "itemName", "fieldCaption": "Item", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "batchNo", "controlType": "TextBox", "fieldName": "batchNo", "fieldCaption": "Batch No", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "unit", "controlType": "TextBox", "fieldName": "unit", "fieldCaption": "Unit", "displayOrder": 5, "isVisible": true, "isEditable": false },
-      { "controlName": "adviceQty", "controlType": "Number", "fieldName": "adviceQty", "fieldCaption": "Advice Qty", "displayOrder": 6, "isVisible": true, "isEditable": false },
-      { "controlName": "lodingQty", "controlType": "Number", "fieldName": "lodingQty", "fieldCaption": "Loading Qty", "displayOrder": 7, "isVisible": true, "isEditable": false },
-      { "controlName": "breakageQty", "controlType": "Number", "fieldName": "breakageQty", "fieldCaption": "Breakage Qty", "displayOrder": 8, "isVisible": true, "isEditable": false },
-      { "controlName": "shortClose", "controlType": "CheckBox", "fieldName": "shortClose", "fieldCaption": "Short Close", "displayOrder": 9, "isVisible": true, "isEditable": true },
-      { "controlName": "shortCloseQty", "controlType": "Number", "fieldName": "shortCloseQty", "fieldCaption": "SC Qty", "displayOrder": 10, "isVisible": true, "isEditable": false },
-      { "controlName": "action", "controlType": "ButtonGroup", "fieldName": "action", "fieldCaption": "Action", "displayOrder": 11, "isVisible": true, "isEditable": true }
+      {
+        "controlName": "adviceNo",
+        "controlType": "TextBox",
+        "fieldName": "adviceNo",
+        "fieldCaption": "Advice No",
+        "displayOrder": 1,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "adviceDate",
+        "controlType": "Date",
+        "fieldName": "adviceDate",
+        "fieldCaption": "Advice Date",
+        "displayOrder": 2,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "itemName",
+        "controlType": "TextBox",
+        "fieldName": "itemName",
+        "fieldCaption": "Item",
+        "displayOrder": 3,
+        "columnWidth": 290,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "batchNo",
+        "controlType": "TextBox",
+        "fieldName": "batchNo",
+        "fieldCaption": "Batch No",
+        "displayOrder": 4,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "unit",
+        "controlType": "TextBox",
+        "fieldName": "unit",
+        "fieldCaption": "Unit",
+        "displayOrder": 5,
+        "columnWidth": 40,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "adviceQty",
+        "controlType": "Number",
+        "fieldName": "adviceQty",
+        "fieldCaption": "Advice Qty",
+        "displayOrder": 6,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "lodingQty",
+        "controlType": "Number",
+        "fieldName": "lodingQty",
+        "fieldCaption": "Loading Qty",
+        "displayOrder": 7,
+        "columnWidth": 90,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "breakageQty",
+        "controlType": "Number",
+        "fieldName": "breakageQty",
+        "fieldCaption": "Breakage Qty",
+        "displayOrder": 8,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "shortClose",
+        "controlType": "CheckBox",
+        "fieldName": "shortClose",
+        "fieldCaption": "Short Close",
+        "displayOrder": 9,
+        "columnWidth": 60,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "shortCloseQty",
+        "controlType": "Number",
+        "fieldName": "shortCloseQty",
+        "fieldCaption": "SC Qty",
+        "displayOrder": 10,
+        "columnWidth": 80,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "action",
+        "controlType": "ButtonGroup",
+        "fieldName": "action",
+        "fieldCaption": "Action",
+        "displayOrder": 11,
+        "columnWidth": 160,
+        "isVisible": true,
+        "isEditable": true
+      }
     ],
     "ALLOCATION": [
-      { "controlName": "select", "controlType": "CheckBox", "fieldName": "select", "fieldCaption": "Select", "displayOrder": 1, "isVisible": true, "isEditable": true },
-      { "controlName": "adviceNo", "controlType": "TextBox", "fieldName": "adviceNo", "fieldCaption": "Advice No", "displayOrder": 2, "isVisible": true, "isEditable": false },
-      { "controlName": "adviceDate", "controlType": "Date", "fieldName": "adviceDate", "fieldCaption": "Advice Date", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "adviceQty", "controlType": "Number", "fieldName": "adviceQty", "fieldCaption": "Advice Qty", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "allotedQty", "controlType": "Number", "fieldName": "allotedQty", "fieldCaption": "Alloted Qty", "displayOrder": 5, "isVisible": true, "isEditable": false },
-      { "controlName": "lodingQty", "controlType": "Number", "fieldName": "lodingQty", "fieldCaption": "Loading Qty", "displayOrder": 6, "isVisible": true, "isEditable": true },
-      { "controlName": "breakageQty", "controlType": "Number", "fieldName": "breakageQty", "fieldCaption": "Breakage Qty", "displayOrder": 7, "isVisible": true, "isEditable": true },
-      { "controlName": "pendingQty", "controlType": "Number", "fieldName": "pendingQty", "fieldCaption": "Available Qty", "displayOrder": 8, "isVisible": true, "isEditable": false },
-      { "controlName": "batchNo", "controlType": "TextBox", "fieldName": "batchNo", "fieldCaption": "Batch No", "displayOrder": 9, "isVisible": true, "isEditable": false },
-      { "controlName": "palletName", "controlType": "TextBox", "fieldName": "palletName", "fieldCaption": "Pallet Name", "displayOrder": 10, "isVisible": true, "isEditable": false },
-      { "controlName": "locationName", "controlType": "TextBox", "fieldName": "locationName", "fieldCaption": "Location Name", "displayOrder": 11, "isVisible": true, "isEditable": false }
+      {
+        "controlName": "select",
+        "controlType": "CheckBox",
+        "fieldName": "select",
+        "fieldCaption": "Select",
+        "displayOrder": 1,
+        "columnWidth": 42,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "adviceNo",
+        "controlType": "TextBox",
+        "fieldName": "adviceNo",
+        "fieldCaption": "Advice No",
+        "displayOrder": 2,
+        "columnWidth": 115,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "adviceDate",
+        "controlType": "Date",
+        "fieldName": "adviceDate",
+        "fieldCaption": "Advice Date",
+        "displayOrder": 3,
+        "columnWidth": 95,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "adviceQty",
+        "controlType": "Number",
+        "fieldName": "adviceQty",
+        "fieldCaption": "Advice Qty",
+        "displayOrder": 4,
+        "columnWidth": 90,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "allotedQty",
+        "controlType": "Number",
+        "fieldName": "allotedQty",
+        "fieldCaption": "Alloted Qty",
+        "displayOrder": 5,
+        "columnWidth": 90,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "lodingQty",
+        "controlType": "Number",
+        "fieldName": "lodingQty",
+        "fieldCaption": "Loading Qty",
+        "displayOrder": 6,
+        "columnWidth": 96,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "breakageQty",
+        "controlType": "Number",
+        "fieldName": "breakageQty",
+        "fieldCaption": "Breakage Qty",
+        "displayOrder": 7,
+        "columnWidth": 96,
+        "isVisible": true,
+        "isEditable": true
+      },
+      {
+        "controlName": "pendingQty",
+        "controlType": "Number",
+        "fieldName": "pendingQty",
+        "fieldCaption": "Available Qty",
+        "displayOrder": 8,
+        "columnWidth": 96,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "batchNo",
+        "controlType": "TextBox",
+        "fieldName": "batchNo",
+        "fieldCaption": "Batch No",
+        "displayOrder": 9,
+        "columnWidth": 100,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "palletName",
+        "controlType": "TextBox",
+        "fieldName": "palletName",
+        "fieldCaption": "Pallet Name",
+        "displayOrder": 10,
+        "columnWidth": 110,
+        "isVisible": true,
+        "isEditable": false
+      },
+      {
+        "controlName": "locationName",
+        "controlType": "TextBox",
+        "fieldName": "locationName",
+        "fieldCaption": "Location Name",
+        "displayOrder": 11,
+        "columnWidth": 110,
+        "isVisible": true,
+        "isEditable": false
+      }
     ]
   }
 }

@@ -49,19 +49,6 @@ namespace WMS.BLL.Transaction
                 string actionText = itemConvert.ItemConvertId > 0 ? "Edit" : "Add";
                // context.BeginTransaction(connectionString,ref TransID, IsolationLevel.ReadUncommitted);
                 itemConvert.ItemConvertId = rp_ItemConvert.InsertUpdateItemConvert(itemConvert,TransID, connectionString, context);
-				if(itemConvert.ItemTransferDetails != null && itemConvert.ItemTransferDetails.Count>0)
-                {
-                    foreach (var item in itemConvert.ItemTransferDetails)
-                    {
-                        ArrayList arrayList = new ArrayList();
-                        item.ItemConvertId = itemConvert.ItemConvertId;
-                       item.ItemConvertDetailsId = rp_ItemConvert.InsertUpdateItemConvertDetails(item, TransID, connectionString, context, (long)itemConvert.EntryUserMasterId);
-						if (item.Quantity<=0)
-						{
-							rp_ItemConvert.DeleteItemConvertDetails(item.ItemConvertDetailsId, connectionString, context, (long)itemConvert.EntryUserMasterId);
-						}
-                    }
-                }
 				if (itemConvert.ItemConvertId>0)
 				{
                                     // UserDefineValidation: Add/Edit (rollback on failure)

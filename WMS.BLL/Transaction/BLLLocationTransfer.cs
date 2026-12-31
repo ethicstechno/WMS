@@ -45,18 +45,6 @@ namespace WMS.BLL.Transaction
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string actionText = locationTransfer.LocationTransferId > 0 ? "Edit" : "Add";
 				locationTransfer.LocationTransferId = rp_LocationTransfer.InsertUpdateLocationTransfer(locationTransfer,connectionString, context);
-				if(locationTransfer.ItemTransferDetails != null && locationTransfer.ItemTransferDetails.Count>0)
-                {
-                    foreach (var item in locationTransfer.ItemTransferDetails)
-                    {
-						item.LocationTransferId = locationTransfer.LocationTransferId;
-						item.LocationTransferDetailsId = rp_LocationTransfer.InsertUpdateLocationTransferDetails(item,connectionString, context, (long)locationTransfer.EntryUserMasterId);
-                        if(item.Quantity<=0)
-                        {
-							rp_LocationTransfer.DeleteLocationTransferDetails(item.LocationTransferDetailsId, connectionString, context, (long)locationTransfer.EntryUserMasterId);
-						}
-					}
-                }
 				if (locationTransfer.LocationTransferId>0)
 				{ 
 					                // UserDefineValidation: Add/Edit (rollback on failure)

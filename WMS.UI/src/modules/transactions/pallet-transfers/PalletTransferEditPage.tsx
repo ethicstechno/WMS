@@ -5,7 +5,6 @@ import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/u
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
-import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
@@ -49,10 +48,15 @@ interface GlobalDetailRow {
   unit?: string
   divisionName?: string
   remarks?: string
+  isDeleted?: boolean
 }
 
 interface PalletTransferForm {
   palletTransferId: number
+  companyMasterId: number
+  companyName: string
+  branchGodownMasterId: number
+  branchGodownName: string
   documentNo: number
   documentDate: string
   itemMasterIdHeader: number
@@ -78,12 +82,15 @@ export function PalletTransferEditPage() {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
-  const removeDetailRow = useRemoveDetailRow()
 
   const godownMasterId = user?.godownMasterId || 0
   const godownName = user?.godownName || ''
   const createEmptyForm = useCallback((): PalletTransferForm => ({
     palletTransferId: 0,
+    companyMasterId: user?.companyMasterId || 0,
+    companyName: user?.companyName || '',
+    branchGodownMasterId: user?.branchGodownMasterId || 0,
+    branchGodownName: user?.branchGodownName || '',
     documentNo: 0,
     documentDate: todayDdMmYyyy(),
     itemMasterIdHeader: 0,
@@ -101,7 +108,7 @@ export function PalletTransferEditPage() {
     godownMasterId,
     godownName,
     itemTransferDetails: [],
-  }), [godownMasterId, godownName])
+  }), [godownMasterId, godownName, user])
 
   const [form, setForm] = useState<PalletTransferForm>(createEmptyForm)
   const [loading, setLoading] = useState(isEdit)
@@ -117,13 +124,18 @@ export function PalletTransferEditPage() {
   const [itemNameMain, setItemNameMain] = useState('')
   const { handleSort, renderSortIcon, sortRows } = useTableSort<GlobalDetailRow>()
 
+  const activeDetails = useMemo(
+    () => form.itemTransferDetails.filter((d) => !d.isDeleted),
+    [form.itemTransferDetails]
+  )
+
   const sortedDetails = useMemo(
     () =>
-      sortRows(form.itemTransferDetails, (a, b, col) => {
+      sortRows(activeDetails, (a, b, col) => {
         if (col === 'pendingQuantity' || col === 'quantity') return compareValues(a[col], b[col], 'number')
         return compareValues(a[col as keyof GlobalDetailRow], b[col as keyof GlobalDetailRow], 'string')
       }),
-    [form.itemTransferDetails, sortRows]
+    [activeDetails, sortRows]
   )
   const getOrigIdx = useRowIndexLookup(form.itemTransferDetails)
   const [scanTarget, setScanTarget] = useState<'fromPallet' | 'toPallet' | 'itemHeader' | 'itemMain' | null>(null)
@@ -191,7 +203,17 @@ export function PalletTransferEditPage() {
         if (res.code === 200 && res.data) {
           applyViewOnlyBanner(res, setIsViewOnly, setAlert)
           const rows = (res.data.itemTransferDetails || []).map((r) => ({ ...r, select: true }))
-          setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: rows })
+          setForm({
+            ...createEmptyForm(),
+            ...res.data,
+            companyMasterId: Number(res.data.companyMasterId || 0),
+            companyName: res.data.companyName || '',
+            branchGodownMasterId: Number(res.data.branchGodownMasterId || 0),
+            branchGodownName: res.data.branchGodownName || '',
+            godownMasterId: Number(res.data.godownMasterId || 0),
+            godownName: res.data.godownName || '',
+            itemTransferDetails: rows,
+          })
         } else {
           setAlert({ type: 'error', message: res.message || 'Pallet transfer not found.' })
         }
@@ -363,32 +385,34 @@ export function PalletTransferEditPage() {
   const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
 
   const allSelected =
-    form.itemTransferDetails.length > 0 && form.itemTransferDetails.every((d) => Boolean(d.select))
+    activeDetails.length > 0 && activeDetails.every((d) => Boolean(d.select))
 
-  const removeDetail = (idx: number, detail: GlobalDetailRow) =>
-    removeDetailRow({
-      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.PALLET_TRANSFERS),
-      rowCount: form.itemTransferDetails.length,
-      detailId: detail.palletTransferDetailsId,
-      setAlert,
-      onRemoved: () => {
-        setFieldErrors((prev) => {
-          const next: Record<string, string> = {}
-          for (const [k, v] of Object.entries(prev)) {
-            if (!k.startsWith('row_')) next[k] = v
-          }
-          return next
-        })
-        setForm((prev) => ({
-          ...prev,
-          itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
-        }))
-      },
+  const removeDetail = (idx: number, detail: GlobalDetailRow) => {
+    setFieldErrors((prev) => {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith('row_')) next[k] = v
+      }
+      return next
     })
+    if (Number(detail.palletTransferDetailsId || 0) > 0) {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.map((d, i) =>
+          i === idx ? { ...d, isDeleted: true } : d
+        ),
+      }))
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
+      }))
+    }
+  }
 
   const totalQty = useMemo(
-    () => round3(form.itemTransferDetails.reduce((sum, d) => sum + (d.select ? Number(d.quantity || 0) : 0), 0)),
-    [form.itemTransferDetails]
+    () => round3(activeDetails.reduce((sum, d) => sum + (d.select ? Number(d.quantity || 0) : 0), 0)),
+    [activeDetails]
   )
 
   const handleSave = async (e: FormEvent) => {
@@ -400,7 +424,7 @@ export function PalletTransferEditPage() {
       setAlert({ type: 'warning', message: dateLock.message! })
       return
     }
-    const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
+    const headerError = validateTransactionHeader(form.companyMasterId, form.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
       return
@@ -417,13 +441,14 @@ export function PalletTransferEditPage() {
     if (!form.toLocationMasterId) errs.toLocation = 'Required'
 
     const selectedRows = isEdit
-      ? form.itemTransferDetails
-      : form.itemTransferDetails.filter((r) => Boolean(r.select))
+      ? activeDetails
+      : activeDetails.filter((r) => Boolean(r.select))
 
     let qtySum = 0
     let firstBusinessError: string | null = null
     for (let i = 0; i < form.itemTransferDetails.length; i++) {
       const row = form.itemTransferDetails[i]
+      if (row.isDeleted) continue
       if (!isEdit && !row.select) continue
       const rowNo = i + 1
       const detailsId = Number(row.palletTransferDetailsId || 0)
@@ -467,9 +492,19 @@ export function PalletTransferEditPage() {
       return
     }
 
+    const { itemTransferDetails, ...header } = form
+    const saveDetails = isEdit
+      ? itemTransferDetails
+      : itemTransferDetails.filter((r) => Boolean(r.select) || Boolean(r.isDeleted))
+    const payload = {
+      ...header,
+      itemTransferDetailsJson: JSON.stringify(
+        saveDetails.map((d) => ({ ...d, isDeleted: Boolean(d.isDeleted) }))
+      ),
+    }
     setSaving(true)
     try {
-      const res = await commonService.save(API_ENDPOINTS.PALLET_TRANSFERS, { ...form, itemTransferDetails: selectedRows })
+      const res = await commonService.save(API_ENDPOINTS.PALLET_TRANSFERS, payload)
       if (res.code === 200) {
         navigate('/transactions/pallet-transfers', { replace: true })
       } else {
@@ -505,8 +540,8 @@ export function PalletTransferEditPage() {
             <TransactionHeaderCard
               controller="PalletTransfer"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={user?.companyName || ''}
-              branchName={user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled
@@ -608,9 +643,9 @@ export function PalletTransferEditPage() {
             />
 
             <CollapsibleCard
-              title="Pallet Transfer Details"
+              title="Product Details"
               bodyClassName=""
-              collapsedSummary={`${form.itemTransferDetails.filter((d) => d.select).length} selected • Total: ${totalQty.toFixed(3)}`}
+              collapsedSummary={`${activeDetails.filter((d) => d.select).length} selected • Total: ${totalQty.toFixed(3)}`}
               headerCenter={
                 !isEdit ? (
                   <div className="flex flex-1 max-w-md items-center">
@@ -618,7 +653,7 @@ export function PalletTransferEditPage() {
                       label=""
                       value={itemNameMain}
                       placeholder="Find & select item to auto-check..."
-                      disabled={isLocked || form.itemTransferDetails.length === 0}
+                      disabled={isLocked || activeDetails.length === 0}
                       minChars={1}
                       fetchPaged={fetchItems}
                       onSelect={(opt) => {
@@ -646,7 +681,7 @@ export function PalletTransferEditPage() {
                 renderSortIcon={renderSortIcon}
                 emptyTitle="No items loaded"
                 emptyHint="Select a source pallet above to load its stock items."
-                mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
+                mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
                 columns={[
                   {
@@ -658,7 +693,7 @@ export function PalletTransferEditPage() {
                       <input
                         type="checkbox"
                         checked={allSelected}
-                        disabled={isEdit || isLocked || form.itemTransferDetails.length === 0}
+                        disabled={isEdit || isLocked || activeDetails.length === 0}
                         onChange={(e) => toggleSelectAll(e.target.checked)}
                         className="wms-checkbox"
                       />
@@ -771,18 +806,16 @@ export function PalletTransferEditPage() {
                               itemTransferDetails: prev.itemTransferDetails.map((r, i) => (i === origIdx ? { ...r, remarks } : r)),
                             }))
                           }}
-                          className="md:min-w-[140px]"
+                          className="w-full"
                         />
                       )
                     },
                   },
                   {
                     key: 'action',
-                    header: '',
-                    align: 'right',
-                    sticky: 'right',
+                    header: 'Action',
+                    align: 'center',
                     mobile: 'action',
-                    headerClassName: 'w-12',
                     render: (d) => {
                       if (Number(d.palletTransferDetailsId || 0) <= 0 || Number(d.usedQuantity || 0) !== 0) return null
                       const origIdx = getOrigIdx(d)

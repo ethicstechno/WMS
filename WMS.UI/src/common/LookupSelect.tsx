@@ -252,12 +252,12 @@ export function LookupSelect({
             setOpen(true)
           }
         }}
-        className={`wms-input flex items-center justify-between gap-2 text-left ${error ? 'wms-input-error' : ''}`}
+        className={`wms-input flex items-center justify-between gap-1 pl-2.5 pr-1.5 text-left ${error ? 'wms-input-error' : ''}`}
       >
         <span className={`truncate ${activeLabel ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500'}`}>
           {activeLabel || placeholder}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-slate-400 dark:text-slate-500">
+        <span className="flex shrink-0 items-center gap-1 text-slate-400 dark:text-slate-500">
           {!disabled && strValue && strValue !== '0' && (
             <span
               role="button"
@@ -271,10 +271,10 @@ export function LookupSelect({
               }}
               className="rounded p-0.5 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800 dark:hover:text-rose-400"
             >
-              <FontAwesomeIcon icon={faTimes} className="text-[11px]" />
+              <FontAwesomeIcon icon={faTimes} className="text-[10px]" />
             </span>
           )}
-          <FontAwesomeIcon icon={faChevronDown} className={`text-[10px] transition ${open ? 'rotate-180' : ''}`} />
+          <FontAwesomeIcon icon={faChevronDown} className={`text-[9px] transition ${open ? 'rotate-180' : ''}`} />
         </span>
       </button>
 
@@ -311,7 +311,7 @@ export function LookupSelect({
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(opt)}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${
+                  className={`flex w-full items-center justify-between border-b border-slate-200/80 px-2.5 py-1 text-left text-xs transition last:border-b-0 dark:border-slate-700/70 ${
                     isSelected
                       ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : isActive

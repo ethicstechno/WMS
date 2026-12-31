@@ -156,6 +156,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@yearId", itemConvert.YearId, DbType.Int32);
                 parameter.AddParam("@entryUserMasterId", itemConvert.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", itemConvert.EntryVersion);
+                parameter.AddParam("@detailsJson", itemConvert.ItemTransferDetailsJson, DbType.String);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

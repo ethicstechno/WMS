@@ -62,7 +62,8 @@ namespace WMS.Model.Tansaction
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);    
-        public List<GlobalDetailList> ItemTransferDetails { get; set; }
+        public List<GlobalDetailList>? ItemTransferDetails { get; set; }
+        public string? ItemTransferDetailsJson { get; set; }
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
     }

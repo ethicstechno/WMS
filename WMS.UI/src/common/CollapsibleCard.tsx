@@ -20,7 +20,7 @@ export function CollapsibleCard({
   headerCenter,
   collapsedSummary,
   defaultCollapsed = false,
-  bodyClassName = 'px-3.5 py-2.5',
+  bodyClassName = 'px-2.5 py-2',
   children,
 }: CollapsibleCardProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
@@ -28,7 +28,7 @@ export function CollapsibleCard({
   return (
     <div className="rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
       <div
-        className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-4 py-2 dark:bg-slate-800/50 ${collapsed ? 'rounded-b-xl' : 'border-b border-slate-100 dark:border-slate-800'
+        className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-3 py-1.5 dark:bg-slate-800/50 ${collapsed ? 'rounded-b-xl' : 'border-b border-slate-100 dark:border-slate-800'
           }`}
       >
         <h3 className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
@@ -59,7 +59,7 @@ export function CollapsibleCard({
           }}
           title={collapsed ? 'Expand section' : 'Minimize section'}
           aria-expanded={!collapsed}
-          className="ml-auto inline-flex h-6 w-6 shrink-0 cursor-pointer select-none items-center justify-center rounded border border-slate-200 bg-white text-[10px] text-slate-500 transition-all duration-150 hover:scale-110 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400"
+          className="ml-auto inline-flex h-5 w-5 shrink-0 cursor-pointer select-none items-center justify-center rounded border border-slate-200 bg-white text-[9px] text-slate-500 transition-all duration-150 hover:scale-110 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400"
         >
           <FontAwesomeIcon icon={collapsed ? faPlus : faMinus} />
         </span>

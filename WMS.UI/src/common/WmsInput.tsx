@@ -146,14 +146,14 @@ function WmsCustomSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => !disabled && setOpen((o) => !o)}
-        className={`wms-input flex items-center justify-between gap-2 text-left${errCls}${disabledCls}${className ? ` ${className}` : ''}`}
+        className={`wms-input flex items-center justify-between gap-1 pl-2 pr-1.5 text-left${errCls}${disabledCls}${className ? ` ${className}` : ''}`}
       >
         <span className={`truncate ${isPlaceholder ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}`}>
           {displayLabel}
         </span>
         <FontAwesomeIcon
           icon={faChevronDown}
-          className={`shrink-0 text-[10px] text-slate-400 transition-transform dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-[9px] text-slate-400 transition-transform dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -180,7 +180,7 @@ function WmsCustomSelect({
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => emitSelect(String(opt.value))}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition ${isSelected
+                  className={`flex w-full items-center justify-between border-b border-slate-200/80 px-2.5 py-1 text-left text-xs transition last:border-b-0 dark:border-slate-700/70 ${isSelected
                       ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
                     }`}
@@ -250,7 +250,7 @@ export const WmsInput = forwardRef<HTMLElement, WmsInputProps>(function WmsInput
     return (
       <div className={wrapperClassName}>
         {renderLabel()}
-        <div className={label ? 'flex h-[35px] items-center' : 'flex items-center justify-center'}>
+        <div className={label ? 'flex h-[var(--wms-control-h)] items-center' : 'flex items-center justify-center'}>
           <input
             ref={ref as React.Ref<HTMLInputElement>}
             type="checkbox"

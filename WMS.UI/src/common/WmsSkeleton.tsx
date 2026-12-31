@@ -95,7 +95,7 @@ export function DashboardSkeleton() {
       {/* Page Title & Search Skeleton */}
       <div className="flex animate-pulse flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="h-7 w-32 rounded bg-slate-200/80 dark:bg-slate-700" />
-        <div className="h-[35px] w-full shrink-0 rounded-md bg-slate-200/80 dark:bg-slate-700 sm:w-72 md:w-80" />
+        <div className="h-[var(--wms-control-h)] w-full shrink-0 rounded-md bg-slate-200/80 dark:bg-slate-700 sm:w-72 md:w-80" />
       </div>
 
       {/* Module Cards Grid Skeleton */}

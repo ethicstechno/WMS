@@ -46,24 +46,10 @@ namespace WMS.BLL.Transaction
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string actionText = stockReceipt.StockReceiptId > 0 ? "Edit" : "Add";
 				stockReceipt.StockReceiptId = rp_StockReceipt.InsertUpdateStockReceipt(stockReceipt,connectionString, context);
-				if(stockReceipt.StockReceiptDetails!=null && stockReceipt.StockReceiptDetails.Count>0)
-                {
-                    foreach (var item in stockReceipt.StockReceiptDetails)
-                    {
-						item.StockReceiptId = stockReceipt.StockReceiptId;
-						item.GodownMasterId = stockReceipt.GodownMasterId;
-						item.PartyAccountMasterId = stockReceipt.PartyAccountMasterId;
-                        item.StockReceiptDetailsId = rp_StockReceipt.InsertUpdateStockReceiptDetails(item,connectionString, context, (long)stockReceipt.EntryUserMasterId);
-                        if(item.Quantity<=0)
-                        {
-							rp_StockReceipt.DeleteStockReceiptDetails(item.StockReceiptDetailsId, connectionString, context, (long)stockReceipt.EntryUserMasterId);
-						}
-					}
-                }
 				if (stockReceipt.StockReceiptId>0)
 				{ 
-					                // UserDefineValidation: Add/Edit (rollback on failure)
-					                if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion, out string _udfValMsg))
+					// UserDefineValidation: Add/Edit (rollback on failure)
+					if (!BLLAfterInsertUpdate.RunValidation(context, connectionString, formId, stockReceipt.StockReceiptId, actionText, stockReceipt.EntryUserMasterId, stockReceipt.EntryVersion, out string _udfValMsg))
                 {
                     context.RollbackTransaction();
                     statusCode.Code = (int)HttpStatusCode.NotAcceptable;

@@ -46,18 +46,6 @@ namespace WMS.BLL.Transaction
                 context.BeginTransaction(connectionString, IsolationLevel.Serializable);
                 string actionText = palletTransfer.PalletTransferId > 0 ? "Edit" : "Add";
 				palletTransfer.PalletTransferId = rp_PalletTransfer.InsertUpdatePalletTransfer(palletTransfer,connectionString, context);
-				if(palletTransfer.ItemTransferDetails != null && palletTransfer.ItemTransferDetails.Count>0)
-                {
-                    foreach (var item in palletTransfer.ItemTransferDetails)
-                    {
-						item.PalletTransferId = palletTransfer.PalletTransferId;
-						item.PalletTransferDetailsId = rp_PalletTransfer.InsertUpdatePalletTransferDetails(item,connectionString, context, (long)palletTransfer.EntryUserMasterId);
-                        if(item.Quantity<=0)
-                        {
-							rp_PalletTransfer.DeletePalletTransferDetails(item.PalletTransferDetailsId, connectionString, context, (long)palletTransfer.EntryUserMasterId);
-						}
-					}
-                }
 				if (palletTransfer.PalletTransferId>0)
 				{ 
 					                // UserDefineValidation: Add/Edit (rollback on failure)

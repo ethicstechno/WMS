@@ -29,6 +29,7 @@ export function useDocumentNo(
       const qs = new URLSearchParams({
         tableName,
         companyMasterId: String(companyId),
+        branchGodownMasterId: String(user?.branchGodownMasterId || 0),
         categoryMasterId: String(categoryId || 0),
         documentDate: isoDate,
       }).toString()
@@ -41,6 +42,6 @@ export function useDocumentNo(
         // Ignore transient doc-no lookup errors so typing date never causes unhandled rejection
       }
     },
-    [tableName, isEdit, user?.companyMasterId]
+    [tableName, isEdit, user?.companyMasterId, user?.branchGodownMasterId]
   )
 }

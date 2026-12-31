@@ -155,6 +155,7 @@ namespace WMS.Repository.Services.Transaction
                 parameter.AddParam("@documentDate", prodRecAtJobWorker.DocumentDate.ToDateYYYYMMDD(), DbType.Date);                
                 parameter.AddParam("@entryUserMasterId", prodRecAtJobWorker.EntryUserMasterId);
                 parameter.AddParam("@entryVersion", prodRecAtJobWorker.EntryVersion);
+                parameter.AddParam("@detailsJson", prodRecAtJobWorker.ProdRecAtJobWorkerDetailsJson, DbType.String);
                 parameter.AddParam("@returnValue", 0, DbType.Decimal, ParameterDirection.Output);
                 ArrayList arrayList = dbContext.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)

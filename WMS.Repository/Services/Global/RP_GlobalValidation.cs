@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -51,7 +51,7 @@ namespace WMS.Repository.Services.Global
             }
             return returnValue;
         }
-        public int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId,int yearId,string connectionString)
+        public int GetDocumentNo(string tableName, decimal companyMasterId, decimal categoryMasterId, int yearId, string connectionString, decimal branchGodownMasterId = 0)
         {
             try
             {
@@ -64,6 +64,7 @@ namespace WMS.Repository.Services.Global
                 parameter.AddParam("@categoryMasterId", categoryMasterId, DbType.Decimal);
                 parameter.AddParam("@yearId", yearId, DbType.Decimal);
                 parameter.AddParam("@maxNo",  0.ToLong() ,DbType.Int64,ParameterDirection.Output);
+                parameter.AddParam("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
                 ArrayList arrayList = context.ExecuteNonQuery(connectionString, parameter);
                 if (arrayList != null && arrayList.Count > 0)
                 {

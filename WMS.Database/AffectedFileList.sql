@@ -653,3 +653,28 @@ GO
 --WMS_CheckMasterDeleteValidation.sql
 --ERP_CheckMasterDeleteValidation.sql
 ------------------------------------------------------Deep 26/12/2026 END---------------------------
+
+------------------------------------------------------Deep 30/12/2026 START-------------------------
+-- Dynamic Audit History SP (Header & Detail diffs, lookup name resolution, pagination)
+--WMS_GetAuditHistory.sql
+
+-- Data Lock SP (NOTE: currently returns static test data; replace with Munim003..CategoryWiseDataLock query before production)
+--WMS_DataLockGet.sql
+------------------------------------------------------Deep 30/12/2026 END---------------------------
+
+------------------------------------------------------Deep 31/12/2026 START-------------------------
+-- Transaction Header InsertUpdate SPs updated with @detailsJson support (save header + details in single call) -- Insert-only duplicate DocumentNo check with continuous WHILE EXISTS auto-increment (WITH UPDLOCK, HOLDLOCK)
+--WMS_PalletTransferInsertUpdate.sql
+--WMS_LocationTransferInsertUpdate.sql
+--WMS_ItemConvertInsertUpdate.sql
+--WMS_ItemConvertProdRecAtJobWorkerInsertUpdate.sql
+--WMS_StockReceiptInsertUpdate.sql
+--WMS_ProdRecAtJobWorkerInsertUpdate.sql
+--WMS_MaterialLoadingInsertUpdate.sql
+
+-- Removed default 'ChangeProfile' ActionReason fallback
+--WMS_UserChangeProfile.sql
+
+-- Insert-only duplicate DocumentNo check centralized in WMS_GetMaxDocumentNo (Company + Branch + Category + Year, WITH NOLOCK)
+--WMS_GetMaxDocumentNo.sql
+------------------------------------------------------Deep 31/12/2026 END---------------------------

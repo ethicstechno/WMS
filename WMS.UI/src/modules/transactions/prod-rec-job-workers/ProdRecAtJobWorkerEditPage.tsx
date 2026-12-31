@@ -5,8 +5,6 @@ import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/u
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
-import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
-import { useDetailRowSelection } from '../../../hooks/useDetailRowSelection'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
@@ -63,6 +61,7 @@ interface ProdRecDetail {
   pendingQuantity?: number
   usedQuantity?: number
   locationLocked?: boolean
+  isDeleted?: boolean
 }
 
 interface ProdRecForm {
@@ -102,7 +101,6 @@ export function ProdRecAtJobWorkerEditPage() {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
-  const removeDetailRow = useRemoveDetailRow()
 
   const createEmptyForm = useCallback((): ProdRecForm => ({
     prodRecAtJobWorkerId: 0,
@@ -139,16 +137,21 @@ export function ProdRecAtJobWorkerEditPage() {
     'pallet' | 'location' | 'item' | { type: 'rowPallet' | 'rowLocation'; idx: number } | null
   >(null)
   const [locationLockedByPallet, setLocationLockedByPallet] = useState(false)
-  const [swappedDeleteIds, setSwappedDeleteIds] = useState<number[]>([])
+  const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set())
   const { handleSort, renderSortIcon, sortRows, resetSort } = useTableSort<ProdRecDetail>()
+
+  const activeDetails = useMemo(
+    () => form.prodRecAtJobWorkerDetails.filter((d) => !d.isDeleted),
+    [form.prodRecAtJobWorkerDetails]
+  )
 
   const sortedDetails = useMemo(
     () =>
-      sortRows(form.prodRecAtJobWorkerDetails, (a, b, col) => {
+      sortRows(activeDetails, (a, b, col) => {
         if (col === 'quantity') return compareValues(a.quantity, b.quantity, 'number')
         return compareValues(a[col as keyof ProdRecDetail], b[col as keyof ProdRecDetail], 'string')
       }),
-    [form.prodRecAtJobWorkerDetails, sortRows]
+    [activeDetails, sortRows]
   )
   const getOrigIdx = useRowIndexLookup(form.prodRecAtJobWorkerDetails)
 
@@ -161,6 +164,7 @@ export function ProdRecAtJobWorkerEditPage() {
     const rowBatch = (row.batchNo || '').trim().toLowerCase()
     const dupFound = form.prodRecAtJobWorkerDetails.some(
       (ex, i) =>
+        !ex.isDeleted &&
         i !== idx &&
         ex.itemMasterId === item.itemMasterId &&
         (ex.batchNo || '').trim().toLowerCase() === rowBatch
@@ -169,13 +173,8 @@ export function ProdRecAtJobWorkerEditPage() {
       setAlert({ type: 'warning', message: 'This Item Already Exist,Please Select Diff. Item' })
       return
     }
-    if (row.prodRecAtJobWorkerDetailsId > 0) {
-      const oldId = row.prodRecAtJobWorkerDetailsId
-      setSwappedDeleteIds((prev) => (prev.includes(oldId) ? prev : [...prev, oldId]))
-    }
-    setForm((prev) => ({
-      ...prev,
-      prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.map((d, i) =>
+    setForm((prev) => {
+      const nextDetails = prev.prodRecAtJobWorkerDetails.map((d, i) =>
         i === idx
           ? {
             ...d,
@@ -192,8 +191,15 @@ export function ProdRecAtJobWorkerEditPage() {
             unit: item.unit || d.unit,
           }
           : d
-      ),
-    }))
+      )
+      if (row.prodRecAtJobWorkerDetailsId > 0) {
+        nextDetails.push({ ...row, isDeleted: true })
+      }
+      return {
+        ...prev,
+        prodRecAtJobWorkerDetails: nextDetails,
+      }
+    })
   }
 
   const applyRowPallet = (idx: number, match: PalletRaw) => {
@@ -268,7 +274,7 @@ export function ProdRecAtJobWorkerEditPage() {
 
   useEffect(() => {
     let active = true
-    setSwappedDeleteIds([])
+    setSelectedRows(new Set())
     setLocationLockedByPallet(false)
     setItemSearch('')
     setBatchNoInput('')
@@ -293,6 +299,12 @@ export function ProdRecAtJobWorkerEditPage() {
           setForm({
             ...createEmptyForm(),
             ...res.data,
+            companyMasterId: Number(res.data.companyMasterId || 0),
+            companyName: res.data.companyName || '',
+            branchGodownMasterId: Number(res.data.branchGodownMasterId || 0),
+            branchGodownName: res.data.branchGodownName || '',
+            godownMasterId: Number(res.data.godownMasterId || 0),
+            godownName: res.data.godownName || '',
             prodRecAtJobWorkerDetails: res.data.prodRecAtJobWorkerDetails || [],
           })
         } else {
@@ -329,7 +341,7 @@ export function ProdRecAtJobWorkerEditPage() {
       const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
       const dupFound = res.data.some((d) =>
         form.prodRecAtJobWorkerDetails.some(
-          (ex) => ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
+          (ex) => !ex.isDeleted && ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
         )
       )
       if (dupFound) {
@@ -339,12 +351,12 @@ export function ProdRecAtJobWorkerEditPage() {
       setForm((prev) => {
         const alreadyInPrev = res.data!.some((d) =>
           prev.prodRecAtJobWorkerDetails.some(
-            (ex) => ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
+            (ex) => !ex.isDeleted && ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
           )
         )
         if (alreadyInPrev) return prev
         const headerLocConflict = prev.palletMasterId > 0 && prev.locationMasterId > 0
-          ? findPalletLocationConflict(prev.prodRecAtJobWorkerDetails, -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
+          ? findPalletLocationConflict(prev.prodRecAtJobWorkerDetails.filter((ex) => !ex.isDeleted), -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
           : undefined
         return {
           ...prev,
@@ -375,11 +387,11 @@ export function ProdRecAtJobWorkerEditPage() {
   const existingItemIds = useMemo(
     () =>
       new Set(
-        form.prodRecAtJobWorkerDetails
+        activeDetails
           .filter((d) => d.itemMasterId > 0 && !(d.batchNo || '').trim())
           .map((d) => d.itemMasterId)
       ),
-    [form.prodRecAtJobWorkerDetails]
+    [activeDetails]
   )
 
   const addMultipleItems = (selected: { id: number; label: string; subLabel?: string; raw: ReceiptItemOptionRaw }[]) => {
@@ -537,49 +549,78 @@ export function ProdRecAtJobWorkerEditPage() {
     }))
   }
 
-  const {
-    selectedRows,
-    toggleRowSelect,
-    toggleSelectAllRows,
-    clearSelection,
-    bulkDeleteSelected,
-  } = useDetailRowSelection({
-    rows: form.prodRecAtJobWorkerDetails,
-    endpoint: API_ENDPOINTS.details(API_ENDPOINTS.PROD_REC_JOB_WORKERS),
-    getDetailId: (d) => Number(d.prodRecAtJobWorkerDetailsId || 0),
-    isSelectable: (d) => Number(d.usedQuantity || 0) <= 0,
-    setAlert,
-    onRemoved: (removeSet) => {
+  const clearSelection = useCallback(() => {
+    setSelectedRows(new Set())
+  }, [])
+
+  const toggleRowSelect = useCallback((idx: number) => {
+    setSelectedRows((prev) => {
+      const next = new Set(prev)
+      if (next.has(idx)) next.delete(idx)
+      else next.add(idx)
+      return next
+    })
+  }, [])
+
+  const toggleSelectAllRows = useCallback(
+    (checked: boolean) => {
+      if (!checked) {
+        setSelectedRows(new Set())
+        return
+      }
+      const next = new Set<number>()
+      form.prodRecAtJobWorkerDetails.forEach((row, idx) => {
+        if (!row.isDeleted && Number(row.usedQuantity || 0) <= 0) next.add(idx)
+      })
+      setSelectedRows(next)
+    },
+    [form.prodRecAtJobWorkerDetails]
+  )
+
+  const bulkDeleteSelected = () => {
+    const indices = Array.from(selectedRows).filter(
+      (idx) =>
+        idx >= 0 &&
+        idx < form.prodRecAtJobWorkerDetails.length &&
+        !form.prodRecAtJobWorkerDetails[idx].isDeleted &&
+        Number(form.prodRecAtJobWorkerDetails[idx].usedQuantity || 0) <= 0
+    )
+    if (indices.length === 0) return
+    const removeSet = new Set(indices)
+    clearRowErrors()
+    clearSelection()
+    setForm((prev) => ({
+      ...prev,
+      prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails
+        .map((d, i) => (removeSet.has(i) ? (d.prodRecAtJobWorkerDetailsId > 0 ? { ...d, isDeleted: true } : null) : d))
+        .filter((d): d is ProdRecDetail => d !== null),
+    }))
+  }
+
+  const removeDetail = (idx: number, detail: ProdRecDetail) => {
+    clearRowErrors()
+    clearSelection()
+    if (detail.prodRecAtJobWorkerDetailsId > 0) {
       setForm((prev) => ({
         ...prev,
-        prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.filter((_, i) => !removeSet.has(i)),
+        prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.map((d, i) =>
+          i === idx ? { ...d, isDeleted: true } : d
+        ),
       }))
-      clearRowErrors()
-    },
-  })
-
-  const removeDetail = (idx: number, detail: ProdRecDetail) =>
-    removeDetailRow({
-      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.PROD_REC_JOB_WORKERS),
-      rowCount: form.prodRecAtJobWorkerDetails.length,
-      detailId: detail.prodRecAtJobWorkerDetailsId,
-      setAlert,
-      onRemoved: () => {
-        clearRowErrors()
-        clearSelection()
-        setForm((prev) => ({
-          ...prev,
-          prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.filter((_, i) => i !== idx),
-        }))
-      },
-    })
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        prodRecAtJobWorkerDetails: prev.prodRecAtJobWorkerDetails.filter((_, i) => i !== idx),
+      }))
+    }
+  }
 
   const isLocked = isEdit && Number(form.usedQuantity || 0) > 0
   const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
 
   const totalQty = useMemo(
-    () => round3(form.prodRecAtJobWorkerDetails.reduce((sum, d) => sum + Number(d.quantity || 0), 0)),
-    [form.prodRecAtJobWorkerDetails]
+    () => round3(activeDetails.reduce((sum, d) => sum + Number(d.quantity || 0), 0)),
+    [activeDetails]
   )
 
   const handleSave = async (e: FormEvent) => {
@@ -606,6 +647,7 @@ export function ProdRecAtJobWorkerEditPage() {
     let firstBusinessError: string | null = null
     for (let i = 0; i < form.prodRecAtJobWorkerDetails.length; i++) {
       const row = form.prodRecAtJobWorkerDetails[i]
+      if (row.isDeleted) continue
       const rowNo = i + 1
       if (!row.itemMasterId || row.itemMasterId <= 0) errs[`row_${i}_item`] = 'Required'
       if (!row.batchNo || row.batchNo.replace(/\s+/g, '').length === 0) errs[`row_${i}_batchNo`] = 'Required'
@@ -618,8 +660,8 @@ export function ProdRecAtJobWorkerEditPage() {
       if (!firstBusinessError) {
         if (resolvedPalletId > 0 && resolvedLocationId > 0) {
           const conflict = findPalletLocationConflict(
-            form.prodRecAtJobWorkerDetails,
-            i,
+            activeDetails,
+            activeDetails.indexOf(row),
             resolvedPalletId,
             resolvedLocationId,
             form.palletMasterId,
@@ -641,7 +683,7 @@ export function ProdRecAtJobWorkerEditPage() {
       return
     }
     setFieldErrors({})
-    if (form.prodRecAtJobWorkerDetails.length === 0) {
+    if (activeDetails.length === 0) {
       setAlert({ type: 'error', message: 'Please Enter Atleast one Item.' })
       return
     }
@@ -650,53 +692,22 @@ export function ProdRecAtJobWorkerEditPage() {
       return
     }
 
-    const payload: ProdRecForm = {
-      ...form,
-      prodRecAtJobWorkerDetails: form.prodRecAtJobWorkerDetails.map((d) => ({
-        ...d,
-        divisionMasterId: form.divisionMasterId,
-        palletMasterId: d.palletMasterId,
-        palletName: d.palletName,
-        locationMasterId: d.locationMasterId,
-        locationName: d.locationName,
-      })),
+    const { prodRecAtJobWorkerDetails, ...header } = form
+    const payload = {
+      ...header,
+      prodRecAtJobWorkerDetailsJson: JSON.stringify(
+        prodRecAtJobWorkerDetails.map((d) => ({
+          ...d,
+          divisionMasterId: form.divisionMasterId,
+          isDeleted: Boolean(d.isDeleted),
+        }))
+      ),
     }
 
     setSaving(true)
     try {
       const res = await commonService.save(API_ENDPOINTS.PROD_REC_JOB_WORKERS, payload)
       if (res.code === 200) {
-        const failedIds: number[] = []
-        for (const oldId of swappedDeleteIds) {
-          try {
-            const delRes = await api.del(`${API_ENDPOINTS.details(API_ENDPOINTS.PROD_REC_JOB_WORKERS)}/${oldId}`)
-            if (delRes.code !== 200) failedIds.push(oldId)
-          } catch {
-            failedIds.push(oldId)
-          }
-        }
-        setSwappedDeleteIds(failedIds)
-        if (failedIds.length > 0) {
-          if (isEdit && numericId > 0) {
-            try {
-              const reloadRes = await commonService.getById<ProdRecForm>(API_ENDPOINTS.PROD_REC_JOB_WORKERS, numericId)
-              if (reloadRes.code === 200 && reloadRes.data) {
-                setForm({
-                  ...createEmptyForm(),
-                  ...reloadRes.data,
-                  prodRecAtJobWorkerDetails: reloadRes.data.prodRecAtJobWorkerDetails || [],
-                })
-              }
-            } catch {
-              // Keep warning banner visible
-            }
-          }
-          setAlert({
-            type: 'error',
-            message: `Receipt saved, but old replaced row(s) (${failedIds.join(', ')}) could not be deleted. Please remove duplicate item manually.`,
-          })
-          return
-        }
         navigate('/transactions/prod-rec-job-workers', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save receipt.' })
@@ -731,8 +742,8 @@ export function ProdRecAtJobWorkerEditPage() {
             <TransactionHeaderCard
               controller="ProdRecAtJobWorker"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={form.companyName || user?.companyName || ''}
-              branchName={form.branchGodownName || user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled={isEdit}
@@ -835,9 +846,9 @@ export function ProdRecAtJobWorkerEditPage() {
             />
 
             <CollapsibleCard
-              title="Job Worker Receipt Details"
+              title="Product Details"
               bodyClassName=""
-              collapsedSummary={`${form.prodRecAtJobWorkerDetails.length} item${form.prodRecAtJobWorkerDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
+              collapsedSummary={`${activeDetails.length} item${activeDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
               headerCenter={
                 <div className="flex flex-1 max-w-md items-center gap-2">
                   {selectedRows.size > 0 && !isLocked && (
@@ -846,7 +857,7 @@ export function ProdRecAtJobWorkerEditPage() {
                       onClick={bulkDeleteSelected}
                       title={`Delete ${selectedRows.size} selected row(s)`}
                       aria-label={`Delete ${selectedRows.size} selected row(s)`}
-                      className="wms-icon-btn wms-icon-delete !h-[35px] !w-auto gap-1.5 px-2.5 shrink-0"
+                      className="wms-icon-btn wms-icon-delete !h-[var(--wms-control-h)] !w-auto gap-1.5 px-2.5 shrink-0"
                     >
                       <FontAwesomeIcon icon={faTrash} />
                       <span className="text-xs font-semibold tabular-nums">{selectedRows.size}</span>
@@ -875,9 +886,9 @@ export function ProdRecAtJobWorkerEditPage() {
                   const id = Number(d.prodRecAtJobWorkerDetailsId || 0)
                   return id > 0 ? `id-${id}` : `idx-${getOrigIdx(d)}`
                 }}
-                tableClassName="min-w-[980px]"
+                tableClassName="min-w-[920px]"
                 showSrNo
-                floatingActions
+                compact
                 selectedIndices={!isLocked ? selectedRows : undefined}
                 isRowSelectable={(d) => Number(d.usedQuantity || 0) <= 0}
                 onToggleSelect={toggleRowSelect}
@@ -886,7 +897,7 @@ export function ProdRecAtJobWorkerEditPage() {
                 renderSortIcon={renderSortIcon}
                 emptyTitle="No line items added yet"
                 emptyHint="Search an item above or scan a QR code to add rows."
-                mobileSummaryLeft={`Total Items (${form.prodRecAtJobWorkerDetails.length})`}
+                mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
                 columns={buildReceiptDetailColumns({
                   getOrigIdx,

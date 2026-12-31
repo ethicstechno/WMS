@@ -325,6 +325,12 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
   }
 
   const showQrButton = Boolean(onQrClick && !(hideQrWhenDisabled && (qrDisabled ?? disabled)))
+  const showInlineQr = showQrButton && !dropdownMode
+  const showSideQr = showQrButton && dropdownMode
+  const hasRightAdornment =
+    loading ||
+    Boolean(input && !disabled && onClear) ||
+    Boolean(showChevron && !disabled)
   const displayError = formatFieldError(error, label)
 
   return (
@@ -334,110 +340,123 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
       )}
-      <div className={showQrButton ? 'flex items-center gap-1' : undefined}>
-      <div ref={inputWrapRef} className={showQrButton ? 'relative min-w-0 flex-1' : 'relative'}>
-        {dropdownMode ? (
-          <button
-            ref={triggerBtnRef}
-            type="button"
-            disabled={disabled}
-            title={value || undefined}
-            onClick={() => {
-              if (!open) setMenuSearch('')
-              setOpen((o) => !o)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault()
-                if (!open) {
-                  setMenuSearch('')
-                  setOpen(true)
-                }
-              }
-            }}
-            className={`wms-input flex w-full items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400 ${error ? 'wms-input-error' : ''}`}
-          >
-            <span className={value ? 'truncate text-slate-800 dark:text-slate-100' : 'truncate text-slate-400 dark:text-slate-500'}>
-              {value || placeholder}
-            </span>
-            <FontAwesomeIcon
-              icon={faChevronDown}
-              className={`shrink-0 text-[10px] text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
-            />
-          </button>
-        ) : (
-          <>
-            <FontAwesomeIcon
-              icon={loading ? faSpinner : faSearch}
-              spin={loading}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"
-            />
-            <input
-              type="text"
-              value={input ?? ''}
+      <div className={showSideQr ? 'flex items-center gap-1' : undefined}>
+        <div ref={inputWrapRef} className={showSideQr ? 'relative min-w-0 flex-1' : 'relative'}>
+          {dropdownMode ? (
+            <button
+              ref={triggerBtnRef}
+              type="button"
               disabled={disabled}
-              required={required}
-              placeholder={placeholder}
-              title={input || undefined}
-              onFocus={() => {
-                if (input && input === (value ?? '') && minChars > 0) {
-                  return
+              title={value || undefined}
+              onClick={() => {
+                if (!open) setMenuSearch('')
+                setOpen((o) => !o)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  if (!open) {
+                    setMenuSearch('')
+                    setOpen(true)
+                  }
                 }
-                setOpen(true)
               }}
-              onChange={(e) => {
-                setInput(e.target.value)
-                setOpen(true)
-              }}
-              onKeyDown={handleKeyDown}
-              className={`wms-input pl-8 pr-8 ${error ? 'wms-input-error' : ''}`}
-            />
-            {input && !disabled && onClear ? (
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => {
-                  reqIdRef.current += 1
-                  abortRef.current?.abort()
-                  setLoading(false)
-                  setLoadingMore(false)
-                  loadingMoreRef.current = false
-                  setInput('')
-                  setOptions([])
-                  setTotal(0)
-                  setPage(1)
-                  onClear()
-                }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-              >
-                <FontAwesomeIcon icon={faXmark} className="text-xs" />
-              </button>
-            ) : (
-              showChevron && !disabled && (
+              className={`wms-input flex w-full items-center justify-between gap-1 pl-2 pr-1.5 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400 ${error ? 'wms-input-error' : ''}`}
+            >
+              <span className={value ? 'truncate text-slate-800 dark:text-slate-100' : 'truncate text-slate-400 dark:text-slate-500'}>
+                {value || placeholder}
+              </span>
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                className={`shrink-0 text-[9px] text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+              />
+            </button>
+          ) : (
+            <>
+              {showInlineQr && (
                 <button
                   type="button"
                   tabIndex={-1}
-                  onClick={() => setOpen((o) => !o)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  disabled={qrDisabled ?? disabled}
+                  title={qrTitle}
+                  onClick={onQrClick}
+                  className="absolute left-0.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-brand-600 transition hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-400 dark:hover:bg-brand-950/60 dark:hover:text-brand-300"
                 >
-                  <FontAwesomeIcon icon={faChevronDown} className="text-[10px]" />
+                  <FontAwesomeIcon icon={faQrcode} className="text-[11px]" />
                 </button>
-              )
-            )}
-          </>
+              )}
+              <input
+                type="text"
+                value={input ?? ''}
+                disabled={disabled}
+                required={required}
+                placeholder={placeholder}
+                title={input || undefined}
+                onFocus={() => {
+                  if (input && input === (value ?? '') && minChars > 0) {
+                    return
+                  }
+                  setOpen(true)
+                }}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  setOpen(true)
+                }}
+                onKeyDown={handleKeyDown}
+                className={`wms-input ${showInlineQr ? 'pl-6' : ''} ${hasRightAdornment ? 'pr-4' : 'pr-1.5'} ${error ? 'wms-input-error' : ''}`}
+              />
+              {loading ? (
+                <FontAwesomeIcon
+                  icon={faSpinner}
+                  spin
+                  className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
+                />
+              ) : input && !disabled && onClear ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => {
+                    reqIdRef.current += 1
+                    abortRef.current?.abort()
+                    setLoading(false)
+                    setLoadingMore(false)
+                    loadingMoreRef.current = false
+                    setInput('')
+                    setOptions([])
+                    setTotal(0)
+                    setPage(1)
+                    onClear()
+                  }}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
+                </button>
+              ) : (
+                showChevron && !disabled && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setOpen((o) => !o)}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <FontAwesomeIcon icon={faChevronDown} className="text-[9px]" />
+                  </button>
+                )
+              )}
+            </>
+          )}
+        </div>
+        {showSideQr && (
+          <button
+            type="button"
+            disabled={qrDisabled ?? disabled}
+            title={qrTitle}
+            onClick={onQrClick}
+            className="wms-btn-qr shrink-0"
+          >
+            <FontAwesomeIcon icon={faQrcode} />
+          </button>
         )}
-      </div>
-      {showQrButton && (
-        <button
-          type="button"
-          disabled={qrDisabled ?? disabled}
-          title={qrTitle}
-          onClick={onQrClick}
-          className="wms-btn-qr shrink-0"
-        >
-          <FontAwesomeIcon icon={faQrcode} />
-        </button>
-      )}
       </div>
       {displayError && <span className="wms-field-error">{displayError}</span>}
 
@@ -499,12 +518,11 @@ export function AsyncLookupInput<T = Record<string, unknown>>({
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => selectOption(opt)}
-                    className={`flex w-full flex-col items-start border-b border-slate-50 px-3 py-2 text-left text-xs transition last:border-b-0 dark:border-slate-800 ${
-                      isActive ? 'bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-950/60 dark:ring-brand-700' : 'hover:bg-brand-50 dark:hover:bg-slate-800'
-                    }`}
+                    className={`flex w-full flex-col items-start border-b border-slate-200/80 px-2.5 py-1 text-left text-xs leading-tight transition last:border-b-0 dark:border-slate-700/70 ${isActive ? 'bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-950/60 dark:ring-brand-700' : 'hover:bg-brand-50 dark:hover:bg-slate-800'
+                      }`}
                   >
                     <span className="font-semibold text-slate-800 dark:text-slate-100">{opt.label}</span>
-                    {opt.subLabel && <span className="text-[11px] text-slate-500 dark:text-slate-400">{opt.subLabel}</span>}
+                    {opt.subLabel && <span className="text-[10.5px] leading-tight text-slate-500 dark:text-slate-400">{opt.subLabel}</span>}
                   </button>
                 )
               })}

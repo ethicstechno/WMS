@@ -944,7 +944,8 @@ CREATE PROCEDURE [WMS_PalletTransferInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -958,6 +959,20 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM PalletTransfer WITH(NOLOCK) WHERE PalletTransferId = @palletTransferId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM PalletTransfer WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'PalletTransfer', @companyMasterId, 0, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO PalletTransfer 
 		(	
 			CompanyMasterId,
@@ -1031,6 +1046,118 @@ BEGIN
 
 			SET @returnValue = @palletTransferId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(PalletTransferDetailsId, 0) AS PalletTransferDetailsId,
+			ItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			Unit,
+			BatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			ISNULL(DocumentDetailsId, 0) AS DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #PTDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			PalletTransferDetailsId      NUMERIC(18,0) '$.palletTransferDetailsId',
+			ItemMasterId                 NUMERIC(18,0) '$.itemMasterId',
+			Quantity                     NUMERIC(18,3) '$.quantity',
+			PreQuantity                  NUMERIC(18,3) '$.preQuantity',
+			PendingQuantity              NUMERIC(18,3) '$.pendingQuantity',
+			Unit                         VARCHAR(10)   '$.unit',
+			BatchNo                      VARCHAR(10)   '$.batchNo',
+			ReferanceBatchDetailsStockId NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                VARCHAR(100)  '$.referanceType',
+			Remarks                      VARCHAR(250)  '$.remarks',
+			DocumentDetailsId            NUMERIC(18,0) '$.documentDetailsId',
+			DocumentType                 VARCHAR(100)  '$.documentType',
+			DivisionMasterId             NUMERIC(18,0) '$.divisionMasterId',
+			IsDeleted                    BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #PTDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@docDetId NUMERIC(18,0),
+				@docType VARCHAR(100),
+				@divId NUMERIC(18,0),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = PalletTransferDetailsId,
+				@itemId = ItemMasterId,
+				@qty = Quantity,
+				@preQty = PreQuantity,
+				@pendQty = PendingQuantity,
+				@unit = Unit,
+				@batchNo = BatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@docDetId = DocumentDetailsId,
+				@docType = DocumentType,
+				@divId = DivisionMasterId,
+				@isDel = IsDeleted
+			FROM #PTDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_PalletTransferDetailsDelete]
+					@palletTransferDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_PalletTransferDetailsInsertUpdate]
+					@palletTransferDetailsId = @dId,
+					@palletTransferId = @returnValue,
+					@itemMasterId = @itemId,
+					@quantity = @qty,
+					@preQuantity = @preQty,
+					@pendingQuantity = @pendQty,
+					@unit = @unit,
+					@batchNo = @batchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@documentDetailsId = @docDetId,
+					@documentType = @docType,
+					@divisionMasterId = @divId,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #PTDetails;
 	END
 
 	
@@ -1500,7 +1627,8 @@ CREATE PROCEDURE [WMS_LocationTransferInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -1514,6 +1642,20 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM locationTransfer WITH(NOLOCK) WHERE locationTransferId = @locationTransferId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM LocationTransfer WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'LocationTransfer', @companyMasterId, 0, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO LocationTransfer 
 		(	
 			CompanyMasterId,
@@ -1588,6 +1730,118 @@ BEGIN
 			SET @returnValue = @locationTransferId
 
 	END	
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(LocationTransferDetailsId, 0) AS LocationTransferDetailsId,
+			ItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			Unit,
+			BatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			ISNULL(DocumentDetailsId, 0) AS DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #LTDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			LocationTransferDetailsId    NUMERIC(18,0) '$.locationTransferDetailsId',
+			ItemMasterId                 NUMERIC(18,0) '$.itemMasterId',
+			Quantity                     NUMERIC(18,3) '$.quantity',
+			PreQuantity                  NUMERIC(18,3) '$.preQuantity',
+			PendingQuantity              NUMERIC(18,3) '$.pendingQuantity',
+			Unit                         VARCHAR(10)   '$.unit',
+			BatchNo                      VARCHAR(10)   '$.batchNo',
+			ReferanceBatchDetailsStockId NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                VARCHAR(100)  '$.referanceType',
+			Remarks                      VARCHAR(250)  '$.remarks',
+			DocumentDetailsId            NUMERIC(18,0) '$.documentDetailsId',
+			DocumentType                 VARCHAR(100)  '$.documentType',
+			DivisionMasterId             NUMERIC(18,0) '$.divisionMasterId',
+			IsDeleted                    BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #LTDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@docDetId NUMERIC(18,0),
+				@docType VARCHAR(100),
+				@divId NUMERIC(18,0),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = LocationTransferDetailsId,
+				@itemId = ItemMasterId,
+				@qty = Quantity,
+				@preQty = PreQuantity,
+				@pendQty = PendingQuantity,
+				@unit = Unit,
+				@batchNo = BatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@docDetId = DocumentDetailsId,
+				@docType = DocumentType,
+				@divId = DivisionMasterId,
+				@isDel = IsDeleted
+			FROM #LTDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_LocationTransferDetailsDelete]
+					@locationTransferDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_LocationTransferDetailsInsertUpdate]
+					@locationTransferDetailsId = @dId,
+					@locationTransferId = @returnValue,
+					@itemMasterId = @itemId,
+					@quantity = @qty,
+					@preQuantity = @preQty,
+					@pendingQuantity = @pendQty,
+					@unit = @unit,
+					@batchNo = @batchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@documentDetailsId = @docDetId,
+					@documentType = @docType,
+					@divisionMasterId = @divId,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #LTDetails;
+	END
 
 	RETURN @returnValue
 	SET NOCOUNT OFF
@@ -2053,7 +2307,8 @@ CREATE PROCEDURE [WMS_ItemConvertInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -2067,6 +2322,20 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM ItemConvert WITH(NOLOCK) WHERE ItemConvertId = @itemConvertId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM ItemConvert WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'ItemConvert', @companyMasterId, 0, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO ItemConvert 
 		(	
 			CompanyMasterId,
@@ -2140,6 +2409,163 @@ BEGIN
 
 			SET @returnValue = @itemConvertId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(ItemConvertDetailsId, 0) AS ItemConvertDetailsId,
+			ItemMasterId,
+			ToItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(InwardQuantity, 0) AS InwardQuantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			Unit,
+			InwardUnit,
+			BatchNo,
+			InwardBatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			ISNULL(DocumentDetailsId, 0) AS DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			PalletMasterId,
+			LocationMasterId,
+			ToPalletMasterId,
+			ToLocationMasterId,
+			ISNULL(IReferanceBatchDetailsStockId, 0) AS IReferanceBatchDetailsStockId,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #ICDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			ItemConvertDetailsId          NUMERIC(18,0) '$.itemConvertDetailsId',
+			ItemMasterId                  NUMERIC(18,0) '$.itemMasterId',
+			ToItemMasterId                NUMERIC(18,0) '$.toItemMasterId',
+			Quantity                      NUMERIC(18,3) '$.quantity',
+			InwardQuantity                NUMERIC(18,3) '$.inwardQuantity',
+			PreQuantity                   NUMERIC(18,3) '$.preQuantity',
+			PendingQuantity               NUMERIC(18,3) '$.pendingQuantity',
+			Unit                          VARCHAR(10)   '$.unit',
+			InwardUnit                    VARCHAR(10)   '$.inwardUnit',
+			BatchNo                       VARCHAR(10)   '$.batchNo',
+			InwardBatchNo                 VARCHAR(10)   '$.inwardBatchNo',
+			ReferanceBatchDetailsStockId  NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                 VARCHAR(100)  '$.referanceType',
+			Remarks                       VARCHAR(250)  '$.remarks',
+			DocumentDetailsId             NUMERIC(18,0) '$.documentDetailsId',
+			DocumentType                  VARCHAR(100)  '$.documentType',
+			DivisionMasterId              NUMERIC(18,0) '$.divisionMasterId',
+			PalletMasterId                NUMERIC(18,0) '$.palletMasterId',
+			LocationMasterId              NUMERIC(18,0) '$.locationMasterId',
+			ToPalletMasterId              NUMERIC(18,0) '$.toPalletMasterId',
+			ToLocationMasterId            NUMERIC(18,0) '$.toLocationMasterId',
+			IReferanceBatchDetailsStockId NUMERIC(18,0) '$.ireferanceBatchDetailsStockId',
+			IsDeleted                     BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #ICDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@toItemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@inwQty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@inwUnit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@inwBatchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@docDetId NUMERIC(18,0),
+				@docType VARCHAR(100),
+				@divId NUMERIC(18,0),
+				@palId NUMERIC(18,0),
+				@locId NUMERIC(18,0),
+				@toPalId NUMERIC(18,0),
+				@toLocId NUMERIC(18,0),
+				@iRefStockId NUMERIC(18,0),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = ItemConvertDetailsId,
+				@itemId = ItemMasterId,
+				@toItemId = ToItemMasterId,
+				@qty = Quantity,
+				@inwQty = InwardQuantity,
+				@preQty = PreQuantity,
+				@pendQty = PendingQuantity,
+				@unit = Unit,
+				@inwUnit = InwardUnit,
+				@batchNo = BatchNo,
+				@inwBatchNo = InwardBatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@docDetId = DocumentDetailsId,
+				@docType = DocumentType,
+				@divId = DivisionMasterId,
+				@palId = PalletMasterId,
+				@locId = LocationMasterId,
+				@toPalId = ToPalletMasterId,
+				@toLocId = ToLocationMasterId,
+				@iRefStockId = IReferanceBatchDetailsStockId,
+				@isDel = IsDeleted
+			FROM #ICDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_ItemConvertDetailsDelete]
+					@itemConvertDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_ItemConvertDetailsInsertUpdate]
+					@itemConvertDetailsId = @dId,
+					@itemConvertId = @returnValue,
+					@itemMasterId = @itemId,
+					@toItemMasterId = @toItemId,
+					@quantity = @qty,
+					@inwardQuantity = @inwQty,
+					@preQuantity = @preQty,
+					@pendingQuantity = @pendQty,
+					@unit = @unit,
+					@inwardUnit = @inwUnit,
+					@batchNo = @batchNo,
+					@inwardBatchNo = @inwBatchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@documentDetailsId = @docDetId,
+					@documentType = @docType,
+					@divisionMasterId = @divId,
+					@palletMasterId = @palId,
+					@locationMasterId = @locId,
+					@toPalletMasterId = @toPalId,
+					@toLocationMasterId = @toLocId,
+					@iReferanceBatchDetailsStockId = @iRefStockId,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #ICDetails;
 	END
 
 	
@@ -2949,7 +3375,8 @@ CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -2963,6 +3390,20 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM ItemConvertProdRecAtJobWorker WITH(NOLOCK) WHERE ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM ItemConvertProdRecAtJobWorker WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'ItemConvertProdRecAtJobWorker', @companyMasterId, 0, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO ItemConvertProdRecAtJobWorker 
 		(	
 			CompanyMasterId,
@@ -3036,6 +3477,163 @@ BEGIN
 
 			SET @returnValue = @itemConvertProdRecAtJobWorkerId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(ItemConvertProdRecAtJobWorkerDetailsId, 0) AS ItemConvertProdRecAtJobWorkerDetailsId,
+			ItemMasterId,
+			ToItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(InwardQuantity, 0) AS InwardQuantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			Unit,
+			InwardUnit,
+			BatchNo,
+			InwardBatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			ISNULL(DocumentDetailsId, 0) AS DocumentDetailsId,
+			DocumentType,
+			DivisionMasterId,
+			PalletMasterId,
+			LocationMasterId,
+			ToPalletMasterId,
+			ToLocationMasterId,
+			ISNULL(IReferanceBatchDetailsStockId, 0) AS IReferanceBatchDetailsStockId,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #ICPJWDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			ItemConvertProdRecAtJobWorkerDetailsId NUMERIC(18,0) '$.itemConvertProdRecAtJobWorkerDetailsId',
+			ItemMasterId                           NUMERIC(18,0) '$.itemMasterId',
+			ToItemMasterId                         NUMERIC(18,0) '$.toItemMasterId',
+			Quantity                               NUMERIC(18,3) '$.quantity',
+			InwardQuantity                         NUMERIC(18,3) '$.inwardQuantity',
+			PreQuantity                            NUMERIC(18,3) '$.preQuantity',
+			PendingQuantity                        NUMERIC(18,3) '$.pendingQuantity',
+			Unit                                   VARCHAR(10)   '$.unit',
+			InwardUnit                             VARCHAR(10)   '$.inwardUnit',
+			BatchNo                                VARCHAR(10)   '$.batchNo',
+			InwardBatchNo                          VARCHAR(10)   '$.inwardBatchNo',
+			ReferanceBatchDetailsStockId           NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                          VARCHAR(100)  '$.referanceType',
+			Remarks                                VARCHAR(250)  '$.remarks',
+			DocumentDetailsId                      NUMERIC(18,0) '$.documentDetailsId',
+			DocumentType                           VARCHAR(100)  '$.documentType',
+			DivisionMasterId                       NUMERIC(18,0) '$.divisionMasterId',
+			PalletMasterId                         NUMERIC(18,0) '$.palletMasterId',
+			LocationMasterId                       NUMERIC(18,0) '$.locationMasterId',
+			ToPalletMasterId                       NUMERIC(18,0) '$.toPalletMasterId',
+			ToLocationMasterId                     NUMERIC(18,0) '$.toLocationMasterId',
+			IReferanceBatchDetailsStockId          NUMERIC(18,0) '$.ireferanceBatchDetailsStockId',
+			IsDeleted                              BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #ICPJWDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@toItemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@inwQty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@inwUnit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@inwBatchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@docDetId NUMERIC(18,0),
+				@docType VARCHAR(100),
+				@divId NUMERIC(18,0),
+				@palId NUMERIC(18,0),
+				@locId NUMERIC(18,0),
+				@toPalId NUMERIC(18,0),
+				@toLocId NUMERIC(18,0),
+				@iRefStockId NUMERIC(18,0),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = ItemConvertProdRecAtJobWorkerDetailsId,
+				@itemId = ItemMasterId,
+				@toItemId = ToItemMasterId,
+				@qty = Quantity,
+				@inwQty = InwardQuantity,
+				@preQty = PreQuantity,
+				@pendQty = PendingQuantity,
+				@unit = Unit,
+				@inwUnit = InwardUnit,
+				@batchNo = BatchNo,
+				@inwBatchNo = InwardBatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@docDetId = DocumentDetailsId,
+				@docType = DocumentType,
+				@divId = DivisionMasterId,
+				@palId = PalletMasterId,
+				@locId = LocationMasterId,
+				@toPalId = ToPalletMasterId,
+				@toLocId = ToLocationMasterId,
+				@iRefStockId = IReferanceBatchDetailsStockId,
+				@isDel = IsDeleted
+			FROM #ICPJWDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_ItemConvertProdRecAtJobWorkerDetailsDelete]
+					@itemConvertProdRecAtJobWorkerDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_ItemConvertProdRecAtJobWorkerDetailsInsertUpdate]
+					@itemConvertProdRecAtJobWorkerDetailsId = @dId,
+					@itemConvertProdRecAtJobWorkerId = @returnValue,
+					@itemMasterId = @itemId,
+					@toItemMasterId = @toItemId,
+					@quantity = @qty,
+					@inwardQuantity = @inwQty,
+					@preQuantity = @preQty,
+					@pendingQuantity = @pendQty,
+					@unit = @unit,
+					@inwardUnit = @inwUnit,
+					@batchNo = @batchNo,
+					@inwardBatchNo = @inwBatchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@documentDetailsId = @docDetId,
+					@documentType = @docType,
+					@divisionMasterId = @divId,
+					@palletMasterId = @palId,
+					@locationMasterId = @locId,
+					@toPalletMasterId = @toPalId,
+					@toLocationMasterId = @toLocId,
+					@iReferanceBatchDetailsStockId = @iRefStockId,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #ICPJWDetails;
 	END
 
 	
@@ -3842,7 +4440,8 @@ CREATE PROCEDURE [WMS_StockReceiptInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -3856,6 +4455,21 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM stockReceipt WITH(NOLOCK) WHERE stockReceiptId = @stockReceiptId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM stockReceipt WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND CategoryMasterId = @categoryMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'StockReceipt', @companyMasterId, @categoryMasterId, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO stockReceipt 
 		(	
 			CompanyMasterId,
@@ -3935,6 +4549,125 @@ BEGIN
 
 			set @returnValue = @stockReceiptId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(StockReceiptDetailsId, 0) AS StockReceiptDetailsId,
+			ItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			Unit,
+			BatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			DivisionMasterId,
+			PalletMasterId,
+			LocationMasterId,
+			BatchStatus,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #SRDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			StockReceiptDetailsId        NUMERIC(18,0) '$.stockReceiptDetailsId',
+			ItemMasterId                 NUMERIC(18,0) '$.itemMasterId',
+			Quantity                     NUMERIC(18,3) '$.quantity',
+			PendingQuantity              NUMERIC(18,3) '$.pendingQuantity',
+			PreQuantity                  NUMERIC(18,3) '$.preQuantity',
+			Unit                         VARCHAR(10)   '$.unit',
+			BatchNo                      VARCHAR(10)   '$.batchNo',
+			ReferanceBatchDetailsStockId NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                VARCHAR(100)  '$.referanceType',
+			Remarks                      VARCHAR(250)  '$.remarks',
+			DivisionMasterId             NUMERIC(18,0) '$.divisionMasterId',
+			PalletMasterId               NUMERIC(18,0) '$.palletMasterId',
+			LocationMasterId             NUMERIC(18,0) '$.locationMasterId',
+			BatchStatus                  VARCHAR(25)   '$.batchStatus',
+			IsDeleted                    BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #SRDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@divId NUMERIC(18,0),
+				@palId NUMERIC(18,0),
+				@locId NUMERIC(18,0),
+				@batchStatus VARCHAR(25),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = StockReceiptDetailsId,
+				@itemId = ItemMasterId,
+				@qty = Quantity,
+				@pendQty = PendingQuantity,
+				@preQty = PreQuantity,
+				@unit = Unit,
+				@batchNo = BatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@divId = DivisionMasterId,
+				@palId = PalletMasterId,
+				@locId = LocationMasterId,
+				@batchStatus = BatchStatus,
+				@isDel = IsDeleted
+			FROM #SRDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_StockReceiptDetailsDelete]
+					@stockReceiptDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_StockReceiptDetailsInsertUpdate]
+					@stockReceiptDetailsId = @dId,
+					@stockReceiptId = @returnValue,
+					@itemMasterId = @itemId,
+					@quantity = @qty,
+					@pendingQuantity = @pendQty,
+					@preQuantity = @preQty,
+					@unit = @unit,
+					@batchNo = @batchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@divisionMasterId = @divId,
+					@godownMasterId = @godownMasterId,
+					@partyAccountMasterId = @partyAccountMasterId,
+					@palletMasterId = @palId,
+					@locationMasterId = @locId,
+					@batchStatus = @batchStatus,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #SRDetails;
 	END
 
 	
@@ -4556,7 +5289,8 @@ CREATE PROCEDURE [WMS_ProdRecAtJobWorkerInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -4570,6 +5304,21 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM prodRecAtJobWorker WITH(NOLOCK) WHERE prodRecAtJobWorkerId = @prodRecAtJobWorkerId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM prodRecAtJobWorker WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND CategoryMasterId = @categoryMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'ProdRecAtJobWorker', @companyMasterId, @categoryMasterId, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO prodRecAtJobWorker 
 		(	
 			CompanyMasterId,
@@ -4649,6 +5398,125 @@ BEGIN
 
 			set @returnValue = @prodRecAtJobWorkerId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY CASE WHEN ISNULL(IsDeleted, 0) = 1 THEN 0 ELSE 1 END, (SELECT NULL)) AS RowNo,
+			ISNULL(ProdRecAtJobWorkerDetailsId, 0) AS ProdRecAtJobWorkerDetailsId,
+			ItemMasterId,
+			ISNULL(Quantity, 0) AS Quantity,
+			ISNULL(PendingQuantity, 0) AS PendingQuantity,
+			ISNULL(PreQuantity, 0) AS PreQuantity,
+			Unit,
+			BatchNo,
+			ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+			ReferanceType,
+			Remarks,
+			DivisionMasterId,
+			PalletMasterId,
+			LocationMasterId,
+			BatchStatus,
+			ISNULL(IsDeleted, 0) AS IsDeleted
+		INTO #PRDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			ProdRecAtJobWorkerDetailsId  NUMERIC(18,0) '$.prodRecAtJobWorkerDetailsId',
+			ItemMasterId                 NUMERIC(18,0) '$.itemMasterId',
+			Quantity                     NUMERIC(18,3) '$.quantity',
+			PendingQuantity              NUMERIC(18,3) '$.pendingQuantity',
+			PreQuantity                  NUMERIC(18,3) '$.preQuantity',
+			Unit                         VARCHAR(10)   '$.unit',
+			BatchNo                      VARCHAR(10)   '$.batchNo',
+			ReferanceBatchDetailsStockId NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+			ReferanceType                VARCHAR(100)  '$.referanceType',
+			Remarks                      VARCHAR(250)  '$.remarks',
+			DivisionMasterId             NUMERIC(18,0) '$.divisionMasterId',
+			PalletMasterId               NUMERIC(18,0) '$.palletMasterId',
+			LocationMasterId             NUMERIC(18,0) '$.locationMasterId',
+			BatchStatus                  VARCHAR(25)   '$.batchStatus',
+			IsDeleted                    BIT           '$.isDeleted'
+		);
+
+		DECLARE @i INT = 1;
+		DECLARE @maxRow INT = (SELECT COUNT(1) FROM #PRDetails);
+		DECLARE @dId NUMERIC(18,0),
+				@itemId NUMERIC(18,0),
+				@qty NUMERIC(18,3),
+				@pendQty NUMERIC(18,3),
+				@preQty NUMERIC(18,3),
+				@unit VARCHAR(10),
+				@batchNo VARCHAR(10),
+				@refStockId NUMERIC(18,0),
+				@refType VARCHAR(100),
+				@remarks VARCHAR(250),
+				@divId NUMERIC(18,0),
+				@palId NUMERIC(18,0),
+				@locId NUMERIC(18,0),
+				@batchStatus VARCHAR(25),
+				@isDel BIT,
+				@delOk BIT,
+				@detRet NUMERIC(18,0);
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = ProdRecAtJobWorkerDetailsId,
+				@itemId = ItemMasterId,
+				@qty = Quantity,
+				@pendQty = PendingQuantity,
+				@preQty = PreQuantity,
+				@unit = Unit,
+				@batchNo = BatchNo,
+				@refStockId = ReferanceBatchDetailsStockId,
+				@refType = ReferanceType,
+				@remarks = Remarks,
+				@divId = DivisionMasterId,
+				@palId = PalletMasterId,
+				@locId = LocationMasterId,
+				@batchStatus = BatchStatus,
+				@isDel = IsDeleted
+			FROM #PRDetails
+			WHERE RowNo = @i;
+
+			IF (@isDel = 1 OR @qty <= 0) AND @dId > 0
+			BEGIN
+				EXEC [WMS_ProdRecAtJobWorkerDetailsDelete]
+					@prodRecAtJobWorkerDetailsId = @dId,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+			ELSE IF @isDel = 0 AND @qty > 0
+			BEGIN
+				EXEC [WMS_ProdRecAtJobWorkerDetailsInsertUpdate]
+					@prodRecAtJobWorkerDetailsId = @dId,
+					@prodRecAtJobWorkerId = @returnValue,
+					@itemMasterId = @itemId,
+					@quantity = @qty,
+					@pendingQuantity = @pendQty,
+					@preQuantity = @preQty,
+					@unit = @unit,
+					@batchNo = @batchNo,
+					@referanceBatchDetailsStockId = @refStockId,
+					@referanceType = @refType,
+					@remarks = @remarks,
+					@divisionMasterId = @divId,
+					@godownMasterId = @godownMasterId,
+					@partyAccountMasterId = @partyAccountMasterId,
+					@palletMasterId = @palId,
+					@locationMasterId = @locId,
+					@batchStatus = @batchStatus,
+					@returnValue = @detRet OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #PRDetails;
 	END
 
 	
@@ -5266,7 +6134,8 @@ CREATE PROCEDURE [WMS_MaterialLoadingInsertUpdate]
 	@entryUserMasterId NUMERIC(18,0),
 	@entryVersion VARCHAR(12),
 	@returnValue NUMERIC(18,0) OUT,
-	@actionReason VARCHAR(1000) = NULL
+	@actionReason VARCHAR(1000) = NULL,
+	@detailsJson NVARCHAR(MAX) = NULL
 )
 WITH ENCRYPTION
 AS
@@ -5280,6 +6149,20 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM MaterialLoading WITH(NOLOCK) WHERE MaterialLoadingId = @materialLoadingId)
 	BEGIN
+		IF ISNULL(@documentNo, 0) <= 0
+		   OR EXISTS (
+		       SELECT 1
+		       FROM MaterialLoading WITH (NOLOCK)
+		       WHERE CompanyMasterId = @companyMasterId
+		         AND BranchGodownMasterId = @branchGodownMasterId
+		         AND YearId = @yearId
+		         AND DocumentNo = @documentNo
+		   )
+		BEGIN
+			DECLARE @nextDocumentNo BIGINT = 0;
+			EXEC [WMS_GetMaxDocumentNo] 'MaterialLoading', @companyMasterId, 0, @yearId, @nextDocumentNo OUTPUT, @branchGodownMasterId;
+			SET @documentNo = @nextDocumentNo;
+		END
 		INSERT INTO MaterialLoading 
 		(	
 			CompanyMasterId,
@@ -5350,6 +6233,178 @@ BEGIN
 
 			SET @returnValue = @materialLoadingId
 
+	END
+
+	IF @detailsJson IS NOT NULL AND ISJSON(@detailsJson) = 1
+	BEGIN
+		SELECT
+			ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS RowNo,
+			ISNULL(MaterialLoadingDetailsId, 0) AS MaterialLoadingDetailsId,
+			ItemMasterId,
+			ISNULL(LodingQty, 0) AS LodingQty,
+			ISNULL(BreakageQty, 0) AS BreakageQty,
+			ISNULL(ShortCloseQty, 0) AS ShortCloseQty,
+			Unit,
+			BatchNo,
+			ISNULL(SalesAdviceDetailsId, 0) AS SalesAdviceDetailsId,
+			ISNULL(SalesAdviceDetailsCalculationId, 0) AS SalesAdviceDetailsCalculationId,
+			DivisionMasterId,
+			PalletLinkJson
+		INTO #MLDetails
+		FROM OPENJSON(@detailsJson)
+		WITH (
+			MaterialLoadingDetailsId        NUMERIC(18,0) '$.materialLoadingDetailsId',
+			ItemMasterId                    NUMERIC(18,0) '$.itemMasterId',
+			LodingQty                       NUMERIC(18,3) '$.lodingQty',
+			BreakageQty                     NUMERIC(18,3) '$.breakageQty',
+			ShortCloseQty                   NUMERIC(18,3) '$.shortCloseQty',
+			Unit                            VARCHAR(10)   '$.unit',
+			BatchNo                         VARCHAR(10)   '$.batchNo',
+			SalesAdviceDetailsId            NUMERIC(18,0) '$.salesAdviceDetailsId',
+			SalesAdviceDetailsCalculationId NUMERIC(18,0) '$.salesAdviceDetailsCalculationId',
+			DivisionMasterId                NUMERIC(18,0) '$.divisionMasterId',
+			PalletLinkJson                  NVARCHAR(MAX) '$.materialLoadingDetailsPalletLink' AS JSON
+		);
+
+		DECLARE @i INT = 1, @maxRow INT = (SELECT COUNT(1) FROM #MLDetails);
+		DECLARE @dId NUMERIC(18,0), @itemId NUMERIC(18,0), @lodingQty NUMERIC(18,3),
+				@breakageQty NUMERIC(18,3), @shortCloseQty NUMERIC(18,3), @unit VARCHAR(10),
+				@batchNo VARCHAR(10), @saDetId NUMERIC(18,0), @saCalcId NUMERIC(18,0),
+				@divId NUMERIC(18,0), @linksJson NVARCHAR(MAX), @detRet NUMERIC(18,0), @delOk BIT;
+
+		WHILE @i <= @maxRow
+		BEGIN
+			SELECT
+				@dId = MaterialLoadingDetailsId,
+				@itemId = ItemMasterId,
+				@lodingQty = LodingQty,
+				@breakageQty = BreakageQty,
+				@shortCloseQty = ShortCloseQty,
+				@unit = Unit,
+				@batchNo = BatchNo,
+				@saDetId = SalesAdviceDetailsId,
+				@saCalcId = SalesAdviceDetailsCalculationId,
+				@divId = DivisionMasterId,
+				@linksJson = PalletLinkJson
+			FROM #MLDetails
+			WHERE RowNo = @i;
+
+			EXEC [WMS_MaterialLoadingDetailsInsertUpdate]
+				@materialLoadingDetailsId = @dId,
+				@materialLoadingId = @returnValue,
+				@itemMasterId = @itemId,
+				@lodingQty = @lodingQty,
+				@breakageQty = @breakageQty,
+				@shortCloseQty = @shortCloseQty,
+				@unit = @unit,
+				@batchNo = @batchNo,
+				@salesAdviceDetailsId = @saDetId,
+				@salesAdviceDetailsCalculationId = @saCalcId,
+				@divisionMasterId = @divId,
+				@returnValue = @detRet OUT,
+				@actionByUserMasterId = @entryUserMasterId,
+				@actionReason = @actionReason;
+
+			IF @linksJson IS NOT NULL AND ISJSON(@linksJson) = 1
+			BEGIN
+				SELECT
+					ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS LRowNo,
+					ISNULL(MaterialLoadingDetailsPalletLinkId, 0) AS MaterialLoadingDetailsPalletLinkId,
+					ISNULL(PalletMasterId, 0) AS PalletMasterId,
+					ISNULL(LocationMasterId, 0) AS LocationMasterId,
+					ISNULL(DocumentDetailsId, 0) AS DocumentDetailsId,
+					DocumentType,
+					ISNULL(ReferanceBatchDetailsStockId, 0) AS ReferanceBatchDetailsStockId,
+					ReferanceType,
+					ISNULL(Quantity, 0) AS Quantity,
+					ISNULL(LodingQty, 0) AS LodingQty,
+					ISNULL(BreakageQty, 0) AS BreakageQty,
+					ISNULL(PreQuantity, 0) AS PreQuantity
+				INTO #MLPalletLinks
+				FROM OPENJSON(@linksJson)
+				WITH (
+					MaterialLoadingDetailsPalletLinkId NUMERIC(18,0) '$.materialLoadingDetailsPalletLinkId',
+					PalletMasterId                     NUMERIC(18,3) '$.palletMasterId',
+					LocationMasterId                   NUMERIC(18,3) '$.locationMasterId',
+					DocumentDetailsId                  NUMERIC(18,3) '$.documentDetailsId',
+					DocumentType                       VARCHAR(100)  '$.documentType',
+					ReferanceBatchDetailsStockId       NUMERIC(18,0) '$.referanceBatchDetailsStockId',
+					ReferanceType                      VARCHAR(100)  '$.referanceType',
+					Quantity                           NUMERIC(18,3) '$.quantity',
+					LodingQty                          NUMERIC(18,3) '$.lodingQty',
+					BreakageQty                        NUMERIC(18,3) '$.breakageQty',
+					PreQuantity                        NUMERIC(18,3) '$.preQuantity'
+				);
+
+				DECLARE @j INT = 1, @maxLink INT = (SELECT COUNT(1) FROM #MLPalletLinks);
+				DECLARE @lId NUMERIC(18,0), @lPalId NUMERIC(18,3), @lLocId NUMERIC(18,3),
+						@lDocDetId NUMERIC(18,3), @lDocType VARCHAR(100), @lRefStockId NUMERIC(18,0),
+						@lRefType VARCHAR(100), @lQty NUMERIC(18,3), @lLoadQty NUMERIC(18,3),
+						@lBrkQty NUMERIC(18,3), @lPreQty NUMERIC(18,3), @linkRet NUMERIC(18,0);
+
+				WHILE @j <= @maxLink
+				BEGIN
+					SELECT
+						@lId = MaterialLoadingDetailsPalletLinkId,
+						@lPalId = PalletMasterId,
+						@lLocId = LocationMasterId,
+						@lDocDetId = DocumentDetailsId,
+						@lDocType = DocumentType,
+						@lRefStockId = ReferanceBatchDetailsStockId,
+						@lRefType = ReferanceType,
+						@lQty = Quantity,
+						@lLoadQty = LodingQty,
+						@lBrkQty = BreakageQty,
+						@lPreQty = PreQuantity
+					FROM #MLPalletLinks
+					WHERE LRowNo = @j;
+
+					EXEC [WMS_MaterialLoadingDetailsPalletLinkInsertUpdate]
+						@materialLoadingDetailsPalletLinkId = @lId,
+						@materialLoadingDetailsId = @detRet,
+						@materialLoadingId = @returnValue,
+						@palletMasterId = @lPalId,
+						@locationMasterId = @lLocId,
+						@documentDetailsId = @lDocDetId,
+						@documentType = @lDocType,
+						@referanceBatchDetailsStockId = @lRefStockId,
+						@referanceType = @lRefType,
+						@quantity = @lQty,
+						@lodingQty = @lLoadQty,
+						@breakageQty = @lBrkQty,
+						@preQuantity = @lPreQty,
+						@returnValue = @linkRet OUT,
+						@actionByUserMasterId = @entryUserMasterId,
+						@actionReason = @actionReason;
+
+					IF @lQty <= 0
+					BEGIN
+						EXEC [WMS_MaterialLoadingAdviceDetailsDelete]
+							@materialLoadingDetailsPalletLinkId = @linkRet,
+							@returnValue = @delOk OUT,
+							@actionByUserMasterId = @entryUserMasterId,
+							@actionReason = @actionReason;
+					END
+
+					SET @j = @j + 1;
+				END
+
+				DROP TABLE #MLPalletLinks;
+			END
+
+			IF @lodingQty <= 0 AND @breakageQty <= 0
+			BEGIN
+				EXEC [WMS_MaterialLoadingDetailsDelete]
+					@materialLoadingDetailsId = @detRet,
+					@returnValue = @delOk OUT,
+					@actionByUserMasterId = @entryUserMasterId,
+					@actionReason = @actionReason;
+			END
+
+			SET @i = @i + 1;
+		END
+
+		DROP TABLE #MLDetails;
 	END
 
 	
@@ -6793,7 +7848,7 @@ BEGIN
 			RestrictedDivisionMasterId, HistoryId
 		)
 		SELECT
-			@effActionBy, GETDATE(), 'UPDATE', ISNULL(@actionReason, 'ChangeProfile'),
+			@effActionBy, GETDATE(), 'UPDATE', @actionReason,
 			UserMasterId, UserRoleId, UserName, Password, AccountMasterId, CompanyMasterId,
 			BranchGodownMasterId, GodownMasterId, ProfilePic, EntryUserMasterId, EntryDateTime,
 			EntryVersion, EditUserMasterId, EditDateTime, EditVersion, DeActivated,
@@ -7617,5 +8672,830 @@ BEGIN
 	    RevokedDateTime = GETDATE()
 	WHERE TokenJti = @TokenJti
 	  AND IsRevoked = 0;
+END
+GO
+
+-- ==========================================================================
+-- Added 30/12/2026: WMS_GetAuditHistory & WMS_DataLockGet
+-- ==========================================================================
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('dbo.WMS_GetAuditHistory', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.WMS_GetAuditHistory;
+GO
+
+/* ============================================================================
+   WMS Dynamic Audit History SP (Adapted from EthicsConnect ECSP_AuditHistoryGet)
+   - Resolves Base Table, History Table, Detail History Table & PK/FK dynamically
+     from dbo.MenuMaster using @referenceFormId (or @tableName).
+   - Computes ALL Header & Detail diffs inside SQL using LAG() + OUTER APPLY.
+   - Resolves ALL lookup Master IDs to human-readable Names (never shows raw IDs).
+   - Always includes CREATED (Record Registered) + UPDATE / DELETE entries.
+   - Returns ONLY 2 result sets:
+       1. TotalCount
+       2. Timeline rows (ActionType, Subject, EventDateTime, PerformedByUserName,
+          ActionReason, ChangesJson) — ordered newest first.
+   ============================================================================ */
+CREATE PROCEDURE [dbo].[WMS_GetAuditHistory]
+(
+    @referenceFormId INT = 0,
+    @referenceId     BIGINT = 0,
+    @tableName       VARCHAR(100) = '',
+    @pageIndex       INT = 1,
+    @pageSize        INT = 50,
+    @debugSql        BIT = 0
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    IF ISNULL(@referenceId, 0) <= 0 OR (ISNULL(@referenceFormId, 0) <= 0 AND RTRIM(LTRIM(ISNULL(@tableName, ''))) = '')
+    BEGIN
+        RAISERROR('referenceId and (referenceFormId or tableName) are required.', 16, 1);
+        RETURN;
+    END
+
+    IF @pageIndex < 1 SET @pageIndex = 1;
+    IF @pageSize <= 0 SET @pageSize = 50;
+    DECLARE @offset INT = (@pageIndex - 1) * @pageSize;
+
+    ---------------------------------------------------------------------------
+    -- 1. Resolve Base Table, History Table & PK / FK columns from MenuMaster
+    ---------------------------------------------------------------------------
+    DECLARE @baseTableName VARCHAR(100) = RTRIM(LTRIM(ISNULL(@tableName, '')));
+
+    IF @baseTableName = '' AND ISNULL(@referenceFormId, 0) > 0
+    BEGIN
+        DECLARE @controller VARCHAR(100) = '';
+        SELECT TOP 1 @controller = LTRIM(RTRIM(ISNULL(Controller, '')))
+        FROM [dbo].[MenuMaster] WITH (NOLOCK)
+        WHERE FormId = @referenceFormId;
+
+        IF @controller <> ''
+        BEGIN
+            IF OBJECT_ID(N'[dbo].' + QUOTENAME(@controller), 'U') IS NOT NULL
+                SET @baseTableName = @controller;
+            ELSE IF OBJECT_ID(N'[dbo].' + QUOTENAME(@controller + 'Master'), 'U') IS NOT NULL
+                SET @baseTableName = @controller + 'Master';
+        END
+    END
+
+    IF RIGHT(@baseTableName, 7) = 'History'
+        SET @baseTableName = LEFT(@baseTableName, LEN(@baseTableName) - 7);
+
+    DECLARE @historyTableName VARCHAR(100) = @baseTableName + 'History';
+
+    IF @baseTableName = '' OR OBJECT_ID(N'[dbo].' + QUOTENAME(@historyTableName), 'U') IS NULL
+    BEGIN
+        RAISERROR('Audit history table does not exist for the specified FormId or TableName.', 16, 1);
+        RETURN;
+    END
+
+    DECLARE @fkIdColumn      SYSNAME = NULL;
+    DECLARE @historyPkColumn SYSNAME = NULL;
+
+    SELECT TOP 1 @fkIdColumn = c.name
+    FROM sys.indexes i
+    INNER JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+    INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+    WHERE i.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName)) AND i.is_primary_key = 1
+    ORDER BY ic.key_ordinal ASC;
+
+    SELECT TOP 1 @historyPkColumn = c.name
+    FROM sys.indexes i
+    INNER JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+    INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+    WHERE i.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@historyTableName)) AND i.is_primary_key = 1
+    ORDER BY ic.key_ordinal ASC;
+
+    ---------------------------------------------------------------------------
+    -- 2. Lookup definitions (Maps raw IDs -> Human-readable Names)
+    ---------------------------------------------------------------------------
+    DECLARE @HasMunim BIT = CASE WHEN DB_ID(N'Munim003') IS NOT NULL THEN 1 ELSE 0 END;
+
+    DECLARE @Lookups TABLE (
+        IdCol       SYSNAME,
+        Alias       VARCHAR(20),
+        PrevAlias   VARCHAR(20),
+        RefTable    NVARCHAR(200),
+        RefIdCol    SYSNAME,
+        RefNameCol  SYSNAME,
+        FieldLabel  NVARCHAR(100),
+        NeedMunim   BIT,
+        SkipTable   SYSNAME NULL
+    );
+
+    INSERT INTO @Lookups (IdCol, Alias, PrevAlias, RefTable, RefIdCol, RefNameCol, FieldLabel, NeedMunim, SkipTable)
+    VALUES
+        ('CompanyMasterId',      '__cm',  '__pcm',  N'Munim003..CompanyMaster',  'CompanyMasterId',  'CompanyName',  N'Company',       1, NULL),
+        ('BranchGodownMasterId', '__bgm', '__pbgm', N'Munim003..GodownMaster',   'GodownMasterId',   'GodownName',   N'Branch',        1, NULL),
+        ('GodownMasterId',       '__gm',  '__pgm',  N'Munim003..GodownMaster',   'GodownMasterId',   'GodownName',   N'Godown',        1, NULL),
+        ('CategoryMasterId',     '__cat', '__pcat', N'Munim003..CategoryMaster', 'CategoryMasterId', 'CategoryName', N'Category',      1, NULL),
+        ('DivisionMasterId',     '__dm',  '__pdm',  N'Munim003..DivisionMaster', 'DivisionMasterId', 'DivisionName', N'Division',      1, NULL),
+        ('LocationMasterId',     '__lm',  '__plm',  N'[dbo].[LocationMaster]',   'LocationMasterId', 'LocationName', N'Location',      0, NULL),
+        ('PalletMasterId',       '__pm',  '__ppm',  N'[dbo].[PalletMaster]',     'PalletMasterId',   'PalletName',   N'Pallet',        0, NULL),
+        ('PartyAccountMasterId', '__pam', '__ppam', N'Munim003..AccountMaster',  'AccountMasterId',  'AccountName',  N'Party Account', 1, NULL),
+        ('AccountMasterId',      '__am',  '__pam2', N'Munim003..AccountMaster',  'AccountMasterId',  'AccountName',  N'Account',       1, 'UserMaster'),
+        ('ItemMasterId',         '__im',  '__pim',  N'Munim003..ItemMaster',     'ItemMasterId',     'ItemName',     N'Item',          1, NULL),
+        ('FromLocationMasterId', '__flm', '__pflm', N'[dbo].[LocationMaster]',   'LocationMasterId', 'LocationName', N'From Location', 0, NULL),
+        ('ToLocationMasterId',   '__tlm', '__ptlm', N'[dbo].[LocationMaster]',   'LocationMasterId', 'LocationName', N'To Location',   0, NULL),
+        ('FromPalletMasterId',   '__fpm', '__pfpm', N'[dbo].[PalletMaster]',     'PalletMasterId',   'PalletName',   N'From Pallet',   0, NULL),
+        ('ToPalletMasterId',     '__tpm', '__ptpm', N'[dbo].[PalletMaster]',     'PalletMasterId',   'PalletName',   N'To Pallet',     0, NULL),
+        ('UserRoleId',           '__ur',  '__pur',  N'[dbo].[UserRole]',         'UserRoleId',       'UserRoleName', N'User Role',     0, NULL);
+
+    ---------------------------------------------------------------------------
+    -- 3. Build dynamic Header LAG() & ChangesJson expressions
+    ---------------------------------------------------------------------------
+    DECLARE @histObjId INT = OBJECT_ID(N'[dbo].' + QUOTENAME(@historyTableName));
+    DECLARE @lagColsSql NVARCHAR(MAX) = N'';
+    DECLARE @changesJsonSql NVARCHAR(MAX) = N'';
+    DECLARE @headerJoinsSql NVARCHAR(MAX) = N'';
+
+    SELECT
+        @lagColsSql += N', LAG(SRH.' + QUOTENAME(c.name) + N', 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS ' + QUOTENAME('Prev_' + c.name),
+        @changesJsonSql +=
+            CASE
+                -- Lookup ID columns -> resolve Name
+                WHEN l.IdCol IS NOT NULL THEN
+                    N'+ ISNULL(CASE WHEN ISNULL(H.' + QUOTENAME(c.name) + N', 0) <> ISNULL(H.' + QUOTENAME('Prev_' + c.name) + N', 0) ' +
+                    N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                    N'THEN N'',{"field":"' + l.FieldLabel + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+                -- Boolean columns
+                WHEN ty.name = 'bit' THEN
+                    N'+ ISNULL(CASE WHEN ISNULL(CAST(H.' + QUOTENAME(c.name) + N' AS INT), -1) <> ISNULL(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS INT), -1) ' +
+                    N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + CASE WHEN H.' + QUOTENAME('Prev_' + c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + ' +
+                    N'N''","newValue":"'' + CASE WHEN H.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + N''"}'' END, N'''') '
+                -- Date columns
+                WHEN ty.name IN ('date', 'datetime', 'datetime2', 'smalldatetime') THEN
+                    N'+ ISNULL(CASE WHEN ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME(c.name) + N', 120), '''') <> ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME('Prev_' + c.name) + N', 120), '''') ' +
+                    N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME('Prev_' + c.name) + N', 105), ''—'') + ' +
+                    N'N''","newValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME(c.name) + N', 105), ''—'') + N''"}'' END, N'''') '
+                -- Regular non-ID business columns
+                ELSE
+                    N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N'''') <> ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(MAX)))), N'''') ' +
+                    N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                    N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                    N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+            END
+    FROM sys.columns c
+    INNER JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+    LEFT JOIN @Lookups l
+        ON l.IdCol COLLATE DATABASE_DEFAULT = c.name COLLATE DATABASE_DEFAULT
+       AND (l.NeedMunim = 0 OR @HasMunim = 1)
+       AND (l.SkipTable IS NULL OR l.SkipTable <> @baseTableName)
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      -- Exclude any raw *Id column that has NO lookup mapping
+      AND (c.name NOT LIKE '%Id' OR l.IdCol IS NOT NULL)
+    ORDER BY c.column_id ASC;
+
+    SELECT @headerJoinsSql +=
+        N' LEFT JOIN ' + l.RefTable + N' ' + l.Alias + N' WITH (NOLOCK) ON ' + l.Alias + N'.' + QUOTENAME(l.RefIdCol) + N' = H.' + QUOTENAME(l.IdCol) +
+        N' LEFT JOIN ' + l.RefTable + N' ' + l.PrevAlias + N' WITH (NOLOCK) ON ' + l.PrevAlias + N'.' + QUOTENAME(l.RefIdCol) + N' = H.' + QUOTENAME('Prev_' + l.IdCol)
+    FROM @Lookups l
+    WHERE (l.NeedMunim = 0 OR @HasMunim = 1)
+      AND (l.SkipTable IS NULL OR l.SkipTable <> @baseTableName)
+      AND l.IdCol COLLATE DATABASE_DEFAULT NOT IN (@fkIdColumn COLLATE DATABASE_DEFAULT, @historyPkColumn COLLATE DATABASE_DEFAULT)
+      AND COL_LENGTH(N'[dbo].' + QUOTENAME(@historyTableName), l.IdCol) IS NOT NULL;
+
+    -- Header metadata flags
+    DECLARE @hasEntryDate BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EntryDateTime') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasEntryUser BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EntryUserMasterId') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasEditDate  BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EditDateTime') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasEditUser  BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@baseTableName), 'EditUserMasterId') IS NOT NULL THEN 1 ELSE 0 END;
+    DECLARE @hasActionReason BIT = CASE WHEN COL_LENGTH(N'[dbo].' + QUOTENAME(@historyTableName), 'ActionReason') IS NOT NULL THEN 1 ELSE 0 END;
+
+    DECLARE @childBaseTableName VARCHAR(100) = @baseTableName + 'Details';
+    DECLARE @hasChildBaseTable  BIT = CASE WHEN OBJECT_ID(N'[dbo].' + QUOTENAME(@childBaseTableName), 'U') IS NOT NULL THEN 1 ELSE 0 END;
+
+    ---------------------------------------------------------------------------
+    -- 4. Detect optional Detail History Table (<BaseTable>DetailsHistory)
+    ---------------------------------------------------------------------------
+    DECLARE @childTableName     VARCHAR(100) = @baseTableName + 'DetailsHistory';
+    DECLARE @childParentFkCol   SYSNAME = @historyPkColumn;
+    DECLARE @childEntityIdCol   SYSNAME = @baseTableName + 'DetailsId';
+    DECLARE @childPkCol         SYSNAME = NULL;
+    DECLARE @hasChildHistory    BIT = 0;
+    DECLARE @hasChildItem       BIT = 0;
+    DECLARE @hasChildMenu       BIT = 0;
+
+    IF OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName), 'U') IS NOT NULL
+       AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), @childParentFkCol) IS NOT NULL
+       AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), @childEntityIdCol) IS NOT NULL
+    BEGIN
+        SET @hasChildHistory = 1;
+
+        SELECT TOP 1 @childPkCol = c.name
+        FROM sys.indexes i
+        INNER JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+        INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+        WHERE i.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName)) AND i.is_primary_key = 1
+        ORDER BY ic.key_ordinal ASC;
+
+        -- UserRoleDetails rows are deleted & re-inserted on save with new UserRoleDetailsId;
+        -- match by FormId and display MenuMaster.MenuText instead of raw Row #ID.
+        IF @childEntityIdCol = 'UserRoleDetailsId'
+           AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), 'FormId') IS NOT NULL
+        BEGIN
+            SET @childEntityIdCol = 'FormId';
+            SET @hasChildMenu = 1;
+        END
+
+        IF @HasMunim = 1 AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), 'ItemMasterId') IS NOT NULL
+            SET @hasChildItem = 1;
+    END
+
+    DECLARE @childAnyChangeSql  NVARCHAR(MAX) = N'';
+    DECLARE @childJsonRowsSql   NVARCHAR(MAX) = N'';
+    DECLARE @childJoinsSql      NVARCHAR(MAX) = N'';
+
+    IF @hasChildHistory = 1
+    BEGIN
+        SELECT
+            @childAnyChangeSql +=
+                N' OR ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ',
+            @childJsonRowsSql +=
+                CASE
+                    WHEN l.IdCol IS NOT NULL THEN
+                        N'+ ISNULL(CASE WHEN ISNULL(C.' + QUOTENAME(c.name) + N', 0) <> ISNULL(P.' + QUOTENAME(c.name) + N', 0) ' +
+                        N'THEN N'',{"field":"' + l.FieldLabel + N' ('' + REPLACE(REPLACE(' +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N'ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)))'
+                                WHEN @hasChildMenu = 1 THEN N'ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)))'
+                                ELSE N'N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))'
+                            END +
+                        N', ''\'', ''\\''), ''"'', ''\"'') + N'')","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                        N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+                    WHEN ty.name = 'bit' THEN
+                        N'+ ISNULL(CASE WHEN ISNULL(CAST(C.' + QUOTENAME(c.name) + N' AS INT), -1) <> ISNULL(CAST(P.' + QUOTENAME(c.name) + N' AS INT), -1) ' +
+                        N'THEN N'',{"field":"' + c.name +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                WHEN @hasChildMenu = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                ELSE N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
+                            END +
+                        N'","oldValue":"'' + CASE WHEN P.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + ' +
+                        N'N''","newValue":"'' + CASE WHEN C.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + N''"}'' END, N'''') '
+                    ELSE
+                        N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') <> ISNULL(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N''~NULL~'') ' +
+                        N'THEN N'',{"field":"' +
+                            CASE c.name
+                                WHEN 'Quantity'        THEN 'Qty'
+                                WHEN 'PendingQuantity' THEN 'Pending Qty'
+                                WHEN 'BatchNo'         THEN 'Batch No'
+                                WHEN 'BatchStatus'     THEN 'Batch Status'
+                                ELSE c.name
+                            END +
+                            CASE
+                                WHEN @hasChildItem = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CIM.ItemName, N''Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                WHEN @hasChildMenu = 1 THEN N' ('' + REPLACE(REPLACE(ISNULL(CMM.MenuText, N''Form #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') + N'')'
+                                ELSE N' (Row #'' + CAST(C.' + QUOTENAME(@childEntityIdCol) + N' AS NVARCHAR(20)) + N'')'
+                            END +
+                        N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(P.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                        N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(C.' + QUOTENAME(c.name) + N' AS NVARCHAR(300)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+                END
+        FROM sys.columns c
+        INNER JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+        LEFT JOIN @Lookups l
+            ON l.IdCol COLLATE DATABASE_DEFAULT = c.name COLLATE DATABASE_DEFAULT
+           AND (l.NeedMunim = 0 OR @HasMunim = 1)
+        WHERE c.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@childTableName))
+          AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+              @childPkCol COLLATE DATABASE_DEFAULT, @childParentFkCol COLLATE DATABASE_DEFAULT, @childEntityIdCol COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+              @baseTableName + 'DetailsId',
+              'ItemMasterId',
+              'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+              'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+              'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+              'ReferanceBatchDetailsStockId'
+          )
+          AND (c.name NOT LIKE '%Id' OR l.IdCol IS NOT NULL)
+          AND (@hasChildBaseTable = 0 OR COL_LENGTH(N'[dbo].' + QUOTENAME(@childBaseTableName), c.name) IS NOT NULL)
+        ORDER BY c.column_id ASC;
+
+        SELECT @childJoinsSql +=
+            N' LEFT JOIN ' + l.RefTable + N' ' + l.Alias + N' WITH (NOLOCK) ON ' + l.Alias + N'.' + QUOTENAME(l.RefIdCol) + N' = C.' + QUOTENAME(l.IdCol) +
+            N' LEFT JOIN ' + l.RefTable + N' ' + l.PrevAlias + N' WITH (NOLOCK) ON ' + l.PrevAlias + N'.' + QUOTENAME(l.RefIdCol) + N' = P.' + QUOTENAME(l.IdCol)
+        FROM @Lookups l
+        WHERE l.IdCol <> 'ItemMasterId'
+          AND (l.NeedMunim = 0 OR @HasMunim = 1)
+          AND COL_LENGTH(N'[dbo].' + QUOTENAME(@childTableName), l.IdCol) IS NOT NULL;
+    END
+
+    ---------------------------------------------------------------------------
+    -- 5. Build Dynamic Timeline Query (Exact EthicsConnect Format)
+    ---------------------------------------------------------------------------
+    DECLARE @sql NVARCHAR(MAX) = N'
+    IF OBJECT_ID(''tempdb..#AuditTimeline'') IS NOT NULL DROP TABLE #AuditTimeline;
+
+    CREATE TABLE #AuditTimeline
+    (
+        SortSeq             BIGINT,
+        ActionType          NVARCHAR(30)  COLLATE DATABASE_DEFAULT,
+        SourceId            BIGINT,
+        EventDateTime       DATETIME,
+        Subject             NVARCHAR(100) COLLATE DATABASE_DEFAULT,
+        ActionReason        NVARCHAR(500) COLLATE DATABASE_DEFAULT,
+        PerformedByUserName NVARCHAR(150) COLLATE DATABASE_DEFAULT,
+        ChangesJson         NVARCHAR(MAX) COLLATE DATABASE_DEFAULT
+    );
+
+    -- A. History snapshots (UPDATE / DELETE) + first snapshot as CREATED fallback
+    INSERT INTO #AuditTimeline
+    SELECT
+        H.SeqNo AS SortSeq,
+        CASE WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' THEN ''CREATED'' ELSE ISNULL(H.ActionType, ''UPDATE'') END,
+        H.' + QUOTENAME(@historyPkColumn) + N',
+        CASE
+            WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime' ELSE N'H.ActionDateTime' END + N'
+            ELSE H.ActionDateTime
+        END,
+        CASE
+            WHEN H.ActionType = ''DELETE'' THEN ''Record Deleted''
+            WHEN H.SeqNo = 1 THEN ''Record Registered''
+            ELSE ''Record Updated''
+        END,
+        ' + CASE WHEN @hasActionReason = 1 THEN N'NULLIF(LTRIM(RTRIM(H.ActionReason)), '''')' ELSE N'NULL' END + N',
+        CASE
+            WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName' ELSE N'UM.UserName' END + N'
+            ELSE ISNULL(UM.UserName, ''System'')
+        END,
+        CASE
+            WHEN H.SeqNo = 1 THEN N''[]''
+            ELSE N''['' + ISNULL(NULLIF(STUFF(N'''' ' + ISNULL(@changesJsonSql, N'') + N', 1, 1, N''''), N''''), N'''') + N'']''
+        END
+    FROM (
+        SELECT SRH.*,
+               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo'
+               + ISNULL(@lagColsSql, N'') + N'
+        FROM [dbo].' + QUOTENAME(@historyTableName) + N' SRH WITH (NOLOCK)
+        WHERE SRH.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+    ) H
+    LEFT JOIN [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK) ON B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+    LEFT JOIN [dbo].[UserMaster] UM WITH (NOLOCK) ON UM.UserMasterId = H.ActionByUserMasterId
+    ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = B.EntryUserMasterId' ELSE N'' END + N'
+    ' + ISNULL(@headerJoinsSql, N'') + N';
+
+    -- B. If no history exists yet, still show CREATED (Record Registered) from MainTable
+    IF NOT EXISTS (SELECT 1 FROM #AuditTimeline)
+    BEGIN
+        INSERT INTO #AuditTimeline
+        SELECT
+            1,
+            ''CREATED'',
+            B.' + QUOTENAME(@fkIdColumn) + N',
+            ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime' ELSE N'GETDATE()' END + N',
+            ''Record Registered'',
+            NULL,
+            ' + CASE WHEN @hasEntryUser = 1 THEN N'ISNULL(EU.UserName, ''System'')' ELSE N'''System''' END + N',
+            N''[]''
+        FROM [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK)
+        ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = B.EntryUserMasterId' ELSE N'' END + N'
+        WHERE B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId;
+    END;
+    ';
+
+    -- C. Detail/Item-level diff (Added / Removed / Modified)
+    IF @hasChildHistory = 1
+    BEGIN
+        SET @sql += N'
+    ;WITH HistorySeq AS
+    (
+        SELECT SRH.' + QUOTENAME(@historyPkColumn) + N' AS HistoryId,
+               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo,
+               LAG(SRH.' + QUOTENAME(@historyPkColumn) + N', 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS PrevHistoryId
+        FROM [dbo].' + QUOTENAME(@historyTableName) + N' SRH WITH (NOLOCK)
+        WHERE SRH.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+    ),
+    ItemIds AS
+    (
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, PC.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+        FROM HistorySeq HS
+        JOIN [dbo].' + QUOTENAME(@childTableName) + N' PC WITH (NOLOCK) ON PC.' + QUOTENAME(@childParentFkCol) + N' = HS.HistoryId
+        UNION
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, PP.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+        FROM HistorySeq HS
+        JOIN [dbo].' + QUOTENAME(@childTableName) + N' PP WITH (NOLOCK) ON PP.' + QUOTENAME(@childParentFkCol) + N' = HS.PrevHistoryId
+    ),
+    ItemCompare AS
+    (
+        SELECT
+            II.HistoryId,
+            II.SeqNo,
+            C.' + QUOTENAME(@childPkCol) + N' AS C_Pk,
+            P.' + QUOTENAME(@childPkCol) + N' AS P_Pk,
+            ' + CASE
+                WHEN @hasChildItem = 1 THEN
+                    N'ISNULL(CIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                      ISNULL(PIM.ItemName, N''Item #'' + CAST(II.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                WHEN @hasChildMenu = 1 THEN
+                    N'ISNULL(CMM.MenuText, N''Form #'' + CAST(II.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                      ISNULL(PMM.MenuText, N''Form #'' + CAST(II.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                ELSE
+                    N'N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS C_ItemName,
+                      N''Row #'' + CAST(II.DetailId AS NVARCHAR(20)) AS P_ItemName'
+            END + N',
+            CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
+            N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
+        FROM ItemIds II
+        OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.HistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) C
+        OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = II.PrevHistoryId AND ' + QUOTENAME(@childEntityIdCol) + N' = II.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
+        ' + CASE
+                WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId'
+                WHEN @hasChildMenu = 1 THEN N'LEFT JOIN [dbo].[MenuMaster] CMM WITH (NOLOCK) ON CMM.FormId = C.FormId LEFT JOIN [dbo].[MenuMaster] PMM WITH (NOLOCK) ON PMM.FormId = P.FormId'
+                ELSE N''
+            END + N'
+        ' + ISNULL(@childJoinsSql, N'') + N'
+    ),
+    ItemChanges AS
+    (
+        SELECT
+            HistoryId,
+            CASE
+                WHEN P_Pk IS NULL AND C_Pk IS NOT NULL
+                    THEN N'',{"field":"Item Added","oldValue":"—","newValue":"'' + REPLACE(REPLACE(C_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''"}''
+                WHEN C_Pk IS NULL AND P_Pk IS NOT NULL
+                    THEN N'',{"field":"Item Removed","oldValue":"'' + REPLACE(REPLACE(P_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''","newValue":"—"}''
+                WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL AND AnyChanged = 1 AND SeqNo > 1
+                    THEN RowFragments
+                ELSE N''''
+            END AS Fragment
+        FROM ItemCompare
+    ),
+    ItemAgg AS
+    (
+        SELECT HistoryId, STRING_AGG(Fragment, N'''') AS AllFragments
+        FROM ItemChanges
+        WHERE Fragment <> N''''
+        GROUP BY HistoryId
+    )
+    UPDATE AT
+    SET AT.ChangesJson =
+        CASE
+            WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(IA.AllFragments, 1, 1, N'''') + N'']''
+            ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, IA.AllFragments)
+        END
+    FROM #AuditTimeline AT
+    INNER JOIN ItemAgg IA ON IA.HistoryId = AT.SourceId;
+    ';
+    END
+
+    -- D. Latest LIVE change (WMS stores BEFORE-update snapshots in History,
+    --    so compare Main/Detail live rows against the latest History snapshot!)
+    DECLARE @liveHeaderColsSql NVARCHAR(MAX) = N'';
+    SELECT @liveHeaderColsSql += N', P.' + QUOTENAME(c.name) + N' AS ' + QUOTENAME('Prev_' + c.name)
+    FROM sys.columns c
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    DECLARE @liveCurrentColsSql NVARCHAR(MAX) = N'';
+    SELECT @liveCurrentColsSql += N', B.' + QUOTENAME(c.name)
+    FROM sys.columns c
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    DECLARE @latestHeaderJsonSql NVARCHAR(MAX) = N'';
+    SELECT @latestHeaderJsonSql +=
+        CASE
+            WHEN l.IdCol IS NOT NULL THEN
+                N'+ ISNULL(CASE WHEN ISNULL(H.' + QUOTENAME(c.name) + N', 0) <> ISNULL(H.' + QUOTENAME('Prev_' + c.name) + N', 0) ' +
+                N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                N'THEN N'',{"field":"' + l.FieldLabel + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(' + l.PrevAlias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(' + l.Alias + N'.' + QUOTENAME(l.RefNameCol) + N', N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+            WHEN ty.name = 'bit' THEN
+                N'+ ISNULL(CASE WHEN ISNULL(CAST(H.' + QUOTENAME(c.name) + N' AS INT), -1) <> ISNULL(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS INT), -1) ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + CASE WHEN H.' + QUOTENAME('Prev_' + c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + ' +
+                N'N''","newValue":"'' + CASE WHEN H.' + QUOTENAME(c.name) + N' = 1 THEN N''Yes'' ELSE N''No'' END + N''"}'' END, N'''') '
+            WHEN ty.name IN ('date', 'datetime', 'datetime2', 'smalldatetime') THEN
+                N'+ ISNULL(CASE WHEN ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME(c.name) + N', 120), '''') <> ISNULL(CONVERT(VARCHAR(30), H.' + QUOTENAME('Prev_' + c.name) + N', 120), '''') ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME('Prev_' + c.name) + N', 105), ''—'') + ' +
+                N'N''","newValue":"'' + ISNULL(CONVERT(VARCHAR(20), H.' + QUOTENAME(c.name) + N', 105), ''—'') + N''"}'' END, N'''') '
+            ELSE
+                N'+ ISNULL(CASE WHEN ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(MAX)))), N'''') <> ISNULL(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(MAX)))), N'''') ' +
+                N'AND (H.' + QUOTENAME(c.name) + N' IS NOT NULL OR H.' + QUOTENAME('Prev_' + c.name) + N' IS NOT NULL) ' +
+                N'THEN N'',{"field":"' + c.name + N'","oldValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME('Prev_' + c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + ' +
+                N'N''","newValue":"'' + REPLACE(REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(CAST(H.' + QUOTENAME(c.name) + N' AS NVARCHAR(500)))), N''''), N''—''), ''\'', ''\\''), ''"'', ''\"'') + N''"}'' END, N'''') '
+        END
+    FROM sys.columns c
+    INNER JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+    LEFT JOIN @Lookups l
+        ON l.IdCol COLLATE DATABASE_DEFAULT = c.name COLLATE DATABASE_DEFAULT
+       AND (l.NeedMunim = 0 OR @HasMunim = 1)
+       AND (l.SkipTable IS NULL OR l.SkipTable <> @baseTableName)
+    WHERE c.object_id = @histObjId
+      AND c.name COLLATE DATABASE_DEFAULT NOT IN (
+          @historyPkColumn COLLATE DATABASE_DEFAULT, @fkIdColumn COLLATE DATABASE_DEFAULT,
+          'ActionByUserMasterId', 'ActionDateTime', 'ActionType', 'ActionReason',
+          'EntryUserMasterId', 'EntryDateTime', 'EntryVersion', 'EntryComputer',
+          'EditUserMasterId', 'EditDateTime', 'EditVersion', 'EditComputer',
+          'HistoryId', 'YearId', 'Password', 'QRCodeUrl'
+      )
+      AND (c.name NOT LIKE '%Id' OR l.IdCol IS NOT NULL)
+      AND c.name COLLATE DATABASE_DEFAULT IN (
+          SELECT mc.name COLLATE DATABASE_DEFAULT
+          FROM sys.columns mc
+          WHERE mc.object_id = OBJECT_ID(N'[dbo].' + QUOTENAME(@baseTableName))
+      );
+
+    SET @sql += N'
+    DECLARE @latestHistId BIGINT = NULL;
+    SELECT TOP 1 @latestHistId = ' + QUOTENAME(@historyPkColumn) + N'
+    FROM [dbo].' + QUOTENAME(@historyTableName) + N' WITH (NOLOCK)
+    WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+    ORDER BY ' + QUOTENAME(@historyPkColumn) + N' DESC;
+
+    IF @latestHistId IS NOT NULL AND EXISTS (SELECT 1 FROM [dbo].' + QUOTENAME(@baseTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId)
+    BEGIN
+        INSERT INTO #AuditTimeline
+        SELECT
+            999999999,
+            ''UPDATE'',
+            -1,
+            ' + CASE WHEN @hasEditDate = 1 AND @hasEntryDate = 1 THEN N'ISNULL(H.__EditDt, H.__EntryDt)' WHEN @hasEditDate = 1 THEN N'H.__EditDt' ELSE N'GETDATE()' END + N',
+            ''Record Updated'',
+            NULL,
+            ' + CASE WHEN @hasEditUser = 1 AND @hasEntryUser = 1 THEN N'ISNULL(EDU.UserName, ISNULL(EU.UserName, ''System''))' WHEN @hasEditUser = 1 THEN N'ISNULL(EDU.UserName, ''System'')' ELSE N'''System''' END + N',
+            N''['' + ISNULL(NULLIF(STUFF(N'''' ' + ISNULL(@latestHeaderJsonSql, N'') + N', 1, 1, N''''), N''''), N'''') + N'']''
+        FROM (
+            SELECT
+                B.' + QUOTENAME(@fkIdColumn) + N' AS __RefId'
+                + CASE WHEN @hasEditDate = 1 THEN N', B.EditDateTime AS __EditDt' ELSE N'' END
+                + CASE WHEN @hasEntryDate = 1 THEN N', B.EntryDateTime AS __EntryDt' ELSE N'' END
+                + CASE WHEN @hasEditUser = 1 THEN N', B.EditUserMasterId AS __EditUid' ELSE N'' END
+                + CASE WHEN @hasEntryUser = 1 THEN N', B.EntryUserMasterId AS __EntryUid' ELSE N'' END
+                + @liveCurrentColsSql
+                + @liveHeaderColsSql + N'
+            FROM [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK)
+            INNER JOIN [dbo].' + QUOTENAME(@historyTableName) + N' P WITH (NOLOCK) ON P.' + QUOTENAME(@historyPkColumn) + N' = @latestHistId
+            WHERE B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+        ) H
+        ' + CASE WHEN @hasEditUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EDU WITH (NOLOCK) ON EDU.UserMasterId = H.__EditUid' ELSE N'' END + N'
+        ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = H.__EntryUid' ELSE N'' END + N'
+        ' + ISNULL(@headerJoinsSql, N'') + N';
+    ';
+
+    IF @hasChildHistory = 1 AND @hasChildBaseTable = 1
+    BEGIN
+        SET @sql += N'
+        ;WITH LiveItemIds AS
+        (
+            SELECT DISTINCT DC.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+            FROM [dbo].' + QUOTENAME(@childBaseTableName) + N' DC WITH (NOLOCK)
+            WHERE DC.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
+            UNION
+            SELECT DISTINCT DP.' + QUOTENAME(@childEntityIdCol) + N' AS DetailId
+            FROM [dbo].' + QUOTENAME(@childTableName) + N' DP WITH (NOLOCK)
+            WHERE DP.' + QUOTENAME(@childParentFkCol) + N' = @latestHistId
+        ),
+        LiveItemCompare AS
+        (
+            SELECT
+                LI.DetailId,
+                C.' + QUOTENAME(@childEntityIdCol) + N' AS C_Pk,
+                P.' + QUOTENAME(@childPkCol) + N' AS P_Pk,
+                ' + CASE
+                    WHEN @hasChildItem = 1 THEN
+                        N'ISNULL(CIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                          ISNULL(PIM.ItemName, N''Item #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                    WHEN @hasChildMenu = 1 THEN
+                        N'ISNULL(CMM.MenuText, N''Form #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS C_ItemName,
+                          ISNULL(PMM.MenuText, N''Form #'' + CAST(LI.DetailId AS NVARCHAR(20))) AS P_ItemName'
+                    ELSE
+                        N'N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS C_ItemName,
+                          N''Row #'' + CAST(LI.DetailId AS NVARCHAR(20)) AS P_ItemName'
+                END + N',
+                CASE WHEN (1 = 0 ' + ISNULL(@childAnyChangeSql, N'') + N') THEN 1 ELSE 0 END AS AnyChanged,
+                N'''' ' + ISNULL(@childJsonRowsSql, N'') + N' AS RowFragments
+            FROM LiveItemIds LI
+            OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childBaseTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@fkIdColumn) + N' = @referenceId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId) C
+            OUTER APPLY (SELECT TOP 1 * FROM [dbo].' + QUOTENAME(@childTableName) + N' WITH (NOLOCK) WHERE ' + QUOTENAME(@childParentFkCol) + N' = @latestHistId AND ' + QUOTENAME(@childEntityIdCol) + N' = LI.DetailId ORDER BY ' + QUOTENAME(@childPkCol) + N' DESC) P
+            ' + CASE
+                    WHEN @hasChildItem = 1 THEN N'LEFT JOIN Munim003..ItemMaster CIM WITH (NOLOCK) ON CIM.ItemMasterId = C.ItemMasterId LEFT JOIN Munim003..ItemMaster PIM WITH (NOLOCK) ON PIM.ItemMasterId = P.ItemMasterId'
+                    WHEN @hasChildMenu = 1 THEN N'LEFT JOIN [dbo].[MenuMaster] CMM WITH (NOLOCK) ON CMM.FormId = C.FormId LEFT JOIN [dbo].[MenuMaster] PMM WITH (NOLOCK) ON PMM.FormId = P.FormId'
+                    ELSE N''
+                END + N'
+            ' + ISNULL(@childJoinsSql, N'') + N'
+        ),
+        LiveItemChanges AS
+        (
+            SELECT
+                CASE
+                    WHEN P_Pk IS NULL AND C_Pk IS NOT NULL
+                        THEN N'',{"field":"Item Added","oldValue":"—","newValue":"'' + REPLACE(REPLACE(C_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''"}''
+                    WHEN C_Pk IS NULL AND P_Pk IS NOT NULL
+                        THEN N'',{"field":"Item Removed","oldValue":"'' + REPLACE(REPLACE(P_ItemName, ''\'', ''\\''), ''"'', ''\"'') + N''","newValue":"—"}''
+                    WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL AND AnyChanged = 1
+                        THEN RowFragments
+                    ELSE N''''
+                END AS Fragment
+            FROM LiveItemCompare
+        )
+        UPDATE AT
+        SET AT.ChangesJson =
+            CASE
+                WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(LA.AllFragments, 1, 1, N'''') + N'']''
+                ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, LA.AllFragments)
+            END
+        FROM #AuditTimeline AT
+        CROSS JOIN (SELECT STRING_AGG(Fragment, N'''') AS AllFragments FROM LiveItemChanges WHERE Fragment <> N'''') LA
+        WHERE AT.SourceId = -1 AND LA.AllFragments IS NOT NULL AND LA.AllFragments <> N'''';
+        ';
+    END
+
+    SET @sql += N'
+    END;
+    ';
+
+    -- Return ONLY entries with actual changes (keep CREATED always)
+    SET @sql += N'
+    DELETE FROM #AuditTimeline
+    WHERE ActionType <> ''CREATED''
+      AND ActionType <> ''DELETE''
+      AND (ChangesJson IS NULL OR ChangesJson = N''[]'');
+
+    SELECT COUNT(1) AS TotalCount FROM #AuditTimeline;
+
+    SELECT
+        ActionType,
+        Subject,
+        EventDateTime,
+        PerformedByUserName,
+        ActionReason,
+        ChangesJson
+    FROM #AuditTimeline
+    ORDER BY SortSeq DESC, EventDateTime DESC
+    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;
+
+    DROP TABLE IF EXISTS #AuditTimeline;
+    ';
+
+    IF @debugSql = 1
+    BEGIN
+        SELECT @sql AS GeneratedSql;
+        RETURN;
+    END
+
+    EXEC sp_executesql
+        @sql,
+        N'@referenceId BIGINT, @offset INT, @pageSize INT',
+        @referenceId = @referenceId,
+        @offset = @offset,
+        @pageSize = @pageSize;
+
+    SET NOCOUNT OFF;
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_DataLockGet')
+BEGIN
+	DROP PROCEDURE WMS_DataLockGet
+END
+GO
+
+CREATE PROCEDURE [dbo].[WMS_DataLockGet]
+(
+	@FormId DECIMAL(18, 0) = 0,
+	@CompanyMasterId DECIMAL(18, 0) = 0
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	-- Static test data for UI/API testing (replace with Munim003..CategoryWiseDataLock query when ready)
+	SELECT
+		CAST(0 AS DECIMAL(18, 0)) AS CategoryMasterId,
+		'2026-12-20' AS DataLockTillDate
+	UNION ALL
+	SELECT
+		CAST(1 AS DECIMAL(18, 0)) AS CategoryMasterId,
+		'2026-12-25' AS DataLockTillDate;
+END
+GO
+
+-- ===========================================================================
+-- Global\WMS_GetMaxDocumentNo.sql (Company + Branch + Category + Year)
+-- ===========================================================================
+﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetMaxDocumentNo')
+BEGIN
+	
+	DROP PROCEDURE WMS_GetMaxDocumentNo
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_GetMaxDocumentNo 
+* PURPOSE	: For gets the user records 
+* REMARKS	: 
+* CREATED ON: 17.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [WMS_GetMaxDocumentNo]
+(
+	@tableName VARCHAR(50),
+	@companyMasterId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0),
+	@yearId NUMERIC(18,0),
+	@maxNo bigINT OUTPUT,
+	@branchGodownMasterId NUMERIC(18,0) = 0
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;  
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+
+
+		DECLARE @sqlString NVARCHAR(max) =''
+		DECLARE @params NVARCHAR(MAX) 
+	
+		IF @categoryMasterId = 0
+		BEGIN
+			SET @params = '@companyMasterId NUMERIC(18,0),@branchGodownMasterId NUMERIC(18,0),@yearId NUMERIC(18,0),@maxDoc bigINT =0 OUTPUT'
+
+		SET @sqlString = '
+		SELECT
+		@maxDoc = ISNULL(MAX(DocumentNo), 0) + 1
+		FROM '+ @tableName +' WITH (NOLOCK)
+		 WHERE  
+		CompanyMasterId = @companyMasterId
+		AND (@branchGodownMasterId = 0 OR BranchGodownMasterId = @branchGodownMasterId)
+		AND YearId = @yearId '
+
+		
+
+		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@branchGodownMasterId=@branchGodownMasterId,@yearId=@yearId, @maxDoc = @maxNo out
+		
+		END
+		ELSE
+		BEGIN
+
+		SET @params  = '@companyMasterId NUMERIC(18,0),@branchGodownMasterId NUMERIC(18,0), @categoryMasterId NUMERIC(18,0),@yearId NUMERIC(18,0),@maxDoc bigINT =0 OUTPUT'
+
+		SET @sqlString = '
+		SELECT
+		@maxDoc = ISNULL(MAX(DocumentNo), 0) + 1
+		FROM '+ @tableName +' WITH (NOLOCK)
+		 WHERE CategoryMasterId = @categoryMasterId  AND 
+		CompanyMasterId = @companyMasterId
+		AND (@branchGodownMasterId = 0 OR BranchGodownMasterId = @branchGodownMasterId)
+		AND YearId = @yearId '
+
+		
+
+		EXECUTE sp_executesql @sqlString, @params , @companyMasterId=@companyMasterId,@branchGodownMasterId=@branchGodownMasterId,@categoryMasterId=@categoryMasterId,@yearId=@yearId, @maxDoc = @maxNo out
+		
+	--RETURN @maxNo
+		END
+
+	SET NOCOUNT OFF
+
 END
 GO

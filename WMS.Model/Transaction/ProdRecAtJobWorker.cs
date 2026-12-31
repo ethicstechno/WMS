@@ -56,7 +56,8 @@ namespace WMS.Model.Tansaction
         [DisplayName("Document No")]
         public decimal DocumentNo { get; set; }
         public string DocumentDate { get; set; } = DateTime.Now.ToString(Helpers.DateFormat);        
-        public List<ProdRecAtJobWorkerDetails> ProdRecAtJobWorkerDetails { get; set; } //= new List<ProdRecAtJobWorkerDetails> { new ProdRecAtJobWorkerDetails() };
+        public List<ProdRecAtJobWorkerDetails>? ProdRecAtJobWorkerDetails { get; set; } //= new List<ProdRecAtJobWorkerDetails> { new ProdRecAtJobWorkerDetails() };
+        public string? ProdRecAtJobWorkerDetailsJson { get; set; }
         public bool EditMode { get; set; } = false;
         public decimal UsedQuantity { get; set; }
         [DisplayName("Party Name")]

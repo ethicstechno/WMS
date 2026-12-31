@@ -17,15 +17,19 @@ namespace WMS.API.Controllers
         private readonly JwtTokenService _jwtTokenService;
         private readonly ICurrentUserService _currentUser;
         private readonly IMemoryCache _cache;
+        private readonly string _defaultProfilePic;
 
         public AuthController(
             JwtTokenService jwtTokenService,
             ICurrentUserService currentUser,
-            IMemoryCache cache)
+            IMemoryCache cache,
+            IConfiguration config)
         {
             _jwtTokenService = jwtTokenService;
             _currentUser = currentUser;
             _cache = cache;
+            _defaultProfilePic = config["Defaults:ProfilePic"]
+                ?? throw new InvalidOperationException("Configuration key 'Defaults:ProfilePic' is not configured.");
         }
 
         [AllowAnonymous]
@@ -50,7 +54,7 @@ namespace WMS.API.Controllers
             {
                 if (string.IsNullOrWhiteSpace(userMaster.ProfilePic))
                 {
-                    userMaster.ProfilePic = "/img/Images/avatar5.png";
+                    userMaster.ProfilePic = _defaultProfilePic;
                 }
 
                 var (accessToken, expiresAt, _) = _jwtTokenService.GenerateAccessToken(userMaster);
@@ -105,7 +109,7 @@ namespace WMS.API.Controllers
                 ? list
                 : new List<MenuMaster>();
 
-            string profilePic = "/img/Images/avatar5.png";
+            string profilePic = _defaultProfilePic;
             var userResult = new BLLUserMaster().GetUserObj((int)_currentUser.UserMasterId);
             if (userResult.Code == (int)HttpStatusCode.OK && userResult.Data is UserMaster um && !string.IsNullOrWhiteSpace(um.ProfilePic))
             {

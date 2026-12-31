@@ -7,8 +7,6 @@ import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
-import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
-import { useDetailRowSelection } from '../../../hooks/useDetailRowSelection'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { ResponsiveDetailTable } from '../../../common/ResponsiveDetailTable'
@@ -62,6 +60,7 @@ interface StockReceiptDetail {
   pendingQuantity?: number
   usedQuantity?: number
   locationLocked?: boolean
+  isDeleted?: boolean
 }
 
 interface StockReceiptForm {
@@ -101,7 +100,6 @@ export function StockReceiptEditPage() {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
-  const removeDetailRow = useRemoveDetailRow()
 
   const createEmptyForm = useCallback((): StockReceiptForm => ({
     stockReceiptId: 0,
@@ -138,16 +136,21 @@ export function StockReceiptEditPage() {
     'pallet' | 'location' | 'item' | { type: 'rowPallet' | 'rowLocation'; idx: number } | null
   >(null)
   const [locationLockedByPallet, setLocationLockedByPallet] = useState(false)
-  const [swappedDeleteIds, setSwappedDeleteIds] = useState<number[]>([])
+  const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set())
   const { handleSort, renderSortIcon, sortRows, resetSort } = useTableSort<StockReceiptDetail>()
+
+  const activeDetails = useMemo(
+    () => form.stockReceiptDetails.filter((d) => !d.isDeleted),
+    [form.stockReceiptDetails]
+  )
 
   const sortedDetails = useMemo(
     () =>
-      sortRows(form.stockReceiptDetails, (a, b, col) => {
+      sortRows(activeDetails, (a, b, col) => {
         if (col === 'quantity') return compareValues(a.quantity, b.quantity, 'number')
         return compareValues(a[col as keyof StockReceiptDetail], b[col as keyof StockReceiptDetail], 'string')
       }),
-    [form.stockReceiptDetails, sortRows]
+    [activeDetails, sortRows]
   )
   const getOrigIdx = useRowIndexLookup(form.stockReceiptDetails)
 
@@ -160,6 +163,7 @@ export function StockReceiptEditPage() {
     const rowBatch = (row.batchNo || '').trim().toLowerCase()
     const dupFound = form.stockReceiptDetails.some(
       (ex, i) =>
+        !ex.isDeleted &&
         i !== idx &&
         ex.itemMasterId === item.itemMasterId &&
         (ex.batchNo || '').trim().toLowerCase() === rowBatch
@@ -168,13 +172,8 @@ export function StockReceiptEditPage() {
       setAlert({ type: 'warning', message: 'This Item Already Exist,Please Select Diff. Item' })
       return
     }
-    if (row.stockReceiptDetailsId > 0) {
-      const oldId = row.stockReceiptDetailsId
-      setSwappedDeleteIds((prev) => (prev.includes(oldId) ? prev : [...prev, oldId]))
-    }
-    setForm((prev) => ({
-      ...prev,
-      stockReceiptDetails: prev.stockReceiptDetails.map((d, i) =>
+    setForm((prev) => {
+      const nextDetails = prev.stockReceiptDetails.map((d, i) =>
         i === idx
           ? {
             ...d,
@@ -191,8 +190,15 @@ export function StockReceiptEditPage() {
             unit: item.unit || d.unit,
           }
           : d
-      ),
-    }))
+      )
+      if (row.stockReceiptDetailsId > 0) {
+        nextDetails.push({ ...row, isDeleted: true })
+      }
+      return {
+        ...prev,
+        stockReceiptDetails: nextDetails,
+      }
+    })
   }
 
   const applyRowPallet = (idx: number, match: PalletRaw) => {
@@ -329,7 +335,7 @@ export function StockReceiptEditPage() {
 
   useEffect(() => {
     let active = true
-    setSwappedDeleteIds([])
+    setSelectedRows(new Set())
     setLocationLockedByPallet(false)
     setItemSearch('')
     setBatchNoInput('')
@@ -378,6 +384,12 @@ export function StockReceiptEditPage() {
           setForm({
             ...createEmptyForm(),
             ...res.data,
+            companyMasterId: Number(res.data.companyMasterId || 0),
+            companyName: res.data.companyName || '',
+            branchGodownMasterId: Number(res.data.branchGodownMasterId || 0),
+            branchGodownName: res.data.branchGodownName || '',
+            godownMasterId: Number(res.data.godownMasterId || 0),
+            godownName: res.data.godownName || '',
             stockReceiptDetails: res.data.stockReceiptDetails || [],
           })
         } else {
@@ -414,7 +426,7 @@ export function StockReceiptEditPage() {
       const defaultStatus = lookups.batchStatuses.find((b) => String(b.value) !== '0')?.displayName || ''
       const dupFound = res.data.some((d) =>
         form.stockReceiptDetails.some(
-          (ex) => ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
+          (ex) => !ex.isDeleted && ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
         )
       )
       if (dupFound) {
@@ -424,12 +436,12 @@ export function StockReceiptEditPage() {
       setForm((prev) => {
         const alreadyInPrev = res.data!.some((d) =>
           prev.stockReceiptDetails.some(
-            (ex) => ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
+            (ex) => !ex.isDeleted && ex.itemMasterId === d.itemMasterId && (ex.batchNo || '').trim().toLowerCase() === (d.batchNo || queryBatch).trim().toLowerCase()
           )
         )
         if (alreadyInPrev) return prev
         const headerLocConflict = prev.palletMasterId > 0 && prev.locationMasterId > 0
-          ? findPalletLocationConflict(prev.stockReceiptDetails, -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
+          ? findPalletLocationConflict(prev.stockReceiptDetails.filter((ex) => !ex.isDeleted), -1, prev.palletMasterId, prev.locationMasterId, prev.palletMasterId, prev.locationMasterId)
           : undefined
         return {
           ...prev,
@@ -460,11 +472,11 @@ export function StockReceiptEditPage() {
   const existingItemIds = useMemo(
     () =>
       new Set(
-        form.stockReceiptDetails
+        activeDetails
           .filter((d) => d.itemMasterId > 0 && !(d.batchNo || '').trim())
           .map((d) => d.itemMasterId)
       ),
-    [form.stockReceiptDetails]
+    [activeDetails]
   )
 
   const addMultipleItems = (selected: { id: number; label: string; subLabel?: string; raw: ReceiptItemOptionRaw }[]) => {
@@ -560,49 +572,78 @@ export function StockReceiptEditPage() {
     }))
   }
 
-  const {
-    selectedRows,
-    toggleRowSelect,
-    toggleSelectAllRows,
-    clearSelection,
-    bulkDeleteSelected,
-  } = useDetailRowSelection({
-    rows: form.stockReceiptDetails,
-    endpoint: API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS),
-    getDetailId: (d) => Number(d.stockReceiptDetailsId || 0),
-    isSelectable: (d) => Number(d.usedQuantity || 0) <= 0,
-    setAlert,
-    onRemoved: (removeSet) => {
+  const clearSelection = useCallback(() => {
+    setSelectedRows(new Set())
+  }, [])
+
+  const toggleRowSelect = useCallback((idx: number) => {
+    setSelectedRows((prev) => {
+      const next = new Set(prev)
+      if (next.has(idx)) next.delete(idx)
+      else next.add(idx)
+      return next
+    })
+  }, [])
+
+  const toggleSelectAllRows = useCallback(
+    (checked: boolean) => {
+      if (!checked) {
+        setSelectedRows(new Set())
+        return
+      }
+      const next = new Set<number>()
+      form.stockReceiptDetails.forEach((row, idx) => {
+        if (!row.isDeleted && Number(row.usedQuantity || 0) <= 0) next.add(idx)
+      })
+      setSelectedRows(next)
+    },
+    [form.stockReceiptDetails]
+  )
+
+  const bulkDeleteSelected = () => {
+    const indices = Array.from(selectedRows).filter(
+      (idx) =>
+        idx >= 0 &&
+        idx < form.stockReceiptDetails.length &&
+        !form.stockReceiptDetails[idx].isDeleted &&
+        Number(form.stockReceiptDetails[idx].usedQuantity || 0) <= 0
+    )
+    if (indices.length === 0) return
+    const removeSet = new Set(indices)
+    clearRowErrors()
+    clearSelection()
+    setForm((prev) => ({
+      ...prev,
+      stockReceiptDetails: prev.stockReceiptDetails
+        .map((d, i) => (removeSet.has(i) ? (d.stockReceiptDetailsId > 0 ? { ...d, isDeleted: true } : null) : d))
+        .filter((d): d is StockReceiptDetail => d !== null),
+    }))
+  }
+
+  const removeDetail = (idx: number, detail: StockReceiptDetail) => {
+    clearRowErrors()
+    clearSelection()
+    if (detail.stockReceiptDetailsId > 0) {
       setForm((prev) => ({
         ...prev,
-        stockReceiptDetails: prev.stockReceiptDetails.filter((_, i) => !removeSet.has(i)),
+        stockReceiptDetails: prev.stockReceiptDetails.map((d, i) =>
+          i === idx ? { ...d, isDeleted: true } : d
+        ),
       }))
-      clearRowErrors()
-    },
-  })
-
-  const removeDetail = (idx: number, detail: StockReceiptDetail) =>
-    removeDetailRow({
-      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS),
-      rowCount: form.stockReceiptDetails.length,
-      detailId: detail.stockReceiptDetailsId,
-      setAlert,
-      onRemoved: () => {
-        clearRowErrors()
-        clearSelection()
-        setForm((prev) => ({
-          ...prev,
-          stockReceiptDetails: prev.stockReceiptDetails.filter((_, i) => i !== idx),
-        }))
-      },
-    })
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        stockReceiptDetails: prev.stockReceiptDetails.filter((_, i) => i !== idx),
+      }))
+    }
+  }
 
   const isLocked = isEdit && Number(form.usedQuantity || 0) > 0
   const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
 
   const totalQty = useMemo(
-    () => round3(form.stockReceiptDetails.reduce((sum, d) => sum + Number(d.quantity || 0), 0)),
-    [form.stockReceiptDetails]
+    () => round3(activeDetails.reduce((sum, d) => sum + Number(d.quantity || 0), 0)),
+    [activeDetails]
   )
 
   const handleSave = async (e: FormEvent) => {
@@ -629,6 +670,7 @@ export function StockReceiptEditPage() {
     let firstBusinessError: string | null = null
     for (let i = 0; i < form.stockReceiptDetails.length; i++) {
       const row = form.stockReceiptDetails[i]
+      if (row.isDeleted) continue
       const rowNo = i + 1
       if (!row.itemMasterId || row.itemMasterId <= 0) errs[`row_${i}_item`] = 'Required'
       if (!row.batchNo || row.batchNo.replace(/\s+/g, '').length === 0) errs[`row_${i}_batchNo`] = 'Required'
@@ -641,8 +683,8 @@ export function StockReceiptEditPage() {
       if (!firstBusinessError) {
         if (resolvedPalletId > 0 && resolvedLocationId > 0) {
           const conflict = findPalletLocationConflict(
-            form.stockReceiptDetails,
-            i,
+            activeDetails,
+            activeDetails.indexOf(row),
             resolvedPalletId,
             resolvedLocationId,
             form.palletMasterId,
@@ -664,7 +706,7 @@ export function StockReceiptEditPage() {
       return
     }
     setFieldErrors({})
-    if (form.stockReceiptDetails.length === 0) {
+    if (activeDetails.length === 0) {
       setAlert({ type: 'error', message: 'Please Enter Atleast one Item.' })
       return
     }
@@ -673,53 +715,22 @@ export function StockReceiptEditPage() {
       return
     }
 
-    const payload: StockReceiptForm = {
-      ...form,
-      stockReceiptDetails: form.stockReceiptDetails.map((d) => ({
-        ...d,
-        divisionMasterId: form.divisionMasterId,
-        palletMasterId: d.palletMasterId,
-        palletName: d.palletName,
-        locationMasterId: d.locationMasterId,
-        locationName: d.locationName,
-      })),
+    const { stockReceiptDetails, ...header } = form
+    const payload = {
+      ...header,
+      stockReceiptDetailsJson: JSON.stringify(
+        stockReceiptDetails.map((d) => ({
+          ...d,
+          divisionMasterId: form.divisionMasterId,
+          isDeleted: Boolean(d.isDeleted),
+        }))
+      ),
     }
 
     setSaving(true)
     try {
       const res = await commonService.save(API_ENDPOINTS.STOCK_RECEIPTS, payload)
       if (res.code === 200) {
-        const failedIds: number[] = []
-        for (const oldId of swappedDeleteIds) {
-          try {
-            const delRes = await api.del(`${API_ENDPOINTS.details(API_ENDPOINTS.STOCK_RECEIPTS)}/${oldId}`)
-            if (delRes.code !== 200) failedIds.push(oldId)
-          } catch {
-            failedIds.push(oldId)
-          }
-        }
-        setSwappedDeleteIds(failedIds)
-        if (failedIds.length > 0) {
-          if (isEdit && numericId > 0) {
-            try {
-              const reloadRes = await commonService.getById<StockReceiptForm>(API_ENDPOINTS.STOCK_RECEIPTS, numericId)
-              if (reloadRes.code === 200 && reloadRes.data) {
-                setForm({
-                  ...createEmptyForm(),
-                  ...reloadRes.data,
-                  stockReceiptDetails: reloadRes.data.stockReceiptDetails || [],
-                })
-              }
-            } catch {
-              // Keep warning banner visible
-            }
-          }
-          setAlert({
-            type: 'error',
-            message: `Receipt saved, but old replaced row(s) (${failedIds.join(', ')}) could not be deleted. Please remove duplicate item manually.`,
-          })
-          return
-        }
         navigate('/transactions/stock-receipts', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save stock receipt.' })
@@ -755,8 +766,8 @@ export function StockReceiptEditPage() {
             <TransactionHeaderCard
               controller="StockReceipt"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={form.companyName || user?.companyName || ''}
-              branchName={form.branchGodownName || user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled={isEdit}
@@ -876,9 +887,9 @@ export function StockReceiptEditPage() {
 
             {/* Details Card Collapsible ERP box with inline search + QR */}
             <CollapsibleCard
-              title="Stock Receipt Details"
+              title="Product Details"
               bodyClassName=""
-              collapsedSummary={`${form.stockReceiptDetails.length} item${form.stockReceiptDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
+              collapsedSummary={`${activeDetails.length} item${activeDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
               headerCenter={
                 <div className="flex flex-1 max-w-md items-center gap-2">
                   {selectedRows.size > 0 && !isLocked && (
@@ -887,7 +898,7 @@ export function StockReceiptEditPage() {
                       onClick={bulkDeleteSelected}
                       title={`Delete ${selectedRows.size} selected row(s)`}
                       aria-label={`Delete ${selectedRows.size} selected row(s)`}
-                      className="wms-icon-btn wms-icon-delete !h-[35px] !w-auto gap-1.5 px-2.5 shrink-0"
+                      className="wms-icon-btn wms-icon-delete !h-[var(--wms-control-h)] !w-auto gap-1.5 px-2.5 shrink-0"
                     >
                       <FontAwesomeIcon icon={faTrash} />
                       <span className="text-xs font-semibold tabular-nums">{selectedRows.size}</span>
@@ -916,16 +927,16 @@ export function StockReceiptEditPage() {
                   const id = Number(d.stockReceiptDetailsId || 0)
                   return id > 0 ? `id-${id}` : `idx-${getOrigIdx(d)}`
                 }}
-                tableClassName="min-w-[980px]"
+                tableClassName="min-w-[920px]"
                 showSrNo
-                floatingActions
+                compact
                 selectedIndices={!isLocked ? selectedRows : undefined}
                 isRowSelectable={(d) => Number(d.usedQuantity || 0) <= 0}
                 onToggleSelect={toggleRowSelect}
                 onToggleSelectAll={toggleSelectAllRows}
                 onSort={handleSort}
                 renderSortIcon={renderSortIcon}
-                mobileSummaryLeft={`Total Items (${form.stockReceiptDetails.length})`}
+                mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
                 columns={buildReceiptDetailColumns({
                   getOrigIdx,

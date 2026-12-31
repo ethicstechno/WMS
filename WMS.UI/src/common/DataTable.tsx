@@ -8,11 +8,9 @@ import { APP_ICONS } from './appIcons'
 import { getConfig } from './appConfig'
 import { sortByOrder, useControlSetting } from '../hooks/useControlSetting'
 import {
-  faBars,
   faChevronLeft,
   faChevronRight,
   faFileExcel,
-  faGripLines,
   faMinus,
   faPlus,
   faSearch,
@@ -154,8 +152,7 @@ export function DataTable<T extends Record<string, unknown>>({
   const [localSortCol, setLocalSortCol] = useState<string>('')
   const [localSortDir, setLocalSortDir] = useState<'ASC' | 'DESC'>('ASC')
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
-  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable')
-  const isCompact = density === 'compact'
+  const isCompact = false
   const [filterCollapsed, setFilterCollapsed] = useState(false)
 
   const activeSortCol = serverSide ? (sortColumn ?? '') : localSortCol
@@ -447,12 +444,12 @@ export function DataTable<T extends Record<string, unknown>>({
   )
 
   const renderViewToggle = () => (
-    <div className="hidden h-[34px] items-center rounded-md border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 md:flex">
+    <div className="hidden h-[var(--wms-control-h)] items-center rounded-md border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 md:flex">
       <button
         type="button"
         onClick={() => switchViewMode('list')}
         title="List View"
-        className={`flex h-7 w-7 items-center justify-center rounded text-xs transition-colors ${viewMode === 'list' ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-brand-400' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`}
+        className={`flex h-6 w-6 items-center justify-center rounded text-xs transition-colors ${viewMode === 'list' ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-brand-400' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`}
       >
         <img src={APP_ICONS.list} alt="List View" className={`h-3.5 w-3.5 object-contain dark:invert ${viewMode === 'list' ? 'opacity-100' : 'opacity-50'}`} />
       </button>
@@ -460,7 +457,7 @@ export function DataTable<T extends Record<string, unknown>>({
         type="button"
         onClick={() => switchViewMode('grid')}
         title="Card Grid View"
-        className={`flex h-7 w-7 items-center justify-center rounded text-xs transition-colors ${viewMode === 'grid' ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-brand-400' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`}
+        className={`flex h-6 w-6 items-center justify-center rounded text-xs transition-colors ${viewMode === 'grid' ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-brand-400' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`}
       >
         <img src={APP_ICONS.grid} alt="Card Grid View" className={`h-3.5 w-3.5 object-contain dark:invert ${viewMode === 'grid' ? 'opacity-100' : 'opacity-50'}`} />
       </button>
@@ -468,11 +465,11 @@ export function DataTable<T extends Record<string, unknown>>({
   )
 
   return (
-    <div className="flex flex-col gap-2 md:max-h-[calc(100dvh-124px)] lg:max-h-[calc(100dvh-120px)]">
+    <div className="flex flex-col gap-2 md:max-h-[calc(100dvh-88px)] lg:max-h-[calc(100dvh-84px)]">
       {compactErp ? (
         <div className="shrink-0 rounded-xl border border-slate-200/90 border-t-2 border-t-brand-600 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:border-t-brand-500 dark:bg-slate-900 dark:shadow-none">
           {/* Compact ERP Header Bar */}
-          <div className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-3.5 py-2 dark:bg-slate-800/50 ${filterBar && !filterCollapsed ? 'border-b border-slate-100 dark:border-slate-800' : 'rounded-b-xl'}`}>
+          <div className={`flex flex-wrap items-center gap-2 rounded-t-xl bg-slate-50/60 px-3 py-1.5 dark:bg-slate-800/50 ${filterBar && !filterCollapsed ? 'border-b border-slate-100 dark:border-slate-800' : 'rounded-b-xl'}`}>
             <h1 className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-100">
               {displayTitle}
             </h1>
@@ -503,21 +500,6 @@ export function DataTable<T extends Record<string, unknown>>({
 
               {renderViewToggle()}
 
-              {viewMode === 'list' && (
-                <button
-                  type="button"
-                  onClick={() => setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))}
-                  title={isCompact ? 'Switch to Comfortable rows' : 'Switch to Compact rows'}
-                  aria-label={isCompact ? 'Switch to Comfortable rows' : 'Switch to Compact rows'}
-                  className={`hidden h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border text-xs transition-colors md:inline-flex ${isCompact
-                    ? 'border-brand-300 bg-brand-50 text-brand-600 dark:border-brand-500/60 dark:bg-brand-950/60 dark:text-brand-400'
-                    : 'border-slate-300 bg-white text-slate-500 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400'
-                    }`}
-                >
-                  <FontAwesomeIcon icon={isCompact ? faBars : faGripLines} />
-                </button>
-              )}
-
               {showExport && (
                 <WmsButton variant="export" icon={faFileExcel} onClick={handleExport}>
                   {effectiveExportLabel}
@@ -529,7 +511,7 @@ export function DataTable<T extends Record<string, unknown>>({
                   type="button"
                   onClick={() => setFilterCollapsed((c) => !c)}
                   title={filterCollapsed ? 'Show filters' : 'Minimize filters'}
-                  className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-xs text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400"
+                  className="inline-flex h-[var(--wms-control-h)] w-[var(--wms-control-h)] shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-xs text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-slate-700 dark:hover:text-brand-400"
                 >
                   <FontAwesomeIcon icon={filterCollapsed ? faPlus : faMinus} />
                 </button>
@@ -539,7 +521,7 @@ export function DataTable<T extends Record<string, unknown>>({
 
           {/* Collapsible Filter Bar */}
           {filterBar && !filterCollapsed && (
-            <div className="px-3.5 py-2">
+            <div className="px-3 py-1.5">
               {filterBar}
             </div>
           )}
@@ -626,7 +608,7 @@ export function DataTable<T extends Record<string, unknown>>({
             : 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none'
           }>
             <div className="min-h-0 flex-1 overflow-auto">
-              <table className={`w-full min-w-full text-left ${isCompact ? 'text-xs' : 'text-sm'}`}>
+              <table className={`w-full min-w-full text-left text-xs`}>
                 <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 shadow-[0_1px_0_0_#e2e8f0] dark:bg-slate-800/95 dark:text-slate-300 dark:shadow-[0_1px_0_0_#334155]">
                   <tr>
                     {effectiveColumns.map((col) => {
@@ -642,7 +624,7 @@ export function DataTable<T extends Record<string, unknown>>({
                           key={col.key}
                           onClick={() => handleSort(col)}
                           style={colMeta?.width ? { width: colMeta.width, minWidth: colMeta.width } : undefined}
-                          className={`whitespace-nowrap ${isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${col.sortable ? 'cursor-pointer select-none transition-colors duration-100 hover:text-brand-600 dark:hover:text-brand-400' : ''} ${frozenCls} ${widthCls} ${col.className || ''}`}
+                          className={`whitespace-nowrap ${isCompact ? 'px-2 py-1' : 'px-2.5 py-1.5'} ${col.sortable ? 'cursor-pointer select-none transition-colors duration-100 hover:text-brand-600 dark:hover:text-brand-400' : ''} ${frozenCls} ${widthCls} ${col.className || ''}`}
                         >
                           <span className="inline-flex items-center gap-1.5">
                             <span>{col.header}</span>
@@ -656,13 +638,13 @@ export function DataTable<T extends Record<string, unknown>>({
                         </th>
                       )
                     })}
-                    {actions && <th className={`w-[108px] text-right ${isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`}>Actions</th>}
+                    {actions && <th className={`w-[100px] text-right ${isCompact ? 'px-2 py-1' : 'px-2.5 py-1.5'}`}>Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {loading &&
                     Array.from({ length: Math.min(effectivePageSize || 10, 25) }).map((_, rowIdx) => (
-                      <tr key={`sk-row-${rowIdx}`} className={`${isCompact ? 'h-[30px]' : 'h-[39px]'} animate-pulse leading-none`}>
+                      <tr key={`sk-row-${rowIdx}`} className={`${isCompact ? 'h-[28px]' : 'h-[34px]'} animate-pulse leading-none`}>
                         {effectiveColumns.map((col, colIdx) => {
                           const isRight = col.className?.includes('text-right')
                           const widthClass = colIdx === 0 ? 'w-14' : colIdx % 3 === 0 ? 'w-20' : 'w-28'
@@ -688,7 +670,7 @@ export function DataTable<T extends Record<string, unknown>>({
                     <tr>
                       <td
                         colSpan={effectiveColumns.length + (actions ? 1 : 0)}
-                        className="px-4 py-12 text-center text-sm text-slate-400 dark:text-slate-500"
+                        className="px-4 py-10 text-center text-xs text-slate-400 dark:text-slate-500"
                       >
                         <div>No records found.</div>
                         {searchInput.trim() && (
@@ -711,7 +693,7 @@ export function DataTable<T extends Record<string, unknown>>({
                       <tr
                         key={idx}
                         onClick={onRowClick ? () => onRowClick(row) : undefined}
-                        className={`${isCompact ? 'h-[30px]' : 'h-[39px]'} transition-all duration-150 even:bg-slate-50/45 hover:bg-brand-50/75 hover:shadow-[inset_3px_0_0_0_theme(colors.brand.600)] dark:even:bg-slate-800/20 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_theme(colors.brand.500)] ${onRowClick ? 'cursor-pointer' : ''}`}
+                        className={`${isCompact ? 'h-[28px]' : 'h-[34px]'} transition-all duration-150 even:bg-slate-50/45 hover:bg-brand-50/75 hover:shadow-[inset_3px_0_0_0_theme(colors.brand.600)] dark:even:bg-slate-800/20 dark:hover:bg-brand-950/35 dark:hover:shadow-[inset_3px_0_0_0_theme(colors.brand.500)] ${onRowClick ? 'cursor-pointer' : ''}`}
                       >
                         {effectiveColumns.map((col) => {
                           const { content, title } = renderCellContent(col, row)
@@ -725,7 +707,7 @@ export function DataTable<T extends Record<string, unknown>>({
                               key={col.key}
                               title={title}
                               style={colMeta?.width ? { width: colMeta.width, minWidth: colMeta.width } : undefined}
-                              className={`whitespace-normal break-words ${isCompact ? 'px-2.5 py-0.5' : 'px-3 py-1.5'} text-slate-700 dark:text-slate-200 ${frozenCls} ${widthCls} ${col.className || ''}`}
+                              className={`whitespace-normal break-words ${isCompact ? 'px-2 py-0.5' : 'px-2.5 py-1'} text-slate-700 dark:text-slate-200 ${frozenCls} ${widthCls} ${col.className || ''}`}
                             >
                               {content}
                             </td>
@@ -733,7 +715,7 @@ export function DataTable<T extends Record<string, unknown>>({
                         })}
                         {actions && (
                           <td
-                            className={`${isCompact ? 'px-2.5 py-0.5' : 'px-3 py-1.5'} text-right whitespace-nowrap`}
+                            className={`${isCompact ? 'px-2 py-0.5' : 'px-2.5 py-1'} text-right whitespace-nowrap`}
                             onClick={(e) => e.stopPropagation()}
                           >
                             {actions(row)}
@@ -746,7 +728,7 @@ export function DataTable<T extends Record<string, unknown>>({
                   <tfoot className="sticky bottom-0 z-10 bg-slate-50 text-xs font-bold text-slate-900 shadow-[0_-1px_0_0_#e2e8f0] dark:bg-slate-800/95 dark:text-slate-100 dark:shadow-[0_-1px_0_0_#334155]">
                     <tr>
                       {effectiveColumns.map((col, i) => (
-                        <td key={col.key} className={`${isCompact ? 'px-2.5 py-1' : 'px-3 py-2'} ${col.className || ''}`}>
+                        <td key={col.key} className={`${isCompact ? 'px-2 py-1' : 'px-2.5 py-1.5'} ${col.className || ''}`}>
                           {loading ? (
                             i === 0 ? (
                               'Total'
@@ -764,7 +746,7 @@ export function DataTable<T extends Record<string, unknown>>({
                           )}
                         </td>
                       ))}
-                      {actions && <td className="px-3 py-2" />}
+                      {actions && <td className="px-2.5 py-1.5" />}
                     </tr>
                   </tfoot>
                 )}
@@ -776,7 +758,7 @@ export function DataTable<T extends Record<string, unknown>>({
 
       {/* Single Bottom Pagination & Summary Bar (Reference Style) */}
       {effectiveTotal > 0 && (
-        <div className="flex shrink-0 flex-col items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-xs text-slate-600 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none sm:flex-row sm:justify-between">
+        <div className="flex shrink-0 flex-col items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs text-slate-600 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none sm:flex-row sm:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <span className="font-medium text-slate-600 dark:text-slate-300">Result per Page</span>
             <WmsInput
@@ -797,7 +779,7 @@ export function DataTable<T extends Record<string, unknown>>({
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setPage(currentPage - 1)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-medium text-slate-600 transition-colors duration-100 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-transparent disabled:hover:bg-transparent dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white dark:disabled:text-slate-600"
+                className="inline-flex h-[var(--wms-control-h)] items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-medium text-slate-600 transition-colors duration-100 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-transparent disabled:hover:bg-transparent dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white dark:disabled:text-slate-600"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
                 <span>Previous</span>
@@ -809,7 +791,7 @@ export function DataTable<T extends Record<string, unknown>>({
                     key={item}
                     type="button"
                     onClick={() => setPage(item)}
-                    className={`flex h-8 min-w-[32px] items-center justify-center rounded-md border px-2.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${item === currentPage
+                    className={`flex h-[var(--wms-control-h)] min-w-[28px] items-center justify-center rounded-md border px-2 text-xs font-semibold transition-all duration-150 active:scale-95 ${item === currentPage
                       ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
                       : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-brand-500/60 dark:hover:bg-slate-700'
                       }`}
@@ -827,7 +809,7 @@ export function DataTable<T extends Record<string, unknown>>({
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setPage(currentPage + 1)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-medium text-slate-600 transition-colors duration-100 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-transparent disabled:hover:bg-transparent dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white dark:disabled:text-slate-600"
+                className="inline-flex h-[var(--wms-control-h)] items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-medium text-slate-600 transition-colors duration-100 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-transparent disabled:hover:bg-transparent dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white dark:disabled:text-slate-600"
               >
                 <span>Next</span>
                 <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />

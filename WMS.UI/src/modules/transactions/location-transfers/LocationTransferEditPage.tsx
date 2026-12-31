@@ -5,7 +5,6 @@ import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/u
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
-import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
@@ -45,10 +44,15 @@ interface GlobalDetailRow {
   unit?: string
   palletName?: string
   locationName?: string
+  isDeleted?: boolean
 }
 
 interface LocationTransferForm {
   locationTransferId: number
+  companyMasterId: number
+  companyName: string
+  branchGodownMasterId: number
+  branchGodownName: string
   documentNo: number
   documentDate: string
   palletMasterId: number
@@ -69,10 +73,13 @@ export function LocationTransferEditPage() {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
-  const removeDetailRow = useRemoveDetailRow()
 
   const createEmptyForm = useCallback((): LocationTransferForm => ({
     locationTransferId: 0,
+    companyMasterId: user?.companyMasterId || 0,
+    companyName: user?.companyName || '',
+    branchGodownMasterId: user?.branchGodownMasterId || 0,
+    branchGodownName: user?.branchGodownName || '',
     documentNo: 0,
     documentDate: todayDdMmYyyy(),
     palletMasterId: 0,
@@ -99,15 +106,20 @@ export function LocationTransferEditPage() {
   const [scanTarget, setScanTarget] = useState<'pallet' | 'toLocation' | null>(null)
   const { handleSort, renderSortIcon, sortRows } = useTableSort<GlobalDetailRow>()
 
+  const activeDetails = useMemo(
+    () => form.itemTransferDetails.filter((d) => !d.isDeleted),
+    [form.itemTransferDetails]
+  )
+
   const sortedDetails = useMemo(
     () =>
-      sortRows(form.itemTransferDetails, (a, b, col) => {
+      sortRows(activeDetails, (a, b, col) => {
         if (col === 'quantity') return compareValues(a.pendingQuantity ?? a.quantity ?? 0, b.pendingQuantity ?? b.quantity ?? 0, 'number')
         if (col === 'palletName') return compareValues(a.palletName || form.palletName, b.palletName || form.palletName, 'string')
         if (col === 'locationName') return compareValues(a.locationName || form.currentLocationName, b.locationName || form.currentLocationName, 'string')
         return compareValues((a as Record<string, unknown>)[col], (b as Record<string, unknown>)[col], 'string')
       }),
-    [form.itemTransferDetails, form.palletName, form.currentLocationName, sortRows]
+    [activeDetails, form.palletName, form.currentLocationName, sortRows]
   )
   const getOrigIdx = useRowIndexLookup(form.itemTransferDetails)
 
@@ -147,7 +159,17 @@ export function LocationTransferEditPage() {
         if (!active) return
         if (res.code === 200 && res.data) {
           applyViewOnlyBanner(res, setIsViewOnly, setAlert)
-          setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: res.data.itemTransferDetails || [] })
+          setForm({
+            ...createEmptyForm(),
+            ...res.data,
+            companyMasterId: Number(res.data.companyMasterId || 0),
+            companyName: res.data.companyName || '',
+            branchGodownMasterId: Number(res.data.branchGodownMasterId || 0),
+            branchGodownName: res.data.branchGodownName || '',
+            godownMasterId: Number(res.data.godownMasterId || 0),
+            godownName: res.data.godownName || '',
+            itemTransferDetails: res.data.itemTransferDetails || [],
+          })
         } else {
           setAlert({ type: 'error', message: res.message || 'Location transfer not found.' })
         }
@@ -231,30 +253,32 @@ export function LocationTransferEditPage() {
   const isLocked = isEdit && Number(form.usedQuantity || 0) > 0
   const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
 
-  const removeDetail = (idx: number, detail: GlobalDetailRow) =>
-    removeDetailRow({
-      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.LOCATION_TRANSFERS),
-      rowCount: form.itemTransferDetails.length,
-      detailId: detail.locationTransferDetailsId,
-      setAlert,
-      onRemoved: () => {
-        setFieldErrors((prev) => {
-          const next: Record<string, string> = {}
-          for (const [k, v] of Object.entries(prev)) {
-            if (!k.startsWith('row_')) next[k] = v
-          }
-          return next
-        })
-        setForm((prev) => ({
-          ...prev,
-          itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
-        }))
-      },
+  const removeDetail = (idx: number, detail: GlobalDetailRow) => {
+    setFieldErrors((prev) => {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith('row_')) next[k] = v
+      }
+      return next
     })
+    if (Number(detail.locationTransferDetailsId || 0) > 0) {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.map((d, i) =>
+          i === idx ? { ...d, isDeleted: true } : d
+        ),
+      }))
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
+      }))
+    }
+  }
 
   const totalQty = useMemo(
-    () => round3(form.itemTransferDetails.reduce((sum, d) => sum + Number(d.pendingQuantity ?? d.quantity ?? 0), 0)),
-    [form.itemTransferDetails]
+    () => round3(activeDetails.reduce((sum, d) => sum + Number(d.pendingQuantity ?? d.quantity ?? 0), 0)),
+    [activeDetails]
   )
 
   const handleSave = async (e: FormEvent) => {
@@ -266,7 +290,7 @@ export function LocationTransferEditPage() {
       setAlert({ type: 'warning', message: dateLock.message! })
       return
     }
-    const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
+    const headerError = validateTransactionHeader(form.companyMasterId, form.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
       return
@@ -288,13 +312,20 @@ export function LocationTransferEditPage() {
       setAlert({ type: 'error', message: 'Please Enter Current Location.' })
       return
     }
-    if (form.itemTransferDetails.length === 0) {
+    if (activeDetails.length === 0) {
       setAlert({ type: 'error', message: 'Please Select Atleast one Item.' })
       return
     }
+    const { itemTransferDetails, ...header } = form
+    const payload = {
+      ...header,
+      itemTransferDetailsJson: JSON.stringify(
+        itemTransferDetails.map((d) => ({ ...d, isDeleted: Boolean(d.isDeleted) }))
+      ),
+    }
     setSaving(true)
     try {
-      const res = await commonService.save(API_ENDPOINTS.LOCATION_TRANSFERS, form)
+      const res = await commonService.save(API_ENDPOINTS.LOCATION_TRANSFERS, payload)
       if (res.code === 200) {
         navigate('/transactions/location-transfers', { replace: true })
       } else {
@@ -330,8 +361,8 @@ export function LocationTransferEditPage() {
             <TransactionHeaderCard
               controller="LocationTransfer"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={user?.companyName || ''}
-              branchName={user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled={isLocked}
@@ -407,9 +438,9 @@ export function LocationTransferEditPage() {
             />
 
             <CollapsibleCard
-              title="Location Transfer Details"
+              title="Product Details"
               bodyClassName=""
-              collapsedSummary={`${form.itemTransferDetails.length} item${form.itemTransferDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
+              collapsedSummary={`${activeDetails.length} item${activeDetails.length === 1 ? '' : 's'} • Total: ${totalQty.toFixed(3)}`}
             >
               <ResponsiveDetailTable
                 controller="LocationTransfer"
@@ -424,7 +455,7 @@ export function LocationTransferEditPage() {
                 renderSortIcon={renderSortIcon}
                 emptyTitle="No items loaded"
                 emptyHint="Select a pallet above to load its stock items."
-                mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
+                mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
                 columns={[
                   {
@@ -512,18 +543,16 @@ export function LocationTransferEditPage() {
                               itemTransferDetails: prev.itemTransferDetails.map((r, i) => (i === origIdx ? { ...r, remarks } : r)),
                             }))
                           }}
-                          className="md:min-w-[140px]"
+                          className="w-full"
                         />
                       )
                     },
                   },
                   {
                     key: 'action',
-                    header: '',
-                    align: 'right',
-                    sticky: 'right',
+                    header: 'Action',
+                    align: 'center',
                     mobile: 'action',
-                    headerClassName: 'w-12',
                     render: (d) => {
                       const rowUsed = Number((d as { usedQuantity?: number }).usedQuantity || 0) !== 0
                       if (rowUsed) return null

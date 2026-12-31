@@ -244,7 +244,7 @@ export function AppLayout() {
     return (
       <div className="flex h-full flex-col border-r border-slate-200/90 bg-white text-slate-700 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
         {/* Brand Header */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 px-4 dark:border-slate-800">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-slate-200/80 px-3 dark:border-slate-800">
           <Link
             to="/"
             className={`flex items-center justify-center ${!expanded ? 'mx-auto' : 'flex-1'}`}
@@ -254,13 +254,13 @@ export function AppLayout() {
               <img
                 src={getConfig().logoUrl}
                 alt={getConfig().companyName}
-                className="h-9 w-auto max-w-[160px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2 dark:py-0.5"
+                className="h-7 w-auto max-w-[145px] object-contain dark:rounded-md dark:bg-white/95 dark:px-2 dark:py-0.5"
               />
             ) : (
               <img
                 src={getConfig().compactLogoUrl}
                 alt={getConfig().companyShortName}
-                className="h-7 w-7 object-contain"
+                className="h-6 w-6 object-contain"
               />
             )}
           </Link>
@@ -276,18 +276,18 @@ export function AppLayout() {
 
         {/* Dynamic Menu Search (EthicsConnect-style) */}
         {expanded && (
-          <div className="shrink-0 px-3 pt-3 pb-1">
+          <div className="shrink-0 px-2.5 pt-2 pb-1">
             <div className="relative">
               <FontAwesomeIcon
                 icon={faSearch}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 dark:text-slate-500"
               />
               <input
                 type="text"
                 value={menuSearch}
                 onChange={(e) => setMenuSearch(e.target.value)}
                 placeholder="Search menu..."
-                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-8 pr-7 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-950"
+                className="h-7 w-full rounded-md border border-slate-200 bg-slate-50/80 pl-7 pr-6 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:focus:bg-slate-950"
               />
               {menuSearch && (
                 <button
@@ -304,7 +304,7 @@ export function AppLayout() {
         )}
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto px-2.5 py-2.5">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-2">
           {(() => {
             const q = menuSearch.trim().toLowerCase()
             const dashboardMatches = !q || 'dashboard'.includes(q)
@@ -315,19 +315,19 @@ export function AppLayout() {
                 to="/"
                 onClick={() => setMobileOpen(false)}
                 title="Dashboard"
-                className={`flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1.5' : ''
+                className={`flex items-center gap-2 rounded-full px-2 py-1 text-xs font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1' : ''
                   } ${isDashboardActive
                     ? 'bg-gradient-to-r from-brand-500 to-brand-700 font-semibold text-white shadow-sm'
                     : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                   }`}
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isDashboardActive
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isDashboardActive
                     ? 'bg-white shadow-sm'
                     : 'bg-transparent'
                     }`}
                 >
-                  <img src={DASHBOARD_ICON_SRC} alt="" className="h-4 w-4 object-contain" />
+                  <img src={DASHBOARD_ICON_SRC} alt="" className="h-3.5 w-3.5 object-contain" />
                 </span>
                 {expanded && <span className="truncate">Dashboard</span>}
               </Link>
@@ -361,7 +361,7 @@ export function AppLayout() {
                   type="button"
                   title={group.menuText}
                   onClick={() => handleGroupClick(group.formId)}
-                  className={`flex w-full items-center rounded-full px-2.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1.5' : 'justify-between'
+                  className={`flex w-full items-center rounded-full px-2 py-1 text-xs font-medium transition-all duration-150 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${!expanded ? 'justify-center px-1' : 'justify-between'
                     } ${hasActiveChild
                       ? 'bg-gradient-to-r from-brand-500 to-brand-700 font-semibold text-white shadow-sm'
                       : isGroupOpen
@@ -369,21 +369,21 @@ export function AppLayout() {
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${hasActiveChild
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${hasActiveChild
                         ? 'bg-white shadow-sm'
                         : 'bg-transparent'
                         }`}
                     >
-                      <img src={getGroupIconSrc(group.menuText)} alt="" className="h-4 w-4 object-contain" />
+                      <img src={getGroupIconSrc(group.menuText)} alt="" className="h-3.5 w-3.5 object-contain" />
                     </span>
                     {expanded && <span className="truncate">{group.menuText}</span>}
                   </span>
                   {expanded && (
-                    <span className="flex shrink-0 items-center gap-1.5 pr-1">
+                    <span className="flex shrink-0 items-center gap-1 pr-1">
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${hasActiveChild
+                        className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold ${hasActiveChild
                           ? 'bg-white/20 text-white'
                           : 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                           }`}
@@ -392,14 +392,14 @@ export function AppLayout() {
                       </span>
                       <FontAwesomeIcon
                         icon={isGroupOpen ? faChevronDown : faChevronRight}
-                        className={`text-[10px] ${hasActiveChild ? 'text-white/80' : 'text-slate-400 dark:text-slate-500'}`}
+                        className={`text-[9px] ${hasActiveChild ? 'text-white/80' : 'text-slate-400 dark:text-slate-500'}`}
                       />
                     </span>
                   )}
                 </button>
 
                 {expanded && isGroupOpen && (
-                  <div className="ml-5 space-y-1 border-l border-slate-200 py-1 pl-2.5 dark:border-slate-700">
+                  <div className="ml-4 space-y-0.5 border-l border-slate-200 py-0.5 pl-2 dark:border-slate-700">
                     {children.map((child) => {
                       const to = resolveRoute(child)
                       const active = to !== '/' && (location.pathname === to || location.pathname.startsWith(`${to}/`))
@@ -409,24 +409,24 @@ export function AppLayout() {
                           key={`${child.formId}-${child.menuText}`}
                           to={to}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex items-center gap-2.5 rounded-lg px-2 py-1 text-sm transition-colors duration-100 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${active
+                          className={`flex items-center gap-2 rounded-md px-2 py-1 text-xs transition-colors duration-100 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${active
                             ? 'bg-brand-50 font-semibold text-brand-600 dark:bg-brand-950/70 dark:text-brand-300'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                             }`}
                         >
                           <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center ${visual.iconSrc ? '' : visual.tone.split(' ').filter((c) => c.startsWith('text-') || c.startsWith('dark:text-')).join(' ')}`}
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center ${visual.iconSrc ? '' : visual.tone.split(' ').filter((c) => c.startsWith('text-') || c.startsWith('dark:text-')).join(' ')}`}
                           >
                             {visual.iconSrc ? (
                               <img
                                 src={visual.iconSrc}
                                 alt=""
-                                className={`h-4 w-4 object-contain ${visual.iconDarkClass || ''}`}
+                                className={`h-3.5 w-3.5 object-contain ${visual.iconDarkClass || ''}`}
                               />
                             ) : (
                               <FontAwesomeIcon
                                 icon={visual.icon}
-                                className="text-[12px]"
+                                className="text-[11px]"
                               />
                             )}
                           </span>
@@ -442,11 +442,11 @@ export function AppLayout() {
         </nav>
 
         {/* Sign Out Footer */}
-        <div className="shrink-0 border-t border-slate-200/80 p-2.5 dark:border-slate-800">
+        <div className="shrink-0 border-t border-slate-200/80 p-2 dark:border-slate-800">
           <button
             onClick={logout}
             title="Sign Out"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 transition outline-none hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/70 dark:hover:text-rose-300"
+            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition outline-none hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/70 dark:hover:text-rose-300"
           >
             <img
               src={APP_ICONS.logout}
@@ -464,14 +464,14 @@ export function AppLayout() {
     <div className="flex h-[100dvh] overflow-hidden bg-[linear-gradient(166.24deg,#E8F0EF_0.28%,#DFDFED_99.72%)] transition-colors duration-150 dark:bg-none dark:bg-[#060a12]">
       {/* Desktop Sidebar */}
       <aside
-        className={`relative hidden shrink-0 transition-all duration-200 lg:block ${sidebarOpen ? 'w-64' : 'w-[72px]'
+        className={`relative hidden shrink-0 transition-all duration-200 lg:block ${sidebarOpen ? 'w-56' : 'w-[60px]'
           }`}
       >
         <div
           onMouseEnter={handleSidebarEnter}
           onMouseLeave={handleSidebarLeave}
           className={`h-full transition-all duration-200 ${!sidebarOpen && sidebarHovered
-            ? 'absolute inset-y-0 left-0 z-40 w-64 shadow-2xl'
+            ? 'absolute inset-y-0 left-0 z-40 w-56 shadow-2xl'
             : 'w-full'
             }`}
         >
@@ -497,8 +497,8 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-300/80 bg-white px-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:px-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="flex h-11 shrink-0 items-center justify-between border-b border-slate-300/80 bg-white px-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none lg:px-3">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => {
                 if (leaveTimerRef.current) {
@@ -511,10 +511,10 @@ export function AppLayout() {
                   setSidebarOpen((s) => !s)
                 }
               }}
-              className="rounded-lg p-2 text-navy-800 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-md p-1.5 text-navy-800 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
               title="Toggle Sidebar"
             >
-              <FontAwesomeIcon icon={faBars} className="h-4 w-4 text-[15px]" />
+              <FontAwesomeIcon icon={faBars} className="h-3.5 w-3.5 text-[14px]" />
             </button>
             <Link to="/" className="flex items-center sm:hidden" title={getConfig().companyName}>
               <img
@@ -560,35 +560,35 @@ export function AppLayout() {
             </nav>
           </div>
 
-          <div ref={profileRef} className="relative flex items-center gap-2 shrink-0 sm:gap-2.5">
+          <div ref={profileRef} className="relative flex items-center gap-1.5 shrink-0 sm:gap-2">
             <button
               type="button"
               onClick={toggleTheme}
               title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:border-amber-400/50 dark:hover:bg-slate-700"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:border-amber-400/50 dark:hover:bg-slate-700"
             >
-              <FontAwesomeIcon icon={isDark ? faSun : faMoon} className="text-sm" />
+              <FontAwesomeIcon icon={isDark ? faSun : faMoon} className="text-xs" />
             </button>
 
             <button
               type="button"
               onClick={() => setProfileOpen((p) => !p)}
-              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-slate-100 dark:hover:bg-slate-800 sm:pl-4"
+              className="flex items-center gap-2 rounded-full py-0.5 pl-1 pr-1 transition hover:bg-slate-100 dark:hover:bg-slate-800 sm:pl-2.5"
             >
               <div className="hidden text-right leading-tight sm:block">
-                <div className="text-sm font-semibold text-navy-900 dark:text-slate-100">{user?.userName}</div>
+                <div className="text-xs font-semibold text-navy-900 dark:text-slate-100">{user?.userName}</div>
                 {/* <div className="text-xs text-slate-500">Role #{user?.userRoleId}</div> */}
               </div>
               {user?.profilePic && !avatarError ? (
                 <img
                   src={resolveAssetUrl(user.profilePic)}
                   alt={user.userName}
-                  className="h-9 w-9 shrink-0 rounded-full border-2 border-navy-800/15 object-cover dark:border-slate-600"
+                  className="h-7 w-7 shrink-0 rounded-full border border-navy-800/15 object-cover dark:border-slate-600"
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shadow-sm">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-sm">
                   {(user?.userName || 'U').slice(0, 1).toUpperCase()}
                 </div>
               )}
@@ -673,7 +673,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-2.5 pb-6 sm:p-3 sm:pb-6 lg:p-2.5">
+        <main className="flex-1 overflow-y-auto p-2 pb-4 sm:p-2 lg:p-2">
           <ErrorBoundary resetKey={location.pathname}>
             <div key={location.pathname} className="wms-page-enter">
               <Outlet />
@@ -681,7 +681,7 @@ export function AppLayout() {
           </ErrorBoundary>
         </main>
 
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 py-1.5 text-[11px] text-slate-500 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 lg:px-4">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 py-1 text-[10.5px] text-slate-500 transition-colors duration-150 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 lg:px-3">
           <span className="shrink-0">
             <span className="font-semibold text-slate-700 dark:text-slate-200">Version</span> {getConfig().version}
           </span>

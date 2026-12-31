@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.SqlServer.Server;
 using System;
@@ -275,7 +275,7 @@ namespace WMS.BLL.Common
             }
             return statusCode;
         }       
-        public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId,int yearId,string documentDate)
+        public static StatusCode GetDocumentNo(string tableName, decimal comapnyMasterId, decimal categoryMasterId, int yearId, string documentDate, decimal branchGodownMasterId = 0)
         {
             StatusCode statusCode = new StatusCode();
 
@@ -287,7 +287,7 @@ namespace WMS.BLL.Common
                 }
 
                 RP_GlobalValidation rp_GlobalValidation = new RP_GlobalValidation();
-                int docNo = rp_GlobalValidation.GetDocumentNo(tableName, comapnyMasterId, categoryMasterId, yearId, connectionString);
+                int docNo = rp_GlobalValidation.GetDocumentNo(tableName, comapnyMasterId, categoryMasterId, yearId, connectionString, branchGodownMasterId);
                 if (docNo > 0)
                 {
                     statusCode.Code = (int)HttpStatusCode.OK;

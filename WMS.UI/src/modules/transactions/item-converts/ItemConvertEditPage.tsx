@@ -5,7 +5,6 @@ import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/u
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
-import { useRemoveDetailRow } from '../../../hooks/useRemoveDetailRow'
 import { RowActions } from '../../../common/RowActions'
 import { EditPageHeader } from '../../../common/EditPageHeader'
 import { AuditHistoryModal } from '../../../common/AuditHistoryModal'
@@ -67,10 +66,15 @@ interface GlobalDetailRow {
   divisionMasterId?: number
   divisionName?: string
   remarks?: string
+  isDeleted?: boolean
 }
 
 interface ItemConvertForm {
   itemConvertId: number
+  companyMasterId: number
+  companyName: string
+  branchGodownMasterId: number
+  branchGodownName: string
   documentNo: number
   documentDate: string
   itemMasterIdHeader: number
@@ -101,10 +105,13 @@ export function ItemConvertEditPage() {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
-  const removeDetailRow = useRemoveDetailRow()
 
   const createEmptyForm = useCallback((): ItemConvertForm => ({
     itemConvertId: 0,
+    companyMasterId: user?.companyMasterId || 0,
+    companyName: user?.companyName || '',
+    branchGodownMasterId: user?.branchGodownMasterId || 0,
+    branchGodownName: user?.branchGodownName || '',
     documentNo: 0,
     documentDate: todayDdMmYyyy(),
     itemMasterIdHeader: 0,
@@ -138,15 +145,20 @@ export function ItemConvertEditPage() {
   const [toLocationLockedByPallet, setToLocationLockedByPallet] = useState(false)
   const { handleSort, renderSortIcon, sortRows } = useTableSort<GlobalDetailRow>()
 
+  const activeDetails = useMemo(
+    () => form.itemTransferDetails.filter((d) => !d.isDeleted),
+    [form.itemTransferDetails]
+  )
+
   const sortedDetails = useMemo(
     () =>
-      sortRows(form.itemTransferDetails, (a, b, col) => {
+      sortRows(activeDetails, (a, b, col) => {
         if (col === 'pendingQuantity' || col === 'quantity' || col === 'inwardQuantity') return compareValues(a[col], b[col], 'number')
         if (col === 'palletName') return compareValues(a.palletName || form.fromPalletName, b.palletName || form.fromPalletName, 'string')
         if (col === 'locationName') return compareValues(a.locationName || form.fromLocationName, b.locationName || form.fromLocationName, 'string')
         return compareValues(a[col as keyof GlobalDetailRow], b[col as keyof GlobalDetailRow], 'string')
       }),
-    [form.itemTransferDetails, form.fromPalletName, form.fromLocationName, sortRows]
+    [activeDetails, form.fromPalletName, form.fromLocationName, sortRows]
   )
   const getOrigIdx = useRowIndexLookup(form.itemTransferDetails)
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>(null)
@@ -190,7 +202,17 @@ export function ItemConvertEditPage() {
         if (!active) return
         if (res.code === 200 && res.data) {
           applyViewOnlyBanner(res, setIsViewOnly, setAlert)
-          setForm({ ...createEmptyForm(), ...res.data, itemTransferDetails: res.data.itemTransferDetails || [] })
+          setForm({
+            ...createEmptyForm(),
+            ...res.data,
+            companyMasterId: Number(res.data.companyMasterId || 0),
+            companyName: res.data.companyName || '',
+            branchGodownMasterId: Number(res.data.branchGodownMasterId || 0),
+            branchGodownName: res.data.branchGodownName || '',
+            godownMasterId: Number(res.data.godownMasterId || 0),
+            godownName: res.data.godownName || '',
+            itemTransferDetails: res.data.itemTransferDetails || [],
+          })
         } else {
           setAlert({ type: 'error', message: res.message || 'Item convert not found.' })
         }
@@ -388,31 +410,33 @@ export function ItemConvertEditPage() {
   const sourceLocked = isEdit || detailsLoaded
   const fyBounds = isEdit ? getFinancialYearBounds(form.yearId) : {}
 
-  const removeDetail = (idx: number, detail: GlobalDetailRow) =>
-    removeDetailRow({
-      endpoint: API_ENDPOINTS.details(API_ENDPOINTS.ITEM_CONVERTS),
-      rowCount: form.itemTransferDetails.length,
-      detailId: detail.itemConvertDetailsId,
-      setAlert,
-      onRemoved: () => {
-        setFieldErrors((prev) => {
-          const next: Record<string, string> = {}
-          for (const [k, v] of Object.entries(prev)) {
-            if (!k.startsWith('row.')) next[k] = v
-          }
-          return next
-        })
-        setForm((prev) => ({
-          ...prev,
-          itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
-        }))
-      },
+  const removeDetail = (idx: number, detail: GlobalDetailRow) => {
+    setFieldErrors((prev) => {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith('row.')) next[k] = v
+      }
+      return next
     })
+    if (Number(detail.itemConvertDetailsId || 0) > 0) {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.map((d, i) =>
+          i === idx ? { ...d, isDeleted: true } : d
+        ),
+      }))
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        itemTransferDetails: prev.itemTransferDetails.filter((_, i) => i !== idx),
+      }))
+    }
+  }
 
   const { totalOWQty, totalIWQty } = useMemo(() => {
     let ow = 0
     let iw = 0
-    for (const d of form.itemTransferDetails) {
+    for (const d of activeDetails) {
       const iwQty = Number(d.inwardQuantity || 0)
       if (iwQty > 0) {
         ow += Number(d.quantity || 0)
@@ -420,7 +444,7 @@ export function ItemConvertEditPage() {
       }
     }
     return { totalOWQty: round3(ow), totalIWQty: round3(iw) }
-  }, [form.itemTransferDetails])
+  }, [activeDetails])
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault()
@@ -431,7 +455,7 @@ export function ItemConvertEditPage() {
       setAlert({ type: 'warning', message: dateLock.message! })
       return
     }
-    const headerError = validateTransactionHeader(user?.companyMasterId, user?.branchGodownMasterId, form.documentNo)
+    const headerError = validateTransactionHeader(form.companyMasterId, form.branchGodownMasterId, form.documentNo)
     if (headerError) {
       setAlert({ type: 'error', message: headerError })
       return
@@ -441,7 +465,7 @@ export function ItemConvertEditPage() {
       errors.documentDate = 'Required'
     }
 
-    const activeRows = form.itemTransferDetails.filter(
+    const activeRows = activeDetails.filter(
       (r) => Number(r.inwardQuantity || 0) > 0
     )
     if (activeRows.length === 0) {
@@ -452,6 +476,7 @@ export function ItemConvertEditPage() {
 
     for (let i = 0; i < form.itemTransferDetails.length; i++) {
       const row = form.itemTransferDetails[i]
+      if (row.isDeleted) continue
       if (Number(row.inwardQuantity || 0) <= 0) continue
       const qty = Number(row.quantity || 0)
       const iwQty = Number(row.inwardQuantity || 0)
@@ -498,9 +523,19 @@ export function ItemConvertEditPage() {
     }
     setFieldErrors({})
 
+    const { itemTransferDetails, ...header } = form
+    const saveDetails = itemTransferDetails.filter(
+      (r) => Boolean(r.isDeleted) || Number(r.inwardQuantity || 0) > 0
+    )
+    const payload = {
+      ...header,
+      itemTransferDetailsJson: JSON.stringify(
+        saveDetails.map((d) => ({ ...d, isDeleted: Boolean(d.isDeleted) }))
+      ),
+    }
     setSaving(true)
     try {
-      const res = await commonService.save(API_ENDPOINTS.ITEM_CONVERTS, { ...form, itemTransferDetails: activeRows })
+      const res = await commonService.save(API_ENDPOINTS.ITEM_CONVERTS, payload)
       if (res.code === 200) navigate('/transactions/item-converts', { replace: true })
       else setAlert({ type: 'error', message: res.message || 'Failed to save item convert.' })
     } catch {
@@ -533,8 +568,8 @@ export function ItemConvertEditPage() {
             <TransactionHeaderCard
               controller="ItemConvert"
               mode={isViewOnly ? 'view' : isEdit ? 'edit' : 'add'}
-              companyName={user?.companyName || ''}
-              branchName={user?.branchGodownName || ''}
+              companyName={form.companyName}
+              branchName={form.branchGodownName}
               documentNo={form.documentNo}
               documentDate={form.documentDate}
               documentDateDisabled={isEdit}
@@ -633,9 +668,9 @@ export function ItemConvertEditPage() {
             />
 
             <CollapsibleCard
-              title="Item Convert Details"
+              title="Product Details"
               bodyClassName=""
-              collapsedSummary={`${form.itemTransferDetails.length} item${form.itemTransferDetails.length === 1 ? '' : 's'} • OW: ${totalOWQty.toFixed(3)} • IW: ${totalIWQty.toFixed(3)}`}
+              collapsedSummary={`${activeDetails.length} item${activeDetails.length === 1 ? '' : 's'} • OW: ${totalOWQty.toFixed(3)} • IW: ${totalIWQty.toFixed(3)}`}
               headerCenter={
                 <WmsButton variant="dark" icon={faSearch} disabled={isEdit} onClick={() => loadDetailsGrid()} className="px-4">
                   Get Data
@@ -655,7 +690,7 @@ export function ItemConvertEditPage() {
                 renderSortIcon={renderSortIcon}
                 emptyTitle="No stock items loaded"
                 emptyHint='Click "Get Data" to load available stock items.'
-                mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
+                mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`OW: ${totalOWQty.toFixed(3)} | IW: ${totalIWQty.toFixed(3)}`}
                 columns={buildItemConvertDetailColumns({
                   getOrigIdx,

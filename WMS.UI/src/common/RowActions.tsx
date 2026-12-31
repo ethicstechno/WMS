@@ -36,17 +36,6 @@ export const RowActions = memo(function RowActions({ onQr, onEdit, onClone, onAd
           <FontAwesomeIcon icon={faPen} />
         </button>
       )}
-      {onClone && (
-        <button
-          type="button"
-          onClick={onClone}
-          title="Clone Row"
-          aria-label="Clone Row"
-          className="wms-icon-btn wms-icon-clone"
-        >
-          <FontAwesomeIcon icon={faClone} />
-        </button>
-      )}
       {onAdd && (
         <button
           type="button"
@@ -56,6 +45,17 @@ export const RowActions = memo(function RowActions({ onQr, onEdit, onClone, onAd
           className="wms-icon-btn wms-icon-add"
         >
           <FontAwesomeIcon icon={faPlus} />
+        </button>
+      )}
+      {onClone && (
+        <button
+          type="button"
+          onClick={onClone}
+          title="Clone Row"
+          aria-label="Clone Row"
+          className="wms-icon-btn wms-icon-clone"
+        >
+          <FontAwesomeIcon icon={faClone} />
         </button>
       )}
       {onDelete && (

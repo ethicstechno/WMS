@@ -17,11 +17,17 @@ namespace WMS.API.Controllers
         private const string CacheKey = "wms_pallets_all";
         private readonly IMemoryCache _cache;
         private readonly IDapperContext _dapper;
+        private readonly int _cacheAbsoluteMinutes;
+        private readonly int _cacheSlidingMinutes;
 
-        public PalletsController(ICurrentUserService currentUser, IMemoryCache cache, IDapperContext dapper) : base(currentUser)
+        public PalletsController(ICurrentUserService currentUser, IMemoryCache cache, IDapperContext dapper, IConfiguration config) : base(currentUser)
         {
             _cache = cache;
             _dapper = dapper;
+            _cacheAbsoluteMinutes = config.GetValue<int?>("Cache:DropdownAbsoluteMinutes")
+                ?? throw new InvalidOperationException("Configuration key 'Cache:DropdownAbsoluteMinutes' is not configured.");
+            _cacheSlidingMinutes = config.GetValue<int?>("Cache:DropdownSlidingMinutes")
+                ?? throw new InvalidOperationException("Configuration key 'Cache:DropdownSlidingMinutes' is not configured.");
         }
 
         private List<PalletMaster> GetCachedPallets()
@@ -38,8 +44,10 @@ namespace WMS.API.Controllers
 
             _cache.Set(CacheKey, list, new MemoryCacheEntryOptions
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10),
-                SlidingExpiration = TimeSpan.FromMinutes(5)
+                // Absolute: force cache refresh from DB after N minutes even if actively used.
+                // Sliding: clear cache if unused for N minutes.
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(_cacheAbsoluteMinutes),
+                SlidingExpiration = TimeSpan.FromMinutes(_cacheSlidingMinutes)
             });
 
             return list;
