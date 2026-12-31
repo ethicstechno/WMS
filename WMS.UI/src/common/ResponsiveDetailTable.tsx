@@ -390,7 +390,7 @@ export function ResponsiveDetailTable<TRow>({
                     <td
                       onClick={(e) => e.stopPropagation()}
                       style={leadingColStyle}
-                      className="bg-inherit px-1 py-1.5 text-center md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:shadow-[1px_0_0_0_#334155]"
+                      className="bg-inherit px-1 py-0.5 text-center md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_0_#e2e8f0] dark:md:shadow-[1px_0_0_0_#334155]"
                     >
                       <div className="flex items-center justify-center gap-1">
                         {hasCheckbox && (
@@ -424,7 +424,7 @@ export function ResponsiveDetailTable<TRow>({
                       <td
                         key={col.key}
                         style={getStickyLeftStyle(colMeta?.width, isFrozenLeft, col.key === 'remarks')}
-                        className={`px-1 ${compact ? 'py-1' : useFloatingActions ? 'py-1.5' : 'py-2'} ${getAlignCls(col.align)} ${stickyCls} ${col.cellClassName || ''}`}
+                        className={`px-1 ${compact ? 'py-0.5' : 'py-1'} ${getAlignCls(col.align)} ${stickyCls} ${col.cellClassName || ''}`}
                       >
                         {col.render(row, origIdx)}
                       </td>

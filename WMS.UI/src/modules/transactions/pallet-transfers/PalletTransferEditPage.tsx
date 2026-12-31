@@ -683,6 +683,8 @@ export function PalletTransferEditPage() {
                 emptyHint="Select a source pallet above to load its stock items."
                 mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
+                showSrNo
+                srNoWidth={20}
                 columns={[
                   {
                     key: 'select',

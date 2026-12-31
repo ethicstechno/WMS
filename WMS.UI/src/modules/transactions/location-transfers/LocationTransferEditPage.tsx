@@ -457,6 +457,8 @@ export function LocationTransferEditPage() {
                 emptyHint="Select a pallet above to load its stock items."
                 mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`Qty: ${totalQty.toFixed(3)}`}
+                showSrNo
+                srNoWidth={20}
                 columns={[
                   {
                     key: 'itemName',

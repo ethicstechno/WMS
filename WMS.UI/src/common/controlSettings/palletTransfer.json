@@ -194,7 +194,7 @@
         "fieldName": "select",
         "fieldCaption": "Select",
         "displayOrder": 1,
-        "columnWidth": 48,
+        "columnWidth": 20,
         "isVisible": true,
         "isEditable": true
       },

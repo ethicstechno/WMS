@@ -1008,6 +1008,8 @@ export function MaterialLoadingEditPage() {
                 emptyHint='Click "Get Data" to load Sales Advice items.'
                 mobileSummaryLeft={`Total Items (${form.itemTransferDetails.length})`}
                 mobileSummaryRight={`Loading: ${totals.loading.toFixed(3)} / ${totals.advice.toFixed(3)}`}
+                showSrNo
+                srNoWidth={20}
                 rowClassName={(d) => {
                   const loadedTotal = Number(d.lodingQty || 0) + Number(d.breakageQty || 0)
                   const isFull = loadedTotal > 0 && loadedTotal >= Number(d.adviceQty || 0)
@@ -1247,6 +1249,8 @@ export function MaterialLoadingEditPage() {
                   }
                   mobileSummaryLeft={`Total (${adviceRows.length})`}
                   mobileSummaryRight={`Loaded: ${loadingTotal.toFixed(3)} / ${adviceTarget.toFixed(3)}`}
+                  showSrNo
+                  srNoWidth={20}
                   onRowClick={(a, idx) => {
                     const lockCheck = isLocked || Number(a.materialLoadingDetailsPalletLinkId || 0) > 0
                     if (!lockCheck) toggleAdviceSelect(idx, !a.select)

@@ -692,6 +692,8 @@ export function ItemConvertEditPage() {
                 emptyHint='Click "Get Data" to load available stock items.'
                 mobileSummaryLeft={`Total Items (${activeDetails.length})`}
                 mobileSummaryRight={`OW: ${totalOWQty.toFixed(3)} | IW: ${totalIWQty.toFixed(3)}`}
+                showSrNo
+                srNoWidth={20}
                 columns={buildItemConvertDetailColumns({
                   getOrigIdx,
                   isSavedRow: (d) => Number(d.itemConvertDetailsId || 0) > 0,
