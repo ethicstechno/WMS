@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Transaction;
 using WMS.Helper;
@@ -17,7 +16,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public StockReceiptsController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public StockReceiptsController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -30,7 +29,9 @@ namespace WMS.API.Controllers
             [FromQuery] decimal categoryMasterId = 0,
             [FromQuery] decimal itemMasterId = 0,
             [FromQuery] decimal divisionMasterId = 0,
-            [FromQuery] decimal partyAccountMasterId = 0)
+            [FromQuery] decimal partyAccountMasterId = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var model = new StockReceipt
             {
@@ -40,8 +41,8 @@ namespace WMS.API.Controllers
                 ItemMasterIdMain = itemMasterId,
                 DivisionMasterId = divisionMasterId,
                 PartyAccountMasterId = partyAccountMasterId,
-                CompanyMasterId = CompanyMasterId,
-                BranchGodownMasterId = BranchGodownMasterId
+                CompanyMasterId = companyMasterId,
+                BranchGodownMasterId = branchGodownMasterId
             };
             var result = new BLLStockReceipt().GetStockReceipt(model);
             return FromStatusCode(result);
@@ -56,6 +57,9 @@ namespace WMS.API.Controllers
             [FromQuery] decimal categoryMasterId = 0,
             [FromQuery] decimal divisionMasterId = 0,
             [FromQuery] decimal partyAccountMasterId = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             var paged = await _dapper.QueryPagedAsync<StockReceiptList>(
@@ -66,8 +70,8 @@ namespace WMS.API.Controllers
                     Fromdate = string.IsNullOrWhiteSpace(fromDate) ? (DateTime?)null : Helpers.GetDate(fromDate),
                     todate = string.IsNullOrWhiteSpace(toDate) ? (DateTime?)null : Helpers.GetDate(toDate),
                     categorymasterId = categoryMasterId,
-                    companyMasterId = CompanyMasterId,
-                    branchGodownMasterId = BranchGodownMasterId,
+                    companyMasterId,
+                    branchGodownMasterId,
                     divisionMasterId,
                     partyAccountMasterId
                 },
@@ -109,32 +113,29 @@ namespace WMS.API.Controllers
         public IActionResult Save([FromBody] StockReceipt model)
         {
             model.YearId = GetFinancialYearDatewise(model.DocumentDate);
-            model.EntryUserMasterId = UserMasterId;
-            if (model.CompanyMasterId <= 0) model.CompanyMasterId = CompanyMasterId;
-            if (model.BranchGodownMasterId <= 0) model.BranchGodownMasterId = BranchGodownMasterId;
             var result = new BLLStockReceipt().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLStockReceipt().DeleteStockReceipt(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLStockReceipt().DeleteStockReceipt(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("details/{detailId:decimal}")]
         [FormPermission(FormMode.AllowDelete, FormMode.AllowEdit)]
-        public IActionResult DeleteDetail(decimal detailId)
+        public IActionResult DeleteDetail(decimal detailId, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLStockReceipt().DeleteStockReceiptDetails(detailId, (long)UserMasterId);
+            var result = new BLLStockReceipt().DeleteStockReceiptDetails(detailId, (long)actionByUserMasterId);
             return FromStatusCode(result);
         }
 
         [HttpGet("lookups")]
         [FormPermission(FormMode.AllowView, FormMode.AllowAdd, FormMode.AllowEdit)]
-        public IActionResult GetLookups()
+        public IActionResult GetLookups([FromQuery] decimal userMasterId = 0)
         {
             short formId = (short)CurrentFormId;
             return Ok(new
@@ -142,7 +143,7 @@ namespace WMS.API.Controllers
                 code = (int)HttpStatusCode.OK,
                 data = new
                 {
-                    batchStatuses = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, formId, UserMasterId)
+                    batchStatuses = BLLCommonAttribute.GetDropDown(DropDownType.BatchStatus.ToString(), "", true, formId, userMasterId)
                 }
             });
         }

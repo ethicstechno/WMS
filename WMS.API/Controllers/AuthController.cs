@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Master;
 using WMS.Model.Master;
 
@@ -15,18 +14,15 @@ namespace WMS.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly JwtTokenService _jwtTokenService;
-        private readonly ICurrentUserService _currentUser;
         private readonly IMemoryCache _cache;
         private readonly string _defaultProfilePic;
 
         public AuthController(
             JwtTokenService jwtTokenService,
-            ICurrentUserService currentUser,
             IMemoryCache cache,
             IConfiguration config)
         {
             _jwtTokenService = jwtTokenService;
-            _currentUser = currentUser;
             _cache = cache;
             _defaultProfilePic = config["Defaults:ProfilePic"]
                 ?? throw new InvalidOperationException("Configuration key 'Defaults:ProfilePic' is not configured.");
@@ -101,20 +97,27 @@ namespace WMS.API.Controllers
 
         [Authorize]
         [HttpGet("me")]
-        public IActionResult Me()
+        public IActionResult Me([FromQuery] decimal userMasterId = 0, [FromQuery] decimal userRoleId = 0)
         {
+            if (userMasterId <= 0)
+            {
+                return Unauthorized(new { code = 401, message = "userMasterId is required." });
+            }
+
+            var userResult = new BLLUserMaster().GetUserObj((int)userMasterId);
+            if (userResult.Code != (int)HttpStatusCode.OK || userResult.Data is not UserMaster um)
+            {
+                return Unauthorized(new { code = 401, message = "User not found." });
+            }
+
+            var effectiveRoleId = userRoleId > 0 ? userRoleId : um.UserRoleId;
             var bllMenuMaster = new BLLMenuMaster();
-            var menuResult = bllMenuMaster.GetMenuByUserId(_currentUser.UserRoleId);
+            var menuResult = bllMenuMaster.GetMenuByUserId(effectiveRoleId);
             var menus = menuResult.Code == (int)HttpStatusCode.OK && menuResult.Data is List<MenuMaster> list
                 ? list
                 : new List<MenuMaster>();
 
-            string profilePic = _defaultProfilePic;
-            var userResult = new BLLUserMaster().GetUserObj((int)_currentUser.UserMasterId);
-            if (userResult.Code == (int)HttpStatusCode.OK && userResult.Data is UserMaster um && !string.IsNullOrWhiteSpace(um.ProfilePic))
-            {
-                profilePic = um.ProfilePic;
-            }
+            string profilePic = !string.IsNullOrWhiteSpace(um.ProfilePic) ? um.ProfilePic : _defaultProfilePic;
 
             return Ok(new
             {
@@ -124,16 +127,16 @@ namespace WMS.API.Controllers
                 {
                     user = new
                     {
-                        userMasterId = _currentUser.UserMasterId,
-                        userName = _currentUser.UserName,
-                        userRoleId = _currentUser.UserRoleId,
+                        userMasterId = um.UserMasterId,
+                        userName = um.UserName,
+                        userRoleId = um.UserRoleId,
                         profilePic,
-                        companyMasterId = _currentUser.CompanyMasterId,
-                        companyName = _currentUser.CompanyName,
-                        branchGodownMasterId = _currentUser.BranchGodownMasterId,
-                        branchGodownName = _currentUser.BranchGodownName,
-                        godownMasterId = _currentUser.GodownMasterId,
-                        godownName = _currentUser.GodownName
+                        companyMasterId = um.CompanyMasterId,
+                        companyName = um.CompanyName,
+                        branchGodownMasterId = um.BranchGodownMasterId,
+                        branchGodownName = um.BranchGodownName,
+                        godownMasterId = um.GodownMasterId,
+                        godownName = um.GodownName
                     },
                     menus
                 }

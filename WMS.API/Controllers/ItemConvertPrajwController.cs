@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Transaction;
 using WMS.Helper;
@@ -16,7 +15,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public ItemConvertPrajwController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public ItemConvertPrajwController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -29,7 +28,9 @@ namespace WMS.API.Controllers
             [FromQuery] string fromPalletMasterId = "",
             [FromQuery] string toPalletMasterId = "",
             [FromQuery] string fromItemMasterId = "",
-            [FromQuery] string toItemMasterId = "")
+            [FromQuery] string toItemMasterId = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var result = new BLLItemConvertProdRecAtJobWorker().GetItemConvertProdRecAtJobWorker(
                 fromDate ?? "",
@@ -38,8 +39,8 @@ namespace WMS.API.Controllers
                 string.IsNullOrWhiteSpace(toPalletMasterId) ? "0" : toPalletMasterId,
                 string.IsNullOrWhiteSpace(fromItemMasterId) ? "0" : fromItemMasterId,
                 string.IsNullOrWhiteSpace(toItemMasterId) ? "0" : toItemMasterId,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString());
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString());
             return FromStatusCode(result);
         }
 
@@ -53,6 +54,9 @@ namespace WMS.API.Controllers
             [FromQuery] decimal toPalletMasterId = 0,
             [FromQuery] decimal fromItemMasterId = 0,
             [FromQuery] decimal toItemMasterId = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             var paged = await _dapper.QueryPagedAsync<ItemConvertProdRecAtJobWorkerList>(
@@ -66,8 +70,8 @@ namespace WMS.API.Controllers
                     toPalletMasterId,
                     FromItemMasterId = fromItemMasterId,
                     toItemMasterId,
-                    companyMasterId = CompanyMasterId,
-                    branchGodownMasterId = BranchGodownMasterId
+                    companyMasterId,
+                    branchGodownMasterId
                 },
                 cancellationToken: cancellationToken);
 
@@ -88,16 +92,19 @@ namespace WMS.API.Controllers
             [FromQuery] string? palletMasterId = "",
             [FromQuery] string? itemName = "",
             [FromQuery] string? fromDate = "",
-            [FromQuery] string? batchNo = "")
+            [FromQuery] string? batchNo = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
             var result = new BLLCommonAttribute().GetGlobalDetailsData(
                 (short)CurrentFormId,
                 palletMasterId ?? "",
                 itemName ?? "",
                 0,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString(),
-                UserMasterId,
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString(),
+                userMasterId,
                 fromDate ?? "",
                 batchNo ?? "");
             return FromStatusCode(result);
@@ -108,26 +115,23 @@ namespace WMS.API.Controllers
         public IActionResult Save([FromBody] ItemConvertProdRecAtJobWorker model)
         {
             model.YearId = GetFinancialYearDatewise(model.DocumentDate);
-            model.EntryUserMasterId = UserMasterId;
-            model.CompanyMasterId = CompanyMasterId;
-            model.BranchGodownMasterId = BranchGodownMasterId;
             var result = new BLLItemConvertProdRecAtJobWorker().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLItemConvertProdRecAtJobWorker().DeleteItemConvertProdRecAtJobWorker(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLItemConvertProdRecAtJobWorker().DeleteItemConvertProdRecAtJobWorker(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("details/{detailId:decimal}")]
         [FormPermission(FormMode.AllowDelete, FormMode.AllowEdit)]
-        public IActionResult DeleteDetail(decimal detailId)
+        public IActionResult DeleteDetail(decimal detailId, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLItemConvertProdRecAtJobWorker().DeleteItemConvertProdRecAtJobWorkerDetails(detailId, (long)UserMasterId);
+            var result = new BLLItemConvertProdRecAtJobWorker().DeleteItemConvertProdRecAtJobWorkerDetails(detailId, (long)actionByUserMasterId);
             return FromStatusCode(result);
         }
     }

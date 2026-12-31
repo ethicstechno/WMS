@@ -69,8 +69,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let cancelled = false
+    const meParams = cachedUser
+      ? `?userMasterId=${encodeURIComponent(cachedUser.userMasterId)}&userRoleId=${encodeURIComponent(cachedUser.userRoleId)}`
+      : ''
     api
-      .get<{ user: UserInfo; menus: MenuMaster[] }>('/auth/me')
+      .get<{ user: UserInfo; menus: MenuMaster[] }>(`/auth/me${meParams}`)
       .then((res) => {
         if (cancelled) return
         if (res.code === 200 && res.data) {

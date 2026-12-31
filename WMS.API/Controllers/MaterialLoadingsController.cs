@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using System.Collections;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Transaction;
 using WMS.Helper;
@@ -17,7 +16,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public MaterialLoadingsController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public MaterialLoadingsController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -29,7 +28,9 @@ namespace WMS.API.Controllers
             [FromQuery] string toDate = "",
             [FromQuery] string palletMasterId = "",
             [FromQuery] string locationMasterId = "",
-            [FromQuery] string partyAccountMasterId = "")
+            [FromQuery] string partyAccountMasterId = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var result = new BLLMaterialLoading().GetMaterialLoading(
                 fromDate ?? "",
@@ -37,8 +38,8 @@ namespace WMS.API.Controllers
                 string.IsNullOrWhiteSpace(palletMasterId) ? "0" : palletMasterId,
                 string.IsNullOrWhiteSpace(locationMasterId) ? "0" : locationMasterId,
                 string.IsNullOrWhiteSpace(partyAccountMasterId) ? "0" : partyAccountMasterId,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString());
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString());
             return FromStatusCode(result);
         }
 
@@ -51,6 +52,9 @@ namespace WMS.API.Controllers
             [FromQuery] decimal palletMasterId = 0,
             [FromQuery] decimal locationMasterId = 0,
             [FromQuery] decimal partyAccountMasterId = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             var paged = await _dapper.QueryPagedAsync<MaterialLoadingList>(
@@ -63,8 +67,8 @@ namespace WMS.API.Controllers
                     palletMasterId,
                     locationMasterId,
                     partyAccountMasterId,
-                    companyMasterId = CompanyMasterId,
-                    branchGodownMasterId = BranchGodownMasterId
+                    companyMasterId,
+                    branchGodownMasterId
                 },
                 cancellationToken: cancellationToken);
 
@@ -84,16 +88,19 @@ namespace WMS.API.Controllers
         public IActionResult GetItems(
             [FromQuery] string palletMasterId = "",
             [FromQuery] string itemName = "",
-            [FromQuery] int distinct = 0)
+            [FromQuery] int distinct = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
             var result = new BLLCommonAttribute().GetGlobalDetailsData(
                 (short)CurrentFormId,
                 palletMasterId,
                 itemName,
                 distinct,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString(),
-                UserMasterId);
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString(),
+                userMasterId);
             return FromStatusCode(result);
         }
 
@@ -103,7 +110,9 @@ namespace WMS.API.Controllers
             [FromQuery] string docNo = "",
             [FromQuery] string fromDate = "",
             [FromQuery] string toDate = "",
-            [FromQuery] string categoryMasterId = "")
+            [FromQuery] string categoryMasterId = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var result = new BLLMaterialLoading().GetMaterialLoadingDetailsData(
                 accountMasterId,
@@ -111,8 +120,8 @@ namespace WMS.API.Controllers
                 fromDate,
                 toDate,
                 categoryMasterId,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString());
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString());
             return FromStatusCode(result);
         }
 
@@ -187,26 +196,23 @@ namespace WMS.API.Controllers
         public IActionResult Save([FromBody] MaterialLoading model)
         {
             model.YearId = GetFinancialYearDatewise(model.DocumentDate);
-            model.EntryUserMasterId = UserMasterId;
-            model.CompanyMasterId = CompanyMasterId;
-            model.BranchGodownMasterId = BranchGodownMasterId;
             var result = new BLLMaterialLoading().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLMaterialLoading().DeleteMaterialLoading(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLMaterialLoading().DeleteMaterialLoading(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("details/{detailId:decimal}")]
         [FormPermission(FormMode.AllowDelete, FormMode.AllowEdit)]
-        public IActionResult DeleteDetail(decimal detailId)
+        public IActionResult DeleteDetail(decimal detailId, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLMaterialLoading().DeleteMaterialLoadingDetails(detailId, (long)UserMasterId);
+            var result = new BLLMaterialLoading().DeleteMaterialLoadingDetails(detailId, (long)actionByUserMasterId);
             return FromStatusCode(result);
         }
     }

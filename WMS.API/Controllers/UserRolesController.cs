@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model.Common;
@@ -17,7 +16,7 @@ namespace WMS.API.Controllers
         private readonly IMemoryCache _cache;
         private readonly IDapperContext _dapper;
 
-        public UserRolesController(ICurrentUserService currentUser, IMemoryCache cache, IDapperContext dapper) : base(currentUser)
+        public UserRolesController(IMemoryCache cache, IDapperContext dapper)
         {
             _cache = cache;
             _dapper = dapper;
@@ -73,16 +72,15 @@ namespace WMS.API.Controllers
                 return BadRequest(new { code = 400, message = "User role name is required." });
             }
 
-            model.EntryUserMasterId = UserMasterId;
             var result = new BLLUserRole().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLUserRole().Delete(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLUserRole().Delete(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
     }

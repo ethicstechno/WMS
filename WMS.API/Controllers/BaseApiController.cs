@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
@@ -14,20 +13,11 @@ namespace WMS.API.Controllers
     [Authorize]
     public abstract class BaseApiController : ControllerBase
     {
-        protected readonly ICurrentUserService CurrentUser;
-
-        protected BaseApiController(ICurrentUserService currentUser)
-        {
-            CurrentUser = currentUser;
-        }
-
-        protected decimal UserMasterId => CurrentUser.UserMasterId;
-        protected decimal CompanyMasterId => CurrentUser.CompanyMasterId;
-        protected decimal BranchGodownMasterId => CurrentUser.BranchGodownMasterId;
-        protected decimal GodownMasterId => CurrentUser.GodownMasterId;
-        protected decimal UserRoleId => CurrentUser.UserRoleId;
         protected decimal CurrentFormId =>
             HttpContext?.Items["CurrentFormId"] is decimal formId ? formId : 0;
+
+        protected decimal RequestUserMasterId =>
+            decimal.TryParse(Request?.Query["userMasterId"].FirstOrDefault(), out var uid) ? uid : 0;
 
         protected int GetFinancialYear()
         {
@@ -70,7 +60,7 @@ namespace WMS.API.Controllers
                     CurrentFormId,
                     id,
                     "GET",
-                    UserMasterId,
+                    RequestUserMasterId,
                     string.Empty,
                     out string validationMessage);
 

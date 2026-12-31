@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 using System.Data;
 using System.Net;
 using System.Text;
-using WMS.API.Services;
 using WMS.BLL.Report;
 using WMS.Helper;
 using WMS.Model;
@@ -20,7 +19,7 @@ namespace WMS.API.Controllers
         // Max lookup rows loaded eagerly; above this threshold, UI switches to server-side paged search
         private readonly int _eagerLookupLimit;
 
-        public ReportsController(ICurrentUserService currentUser, IHttpClientFactory httpClientFactory, IConfiguration config) : base(currentUser)
+        public ReportsController(IHttpClientFactory httpClientFactory, IConfiguration config)
         {
             _httpClientFactory = httpClientFactory;
             _eagerLookupLimit = config.GetValue<int?>("Reports:EagerLookupLimit")
@@ -28,7 +27,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpGet("{type}")]
-        public IActionResult GetReportConfig(string type)
+        public IActionResult GetReportConfig(string type, [FromQuery] decimal userMasterId = 0)
         {
             var bllReport = new BLLReport();
             var status = bllReport.GetReport(type);
@@ -48,7 +47,7 @@ namespace WMS.API.Controllers
                 ? d
                 : new List<ReportDetails>();
 
-            var (lookups, pagedLookups) = BuildLookups(bllReport, reportDetails);
+            var (lookups, pagedLookups) = BuildLookups(bllReport, reportDetails, userMasterId);
 
             return Ok(new
             {
@@ -70,7 +69,8 @@ namespace WMS.API.Controllers
             [FromQuery] string searchText = "",
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 30,
-            [FromQuery] bool isUpdate = false)
+            [FromQuery] bool isUpdate = false,
+            [FromQuery] decimal userMasterId = 0)
         {
             if (string.IsNullOrWhiteSpace(controlName))
             {
@@ -92,7 +92,7 @@ namespace WMS.API.Controllers
                 return NotFound(new { code = 404, message = "Report lookup parameter not found." });
             }
 
-            var status = bllReport.GetReportDataTable(param.SPName, param.Criteria, UserMasterId);
+            var status = bllReport.GetReportDataTable(param.SPName, param.Criteria, userMasterId);
             if (status.Code != (int)HttpStatusCode.OK)
             {
                 return FromStatusCode(status);
@@ -136,10 +136,11 @@ namespace WMS.API.Controllers
         public IActionResult GetReportData(
             [FromQuery] string spName,
             [FromQuery] string criteria = "",
-            [FromQuery] string reportName = "")
+            [FromQuery] string reportName = "",
+            [FromQuery] decimal userMasterId = 0)
         {
             var bllReport = new BLLReport();
-            var status = bllReport.GetReportDataTable(spName, criteria, UserMasterId);
+            var status = bllReport.GetReportDataTable(spName, criteria, userMasterId);
             if (status.Code != (int)HttpStatusCode.OK)
             {
                 return FromStatusCode(status);
@@ -160,7 +161,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpGet("update/{type}/{table}/{id}")]
-        public IActionResult GetReportUpdate(string type, string table, string id)
+        public IActionResult GetReportUpdate(string type, string table, string id, [FromQuery] decimal userMasterId = 0)
         {
             var bllReport = new BLLReport();
             var status = bllReport.GetReportUpdate(type);
@@ -185,7 +186,7 @@ namespace WMS.API.Controllers
 
             if (!string.IsNullOrEmpty(report.SPViewName))
             {
-                var viewResult = bllReport.ReportUpdateView(report.SPViewName, table, id, UserMasterId);
+                var viewResult = bllReport.ReportUpdateView(report.SPViewName, table, id, userMasterId);
                 if (viewResult.Code == (int)HttpStatusCode.OK && viewResult.Data is DataTable dt)
                 {
                     viewColumns = dt.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
@@ -193,7 +194,7 @@ namespace WMS.API.Controllers
                 }
             }
 
-            var (lookups, pagedLookups) = BuildLookups(bllReport, reportDetails);
+            var (lookups, pagedLookups) = BuildLookups(bllReport, reportDetails, userMasterId);
 
             return Ok(new
             {
@@ -214,14 +215,15 @@ namespace WMS.API.Controllers
         [HttpPost("edit")]
         public IActionResult EditReport([FromBody] ReportEditRequest request)
         {
-            var result = new BLLReport().ReportEdit(request.SpName, request.TableName, request.Id, request.Criteria, UserMasterId);
+            var actorId = request.ActionByUserMasterId > 0 ? request.ActionByUserMasterId : request.UserMasterId;
+            var result = new BLLReport().ReportEdit(request.SpName, request.TableName, request.Id, request.Criteria, actorId);
             return Ok(result);
         }
 
         [HttpPost("crystal")]
         public async Task<IActionResult> GetCrystalReport([FromBody] CrystalReportRequest model, CancellationToken cancellationToken)
         {
-            model.UserMasterId = UserMasterId;
+            if (model.UserMasterId <= 0) model.UserMasterId = model.ActionByUserMasterId;
             var client = _httpClientFactory.CreateClient();
             var content = new StringContent(JsonConvert.SerializeObject(model), Encoding.UTF8, "application/json");
             var response = await client.PostAsync(Helpers.CrystalReportURL, content, cancellationToken);
@@ -245,7 +247,7 @@ namespace WMS.API.Controllers
             return Ok(statusCode);
         }
 
-        private (Dictionary<string, List<DropDownKeyValue>> lookups, List<string> pagedLookups) BuildLookups(BLLReport bllReport, List<ReportDetails> reportDetails)
+        private (Dictionary<string, List<DropDownKeyValue>> lookups, List<string> pagedLookups) BuildLookups(BLLReport bllReport, List<ReportDetails> reportDetails, decimal userMasterId)
         {
             var lookups = new Dictionary<string, List<DropDownKeyValue>>(StringComparer.OrdinalIgnoreCase);
             var pagedLookups = new List<string>();
@@ -257,7 +259,7 @@ namespace WMS.API.Controllers
                 }
 
                 var key = item.ControlName ?? item.SPName;
-                var status = bllReport.GetReportDataTable(item.SPName, item.Criteria, UserMasterId);
+                var status = bllReport.GetReportDataTable(item.SPName, item.Criteria, userMasterId);
                 if (status.Code == (int)HttpStatusCode.OK && status.Data is DataTable dt)
                 {
                     if (dt.Rows.Count > _eagerLookupLimit)
@@ -308,11 +310,14 @@ namespace WMS.API.Controllers
         public string TableName { get; set; } = string.Empty;
         public string Id { get; set; } = string.Empty;
         public string Criteria { get; set; } = string.Empty;
+        public decimal UserMasterId { get; set; }
+        public decimal ActionByUserMasterId { get; set; }
     }
 
     public class CrystalReportRequest
     {
         public decimal UserMasterId { get; set; }
+        public decimal ActionByUserMasterId { get; set; }
         public string? DocumentId { get; set; }
         public string? ReportName { get; set; }
         public string? ReportPath { get; set; }

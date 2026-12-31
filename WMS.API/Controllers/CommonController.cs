@@ -1,7 +1,6 @@
 using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.Helper;
 using WMS.Model.Common;
@@ -15,7 +14,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public CommonController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public CommonController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -28,6 +27,7 @@ namespace WMS.API.Controllers
             [FromQuery] short formId = 0,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 20,
+            [FromQuery] decimal userMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             pageNumber = Math.Max(1, pageNumber);
@@ -35,7 +35,7 @@ namespace WMS.API.Controllers
 
             var dynParams = new DynamicParameters();
             dynParams.Add("@formId", formId, DbType.Int16);
-            dynParams.Add("@userMasterId", UserMasterId, DbType.Decimal);
+            dynParams.Add("@userMasterId", userMasterId, DbType.Decimal);
             dynParams.Add("@type", type, DbType.String);
             dynParams.Add("@searchcretiria", searchCriteria ?? string.Empty, DbType.String);
             dynParams.Add("@SearchText", string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim(), DbType.String);
@@ -68,9 +68,10 @@ namespace WMS.API.Controllers
             string type,
             [FromQuery] string searchCriteria = "",
             [FromQuery] bool isSelectedAdd = true,
-            [FromQuery] short formId = 0)
+            [FromQuery] short formId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
-            var result = BLLCommonAttribute.GetDropDown(type, searchCriteria, isSelectedAdd, formId, UserMasterId);
+            var result = BLLCommonAttribute.GetDropDown(type, searchCriteria, isSelectedAdd, formId, userMasterId);
             return Ok(new { code = 200, data = result });
         }
 
@@ -79,9 +80,10 @@ namespace WMS.API.Controllers
             string type,
             [FromQuery] string searchCriteria = "",
             [FromQuery] bool isSelectedAdd = true,
-            [FromQuery] short formId = 0)
+            [FromQuery] short formId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
-            var result = BLLCommonAttribute.GetSearchType(type, searchCriteria, isSelectedAdd, formId, UserMasterId);
+            var result = BLLCommonAttribute.GetSearchType(type, searchCriteria, isSelectedAdd, formId, userMasterId);
             return FromStatusCode(result);
         }
 
@@ -93,9 +95,7 @@ namespace WMS.API.Controllers
             [FromQuery] string documentDate = "",
             [FromQuery] decimal branchGodownMasterId = 0)
         {
-            var resolvedCompanyId = companyMasterId > 0 ? companyMasterId : CompanyMasterId;
-            var resolvedBranchId = branchGodownMasterId > 0 ? branchGodownMasterId : BranchGodownMasterId;
-            var result = BLLCommonAttribute.GetDocumentNo(tableName, resolvedCompanyId, categoryMasterId, GetFinancialYear(), documentDate, resolvedBranchId);
+            var result = BLLCommonAttribute.GetDocumentNo(tableName, companyMasterId, categoryMasterId, GetFinancialYear(), documentDate, branchGodownMasterId);
             return FromStatusCode(result);
         }
 
@@ -159,6 +159,7 @@ namespace WMS.API.Controllers
             [FromQuery] string locationName = "",
             [FromQuery] decimal palletMasterId = 0,
             [FromQuery] decimal godownMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
             [FromQuery] int type = 0,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 20,
@@ -171,7 +172,7 @@ namespace WMS.API.Controllers
             p.Add("@locationName", locationName ?? string.Empty, DbType.String);
             p.Add("@type", type, DbType.Int32);
             p.Add("@godownMasterId", godownMasterId > 0 ? godownMasterId : 0, DbType.Decimal);
-            p.Add("@branchGodownMasterId", BranchGodownMasterId, DbType.Decimal);
+            p.Add("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
             p.Add("@palletMasterId", palletMasterId, DbType.Decimal);
             p.Add("@PageNumber", pageNumber, DbType.Int32);
             p.Add("@PageSize", pageSize, DbType.Int32);
@@ -205,6 +206,8 @@ namespace WMS.API.Controllers
             [FromQuery] int unallocated = 0,
             [FromQuery] decimal itemMasterId = 0,
             [FromQuery] string batchNo = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
@@ -218,8 +221,8 @@ namespace WMS.API.Controllers
             p.Add("@dataFlag", dataFlag, DbType.Int32);
             p.Add("@itemmasterid", itemMasterId, DbType.Decimal);
             p.Add("@batchno", batchNo ?? string.Empty, DbType.String);
-            p.Add("@companyMasterId", CompanyMasterId, DbType.Decimal);
-            p.Add("@branchGodownMasterId", BranchGodownMasterId, DbType.Decimal);
+            p.Add("@companyMasterId", companyMasterId, DbType.Decimal);
+            p.Add("@branchGodownMasterId", branchGodownMasterId, DbType.Decimal);
             p.Add("@topRecord", (short)0, DbType.Int16);
             p.Add("@PageNumber", pageNumber, DbType.Int32);
             p.Add("@PageSize", pageSize, DbType.Int32);
@@ -308,6 +311,8 @@ namespace WMS.API.Controllers
         public IActionResult GetLocations(
             [FromQuery] string locationName = "",
             [FromQuery] decimal palletMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal godownMasterId = 0,
             [FromQuery] int type = 0)
         {
             var bll = new BLLCommonAttribute();
@@ -315,8 +320,8 @@ namespace WMS.API.Controllers
             {
                 LocationName = locationName,
                 Type = type,
-                BranchGodownMasterId = BranchGodownMasterId,
-                GodownMasterId = GodownMasterId,
+                BranchGodownMasterId = branchGodownMasterId,
+                GodownMasterId = godownMasterId,
                 PalletMasterId = palletMasterId
             };
             var result = bll.GetLocation(locationMaster);
@@ -331,6 +336,8 @@ namespace WMS.API.Controllers
             [FromQuery] int unallocated = 0,
             [FromQuery] decimal itemMasterId = 0,
             [FromQuery] string batchNo = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
             [FromQuery] short topRecord = 20,
             CancellationToken cancellationToken = default)
         {
@@ -343,8 +350,8 @@ namespace WMS.API.Controllers
                     dataFlag,
                     itemmasterid = itemMasterId,
                     batchno = batchNo ?? string.Empty,
-                    companyMasterId = CompanyMasterId,
-                    branchGodownMasterId = BranchGodownMasterId,
+                    companyMasterId,
+                    branchGodownMasterId,
                     topRecord
                 },
                 cancellationToken: cancellationToken)).ToList();
@@ -384,7 +391,10 @@ namespace WMS.API.Controllers
             [FromQuery] string itemName = "",
             [FromQuery] int distinct = 0,
             [FromQuery] string fromDate = "",
-            [FromQuery] string batchNo = "")
+            [FromQuery] string batchNo = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
             var bll = new BLLCommonAttribute();
             var result = bll.GetGlobalDetailsData(
@@ -392,9 +402,9 @@ namespace WMS.API.Controllers
                 palletMasterId,
                 itemName,
                 distinct,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString(),
-                UserMasterId,
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString(),
+                userMasterId,
                 fromDate,
                 batchNo);
             return FromStatusCode(result);
@@ -424,6 +434,7 @@ namespace WMS.API.Controllers
         [HttpGet("data-lock")]
         public async Task<IActionResult> DataLockGet(
             [FromQuery] decimal formId = 0,
+            [FromQuery] decimal companyMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             using var conn = (Microsoft.Data.SqlClient.SqlConnection)_dapper.CreateConnection();
@@ -434,7 +445,7 @@ namespace WMS.API.Controllers
                 new
                 {
                     FormId = formId > 0 ? formId : CurrentFormId,
-                    CompanyMasterId = CompanyMasterId
+                    CompanyMasterId = companyMasterId
                 },
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: cancellationToken))).AsList();

@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Master;
 using WMS.Helper;
@@ -16,7 +15,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public UsersController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public UsersController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -55,38 +54,39 @@ namespace WMS.API.Controllers
         [FormPermission(FormMode.AllowAdd, FormMode.AllowEdit)]
         public IActionResult Save([FromBody] UserMaster model)
         {
-            model.EntryUserMasterId = UserMasterId;
             var result = new BLLUserMaster().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLUserMaster().Delete(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLUserMaster().Delete(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpPost("change-password")]
         public IActionResult ChangePassword([FromBody] ChangePasswordRequest request)
         {
-            var targetUserId = request.UserMasterId > 0 ? request.UserMasterId : UserMasterId;
-            var result = new BLLUserMaster().ChangePassword(targetUserId, request.NewPassword, request.OldPassword, (long)UserMasterId);
+            var targetUserId = request.UserMasterId > 0 ? request.UserMasterId : request.ActionByUserMasterId;
+            var actorId = request.ActionByUserMasterId > 0 ? request.ActionByUserMasterId : targetUserId;
+            var result = new BLLUserMaster().ChangePassword(targetUserId, request.NewPassword, request.OldPassword, (long)actorId);
             return Ok(result);
         }
 
         [HttpPost("change-profile")]
         public IActionResult ChangeProfile([FromBody] ChangeProfileRequest request)
         {
-            var targetUserId = request.UserMasterId > 0 ? request.UserMasterId : UserMasterId;
-            var result = new BLLUserMaster().ChangeProfile(targetUserId, request.AttachmentData, request.AttachmentFileName, (long)UserMasterId);
+            var targetUserId = request.UserMasterId > 0 ? request.UserMasterId : request.ActionByUserMasterId;
+            var actorId = request.ActionByUserMasterId > 0 ? request.ActionByUserMasterId : targetUserId;
+            var result = new BLLUserMaster().ChangeProfile(targetUserId, request.AttachmentData, request.AttachmentFileName, (long)actorId);
             return Ok(result);
         }
 
         [HttpGet("lookups")]
         [FormPermission(FormMode.AllowView, FormMode.AllowAdd, FormMode.AllowEdit)]
-        public IActionResult GetLookups([FromQuery] decimal branchGodownMasterId = 0)
+        public IActionResult GetLookups([FromQuery] decimal branchGodownMasterId = 0, [FromQuery] decimal userMasterId = 0)
         {
             short formId = (short)CurrentFormId;
             return Ok(new
@@ -94,7 +94,7 @@ namespace WMS.API.Controllers
                 code = (int)HttpStatusCode.OK,
                 data = new
                 {
-                    divisionMasters = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true, formId, UserMasterId)
+                    divisionMasters = BLLCommonAttribute.GetDropDown(DropDownType.DivisionMaster.ToString(), "", true, formId, userMasterId)
                 }
             });
         }
@@ -103,6 +103,7 @@ namespace WMS.API.Controllers
     public class ChangePasswordRequest
     {
         public decimal UserMasterId { get; set; }
+        public decimal ActionByUserMasterId { get; set; }
         public string OldPassword { get; set; } = string.Empty;
         public string NewPassword { get; set; } = string.Empty;
     }
@@ -110,6 +111,7 @@ namespace WMS.API.Controllers
     public class ChangeProfileRequest
     {
         public decimal UserMasterId { get; set; }
+        public decimal ActionByUserMasterId { get; set; }
         public string AttachmentData { get; set; } = string.Empty;
         public string AttachmentFileName { get; set; } = string.Empty;
     }

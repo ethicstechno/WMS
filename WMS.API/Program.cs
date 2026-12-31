@@ -8,7 +8,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.Helper;
 using WMS.Repository;
 
@@ -42,7 +41,6 @@ builder.Services.AddScoped<IDapperContext, DapperContext>();
 
 // Auth & User Services
 builder.Services.AddSingleton<JwtTokenService>();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // JWT Authentication (matching EthicsConnect.API)
 builder.Services.AddAuthentication(options =>

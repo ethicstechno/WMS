@@ -153,7 +153,7 @@ export function DataTable<T extends Record<string, unknown>>({
   const [localSortDir, setLocalSortDir] = useState<'ASC' | 'DESC'>('ASC')
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
   const isCompact = false
-  const [filterCollapsed, setFilterCollapsed] = useState(false)
+  const [filterCollapsed, setFilterCollapsed] = useState(true)
 
   const activeSortCol = serverSide ? (sortColumn ?? '') : localSortCol
   const activeSortDir = serverSide ? (sortDirection ?? 'DESC') : localSortDir

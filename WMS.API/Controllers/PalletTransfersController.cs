@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Common;
 using WMS.BLL.Transaction;
 using WMS.Helper;
@@ -16,7 +15,7 @@ namespace WMS.API.Controllers
     {
         private readonly IDapperContext _dapper;
 
-        public PalletTransfersController(ICurrentUserService currentUser, IDapperContext dapper) : base(currentUser)
+        public PalletTransfersController(IDapperContext dapper)
         {
             _dapper = dapper;
         }
@@ -30,7 +29,9 @@ namespace WMS.API.Controllers
             [FromQuery] string toPalletMasterId = "",
             [FromQuery] string fromLocationMasterId = "",
             [FromQuery] string toLocationMasterId = "",
-            [FromQuery] string itemMasterId = "")
+            [FromQuery] string itemMasterId = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0)
         {
             var result = new BLLPalletTransfer().GetPalletTransfer(
                 fromDate ?? "",
@@ -40,8 +41,8 @@ namespace WMS.API.Controllers
                 string.IsNullOrWhiteSpace(fromLocationMasterId) ? "0" : fromLocationMasterId,
                 string.IsNullOrWhiteSpace(toLocationMasterId) ? "0" : toLocationMasterId,
                 string.IsNullOrWhiteSpace(itemMasterId) ? "0" : itemMasterId,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString());
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString());
             return FromStatusCode(result);
         }
 
@@ -56,6 +57,9 @@ namespace WMS.API.Controllers
             [FromQuery] decimal fromLocationMasterId = 0,
             [FromQuery] decimal toLocationMasterId = 0,
             [FromQuery] decimal itemMasterId = 0,
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0,
             CancellationToken cancellationToken = default)
         {
             var paged = await _dapper.QueryPagedAsync<PalletTransferList>(
@@ -70,8 +74,8 @@ namespace WMS.API.Controllers
                     FromlocationMasterId = fromLocationMasterId,
                     tolocationMasterId = toLocationMasterId,
                     itemMasterId,
-                    companyMasterId = CompanyMasterId,
-                    branchGodownMasterId = BranchGodownMasterId
+                    companyMasterId,
+                    branchGodownMasterId
                 },
                 cancellationToken: cancellationToken);
 
@@ -91,16 +95,19 @@ namespace WMS.API.Controllers
         public IActionResult GetItemDetails(
             [FromQuery] string? palletMasterId = "",
             [FromQuery] string? itemName = "",
-            [FromQuery] string? batchNo = "")
+            [FromQuery] string? batchNo = "",
+            [FromQuery] decimal companyMasterId = 0,
+            [FromQuery] decimal branchGodownMasterId = 0,
+            [FromQuery] decimal userMasterId = 0)
         {
             var result = new BLLCommonAttribute().GetGlobalDetailsData(
                 (short)CurrentFormId,
                 palletMasterId ?? "",
                 itemName ?? "",
                 0,
-                CompanyMasterId.ToString(),
-                BranchGodownMasterId.ToString(),
-                UserMasterId,
+                companyMasterId.ToString(),
+                branchGodownMasterId.ToString(),
+                userMasterId,
                 "",
                 batchNo ?? "");
             return FromStatusCode(result);
@@ -111,26 +118,23 @@ namespace WMS.API.Controllers
         public IActionResult Save([FromBody] PalletTransfer model)
         {
             model.YearId = GetFinancialYearDatewise(model.DocumentDate);
-            model.EntryUserMasterId = UserMasterId;
-            model.CompanyMasterId = CompanyMasterId;
-            model.BranchGodownMasterId = BranchGodownMasterId;
             var result = new BLLPalletTransfer().InsertUpdate(model, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLPalletTransfer().DeletePalletTransfer(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLPalletTransfer().DeletePalletTransfer(id, (long)actionByUserMasterId, CurrentFormId);
             return FromStatusCode(result);
         }
 
         [HttpDelete("details/{detailId:decimal}")]
         [FormPermission(FormMode.AllowDelete, FormMode.AllowEdit)]
-        public IActionResult DeleteDetail(decimal detailId)
+        public IActionResult DeleteDetail(decimal detailId, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLPalletTransfer().DeletePalletTransferDetails(detailId, (long)UserMasterId);
+            var result = new BLLPalletTransfer().DeletePalletTransferDetails(detailId, (long)actionByUserMasterId);
             return FromStatusCode(result);
         }
     }

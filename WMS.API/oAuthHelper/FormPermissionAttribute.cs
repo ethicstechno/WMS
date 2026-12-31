@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Net;
-using WMS.API.Services;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model.Master;
@@ -9,7 +8,7 @@ using WMS.Model.Master;
 namespace WMS.API.oAuthHelper
 {
     /// <summary>
-    /// Enforces live WMS Menu/Role rights strictly using the request's formId (no fallback/cache).
+    /// Enforces live WMS Menu/Role rights using request query params (formId, userMasterId, userRoleId).
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
     public class FormPermissionAttribute : Attribute, IActionFilter
@@ -23,15 +22,19 @@ namespace WMS.API.oAuthHelper
 
         public void OnActionExecuting(ActionExecutingContext context)
         {
-            var currentUser = context.HttpContext.RequestServices.GetService<ICurrentUserService>();
+            var rawUserId = context.HttpContext.Request.Query["userMasterId"].FirstOrDefault()
+                ?? context.HttpContext.Request.Headers["X-User-Master-Id"].FirstOrDefault();
+            var rawRoleId = context.HttpContext.Request.Query["userRoleId"].FirstOrDefault()
+                ?? context.HttpContext.Request.Headers["X-User-Role-Id"].FirstOrDefault();
 
-            if (currentUser == null || currentUser.UserMasterId <= 0)
+            if (!decimal.TryParse(rawUserId, out decimal reqUserId) || reqUserId <= 0 ||
+                !decimal.TryParse(rawRoleId, out decimal reqRoleId) || reqRoleId <= 0)
             {
                 context.Result = new UnauthorizedObjectResult(new
                 {
                     code = 401,
                     message = "SESSION_EXPIRED",
-                    detail = "Please login again."
+                    detail = "userMasterId and userRoleId are required."
                 });
                 return;
             }
@@ -49,7 +52,7 @@ namespace WMS.API.oAuthHelper
 
             List<MenuMaster>? menus = null;
             var bllMenu = new BLLMenuMaster();
-            var result = bllMenu.GetMenuByUserId(currentUser.UserRoleId);
+            var result = bllMenu.GetMenuByUserId(reqRoleId);
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 menus = result.Data as List<MenuMaster> ?? new List<MenuMaster>();

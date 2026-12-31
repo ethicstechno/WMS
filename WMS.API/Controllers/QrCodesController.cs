@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WMS.API.Services;
 using WMS.Helper;
 using WMS.Model;
 
@@ -11,7 +10,7 @@ namespace WMS.API.Controllers
     {
         private readonly IWebHostEnvironment _env;
 
-        public QrCodesController(ICurrentUserService currentUser, IWebHostEnvironment env) : base(currentUser)
+        public QrCodesController(IWebHostEnvironment env)
         {
             _env = env;
         }

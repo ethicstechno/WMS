@@ -35,16 +35,48 @@ export function setToken(token: string | null): void {
   }
 }
 
-export function getLoginUserId(): number | null {
+export interface LoginContext {
+  userMasterId: number
+  userRoleId: number
+  companyMasterId: number
+  branchGodownMasterId: number
+  godownMasterId: number
+}
+
+export function getLoginContext(): LoginContext | null {
   try {
     const raw = localStorage.getItem(USER_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as { userMasterId?: number }
-    const num = Number(parsed?.userMasterId)
-    return Number.isFinite(num) && num > 0 ? num : null
+    const parsed = JSON.parse(raw) as Partial<LoginContext>
+    const userMasterId = Number(parsed?.userMasterId)
+    if (!Number.isFinite(userMasterId) || userMasterId <= 0) return null
+    return {
+      userMasterId,
+      userRoleId: Number(parsed?.userRoleId) || 0,
+      companyMasterId: Number(parsed?.companyMasterId) || 0,
+      branchGodownMasterId: Number(parsed?.branchGodownMasterId) || 0,
+      godownMasterId: Number(parsed?.godownMasterId) || 0,
+    }
   } catch {
     return null
   }
+}
+
+export function getLoginUserId(): number | null {
+  return getLoginContext()?.userMasterId ?? null
+}
+
+function appendQueryIfMissing(path: string, params: Record<string, number>): string {
+  if (path.startsWith('/auth')) return path
+  const additions: string[] = []
+  for (const [key, val] of Object.entries(params)) {
+    if (val > 0 && !new RegExp(`[?&]${key}=`, 'i').test(path)) {
+      additions.push(`${encodeURIComponent(key)}=${encodeURIComponent(val)}`)
+    }
+  }
+  if (additions.length === 0) return path
+  const sep = path.includes('?') ? '&' : '?'
+  return `${path}${sep}${additions.join('&')}`
 }
 
 export async function apiRequest<T>(
@@ -78,9 +110,9 @@ export async function apiRequest<T>(
   const timeoutId =
     timeoutMs > 0
       ? window.setTimeout(() => {
-          timedOut = true
-          controller.abort()
-        }, timeoutMs)
+        timedOut = true
+        controller.abort()
+      }, timeoutMs)
       : undefined
 
   let response: Response
@@ -124,29 +156,65 @@ export async function apiRequest<T>(
 }
 
 export const api = {
-  get: <T>(path: string, signal?: AbortSignal) => apiRequest<T>(appendFormId(path), { method: 'GET', signal }),
+  get: <T>(path: string, signal?: AbortSignal) => {
+    const ctx = getLoginContext()
+    const withCtx = ctx
+      ? appendQueryIfMissing(path, {
+        userMasterId: ctx.userMasterId,
+        userRoleId: ctx.userRoleId,
+        companyMasterId: ctx.companyMasterId,
+        branchGodownMasterId: ctx.branchGodownMasterId,
+        godownMasterId: ctx.godownMasterId,
+      })
+      : path
+    return apiRequest<T>(appendFormId(withCtx), { method: 'GET', signal })
+  },
   post: <T>(path: string, body?: unknown) => {
-    const loginUserId = getLoginUserId()
+    const ctx = getLoginContext()
     const isAuth = path.startsWith('/auth')
+    const basePath = !isAuth && ctx
+      ? appendQueryIfMissing(path, {
+        userMasterId: ctx.userMasterId,
+        userRoleId: ctx.userRoleId,
+      })
+      : path
     const baseBody =
       !isAuth && body !== undefined && body !== null && typeof body === 'object' && !Array.isArray(body)
-        ? {
-          ...(body as Record<string, unknown>),
-          ...(loginUserId ? { actionByUserMasterId: loginUserId } : {}),
-          ...(currentFormId > 0 && (body as Record<string, unknown>).formId === undefined
-            ? { formId: currentFormId }
-            : {}),
-        }
+        ? (() => {
+          const obj = body as Record<string, unknown>
+          return {
+            ...obj,
+            ...(ctx
+              ? {
+                actionByUserMasterId: obj.actionByUserMasterId ?? ctx.userMasterId,
+                entryUserMasterId:
+                  Number(obj.entryUserMasterId) > 0 ? obj.entryUserMasterId : ctx.userMasterId,
+                ...(obj.companyMasterId === undefined || Number(obj.companyMasterId) <= 0
+                  ? { companyMasterId: ctx.companyMasterId }
+                  : {}),
+                ...(obj.branchGodownMasterId === undefined || Number(obj.branchGodownMasterId) <= 0
+                  ? { branchGodownMasterId: ctx.branchGodownMasterId }
+                  : {}),
+              }
+              : {}),
+            ...(currentFormId > 0 && obj.formId === undefined ? { formId: currentFormId } : {}),
+          }
+        })()
         : body
-    return apiRequest<T>(appendFormId(path), {
+    return apiRequest<T>(appendFormId(basePath), {
       method: 'POST',
       body: baseBody !== undefined ? JSON.stringify(baseBody) : undefined,
     })
   },
   del: <T>(path: string) => {
-    const loginUserId = getLoginUserId()
-    const sep = path.includes('?') ? '&' : '?'
-    const withUser = loginUserId ? `${path}${sep}actionByUserMasterId=${encodeURIComponent(loginUserId)}` : path
+    const ctx = getLoginContext()
+    const withUser = ctx
+      ? appendQueryIfMissing(path, {
+        actionByUserMasterId: ctx.userMasterId,
+        userMasterId: ctx.userMasterId,
+        userRoleId: ctx.userRoleId,
+      })
+      : path
     return apiRequest<T>(appendFormId(withUser), { method: 'DELETE' })
   },
 }

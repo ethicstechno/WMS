@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using WMS.API.oAuthHelper;
-using WMS.API.Services;
 using WMS.BLL.Master;
 using WMS.Helper;
 using WMS.Model.Common;
@@ -20,7 +19,7 @@ namespace WMS.API.Controllers
         private readonly int _cacheAbsoluteMinutes;
         private readonly int _cacheSlidingMinutes;
 
-        public PalletsController(ICurrentUserService currentUser, IMemoryCache cache, IDapperContext dapper, IConfiguration config) : base(currentUser)
+        public PalletsController(IMemoryCache cache, IDapperContext dapper, IConfiguration config)
         {
             _cache = cache;
             _dapper = dapper;
@@ -95,7 +94,6 @@ namespace WMS.API.Controllers
         [FormPermission(FormMode.AllowAdd, FormMode.AllowEdit)]
         public IActionResult Save([FromBody] PalletMaster model)
         {
-            model.EntryUserMasterId = UserMasterId;
             model.FormId = (short)CurrentFormId;
             var result = new BLLPalletMaster().InsertUpdate(model, CurrentFormId);
             if (result.Code == (int)HttpStatusCode.OK)
@@ -107,9 +105,9 @@ namespace WMS.API.Controllers
 
         [HttpDelete("{id:decimal}")]
         [FormPermission(FormMode.AllowDelete)]
-        public IActionResult Delete(decimal id)
+        public IActionResult Delete(decimal id, [FromQuery] decimal actionByUserMasterId = 0)
         {
-            var result = new BLLPalletMaster().Delete(id, (long)UserMasterId, CurrentFormId);
+            var result = new BLLPalletMaster().Delete(id, (long)actionByUserMasterId, CurrentFormId);
             if (result.Code == (int)HttpStatusCode.OK)
             {
                 _cache.Remove(CacheKey);
