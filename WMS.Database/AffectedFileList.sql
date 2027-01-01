@@ -694,4 +694,14 @@ GO
 -- WMS_MaterialLoadingAdviceDetailsDelete.sql (link MaterialLoadingDetailsHistoryId)
 -- WMS_MaterialLoadingDelete.sql (link MaterialLoadingDetailsHistoryId)
 -- WMS_GetAuditHistory.sql (fix off-by-one UPDATE timestamp/user, friendly qty labels, MaterialLoadingDetailsPalletLinkHistory diff)
+-- Transaction list Get SPs: added @SortColumn sorting for all grid columns (matching WMS.Web)
+-- WMS_StockReceiptGet.sql
+-- WMS_StockReceiptGetPaged.sql
+-- WMS_LocationTransferGet.sql
+-- WMS_PalletTransferGet.sql
+-- WMS_ItemConvertGet.sql
+-- WMS_ItemConvertGetPaged.sql
+-- WMS_MaterialLoadingGet.sql (added AdviceNo, AdviceDate, DivisionName sort)
+-- WMS_ProdRecAtJobWorkerGet.sql
+-- WMS_ItemConvertProdRecAtJobWorkerGet.sql
 ------------------------------------------------------Deep 01/01/2027 END---------------------------

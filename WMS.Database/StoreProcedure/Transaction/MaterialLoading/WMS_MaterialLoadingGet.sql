@@ -101,7 +101,7 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty')
+		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty', 'AdviceNo', 'AdviceDate', 'DivisionName')
 		BEGIN
 			INSERT INTO #PageHeaders
 			SELECT
@@ -112,9 +112,17 @@ BEGIN
 				SELECT
 					MLD.MaterialLoadingId,
 					ISNULL(SUM(MLD.LodingQty), 0)   AS TotalLodingQty,
-					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty
+					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty,
+					MAX(C.CategoryName + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo)) AS AdviceNo,
+					MAX(S.DocumentDate)             AS AdviceDate,
+					MAX(DM.DivisionName)            AS DivisionName
 				FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
 				INNER JOIN #Filtered F2 ON F2.MaterialLoadingId = MLD.MaterialLoadingId
+				LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON DM.DivisionMasterId = MLD.DivisionMasterId
+				LEFT JOIN Munim003..SalesAdviceDetailsCalculation SDC WITH (NOLOCK) ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+				LEFT JOIN Munim003..SalesAdviceDetails SD WITH (NOLOCK) ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+				LEFT JOIN Munim003..SalesAdvice S WITH (NOLOCK) ON S.SalesAdviceId = SD.SalesAdviceId
+				LEFT JOIN Munim003..CategoryMaster C WITH (NOLOCK) ON C.CategoryMasterId = S.CategoryMasterId
 				GROUP BY MLD.MaterialLoadingId
 			) Q ON Q.MaterialLoadingId = F.MaterialLoadingId
 			ORDER BY
@@ -122,6 +130,12 @@ BEGIN
 				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalLodingQty, 0)   END DESC,
 				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalBreakageQty, 0) END ASC,
 				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalBreakageQty, 0) END DESC,
+				CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'ASC'  THEN ISNULL(Q.AdviceNo, '')        END ASC,
+				CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'DESC' THEN ISNULL(Q.AdviceNo, '')        END DESC,
+				CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'ASC'  THEN Q.AdviceDate                  END ASC,
+				CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'DESC' THEN Q.AdviceDate                  END DESC,
+				CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'ASC'  THEN ISNULL(Q.DivisionName, '')    END ASC,
+				CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'DESC' THEN ISNULL(Q.DivisionName, '')    END DESC,
 				F.MaterialLoadingId DESC
 			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
 			OPTION (RECOMPILE);
@@ -171,6 +185,7 @@ BEGIN
 				ISNULL(SUM(Tmp.AdviceQty), 0)   AS TotalAdviceQty,
 				MAX(Tmp.AdviceNo)               AS AdviceNo,
 				MAX(Tmp.AdviceDate)             AS AdviceDate,
+				MAX(Tmp.RawAdviceDate)          AS RawAdviceDate,
 				MAX(MLD.DivisionMasterId)       AS DivisionMasterId,
 				SUM(CASE WHEN Tmp.ReferenceId = mld1.ReferanceBatchDetailsStockId AND Tmp.PendingQuantity > 0 THEN 0 ELSE MLD.LodingQty END) AS UsedQuantity,
 				MAX(Tmp.CustomerName)           AS CustomerName
@@ -185,6 +200,7 @@ BEGIN
 				SELECT
 					C.CategoryName + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo) AS AdviceNo,
 					CONVERT(VARCHAR(10), S.DocumentDate, 105) AS AdviceDate,
+					S.DocumentDate AS RawAdviceDate,
 					SDC.SalesAdviceDetailsCalculationId,
 					SDC.ReferenceId,
 					am.AccountName AS CustomerName,
@@ -204,8 +220,14 @@ BEGIN
 			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
 			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
 			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'ASC'  THEN SR1.AdviceNo END ASC,
+			CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'DESC' THEN SR1.AdviceNo END DESC,
+			CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'ASC'  THEN SR1.RawAdviceDate END ASC,
+			CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'DESC' THEN SR1.RawAdviceDate END DESC,
 			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
 			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+			CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
 			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'ASC'  THEN SR1.CustomerName END ASC,
 			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'DESC' THEN SR1.CustomerName END DESC,
 			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalLodingQty, 0) END ASC,

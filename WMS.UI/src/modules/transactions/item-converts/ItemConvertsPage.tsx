@@ -76,10 +76,12 @@ export function ItemConvertsPage() {
   const columns: Column<ItemConvertRow>[] = [
     { key: 'documentNo', header: 'IC NO', sortable: true, sortKey: 'DocumentNo' },
     { key: 'documentDate', header: 'IC Date', sortable: true, sortKey: 'DocumentDate' },
-    { key: 'branchName', header: 'Branch Name' },
+    { key: 'branchName', header: 'Branch Name', sortable: true, sortKey: 'BranchName' },
     {
       key: 'totalOWQuantity',
       header: 'Total OW Qty',
+      sortable: true,
+      sortKey: 'TotalOWQuantity',
       className: 'text-right',
       render: (r) => formatQty(r.totalOWQuantity),
       exportValue: (r) => formatQty(r.totalOWQuantity),
@@ -88,6 +90,8 @@ export function ItemConvertsPage() {
     {
       key: 'totalIWQuantity',
       header: 'Total IW Qty',
+      sortable: true,
+      sortKey: 'TotalIWQuantity',
       className: 'text-right',
       render: (r) => formatQty(r.totalIWQuantity),
       exportValue: (r) => formatQty(r.totalIWQuantity),

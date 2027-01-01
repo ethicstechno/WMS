@@ -100,12 +100,14 @@ export function LocationTransfersPage() {
   const columns: Column<LocationTransferRow>[] = [
     { key: 'documentNo', header: 'LT NO', sortable: true, sortKey: 'DocumentNo' },
     { key: 'documentDate', header: 'LT Date', sortable: true, sortKey: 'DocumentDate' },
-    { key: 'fromLocationName', header: 'From Location' },
-    { key: 'toLocationName', header: 'To Location' },
-    { key: 'palletName', header: 'Pallet' },
+    { key: 'fromLocationName', header: 'From Location', sortable: true, sortKey: 'FromLocationName' },
+    { key: 'toLocationName', header: 'To Location', sortable: true, sortKey: 'ToLocationName' },
+    { key: 'palletName', header: 'Pallet', sortable: true, sortKey: 'PalletName' },
     {
       key: 'totalQuantity',
       header: 'Total Quantity',
+      sortable: true,
+      sortKey: 'TotalQuantity',
       className: 'text-right',
       render: (r) => formatQty(r.totalQuantity),
       exportValue: (r) => formatQty(r.totalQuantity),

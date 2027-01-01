@@ -72,12 +72,14 @@ BEGIN
             SR.FromPalletMasterId,
             SR.ToPalletMasterId,
             SR.BranchGodownMasterId,
-            SR.CompanyMasterId
+            SR.CompanyMasterId,
+            ISNULL(GM.GodownName, '') AS BranchName
         FROM dbo.ItemConvert SR
-        LEFT JOIN dbo.LocationMaster LM  ON SR.FromLocationMasterId = LM.LocationMasterId
-        LEFT JOIN dbo.LocationMaster LM1 ON SR.ToLocationMasterId   = LM1.LocationMasterId
-        LEFT JOIN dbo.PalletMaster PM    ON SR.FromPalletMasterId   = PM.PalletMasterId
-        LEFT JOIN dbo.PalletMaster PM1   ON SR.ToPalletMasterId     = PM1.PalletMasterId
+        LEFT JOIN dbo.LocationMaster LM     ON SR.FromLocationMasterId = LM.LocationMasterId
+        LEFT JOIN dbo.LocationMaster LM1    ON SR.ToLocationMasterId   = LM1.LocationMasterId
+        LEFT JOIN dbo.PalletMaster PM       ON SR.FromPalletMasterId   = PM.PalletMasterId
+        LEFT JOIN dbo.PalletMaster PM1      ON SR.ToPalletMasterId     = PM1.PalletMasterId
+        LEFT JOIN Munim003..GodownMaster GM ON SR.BranchGodownMasterId = GM.GodownMasterId
         WHERE SR.CompanyMasterId = @CompanyMasterId
           AND SR.BranchGodownMasterId = @BranchGodownMasterId
           AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
@@ -118,6 +120,8 @@ BEGIN
         CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
         CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
         CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
         ItemConvertId DESC
     OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
     OPTION (RECOMPILE);
@@ -166,10 +170,16 @@ BEGIN
     ) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
         AND dt.CompanyMasterId      = PH.CompanyMasterId
     ORDER BY
-        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+        CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalOWQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalOWQuantity, 0) END DESC,
+        CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalIWQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalIWQuantity, 0) END DESC,
         PH.ItemConvertId DESC;
 END
 GO

@@ -72,7 +72,11 @@ BEGIN
 			SR.FromLocationMasterId,
 			SR.ToLocationMasterId,
 			SR.FromPalletMasterId,
-			SR.ToPalletMasterId
+			SR.ToPalletMasterId,
+			ISNULL(LM.LocationName, '')  AS FromLocationName,
+			ISNULL(LM1.LocationName, '') AS ToLocationName,
+			ISNULL(PM.PalletName, '')    AS FromPalletName,
+			ISNULL(PM1.PalletName, '')   AS ToPalletName
 		INTO #Filtered
 		FROM dbo.PalletTransfer SR WITH (NOLOCK)
 		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
@@ -102,21 +106,55 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		INSERT INTO #PageHeaders
-		SELECT
-			PalletTransferId, DocumentNo, DocumentDate,
-			FromLocationMasterId, ToLocationMasterId,
-			FromPalletMasterId, ToPalletMasterId,
-			@TotalRecords
-		FROM #Filtered
-		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
-			PalletTransferId DESC
-		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
-		OPTION (RECOMPILE);
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.PalletTransferId, F.DocumentNo, F.DocumentDate,
+				F.FromLocationMasterId, F.ToLocationMasterId,
+				F.FromPalletMasterId, F.ToPalletMasterId,
+				@TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT PTD.PalletTransferId, ISNULL(SUM(PTD.Quantity), 0) AS TotalQuantity
+				FROM dbo.PalletTransferDetails PTD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.PalletTransferId = PTD.PalletTransferId
+				GROUP BY PTD.PalletTransferId
+			) Q ON Q.PalletTransferId = F.PalletTransferId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.PalletTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				PalletTransferId, DocumentNo, DocumentDate,
+				FromLocationMasterId, ToLocationMasterId,
+				FromPalletMasterId, ToPalletMasterId,
+				@TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'ASC'  THEN FromPalletName END ASC,
+				CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'DESC' THEN FromPalletName END DESC,
+				CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'ASC'  THEN ToPalletName END ASC,
+				CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'DESC' THEN ToPalletName END DESC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN FromLocationName END ASC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN FromLocationName END DESC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN ToLocationName END ASC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN ToLocationName END DESC,
+				PalletTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
 
 		SELECT
 			PH.PalletTransferId,
@@ -144,10 +182,20 @@ BEGIN
 		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
 		LEFT JOIN dbo.PalletMaster PM1   WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
 		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'ASC'  THEN PM.PalletName END ASC,
+			CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'DESC' THEN PM.PalletName END DESC,
+			CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'ASC'  THEN PM1.PalletName END ASC,
+			CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'DESC' THEN PM1.PalletName END DESC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN LM.LocationName END ASC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN LM.LocationName END DESC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN LM1.LocationName END ASC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN LM1.LocationName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
 			PH.PalletTransferId DESC;
 
 		SELECT ISNULL(SUM(PTD.Quantity), 0) AS totalQuantity

@@ -46,7 +46,8 @@
         "fieldCaption": "Branch Name",
         "displayOrder": 3,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "divisionName",
@@ -55,7 +56,8 @@
         "fieldCaption": "Division Name",
         "displayOrder": 4,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "partyAccountName",
@@ -64,7 +66,8 @@
         "fieldCaption": "Party Name",
         "displayOrder": 5,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "totalQuantity",
@@ -73,7 +76,8 @@
         "fieldCaption": "Total Quantity",
         "displayOrder": 6,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       }
     ],
     "ADD": [

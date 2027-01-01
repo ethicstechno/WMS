@@ -73,12 +73,15 @@ BEGIN
             SR.BranchGodownMasterId,
             SR.CompanyMasterId,
             SR.DocumentNo,
-            SR.DocumentDate
+            SR.DocumentDate,
+            ISNULL(GM.GodownName, '')   AS BranchName,
+            ISNULL(DM.DivisionName, '') AS DivisionName
         FROM dbo.StockReceipt SR
         LEFT JOIN dbo.LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
         LEFT JOIN dbo.PalletMaster PM   ON SR.PalletMasterId   = PM.PalletMasterId
-        LEFT JOIN Munim003..CategoryMaster CM ON SR.CategoryMasterId = CM.CategoryMasterId
-        LEFT JOIN Munim003..DivisionMaster DM ON SR.DivisionMasterId = DM.DivisionMasterId
+        LEFT JOIN Munim003..CategoryMaster CM ON SR.CategoryMasterId     = CM.CategoryMasterId
+        LEFT JOIN Munim003..DivisionMaster DM ON SR.DivisionMasterId     = DM.DivisionMasterId
+        LEFT JOIN Munim003..GodownMaster GM   ON SR.BranchGodownMasterId = GM.GodownMasterId
         WHERE SR.CompanyMasterId      = @CompanyMasterId
           AND SR.BranchGodownMasterId = @BranchGodownMasterId
           AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
@@ -110,6 +113,10 @@ BEGIN
         CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
         CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
         CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+        CASE WHEN @SortColumn = 'DivisionName' AND @SortDirection = 'ASC'  THEN DivisionName END ASC,
+        CASE WHEN @SortColumn = 'DivisionName' AND @SortDirection = 'DESC' THEN DivisionName END DESC,
         StockReceiptId DESC
     OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
     OPTION (RECOMPILE);
@@ -172,10 +179,16 @@ BEGIN
     ) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
         AND dt.CompanyMasterId      = PH.CompanyMasterId
     ORDER BY
-        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'DocumentNo'    AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'    AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate'  AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate'  AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'    AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'    AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+        CASE WHEN @SortColumn = 'DivisionName'  AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+        CASE WHEN @SortColumn = 'DivisionName'  AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
+        CASE WHEN @SortColumn = 'TotalQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
         PH.StockReceiptId DESC;
 END
 GO

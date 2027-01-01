@@ -19,9 +19,9 @@
     "LIST": [
       { "controlName": "documentNo", "controlType": "TextBox", "fieldName": "documentNo", "fieldCaption": "IC NO", "displayOrder": 1, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
       { "controlName": "documentDate", "controlType": "Date", "fieldName": "documentDate", "fieldCaption": "IC Date", "displayOrder": 2, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
-      { "controlName": "branchName", "controlType": "TextBox", "fieldName": "branchName", "fieldCaption": "Branch Name", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "totalOWQuantity", "controlType": "Number", "fieldName": "totalOWQuantity", "fieldCaption": "Total OW Qty", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "totalIWQuantity", "controlType": "Number", "fieldName": "totalIWQuantity", "fieldCaption": "Total IW Qty", "displayOrder": 5, "isVisible": true, "isEditable": false }
+      { "controlName": "branchName", "controlType": "TextBox", "fieldName": "branchName", "fieldCaption": "Branch Name", "displayOrder": 3, "isVisible": true, "isEditable": false, "isSortable": true },
+      { "controlName": "totalOWQuantity", "controlType": "Number", "fieldName": "totalOWQuantity", "fieldCaption": "Total OW Qty", "displayOrder": 4, "isVisible": true, "isEditable": false, "isSortable": true },
+      { "controlName": "totalIWQuantity", "controlType": "Number", "fieldName": "totalIWQuantity", "fieldCaption": "Total IW Qty", "displayOrder": 5, "isVisible": true, "isEditable": false, "isSortable": true }
     ],
     "ADD": [
       { "controlName": "companyName", "controlType": "TextBox", "fieldName": "companyName", "fieldCaption": "Company", "sectionName": "Header Details", "displayOrder": 1, "isVisible": true, "isEditable": false },

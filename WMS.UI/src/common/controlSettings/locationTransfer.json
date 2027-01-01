@@ -19,10 +19,10 @@
     "LIST": [
       { "controlName": "documentNo", "controlType": "TextBox", "fieldName": "documentNo", "fieldCaption": "LT NO", "displayOrder": 1, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
       { "controlName": "documentDate", "controlType": "Date", "fieldName": "documentDate", "fieldCaption": "LT Date", "displayOrder": 2, "isVisible": true, "isEditable": false, "isSortable": true, "isSearchable": true },
-      { "controlName": "fromLocationName", "controlType": "TextBox", "fieldName": "fromLocationName", "fieldCaption": "From Location", "displayOrder": 3, "isVisible": true, "isEditable": false },
-      { "controlName": "toLocationName", "controlType": "TextBox", "fieldName": "toLocationName", "fieldCaption": "To Location", "displayOrder": 4, "isVisible": true, "isEditable": false },
-      { "controlName": "palletName", "controlType": "TextBox", "fieldName": "palletName", "fieldCaption": "Pallet", "displayOrder": 5, "isVisible": true, "isEditable": false },
-      { "controlName": "totalQuantity", "controlType": "Number", "fieldName": "totalQuantity", "fieldCaption": "Total Quantity", "displayOrder": 6, "isVisible": true, "isEditable": false }
+      { "controlName": "fromLocationName", "controlType": "TextBox", "fieldName": "fromLocationName", "fieldCaption": "From Location", "displayOrder": 3, "isVisible": true, "isEditable": false, "isSortable": true },
+      { "controlName": "toLocationName", "controlType": "TextBox", "fieldName": "toLocationName", "fieldCaption": "To Location", "displayOrder": 4, "isVisible": true, "isEditable": false, "isSortable": true },
+      { "controlName": "palletName", "controlType": "TextBox", "fieldName": "palletName", "fieldCaption": "Pallet", "displayOrder": 5, "isVisible": true, "isEditable": false, "isSortable": true },
+      { "controlName": "totalQuantity", "controlType": "Number", "fieldName": "totalQuantity", "fieldCaption": "Total Quantity", "displayOrder": 6, "isVisible": true, "isEditable": false, "isSortable": true }
     ],
     "ADD": [
       { "controlName": "companyName", "controlType": "TextBox", "fieldName": "companyName", "fieldCaption": "Company", "sectionName": "Header Details", "displayOrder": 1, "isVisible": true, "isEditable": false },

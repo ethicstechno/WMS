@@ -46,7 +46,8 @@
         "fieldCaption": "Advice No",
         "displayOrder": 3,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "adviceDate",
@@ -55,7 +56,8 @@
         "fieldCaption": "Advice Date",
         "displayOrder": 4,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "branchName",
@@ -74,7 +76,8 @@
         "fieldCaption": "Division Name",
         "displayOrder": 6,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "accountName",

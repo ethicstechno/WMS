@@ -82,13 +82,17 @@ BEGIN
 			SR.CompanyMasterId,
 			SR.PartyAccountMasterId,
 			SR.DocumentNo,
-			SR.DocumentDate
+			SR.DocumentDate,
+			ISNULL(GM.GodownName, '')  AS BranchName,
+			ISNULL(DM.DivisionName, '') AS DivisionName,
+			ISNULL(AM.AccountName, '')  AS PartyAccountName
 		INTO #Filtered
 		FROM dbo.StockReceipt SR WITH (NOLOCK)
 		LEFT JOIN dbo.LocationMaster LM       WITH (NOLOCK) ON SR.LocationMasterId     = LM.LocationMasterId
 		LEFT JOIN dbo.PalletMaster PM         WITH (NOLOCK) ON SR.PalletMasterId       = PM.PalletMasterId
 		LEFT JOIN Munim003..CategoryMaster CM WITH (NOLOCK) ON SR.CategoryMasterId     = CM.CategoryMasterId
 		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON SR.DivisionMasterId     = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM   WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
 		LEFT JOIN Munim003..AccountMaster AM  WITH (NOLOCK) ON SR.PartyAccountMasterId = AM.AccountMasterId
 		WHERE SR.CompanyMasterId      = @companyMasterId
 		  AND SR.BranchGodownMasterId = @branchGodownMasterId
@@ -109,21 +113,53 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		INSERT INTO #PageHeaders
-		SELECT
-			StockReceiptId, DivisionMasterId, CategoryMasterId,
-			LocationMasterId, PalletMasterId, GodownMasterId,
-			BranchGodownMasterId, CompanyMasterId, PartyAccountMasterId,
-			DocumentNo, DocumentDate, @TotalRecords
-		FROM #Filtered
-		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
-			StockReceiptId DESC
-		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
-		OPTION (RECOMPILE);
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.StockReceiptId, F.DivisionMasterId, F.CategoryMasterId,
+				F.LocationMasterId, F.PalletMasterId, F.GodownMasterId,
+				F.BranchGodownMasterId, F.CompanyMasterId, F.PartyAccountMasterId,
+				F.DocumentNo, F.DocumentDate, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT SRD.StockReceiptId, ISNULL(SUM(SRD.Quantity), 0) AS TotalQuantity
+				FROM dbo.StockReceiptDetails SRD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.StockReceiptId = SRD.StockReceiptId
+				GROUP BY SRD.StockReceiptId
+			) Q ON Q.StockReceiptId = F.StockReceiptId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.StockReceiptId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				StockReceiptId, DivisionMasterId, CategoryMasterId,
+				LocationMasterId, PalletMasterId, GodownMasterId,
+				BranchGodownMasterId, CompanyMasterId, PartyAccountMasterId,
+				DocumentNo, DocumentDate, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DivisionName END ASC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DivisionName END DESC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN PartyAccountName END ASC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN PartyAccountName END DESC,
+				StockReceiptId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
 
 		SELECT
 			PH.DivisionMasterId,
@@ -183,10 +219,18 @@ BEGIN
 			AND dt.DivisionMasterId     = PH.DivisionMasterId
 			AND dt.CategoryMasterId     = PH.CategoryMasterId
 		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN AM.AccountName END ASC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN AM.AccountName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
 			PH.StockReceiptId DESC;
 
 		SELECT ISNULL(SUM(SRD.Quantity), 0) AS totalQuantity

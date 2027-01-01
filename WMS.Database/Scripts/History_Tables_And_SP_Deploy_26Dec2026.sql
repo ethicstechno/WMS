@@ -10708,7 +10708,7 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty')
+		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty', 'AdviceNo', 'AdviceDate', 'DivisionName')
 		BEGIN
 			INSERT INTO #PageHeaders
 			SELECT
@@ -10719,9 +10719,17 @@ BEGIN
 				SELECT
 					MLD.MaterialLoadingId,
 					ISNULL(SUM(MLD.LodingQty), 0)   AS TotalLodingQty,
-					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty
+					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty,
+					MAX(C.CategoryName + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo)) AS AdviceNo,
+					MAX(S.DocumentDate)             AS AdviceDate,
+					MAX(DM.DivisionName)            AS DivisionName
 				FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
 				INNER JOIN #Filtered F2 ON F2.MaterialLoadingId = MLD.MaterialLoadingId
+				LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON DM.DivisionMasterId = MLD.DivisionMasterId
+				LEFT JOIN Munim003..SalesAdviceDetailsCalculation SDC WITH (NOLOCK) ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+				LEFT JOIN Munim003..SalesAdviceDetails SD WITH (NOLOCK) ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+				LEFT JOIN Munim003..SalesAdvice S WITH (NOLOCK) ON S.SalesAdviceId = SD.SalesAdviceId
+				LEFT JOIN Munim003..CategoryMaster C WITH (NOLOCK) ON C.CategoryMasterId = S.CategoryMasterId
 				GROUP BY MLD.MaterialLoadingId
 			) Q ON Q.MaterialLoadingId = F.MaterialLoadingId
 			ORDER BY
@@ -10729,6 +10737,12 @@ BEGIN
 				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalLodingQty, 0)   END DESC,
 				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalBreakageQty, 0) END ASC,
 				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalBreakageQty, 0) END DESC,
+				CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'ASC'  THEN ISNULL(Q.AdviceNo, '')        END ASC,
+				CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'DESC' THEN ISNULL(Q.AdviceNo, '')        END DESC,
+				CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'ASC'  THEN Q.AdviceDate                  END ASC,
+				CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'DESC' THEN Q.AdviceDate                  END DESC,
+				CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'ASC'  THEN ISNULL(Q.DivisionName, '')    END ASC,
+				CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'DESC' THEN ISNULL(Q.DivisionName, '')    END DESC,
 				F.MaterialLoadingId DESC
 			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
 			OPTION (RECOMPILE);
@@ -10778,6 +10792,7 @@ BEGIN
 				ISNULL(SUM(Tmp.AdviceQty), 0)   AS TotalAdviceQty,
 				MAX(Tmp.AdviceNo)               AS AdviceNo,
 				MAX(Tmp.AdviceDate)             AS AdviceDate,
+				MAX(Tmp.RawAdviceDate)          AS RawAdviceDate,
 				MAX(MLD.DivisionMasterId)       AS DivisionMasterId,
 				SUM(CASE WHEN Tmp.ReferenceId = mld1.ReferanceBatchDetailsStockId AND Tmp.PendingQuantity > 0 THEN 0 ELSE MLD.LodingQty END) AS UsedQuantity,
 				MAX(Tmp.CustomerName)           AS CustomerName
@@ -10792,6 +10807,7 @@ BEGIN
 				SELECT
 					C.CategoryName + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo) AS AdviceNo,
 					CONVERT(VARCHAR(10), S.DocumentDate, 105) AS AdviceDate,
+					S.DocumentDate AS RawAdviceDate,
 					SDC.SalesAdviceDetailsCalculationId,
 					SDC.ReferenceId,
 					am.AccountName AS CustomerName,
@@ -10811,8 +10827,14 @@ BEGIN
 			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
 			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
 			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'ASC'  THEN SR1.AdviceNo END ASC,
+			CASE WHEN @SortColumn = 'AdviceNo'                            AND @SortDirection = 'DESC' THEN SR1.AdviceNo END DESC,
+			CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'ASC'  THEN SR1.RawAdviceDate END ASC,
+			CASE WHEN @SortColumn = 'AdviceDate'                          AND @SortDirection = 'DESC' THEN SR1.RawAdviceDate END DESC,
 			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
 			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+			CASE WHEN @SortColumn = 'DivisionName'                        AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
 			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'ASC'  THEN SR1.CustomerName END ASC,
 			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'DESC' THEN SR1.CustomerName END DESC,
 			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalLodingQty, 0) END ASC,
@@ -11262,3 +11284,2213 @@ IF OBJECT_ID('tempdb..#TempMaxDocumentNo') IS NOT NULL
 End
 GO
 -- <<<< END: WMS_MunimSalesAdviceCancellationFromMaterialLoading.sql <<<<
+
+-- =============================================================================
+-- Transaction List Get SPs - Full Column Sorting (01-01-2027)
+-- Updated: WMS_StockReceiptGet, WMS_StockReceiptGetPaged, WMS_LocationTransferGet,
+--          WMS_PalletTransferGet, WMS_ItemConvertGet, WMS_ItemConvertGetPaged,
+--          WMS_ProdRecAtJobWorkerGet, WMS_ItemConvertProdRecAtJobWorkerGet
+--          (WMS_MaterialLoadingGet updated in-place above)
+-- =============================================================================
+
+-- >>>> BEGIN: WMS_StockReceiptGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_StockReceiptGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_StockReceiptGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_StockReceiptGet 
+* PURPOSE	: For get the StockReceipt records 
+* REMARKS	: 
+* CREATED ON: 21.04.2023
+* AUTHOR	:Nisargi Patel
+exec WMS_StockReceiptGet @fromdate=N'2023-10-01',@todate=N'2023-12-07',@categorymasterId=N'0',@locationMasterId=N'0',@palletMasterId=N'0',@itemMasterId=default,@companyMasterId=N'1',@branchGodownMasterId=N'9',@divisionMasterId=N'13',@partyAccountMasterId=N'0'
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_StockReceiptGet]
+(
+	@Fromdate date='2023-05-01',
+	@todate date='2023-05-30',
+	@categorymasterId NUMERIC(18,0)=0,
+	--@locationMasterId NUMERIC(18,0)=0,
+	--@palletMasterId NUMERIC(18,0)=0,
+	--@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@divisionMasterId NUMERIC(18,0)=0,
+	@partyAccountMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			StockReceiptId       NUMERIC(18,0) PRIMARY KEY,
+			DivisionMasterId     NUMERIC(18,0),
+			CategoryMasterId     NUMERIC(18,0),
+			LocationMasterId     NUMERIC(18,0),
+			PalletMasterId       NUMERIC(18,0),
+			GodownMasterId       NUMERIC(18,0),
+			BranchGodownMasterId NUMERIC(18,0),
+			CompanyMasterId      NUMERIC(18,0),
+			PartyAccountMasterId NUMERIC(18,0),
+			DocumentNo           INT,
+			DocumentDate         DATE,
+			TotalCount           INT
+		);
+
+		SELECT
+			SR.StockReceiptId,
+			SR.DivisionMasterId,
+			SR.CategoryMasterId,
+			SR.LocationMasterId,
+			SR.PalletMasterId,
+			SR.GodownMasterId,
+			SR.BranchGodownMasterId,
+			SR.CompanyMasterId,
+			SR.PartyAccountMasterId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			ISNULL(GM.GodownName, '')  AS BranchName,
+			ISNULL(DM.DivisionName, '') AS DivisionName,
+			ISNULL(AM.AccountName, '')  AS PartyAccountName
+		INTO #Filtered
+		FROM dbo.StockReceipt SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM       WITH (NOLOCK) ON SR.LocationMasterId     = LM.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM         WITH (NOLOCK) ON SR.PalletMasterId       = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM WITH (NOLOCK) ON SR.CategoryMasterId     = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON SR.DivisionMasterId     = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM   WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM  WITH (NOLOCK) ON SR.PartyAccountMasterId = AM.AccountMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@categorymasterId     = 0 OR SR.CategoryMasterId     = @categorymasterId)
+		  AND (@divisionMasterId     = 0 OR SR.DivisionMasterId     = @divisionMasterId)
+		  AND (@partyAccountMasterId = 0 OR SR.PartyAccountMasterId = @partyAccountMasterId)
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR CM.CategoryName LIKE @SearchPattern
+			 OR DM.DivisionName LIKE @SearchPattern
+			 OR LM.LocationName LIKE @SearchPattern
+			 OR PM.PalletName   LIKE @SearchPattern
+			 OR AM.AccountName  LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.StockReceiptId, F.DivisionMasterId, F.CategoryMasterId,
+				F.LocationMasterId, F.PalletMasterId, F.GodownMasterId,
+				F.BranchGodownMasterId, F.CompanyMasterId, F.PartyAccountMasterId,
+				F.DocumentNo, F.DocumentDate, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT SRD.StockReceiptId, ISNULL(SUM(SRD.Quantity), 0) AS TotalQuantity
+				FROM dbo.StockReceiptDetails SRD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.StockReceiptId = SRD.StockReceiptId
+				GROUP BY SRD.StockReceiptId
+			) Q ON Q.StockReceiptId = F.StockReceiptId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.StockReceiptId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				StockReceiptId, DivisionMasterId, CategoryMasterId,
+				LocationMasterId, PalletMasterId, GodownMasterId,
+				BranchGodownMasterId, CompanyMasterId, PartyAccountMasterId,
+				DocumentNo, DocumentDate, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DivisionName END ASC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DivisionName END DESC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN PartyAccountName END ASC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN PartyAccountName END DESC,
+				StockReceiptId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.DivisionMasterId,
+			PH.DocumentNo AS DocNo,
+			PH.StockReceiptId,
+			ISNULL(CM.CategoryName, '') + ' / ' + CONVERT(VARCHAR(18), PH.DocumentNo) AS DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			DM.DivisionName,
+			LM.LocationName,
+			PM.PalletName,
+			CASE
+				WHEN PH.DocumentDate > dt.DataLockTillDate THEN ISNULL(Agg.UsedQuantity, 0)
+				ELSE ISNULL(Agg.TotalQuantity, 0)
+			END AS UsedQuantity,
+			GM.GodownName  AS BranchName,
+			GM1.GodownName AS GodownName,
+			AM.AccountName AS PartyAccountName,
+			ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				SRD.StockReceiptId,
+				ISNULL(SUM(SRD.Quantity), 0) AS TotalQuantity,
+				CASE
+					WHEN ISNULL(SUM(TMP.MUsedQuantity), 0) > 0 THEN ISNULL(SUM(TMP.MUsedQuantity), 0)
+					ELSE ISNULL(SUM(SRD.Quantity), 0) - ISNULL(SUM(SRD.PendingQuantity), 0)
+				END AS UsedQuantity
+			FROM dbo.StockReceiptDetails SRD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.StockReceiptId = SRD.StockReceiptId
+			LEFT JOIN
+			(
+				SELECT
+					SRBDS.StockReceiptBatchDetailsStockId,
+					ISNULL(SUM(SRBD.Quantity), 0) - ISNULL(SUM(SRBDS.AvailableQuantity), 0) AS MUsedQuantity
+				FROM Munim003..StockReceiptBatchDetails SRBD WITH (NOLOCK)
+				INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS WITH (NOLOCK)
+					ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+				GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+			) TMP ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId
+			GROUP BY SRD.StockReceiptId
+		) Agg ON Agg.StockReceiptId = PH.StockReceiptId
+		LEFT JOIN dbo.LocationMaster LM       WITH (NOLOCK) ON PH.LocationMasterId     = LM.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM         WITH (NOLOCK) ON PH.PalletMasterId       = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM WITH (NOLOCK) ON PH.CategoryMasterId     = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON PH.DivisionMasterId     = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM   WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1  WITH (NOLOCK) ON PH.GodownMasterId       = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM  WITH (NOLOCK) ON PH.PartyAccountMasterId = AM.AccountMasterId
+		LEFT JOIN
+		(
+			SELECT MIN(DataLockTillDate) AS DataLockTillDate, CategoryMasterId, BranchGodownMasterId, CompanyMasterId, DivisionMasterId
+			FROM Munim003..CategoryWiseDataLock WITH (NOLOCK)
+			GROUP BY CategoryMasterId, BranchGodownMasterId, CompanyMasterId, DivisionMasterId
+		) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
+			AND dt.CompanyMasterId      = PH.CompanyMasterId
+			AND dt.DivisionMasterId     = PH.DivisionMasterId
+			AND dt.CategoryMasterId     = PH.CategoryMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN AM.AccountName END ASC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN AM.AccountName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
+			PH.StockReceiptId DESC;
+
+		SELECT ISNULL(SUM(SRD.Quantity), 0) AS totalQuantity
+		FROM dbo.StockReceiptDetails SRD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.StockReceiptId = SRD.StockReceiptId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.DivisionMasterId,
+		SR.DocumentNo AS DocNo,
+		SR.StockReceiptId,
+		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
+		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		DM.DivisionName,
+		LM.LocationName,PM.PalletName--IM.ItemName,
+		---ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		,case when sr.DocumentDate> dt.DataLockTillDate then ISNULL(SR1.UsedQuantity,0) else (SELECT SUM(Quantity) FROM StockReceiptDetails WHERE StockReceiptId = SR.StockReceiptId) end AS UsedQuantity
+		,GM.GodownName AS BranchName
+		,GM1.GodownName
+		,AM.AccountName AS PartyAccountName
+		,(SELECT SUM(Quantity) FROM StockReceiptDetails WHERE StockReceiptId = SR.StockReceiptId) AS TotalQuantity
+		FROM 
+		StockReceipt SR With (Nolock)
+		LEFT JOIN  ( 
+			SELECT  
+			case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
+			ISNULL(SUM(SRD.Quantity),0) - ISNULL(SUM(SRD.PendingQuantity),0) end 
+			AS UsedQuantity
+			,SRD.StockReceiptId		
+			FROM StockReceiptDetails SRD
+				LEFT JOIN (
+				SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.StockReceiptBatchDetailsStockId
+				FROM Munim003..StockReceiptBatchDetails SRBD
+				INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
+				ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+				GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+				)TMP
+			ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
+			GROUP BY StockReceiptId
+		)SR1
+		ON SR1.StockReceiptId = SR.StockReceiptId
+		LEFT JOIN LocationMaster LM
+		ON SR.LocationMasterId = LM.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.PalletMasterId = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM
+		ON SR.CategoryMasterId = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM
+		ON SR.DivisionMasterId = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1
+		ON  SR.GodownMasterId = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM 
+		ON  SR.PartyAccountMasterId = AM.AccountMasterId
+		left join (select min(DataLockTillDate)DataLockTillDate,CategoryMasterId,BranchGodownMasterId,CompanyMasterId,DivisionMasterId from Munim003..CategoryWiseDataLock
+		group by CategoryMasterId,BranchGodownMasterId,CompanyMasterId,DivisionMasterId)dt on dt.BranchGodownMasterId=sr.BranchGodownMasterId
+		and dt.CompanyMasterId=sr.CompanyMasterId and dt.DivisionMasterId=sr.DivisionMasterId and dt.CategoryMasterId=sr.CategoryMasterId
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @categorymasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
+		END
+		--IF @locationMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		--END
+		--IF @palletMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		--END
+		IF @divisionMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.DivisionMasterId = ' +  CONVERT(VARCHAR(18),@divisionMasterId) 
+		END
+		IF @partyAccountMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.PartyAccountMasterId = ' +  CONVERT(VARCHAR(18),@partyAccountMasterId) 
+		END
+		--IF @itemMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		--END
+		
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+GO
+-- <<<< END: WMS_StockReceiptGet.sql <<<<
+
+-- >>>> BEGIN: WMS_StockReceiptGetPaged.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_StockReceiptGetPaged')
+BEGIN
+    DROP PROCEDURE dbo.WMS_StockReceiptGetPaged
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/*
+================================================================================
+PROCEDURE : dbo.WMS_StockReceiptGetPaged
+PURPOSE   : High-performance server-side paged, searchable, sortable StockReceipt
+            list. Filters & pages headers first, then aggregates details only
+            for the returned page.
+================================================================================
+*/
+CREATE PROCEDURE dbo.WMS_StockReceiptGetPaged
+(
+    @Fromdate             DATE = NULL,
+    @Todate               DATE = NULL,
+    @CategoryMasterId     NUMERIC(18,0) = 0,
+    @CompanyMasterId      NUMERIC(18,0) = 0,
+    @BranchGodownMasterId NUMERIC(18,0) = 0,
+    @DivisionMasterId     NUMERIC(18,0) = 0,
+    @PartyAccountMasterId NUMERIC(18,0) = 0,
+    @PageNumber           INT = 1,
+    @PageSize             INT = 25,
+    @SearchText           NVARCHAR(100) = NULL,
+    @SortColumn           VARCHAR(50) = 'DocumentDate',
+    @SortDirection        VARCHAR(4) = 'DESC',
+    @TotalRecords         INT = 0 OUTPUT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @PageNumber < 1 SET @PageNumber = 1;
+    IF @PageSize < 1 SET @PageSize = 25;
+    IF @PageSize > 200 SET @PageSize = 200;
+
+    DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+    DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+                                                THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+                                                ELSE NULL END;
+
+    CREATE TABLE #PageHeaders
+    (
+        StockReceiptId       NUMERIC(18,0) PRIMARY KEY,
+        DivisionMasterId     NUMERIC(18,0),
+        CategoryMasterId     NUMERIC(18,0),
+        LocationMasterId     NUMERIC(18,0),
+        PalletMasterId       NUMERIC(18,0),
+        GodownMasterId       NUMERIC(18,0),
+        BranchGodownMasterId NUMERIC(18,0),
+        CompanyMasterId      NUMERIC(18,0),
+        DocumentNo           INT,
+        DocumentDate         DATE,
+        TotalCount           INT
+    );
+
+    ;WITH Filtered AS
+    (
+        SELECT
+            SR.StockReceiptId,
+            SR.DivisionMasterId,
+            SR.CategoryMasterId,
+            SR.LocationMasterId,
+            SR.PalletMasterId,
+            SR.GodownMasterId,
+            SR.BranchGodownMasterId,
+            SR.CompanyMasterId,
+            SR.DocumentNo,
+            SR.DocumentDate,
+            ISNULL(GM.GodownName, '')   AS BranchName,
+            ISNULL(DM.DivisionName, '') AS DivisionName
+        FROM dbo.StockReceipt SR
+        LEFT JOIN dbo.LocationMaster LM ON SR.LocationMasterId = LM.LocationMasterId
+        LEFT JOIN dbo.PalletMaster PM   ON SR.PalletMasterId   = PM.PalletMasterId
+        LEFT JOIN Munim003..CategoryMaster CM ON SR.CategoryMasterId     = CM.CategoryMasterId
+        LEFT JOIN Munim003..DivisionMaster DM ON SR.DivisionMasterId     = DM.DivisionMasterId
+        LEFT JOIN Munim003..GodownMaster GM   ON SR.BranchGodownMasterId = GM.GodownMasterId
+        WHERE SR.CompanyMasterId      = @CompanyMasterId
+          AND SR.BranchGodownMasterId = @BranchGodownMasterId
+          AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+          AND (@Todate   IS NULL OR SR.DocumentDate <= @Todate)
+          AND (@CategoryMasterId = 0 OR SR.CategoryMasterId = @CategoryMasterId)
+          AND (@DivisionMasterId = 0 OR SR.DivisionMasterId = @DivisionMasterId)
+          AND (@SearchPattern IS NULL OR (
+                CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+             OR CM.CategoryName LIKE @SearchPattern
+             OR DM.DivisionName LIKE @SearchPattern
+             OR LM.LocationName LIKE @SearchPattern
+             OR PM.PalletName   LIKE @SearchPattern
+          ))
+    ),
+    Counted AS
+    (
+        SELECT *, COUNT(1) OVER() AS TotalCount
+        FROM Filtered
+    )
+    INSERT INTO #PageHeaders
+    SELECT
+        StockReceiptId, DivisionMasterId, CategoryMasterId,
+        LocationMasterId, PalletMasterId, GodownMasterId,
+        BranchGodownMasterId, CompanyMasterId, DocumentNo,
+        DocumentDate, TotalCount
+    FROM Counted
+    ORDER BY
+        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+        CASE WHEN @SortColumn = 'DivisionName' AND @SortDirection = 'ASC'  THEN DivisionName END ASC,
+        CASE WHEN @SortColumn = 'DivisionName' AND @SortDirection = 'DESC' THEN DivisionName END DESC,
+        StockReceiptId DESC
+    OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+    OPTION (RECOMPILE);
+
+    SELECT TOP 1 @TotalRecords = TotalCount FROM #PageHeaders;
+    SET @TotalRecords = ISNULL(@TotalRecords, 0);
+
+    SELECT
+        PH.DivisionMasterId,
+        PH.DocumentNo AS DocNo,
+        PH.StockReceiptId,
+        ISNULL(CM.CategoryName, '') + ' / ' + CONVERT(VARCHAR(18), PH.DocumentNo) AS DocumentNo,
+        CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+        DM.DivisionName,
+        LM.LocationName,
+        PM.PalletName,
+        CASE
+            WHEN PH.DocumentDate > dt.DataLockTillDate THEN ISNULL(Agg.UsedQuantity, 0)
+            ELSE ISNULL(Agg.TotalQuantity, 0)
+        END AS UsedQuantity,
+        GM.GodownName  AS BranchName,
+        GM1.GodownName AS GodownName,
+        ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+    FROM #PageHeaders PH
+    LEFT JOIN
+    (
+        SELECT
+            SRD.StockReceiptId,
+            SUM(ISNULL(SRD.Quantity, 0)) AS TotalQuantity,
+            CASE
+                WHEN ISNULL(SUM(TMP.MUsedQuantity), 0) > 0 THEN ISNULL(SUM(TMP.MUsedQuantity), 0)
+                ELSE SUM(ISNULL(SRD.Quantity, 0)) - SUM(ISNULL(SRD.PendingQuantity, 0))
+            END AS UsedQuantity
+        FROM dbo.StockReceiptDetails SRD
+        INNER JOIN #PageHeaders P ON P.StockReceiptId = SRD.StockReceiptId
+        LEFT JOIN
+        (
+            SELECT
+                SRBDS.StockReceiptBatchDetailsStockId,
+                SUM(ISNULL(SRBD.Quantity, 0)) - SUM(ISNULL(SRBD.AvailableQuantity, 0)) AS MUsedQuantity
+            FROM Munim003..StockReceiptBatchDetails SRBD
+            INNER JOIN Munim003..StockReceiptBatchDetailsStock SRBDS
+                ON SRBD.StockReceiptDetailsId = SRBDS.StockReceiptDetailsId
+            GROUP BY SRBDS.StockReceiptBatchDetailsStockId
+        ) TMP ON TMP.StockReceiptBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId
+        GROUP BY SRD.StockReceiptId
+    ) Agg ON Agg.StockReceiptId = PH.StockReceiptId
+    LEFT JOIN dbo.LocationMaster LM ON PH.LocationMasterId = LM.LocationMasterId
+    LEFT JOIN dbo.PalletMaster PM   ON PH.PalletMasterId   = PM.PalletMasterId
+    LEFT JOIN Munim003..CategoryMaster CM ON PH.CategoryMasterId = CM.CategoryMasterId
+    LEFT JOIN Munim003..DivisionMaster DM ON PH.DivisionMasterId = DM.DivisionMasterId
+    LEFT JOIN Munim003..GodownMaster GM   ON PH.BranchGodownMasterId = GM.GodownMasterId
+    LEFT JOIN Munim003..GodownMaster GM1  ON PH.GodownMasterId       = GM1.GodownMasterId
+    LEFT JOIN
+    (
+        SELECT MIN(DataLockTillDate) AS DataLockTillDate, BranchGodownMasterId, CompanyMasterId
+        FROM Munim003..CategoryWiseDataLock
+        WHERE CategoryMasterId = 459
+        GROUP BY BranchGodownMasterId, CompanyMasterId
+    ) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
+        AND dt.CompanyMasterId      = PH.CompanyMasterId
+    ORDER BY
+        CASE WHEN @SortColumn = 'DocumentNo'    AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'    AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate'  AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate'  AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'    AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'    AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+        CASE WHEN @SortColumn = 'DivisionName'  AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+        CASE WHEN @SortColumn = 'DivisionName'  AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
+        CASE WHEN @SortColumn = 'TotalQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
+        PH.StockReceiptId DESC;
+END
+GO
+-- <<<< END: WMS_StockReceiptGetPaged.sql <<<<
+
+-- >>>> BEGIN: WMS_LocationTransferGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_LocationTransferGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_LocationTransferGet 
+* PURPOSE	: For get the LocationTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_LocationTransferGet]
+(
+	@Fromdate DATE='2023-05-01',
+	@todate DATE='2023-05-30',
+	@currentLocationMasterId NUMERIC(18,0)=0,
+	@tolocationMasterId NUMERIC(18,0)=0,
+	@palletMasterId NUMERIC(18,0)=0,
+	@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;  
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			LocationTransferId      NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo              INT,
+			DocumentDate            DATE,
+			CurrentLocationMasterId NUMERIC(18,0),
+			ToLocationMasterId      NUMERIC(18,0),
+			PalletMasterId          NUMERIC(18,0),
+			TotalCount              INT
+		);
+
+		SELECT
+			SR.LocationTransferId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.CurrentLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.PalletMasterId,
+			ISNULL(LM.LocationName, '')  AS FromLocationName,
+			ISNULL(LM1.LocationName, '') AS ToLocationName,
+			ISNULL(PM.PalletName, '')    AS PalletName
+		INTO #Filtered
+		FROM dbo.LocationTransfer SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.CurrentLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON SR.ToLocationMasterId      = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON SR.PalletMasterId          = PM.PalletMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@currentLocationMasterId = 0 OR SR.CurrentLocationMasterId = @currentLocationMasterId)
+		  AND (@tolocationMasterId      = 0 OR SR.ToLocationMasterId      = @tolocationMasterId)
+		  AND (@palletMasterId          = 0 OR SR.PalletMasterId          = @palletMasterId)
+		  AND (@itemMasterId            = 0 OR EXISTS (
+				SELECT 1 FROM dbo.LocationTransferDetails d WITH (NOLOCK)
+				WHERE d.LocationTransferId = SR.LocationTransferId AND d.ItemMasterId = @itemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.LocationTransferId, F.DocumentNo, F.DocumentDate,
+				F.CurrentLocationMasterId, F.ToLocationMasterId,
+				F.PalletMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT LTD.LocationTransferId, ISNULL(SUM(LTD.Quantity), 0) AS TotalQuantity
+				FROM dbo.LocationTransferDetails LTD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.LocationTransferId = LTD.LocationTransferId
+				GROUP BY LTD.LocationTransferId
+			) Q ON Q.LocationTransferId = F.LocationTransferId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.LocationTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				LocationTransferId, DocumentNo, DocumentDate,
+				CurrentLocationMasterId, ToLocationMasterId,
+				PalletMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN FromLocationName END ASC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN FromLocationName END DESC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN ToLocationName END ASC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN ToLocationName END DESC,
+				CASE WHEN @SortColumn = 'PalletName'       AND @SortDirection = 'ASC'  THEN PalletName END ASC,
+				CASE WHEN @SortColumn = 'PalletName'       AND @SortDirection = 'DESC' THEN PalletName END DESC,
+				LocationTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.LocationTransferId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FROMLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName,
+			ISNULL(Agg.UsedQuantity, 0)  AS UsedQuantity,
+			ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				LTD.LocationTransferId,
+				ISNULL(SUM(LTD.Quantity), 0) - ISNULL(SUM(LTD.PendingQuantity), 0) AS UsedQuantity,
+				ISNULL(SUM(LTD.Quantity), 0) AS TotalQuantity
+			FROM dbo.LocationTransferDetails LTD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.LocationTransferId = LTD.LocationTransferId
+			GROUP BY LTD.LocationTransferId
+		) Agg ON Agg.LocationTransferId = PH.LocationTransferId
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON PH.CurrentLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON PH.ToLocationMasterId      = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON PH.PalletMasterId          = PM.PalletMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN LM.LocationName END ASC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN LM.LocationName END DESC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN LM1.LocationName END ASC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN LM1.LocationName END DESC,
+			CASE WHEN @SortColumn = 'PalletName'       AND @SortDirection = 'ASC'  THEN PM.PalletName END ASC,
+			CASE WHEN @SortColumn = 'PalletName'       AND @SortDirection = 'DESC' THEN PM.PalletName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
+			PH.LocationTransferId DESC;
+
+		SELECT ISNULL(SUM(LTD.Quantity), 0) AS totalQuantity
+		FROM dbo.LocationTransferDetails LTD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.LocationTransferId = LTD.LocationTransferId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.LocationTransferId,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		LM.LocationName AS FROMLocationName,LM1.LocationName AS ToLocationName,PM.PalletName,--IM.ItemName,
+		SR1.UsedQuantity
+		,(SELECT SUM(Quantity) FROM LocationTransferDetails WHERE LocationTransferId = SR.LocationTransferId) AS TotalQuantity
+		FROM LocationTransfer SR With (Nolock)
+		--LEFT JOIN LocationTransferDetails SRD
+		--ON SR.LocationTransferId = SRD.LocationTransferId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,LocationTransferId
+		FROM LocationTransferDetails
+		GROUP BY LocationTransferId
+		)SR1
+		ON SR1.LocationTransferId = SR.LocationTransferId
+		LEFT JOIN LocationMaster LM
+		ON SR.CurrentLocationMasterId = LM.LocationMasterId
+		LEFT JOIN LocationMaster LM1
+		ON SR.ToLocationMasterId = LM1.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.PalletMasterId = PM.PalletMasterId
+		--LEFT JOIN Munim003..ItemMaster IM
+		--ON SRD.ItemMasterId = IM.ItemMasterId
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @currentLocationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.CurrentLocationMasterId = ' +  CONVERT(VARCHAR(18),@currentLocationMasterId)
+		END
+		IF @tolocationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToLocationMasterId = ' +  CONVERT(VARCHAR(18),@tolocationMasterId) 
+		END
+		IF @palletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		END
+		IF @itemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		END
+		
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+
+				   
+		
+GO
+-- <<<< END: WMS_LocationTransferGet.sql <<<<
+
+-- >>>> BEGIN: WMS_PalletTransferGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_PalletTransferGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_PalletTransferGet 
+* PURPOSE	: For get the PalletTransfer records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_PalletTransferGet]
+(
+	@Fromdate date='2023-05-01',
+	@todate date='2023-05-30',
+	@FromPalletMasterId NUMERIC(18,0)=0,
+	@toPalletMasterId NUMERIC(18,0)=0,
+	@FromlocationMasterId NUMERIC(18,0)=0,
+	@tolocationMasterId NUMERIC(18,0)=0,
+	@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			PalletTransferId     NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo           INT,
+			DocumentDate         DATE,
+			FromLocationMasterId NUMERIC(18,0),
+			ToLocationMasterId   NUMERIC(18,0),
+			FromPalletMasterId   NUMERIC(18,0),
+			ToPalletMasterId     NUMERIC(18,0),
+			TotalCount           INT
+		);
+
+		SELECT
+			SR.PalletTransferId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.FromLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.FromPalletMasterId,
+			SR.ToPalletMasterId,
+			ISNULL(LM.LocationName, '')  AS FromLocationName,
+			ISNULL(LM1.LocationName, '') AS ToLocationName,
+			ISNULL(PM.PalletName, '')    AS FromPalletName,
+			ISNULL(PM1.PalletName, '')   AS ToPalletName
+		INTO #Filtered
+		FROM dbo.PalletTransfer SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1   WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@FromPalletMasterId   = 0 OR SR.FromPalletMasterId   = @FromPalletMasterId)
+		  AND (@toPalletMasterId     = 0 OR SR.ToPalletMasterId     = @toPalletMasterId)
+		  AND (@FromlocationMasterId = 0 OR SR.FromLocationMasterId = @FromlocationMasterId)
+		  AND (@tolocationMasterId   = 0 OR SR.ToLocationMasterId   = @tolocationMasterId)
+		  AND (@itemMasterId         = 0 OR EXISTS (
+				SELECT 1 FROM dbo.PalletTransferDetails d WITH (NOLOCK)
+				WHERE d.PalletTransferId = SR.PalletTransferId AND d.ItemMasterId = @itemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+			 OR PM1.PalletName   LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.PalletTransferId, F.DocumentNo, F.DocumentDate,
+				F.FromLocationMasterId, F.ToLocationMasterId,
+				F.FromPalletMasterId, F.ToPalletMasterId,
+				@TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT PTD.PalletTransferId, ISNULL(SUM(PTD.Quantity), 0) AS TotalQuantity
+				FROM dbo.PalletTransferDetails PTD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.PalletTransferId = PTD.PalletTransferId
+				GROUP BY PTD.PalletTransferId
+			) Q ON Q.PalletTransferId = F.PalletTransferId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.PalletTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				PalletTransferId, DocumentNo, DocumentDate,
+				FromLocationMasterId, ToLocationMasterId,
+				FromPalletMasterId, ToPalletMasterId,
+				@TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'ASC'  THEN FromPalletName END ASC,
+				CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'DESC' THEN FromPalletName END DESC,
+				CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'ASC'  THEN ToPalletName END ASC,
+				CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'DESC' THEN ToPalletName END DESC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN FromLocationName END ASC,
+				CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN FromLocationName END DESC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN ToLocationName END ASC,
+				CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN ToLocationName END DESC,
+				PalletTransferId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.PalletTransferId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FromLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName    AS FromPalletName,
+			PM1.PalletName   AS ToPalletName,
+			ISNULL(Agg.UsedQuantity, 0)  AS UsedQuantity,
+			ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				PTD.PalletTransferId,
+				ISNULL(SUM(PTD.Quantity), 0) - ISNULL(SUM(PTD.PendingQuantity), 0) AS UsedQuantity,
+				ISNULL(SUM(PTD.Quantity), 0) AS TotalQuantity
+			FROM dbo.PalletTransferDetails PTD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.PalletTransferId = PTD.PalletTransferId
+			GROUP BY PTD.PalletTransferId
+		) Agg ON Agg.PalletTransferId = PH.PalletTransferId
+		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON PH.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON PH.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1   WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'ASC'  THEN PM.PalletName END ASC,
+			CASE WHEN @SortColumn = 'FromPalletName'   AND @SortDirection = 'DESC' THEN PM.PalletName END DESC,
+			CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'ASC'  THEN PM1.PalletName END ASC,
+			CASE WHEN @SortColumn = 'ToPalletName'     AND @SortDirection = 'DESC' THEN PM1.PalletName END DESC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'ASC'  THEN LM.LocationName END ASC,
+			CASE WHEN @SortColumn = 'FromLocationName' AND @SortDirection = 'DESC' THEN LM.LocationName END DESC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'ASC'  THEN LM1.LocationName END ASC,
+			CASE WHEN @SortColumn = 'ToLocationName'   AND @SortDirection = 'DESC' THEN LM1.LocationName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
+			PH.PalletTransferId DESC;
+
+		SELECT ISNULL(SUM(PTD.Quantity), 0) AS totalQuantity
+		FROM dbo.PalletTransferDetails PTD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.PalletTransferId = PTD.PalletTransferId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.PalletTransferId,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,--IM.ItemName,
+		SR1.UsedQuantity
+		,(SELECT SUM(Quantity) FROM PalletTransferDetails WHERE PalletTransferId = SR.PalletTransferId) AS TotalQuantity	
+		FROM PalletTransfer SR With (Nolock)
+		--LEFT JOIN PalletTransferDetails SRD
+		--ON SR.PalletTransferId = SRD.PalletTransferId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,PalletTransferId
+		FROM PalletTransferDetails 
+		GROUP BY PalletTransferId
+		)SR1
+		ON SR1.PalletTransferId = SR.PalletTransferId
+		LEFT JOIN LocationMaster LM
+		ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN LocationMaster LM1
+		ON SR.ToLocationMasterId = LM1.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.FromPalletMasterId = PM.PalletMasterId
+		LEFT JOIN PalletMaster PM1
+		ON SR.ToPalletMasterId = PM1.PalletMasterId
+		--LEFT JOIN Munim003..ItemMaster IM
+		--ON SRD.ItemMasterId = IM.ItemMasterId
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @FromPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromPalletMasterId = ' +  CONVERT(VARCHAR(18),@FromPalletMasterId)
+		END
+		IF @toPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToPalletMasterId= ' +  CONVERT(VARCHAR(18),@toPalletMasterId) 
+		END
+		IF @FromlocationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromLocationMasterId = ' +  CONVERT(VARCHAR(18),@FromlocationMasterId) 
+		END
+		IF @tolocationMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToLocationMasterId = ' +  CONVERT(VARCHAR(18),@tolocationMasterId) 
+		END
+		IF @itemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		END
+	
+
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+GO
+-- <<<< END: WMS_PalletTransferGet.sql <<<<
+
+-- >>>> BEGIN: WMS_ItemConvertGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertGet 
+* PURPOSE	: For get the ItemConvert records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertGet]
+(
+	@Fromdate date='2023-04-01',
+	@todate date='2023-04-30',
+	@FromPalletMasterId NUMERIC(18,0)=0,
+	@toPalletMasterId NUMERIC(18,0)=0,
+	@FromItemMasterId NUMERIC(18,0)=0,
+	@toItemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;  
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			ItemConvertId        NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo           INT,
+			DocumentDate         DATE,
+			FromLocationMasterId NUMERIC(18,0),
+			ToLocationMasterId   NUMERIC(18,0),
+			FromPalletMasterId   NUMERIC(18,0),
+			ToPalletMasterId     NUMERIC(18,0),
+			BranchGodownMasterId NUMERIC(18,0),
+			CompanyMasterId      NUMERIC(18,0),
+			TotalCount           INT
+		);
+
+		SELECT
+			SR.ItemConvertId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.FromLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.FromPalletMasterId,
+			SR.ToPalletMasterId,
+			SR.BranchGodownMasterId,
+			SR.CompanyMasterId,
+			ISNULL(GM.GodownName, '') AS BranchName
+		INTO #Filtered
+		FROM dbo.ItemConvert SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@FromPalletMasterId = 0 OR SR.FromPalletMasterId = @FromPalletMasterId)
+		  AND (@toPalletMasterId   = 0 OR SR.ToPalletMasterId   = @toPalletMasterId)
+		  AND (@FromItemMasterId   = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertId = SR.ItemConvertId AND d.ItemMasterId = @FromItemMasterId
+		  ))
+		  AND (@toItemMasterId     = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertId = SR.ItemConvertId AND d.ItemMasterId = @toItemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+			 OR PM1.PalletName   LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn IN ('TotalOWQuantity', 'TotalIWQuantity')
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.ItemConvertId, F.DocumentNo, F.DocumentDate,
+				F.FromLocationMasterId, F.ToLocationMasterId,
+				F.FromPalletMasterId, F.ToPalletMasterId,
+				F.BranchGodownMasterId, F.CompanyMasterId,
+				@TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT
+					ICD.ItemConvertId,
+					SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+					SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+				FROM dbo.ItemConvertDetails ICD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.ItemConvertId = ICD.ItemConvertId
+				GROUP BY ICD.ItemConvertId
+			) Q ON Q.ItemConvertId = F.ItemConvertId
+			ORDER BY
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalOWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalOWQuantity, 0) END DESC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalIWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalIWQuantity, 0) END DESC,
+				F.ItemConvertId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				ItemConvertId, DocumentNo, DocumentDate,
+				FromLocationMasterId, ToLocationMasterId,
+				FromPalletMasterId, ToPalletMasterId,
+				BranchGodownMasterId, CompanyMasterId,
+				@TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				ItemConvertId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.ItemConvertId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FromLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName    AS FromPalletName,
+			PM1.PalletName   AS ToPalletName,
+			CASE
+				WHEN PH.DocumentDate > dt.DataLockTillDate THEN ISNULL(Agg.UsedQuantity, 0)
+				ELSE ISNULL(Agg.TotalOWQuantity, 0)
+			END AS UsedQuantity,
+			ISNULL(Agg.TotalOWQuantity, 0) AS TotalOWQuantity,
+			ISNULL(Agg.TotalIWQuantity, 0) AS TotalIWQuantity,
+			GM.GodownName AS BranchName
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				ICD.ItemConvertId,
+				ISNULL(SUM(ICD.Quantity), 0) - ISNULL(SUM(ICD.PendingQuantity), 0) AS UsedQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+			FROM dbo.ItemConvertDetails ICD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.ItemConvertId = ICD.ItemConvertId
+			GROUP BY ICD.ItemConvertId
+		) Agg ON Agg.ItemConvertId = PH.ItemConvertId
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON PH.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON PH.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN
+		(
+			SELECT MIN(DataLockTillDate) AS DataLockTillDate, BranchGodownMasterId, CompanyMasterId
+			FROM Munim003..CategoryWiseDataLock WITH (NOLOCK)
+			WHERE CategoryMasterId = 459
+			GROUP BY BranchGodownMasterId, CompanyMasterId
+		) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
+			AND dt.CompanyMasterId      = PH.CompanyMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalOWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalOWQuantity, 0) END DESC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalIWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalIWQuantity, 0) END DESC,
+			PH.ItemConvertId DESC;
+
+		SELECT
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalOWQuantity,
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalIWQuantity
+		FROM dbo.ItemConvertDetails ICD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.ItemConvertId = ICD.ItemConvertId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.ItemConvertId,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName
+		--ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,
+		--SR1.UsedQuantity
+		,case when sr.DocumentDate> dt.DataLockTillDate then ISNULL(SR1.UsedQuantity,0) else (SELECT SUM(Quantity) FROM ItemConvertDetails where TransactionType = ''O'' AND ItemConvertId = SR.ItemConvertId) end AS UsedQuantity
+		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''O'' AND ItemConvertId = SR.ItemConvertId) AS TotalOWQuantity
+		,(SELECT SUM(Quantity) FROM ItemConvertDetails WHERE TransactionType = ''I'' AND ItemConvertId = SR.ItemConvertId) AS TotalIWQuantity
+		,GM.GodownName AS BranchName
+		FROM ItemConvert SR With (Nolock)
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,ItemConvertId
+		FROM ItemConvertDetails 
+		GROUP BY ItemConvertId
+		)SR1
+		ON SR1.ItemConvertId = SR.ItemConvertId
+		LEFT JOIN LocationMaster LM
+		ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN LocationMaster LM1
+		ON SR.ToLocationMasterId = LM1.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.FromPalletMasterId = PM.PalletMasterId
+		LEFT JOIN PalletMaster PM1
+		ON SR.ToPalletMasterId = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		--LEFT JOIN Munim003..ItemMaster IM
+		--ON SRD.FromItemMasterId = IM.ItemMasterId
+		--LEFT JOIN Munim003..ItemMaster IM1
+		--ON SRD.ToItemMasterId = IM1.ItemMasterId
+		left join (select min(DataLockTillDate)DataLockTillDate,BranchGodownMasterId,CompanyMasterId from Munim003..CategoryWiseDataLock
+		where CategoryMasterId=459 group by BranchGodownMasterId,CompanyMasterId)dt on dt.BranchGodownMasterId=sr.BranchGodownMasterId
+		and dt.CompanyMasterId=sr.CompanyMasterId 
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @FromPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromPalletMasterId = ' +  CONVERT(VARCHAR(18),@FromPalletMasterId)
+		END
+		IF @toPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToPalletMasterId= ' +  CONVERT(VARCHAR(18),@toPalletMasterId) 
+		END
+		IF @FromItemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromItemMasterId = ' +  CONVERT(VARCHAR(18),@FromItemMasterId) 
+		END
+		IF @toItemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToItemMasterId = ' +  CONVERT(VARCHAR(18),@toItemMasterId) 
+		END
+		
+	
+
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+
+				   
+		
+GO
+-- <<<< END: WMS_ItemConvertGet.sql <<<<
+
+-- >>>> BEGIN: WMS_ItemConvertGetPaged.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name = 'WMS_ItemConvertGetPaged')
+BEGIN
+    DROP PROCEDURE dbo.WMS_ItemConvertGetPaged
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+/*
+================================================================================
+PROCEDURE : dbo.WMS_ItemConvertGetPaged
+PURPOSE   : High-performance server-side paged, searchable, sortable ItemConvert
+            list. Filters & pages headers first, then aggregates details only
+            for the returned page.
+================================================================================
+*/
+CREATE PROCEDURE dbo.WMS_ItemConvertGetPaged
+(
+    @Fromdate             DATE = NULL,
+    @Todate               DATE = NULL,
+    @FromPalletMasterId   NUMERIC(18,0) = 0,
+    @ToPalletMasterId     NUMERIC(18,0) = 0,
+    @FromItemMasterId     NUMERIC(18,0) = 0,
+    @ToItemMasterId       NUMERIC(18,0) = 0,
+    @CompanyMasterId      NUMERIC(18,0) = 0,
+    @BranchGodownMasterId NUMERIC(18,0) = 0,
+    @PageNumber           INT = 1,
+    @PageSize             INT = 25,
+    @SearchText           NVARCHAR(100) = NULL,
+    @SortColumn           VARCHAR(50) = 'DocumentDate',
+    @SortDirection        VARCHAR(4) = 'DESC',
+    @TotalRecords         INT = 0 OUTPUT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @PageNumber < 1 SET @PageNumber = 1;
+    IF @PageSize < 1 SET @PageSize = 25;
+    IF @PageSize > 200 SET @PageSize = 200;
+
+    DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+    DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+                                                THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+                                                ELSE NULL END;
+
+    CREATE TABLE #PageHeaders
+    (
+        ItemConvertId        NUMERIC(18,0) PRIMARY KEY,
+        DocumentNo           INT,
+        DocumentDate         DATE,
+        FromLocationMasterId NUMERIC(18,0),
+        ToLocationMasterId   NUMERIC(18,0),
+        FromPalletMasterId   NUMERIC(18,0),
+        ToPalletMasterId     NUMERIC(18,0),
+        BranchGodownMasterId NUMERIC(18,0),
+        CompanyMasterId      NUMERIC(18,0),
+        TotalCount           INT
+    );
+
+    ;WITH Filtered AS
+    (
+        SELECT
+            SR.ItemConvertId,
+            SR.DocumentNo,
+            SR.DocumentDate,
+            SR.FromLocationMasterId,
+            SR.ToLocationMasterId,
+            SR.FromPalletMasterId,
+            SR.ToPalletMasterId,
+            SR.BranchGodownMasterId,
+            SR.CompanyMasterId,
+            ISNULL(GM.GodownName, '') AS BranchName
+        FROM dbo.ItemConvert SR
+        LEFT JOIN dbo.LocationMaster LM     ON SR.FromLocationMasterId = LM.LocationMasterId
+        LEFT JOIN dbo.LocationMaster LM1    ON SR.ToLocationMasterId   = LM1.LocationMasterId
+        LEFT JOIN dbo.PalletMaster PM       ON SR.FromPalletMasterId   = PM.PalletMasterId
+        LEFT JOIN dbo.PalletMaster PM1      ON SR.ToPalletMasterId     = PM1.PalletMasterId
+        LEFT JOIN Munim003..GodownMaster GM ON SR.BranchGodownMasterId = GM.GodownMasterId
+        WHERE SR.CompanyMasterId = @CompanyMasterId
+          AND SR.BranchGodownMasterId = @BranchGodownMasterId
+          AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+          AND (@Todate   IS NULL OR SR.DocumentDate <= @Todate)
+          AND (@FromPalletMasterId = 0 OR SR.FromPalletMasterId = @FromPalletMasterId)
+          AND (@ToPalletMasterId   = 0 OR SR.ToPalletMasterId   = @ToPalletMasterId)
+          AND (@FromItemMasterId   = 0 OR EXISTS (
+                SELECT 1 FROM dbo.ItemConvertDetails d
+                WHERE d.ItemConvertId = SR.ItemConvertId AND d.ItemMasterId = @FromItemMasterId
+          ))
+          AND (@ToItemMasterId     = 0 OR EXISTS (
+                SELECT 1 FROM dbo.ItemConvertDetails d
+                WHERE d.ItemConvertId = SR.ItemConvertId AND d.ItemMasterId = @ToItemMasterId
+          ))
+          AND (@SearchPattern IS NULL OR (
+                CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+             OR LM.LocationName  LIKE @SearchPattern
+             OR LM1.LocationName LIKE @SearchPattern
+             OR PM.PalletName    LIKE @SearchPattern
+             OR PM1.PalletName   LIKE @SearchPattern
+          ))
+    ),
+    Counted AS
+    (
+        SELECT *, COUNT(1) OVER() AS TotalCount
+        FROM Filtered
+    )
+    INSERT INTO #PageHeaders
+    SELECT
+        ItemConvertId, DocumentNo, DocumentDate,
+        FromLocationMasterId, ToLocationMasterId,
+        FromPalletMasterId, ToPalletMasterId,
+        BranchGodownMasterId, CompanyMasterId,
+        TotalCount
+    FROM Counted
+    ORDER BY
+        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+        ItemConvertId DESC
+    OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+    OPTION (RECOMPILE);
+
+    SELECT TOP 1 @TotalRecords = TotalCount FROM #PageHeaders;
+    SET @TotalRecords = ISNULL(@TotalRecords, 0);
+
+    SELECT
+        PH.ItemConvertId,
+        PH.DocumentNo,
+        CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+        LM.LocationName  AS FromLocationName,
+        LM1.LocationName AS ToLocationName,
+        PM.PalletName    AS FromPalletName,
+        PM1.PalletName   AS ToPalletName,
+        CASE
+            WHEN PH.DocumentDate > dt.DataLockTillDate THEN ISNULL(Agg.UsedQuantity, 0)
+            ELSE ISNULL(Agg.TotalOWQuantity, 0)
+        END AS UsedQuantity,
+        ISNULL(Agg.TotalOWQuantity, 0) AS TotalOWQuantity,
+        ISNULL(Agg.TotalIWQuantity, 0) AS TotalIWQuantity,
+        GM.GodownName AS BranchName
+    FROM #PageHeaders PH
+    LEFT JOIN
+    (
+        SELECT
+            ICD.ItemConvertId,
+            SUM(ISNULL(ICD.Quantity, 0)) - SUM(ISNULL(ICD.PendingQuantity, 0)) AS UsedQuantity,
+            SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+            SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+        FROM dbo.ItemConvertDetails ICD
+        INNER JOIN #PageHeaders P ON P.ItemConvertId = ICD.ItemConvertId
+        GROUP BY ICD.ItemConvertId
+    ) Agg ON Agg.ItemConvertId = PH.ItemConvertId
+    LEFT JOIN dbo.LocationMaster LM  ON PH.FromLocationMasterId = LM.LocationMasterId
+    LEFT JOIN dbo.LocationMaster LM1 ON PH.ToLocationMasterId   = LM1.LocationMasterId
+    LEFT JOIN dbo.PalletMaster PM    ON PH.FromPalletMasterId   = PM.PalletMasterId
+    LEFT JOIN dbo.PalletMaster PM1   ON PH.ToPalletMasterId     = PM1.PalletMasterId
+    LEFT JOIN Munim003..GodownMaster GM ON PH.BranchGodownMasterId = GM.GodownMasterId
+    LEFT JOIN
+    (
+        SELECT MIN(DataLockTillDate) AS DataLockTillDate, BranchGodownMasterId, CompanyMasterId
+        FROM Munim003..CategoryWiseDataLock
+        WHERE CategoryMasterId = 459
+        GROUP BY BranchGodownMasterId, CompanyMasterId
+    ) dt ON dt.BranchGodownMasterId = PH.BranchGodownMasterId
+        AND dt.CompanyMasterId      = PH.CompanyMasterId
+    ORDER BY
+        CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+        CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+        CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+        CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+        CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+        CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+        CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalOWQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalOWQuantity, 0) END DESC,
+        CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalIWQuantity, 0) END ASC,
+        CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalIWQuantity, 0) END DESC,
+        PH.ItemConvertId DESC;
+END
+GO
+-- <<<< END: WMS_ItemConvertGetPaged.sql <<<<
+
+-- >>>> BEGIN: WMS_ProdRecAtJobWorkerGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ProdRecAtJobWorkerGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_ProdRecAtJobWorkerGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ProdRecAtJobWorkerGet 
+* PURPOSE	: For get the ProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ProdRecAtJobWorkerGet]
+(
+	@Fromdate date='2023-05-01',
+	@todate date='2023-05-30',
+	@categorymasterId NUMERIC(18,0)=0,
+	--@locationMasterId NUMERIC(18,0)=0,
+	--@palletMasterId NUMERIC(18,0)=0,
+	--@itemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@divisionMasterId NUMERIC(18,0)=0,
+	@partyAccountMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;   
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			ProdRecAtJobWorkerId NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo           INT,
+			DocumentDate         DATE,
+			CategoryMasterId     NUMERIC(18,0),
+			DivisionMasterId     NUMERIC(18,0),
+			LocationMasterId     NUMERIC(18,0),
+			PalletMasterId       NUMERIC(18,0),
+			BranchGodownMasterId NUMERIC(18,0),
+			GodownMasterId       NUMERIC(18,0),
+			PartyAccountMasterId NUMERIC(18,0),
+			TotalCount           INT
+		);
+
+		SELECT
+			SR.ProdRecAtJobWorkerId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.CategoryMasterId,
+			SR.DivisionMasterId,
+			SR.LocationMasterId,
+			SR.PalletMasterId,
+			SR.BranchGodownMasterId,
+			SR.GodownMasterId,
+			SR.PartyAccountMasterId,
+			ISNULL(GM.GodownName, '')   AS BranchName,
+			ISNULL(DM.DivisionName, '') AS DivisionName,
+			ISNULL(AM.AccountName, '')  AS PartyAccountName
+		INTO #Filtered
+		FROM dbo.ProdRecAtJobWorker SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM       WITH (NOLOCK) ON SR.LocationMasterId     = LM.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM         WITH (NOLOCK) ON SR.PalletMasterId       = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM WITH (NOLOCK) ON SR.CategoryMasterId     = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON SR.DivisionMasterId     = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM   WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM  WITH (NOLOCK) ON SR.PartyAccountMasterId = AM.AccountMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@categorymasterId     = 0 OR SR.CategoryMasterId     = @categorymasterId)
+		  AND (@divisionMasterId     = 0 OR SR.DivisionMasterId     = @divisionMasterId)
+		  AND (@partyAccountMasterId = 0 OR SR.PartyAccountMasterId = @partyAccountMasterId)
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR CM.CategoryName LIKE @SearchPattern
+			 OR DM.DivisionName LIKE @SearchPattern
+			 OR LM.LocationName LIKE @SearchPattern
+			 OR PM.PalletName   LIKE @SearchPattern
+			 OR AM.AccountName  LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn = 'TotalQuantity'
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.ProdRecAtJobWorkerId, F.DocumentNo, F.DocumentDate,
+				F.CategoryMasterId, F.DivisionMasterId, F.LocationMasterId,
+				F.PalletMasterId, F.BranchGodownMasterId, F.GodownMasterId,
+				F.PartyAccountMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT SRD.ProdRecAtJobWorkerId, ISNULL(SUM(SRD.Quantity), 0) AS TotalQuantity
+				FROM dbo.ProdRecAtJobWorkerDetails SRD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.ProdRecAtJobWorkerId = SRD.ProdRecAtJobWorkerId
+				GROUP BY SRD.ProdRecAtJobWorkerId
+			) Q ON Q.ProdRecAtJobWorkerId = F.ProdRecAtJobWorkerId
+			ORDER BY
+				CASE WHEN @SortDirection = 'ASC'  THEN ISNULL(Q.TotalQuantity, 0) END ASC,
+				CASE WHEN @SortDirection = 'DESC' THEN ISNULL(Q.TotalQuantity, 0) END DESC,
+				F.ProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				ProdRecAtJobWorkerId, DocumentNo, DocumentDate,
+				CategoryMasterId, DivisionMasterId, LocationMasterId,
+				PalletMasterId, BranchGodownMasterId, GodownMasterId,
+				PartyAccountMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DivisionName END ASC,
+				CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DivisionName END DESC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN PartyAccountName END ASC,
+				CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN PartyAccountName END DESC,
+				ProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.DocumentNo AS DocNo,
+			PH.ProdRecAtJobWorkerId,
+			ISNULL(CM.CategoryName, '') + ' / ' + CONVERT(VARCHAR(18), PH.DocumentNo) AS DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			DM.DivisionName,
+			LM.LocationName,
+			PM.PalletName,
+			ISNULL(Agg.UsedQuantity, 0)  AS UsedQuantity,
+			GM.GodownName  AS BranchName,
+			GM1.GodownName AS GodownName,
+			AM.AccountName AS PartyAccountName,
+			ISNULL(Agg.TotalQuantity, 0) AS TotalQuantity
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				SRD.ProdRecAtJobWorkerId,
+				ISNULL(SUM(SRD.Quantity), 0) AS TotalQuantity,
+				CASE
+					WHEN ISNULL(SUM(TMP.MUsedQuantity), 0) > 0 THEN ISNULL(SUM(TMP.MUsedQuantity), 0)
+					ELSE ISNULL(SUM(SRD.Quantity), 0) - ISNULL(SUM(SRD.PendingQuantity), 0)
+				END AS UsedQuantity
+			FROM dbo.ProdRecAtJobWorkerDetails SRD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.ProdRecAtJobWorkerId = SRD.ProdRecAtJobWorkerId
+			LEFT JOIN
+			(
+				SELECT
+					SRBDS.ProdRecAtJobWorkerBatchDetailsStockId,
+					ISNULL(SUM(SRBD.Quantity), 0) - ISNULL(SUM(SRBDS.AvailableQuantity), 0) AS MUsedQuantity
+				FROM Munim003..ProdRecAtJobWorkerBatchDetails SRBD WITH (NOLOCK)
+				INNER JOIN Munim003..ProdRecAtJobWorkerBatchDetailsStock SRBDS WITH (NOLOCK)
+					ON SRBD.ProdRecAtJobWorkerDetailsId = SRBDS.ProdRecAtJobWorkerDetailsId
+				GROUP BY SRBDS.ProdRecAtJobWorkerBatchDetailsStockId
+			) TMP ON TMP.ProdRecAtJobWorkerBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId
+			GROUP BY SRD.ProdRecAtJobWorkerId
+		) Agg ON Agg.ProdRecAtJobWorkerId = PH.ProdRecAtJobWorkerId
+		LEFT JOIN dbo.LocationMaster LM       WITH (NOLOCK) ON PH.LocationMasterId     = LM.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM         WITH (NOLOCK) ON PH.PalletMasterId       = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM WITH (NOLOCK) ON PH.CategoryMasterId     = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON PH.DivisionMasterId     = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM   WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1  WITH (NOLOCK) ON PH.GodownMasterId       = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM  WITH (NOLOCK) ON PH.PartyAccountMasterId = AM.AccountMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'       AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'     AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'       AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'ASC'  THEN DM.DivisionName END ASC,
+			CASE WHEN @SortColumn = 'DivisionName'     AND @SortDirection = 'DESC' THEN DM.DivisionName END DESC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'ASC'  THEN AM.AccountName END ASC,
+			CASE WHEN @SortColumn = 'PartyAccountName' AND @SortDirection = 'DESC' THEN AM.AccountName END DESC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalQuantity'    AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalQuantity, 0) END DESC,
+			PH.ProdRecAtJobWorkerId DESC;
+
+		SELECT ISNULL(SUM(SRD.Quantity), 0) AS totalQuantity
+		FROM dbo.ProdRecAtJobWorkerDetails SRD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.ProdRecAtJobWorkerId = SRD.ProdRecAtJobWorkerId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.DocumentNo AS DocNo,
+		SR.ProdRecAtJobWorkerId,
+		CM.CategoryName +'' / '' +CONVERT(VARCHAR(18),SR.DocumentNo) AS DocumentNo,
+		CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		DM.DivisionName,
+		LM.LocationName,PM.PalletName,--IM.ItemName,
+		ISNULL(SR1.UsedQuantity,0) AS UsedQuantity
+		,GM.GodownName AS BranchName
+		,GM1.GodownName
+		,AM.AccountName AS PartyAccountName
+		,(SELECT SUM(Quantity) FROM ProdRecAtJobWorkerDetails WHERE ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId) AS TotalQuantity	 	
+		FROM ProdRecAtJobWorker SR With (Nolock)
+		LEFT JOIN  ( 
+		SELECT  
+		case when ISNULL(SUM(MUsedQuantity),0) > 0 then  ISNULL(SUM(MUsedQuantity),0) else
+		ISNULL(SUM(SRD.Quantity),0) - ISNULL(SUM(SRD.PendingQuantity),0) end 
+		AS UsedQuantity
+		,SRD.ProdRecAtJobWorkerId
+		FROM ProdRecAtJobWorkerDetails SRD
+		LEFT JOIN (
+		SELECT ISNULL(SUM(Quantity),0) - ISNULL(SUM(AvailableQuantity),0) AS MUsedQuantity,SRBDS.ProdRecAtJobWorkerBatchDetailsStockId
+		FROM Munim003..ProdRecAtJobWorkerBatchDetails SRBD
+		INNER JOIN Munim003..ProdRecAtJobWorkerBatchDetailsStock SRBDS
+		ON SRBD.ProdRecAtJobWorkerDetailsId = SRBDS.ProdRecAtJobWorkerDetailsId
+		GROUP BY SRBDS.ProdRecAtJobWorkerBatchDetailsStockId
+		)TMP
+		ON TMP.ProdRecAtJobWorkerBatchDetailsStockId = SRD.ReferanceBatchDetailsStockId 
+		GROUP BY ProdRecAtJobWorkerId
+		)SR1
+		ON SR1.ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId
+		LEFT JOIN LocationMaster LM
+		ON SR.LocationMasterId = LM.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.PalletMasterId = PM.PalletMasterId
+		LEFT JOIN Munim003..CategoryMaster CM
+		ON SR.CategoryMasterId = CM.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster DM
+		ON SR.DivisionMasterId = DM.DivisionMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..GodownMaster GM1
+		ON  SR.GodownMasterId = GM1.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM 
+		ON  SR.PartyAccountMasterId = AM.AccountMasterId
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @categorymasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.CategoryMasterId = ' +  CONVERT(VARCHAR(18),@categorymasterId)
+		END
+	--IF @locationMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.LocationMasterId = ' +  CONVERT(VARCHAR(18),@locationMasterId) 
+		--END
+		--IF @palletMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SR.PalletMasterId = ' +  CONVERT(VARCHAR(18),@palletMasterId) 
+		--END
+		IF @divisionMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.DivisionMasterId = ' +  CONVERT(VARCHAR(18),@divisionMasterId) 
+		END
+		IF @partyAccountMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.PartyAccountMasterId = ' +  CONVERT(VARCHAR(18),@partyAccountMasterId) 
+		END
+		--IF @itemMasterId > 0
+		--BEGIN
+		--SET @sqlString = @sqlString + '
+		--AND SRD.ItemMasterId = ' +  CONVERT(VARCHAR(18),@itemMasterId) 
+		--END
+		
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+GO
+-- <<<< END: WMS_ProdRecAtJobWorkerGet.sql <<<<
+
+-- >>>> BEGIN: WMS_ItemConvertProdRecAtJobWorkerGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_ItemConvertProdRecAtJobWorkerGet 
+* PURPOSE	: For get the ItemConvertProdRecAtJobWorker records 
+* REMARKS	: 
+* CREATED ON: 13.09.2023
+* AUTHOR	: NISARGI PATEL
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerGet]
+(
+	@Fromdate date='2023-04-01',
+	@todate date='2023-10-30',
+	@FromPalletMasterId NUMERIC(18,0)=0,
+	@toPalletMasterId NUMERIC(18,0)=0,
+	@FromItemMasterId NUMERIC(18,0)=0,
+	@toItemMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;   
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			ItemConvertProdRecAtJobWorkerId NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo                      INT,
+			DocumentDate                    DATE,
+			FromLocationMasterId            NUMERIC(18,0),
+			ToLocationMasterId              NUMERIC(18,0),
+			FromPalletMasterId              NUMERIC(18,0),
+			ToPalletMasterId                NUMERIC(18,0),
+			BranchGodownMasterId            NUMERIC(18,0),
+			TotalCount                      INT
+		);
+
+		SELECT
+			SR.ItemConvertProdRecAtJobWorkerId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.FromLocationMasterId,
+			SR.ToLocationMasterId,
+			SR.FromPalletMasterId,
+			SR.ToPalletMasterId,
+			SR.BranchGodownMasterId,
+			ISNULL(GM.GodownName, '') AS BranchName
+		INTO #Filtered
+		FROM dbo.ItemConvertProdRecAtJobWorker SR WITH (NOLOCK)
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@FromPalletMasterId = 0 OR SR.FromPalletMasterId = @FromPalletMasterId)
+		  AND (@toPalletMasterId   = 0 OR SR.ToPalletMasterId   = @toPalletMasterId)
+		  AND (@FromItemMasterId   = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertProdRecAtJobWorkerDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
+				  AND d.ItemMasterId = @FromItemMasterId
+		  ))
+		  AND (@toItemMasterId     = 0 OR EXISTS (
+				SELECT 1 FROM dbo.ItemConvertProdRecAtJobWorkerDetails d WITH (NOLOCK)
+				WHERE d.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
+				  AND d.ItemMasterId = @toItemMasterId
+		  ))
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR LM.LocationName  LIKE @SearchPattern
+			 OR LM1.LocationName LIKE @SearchPattern
+			 OR PM.PalletName    LIKE @SearchPattern
+			 OR PM1.PalletName   LIKE @SearchPattern
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn IN ('TotalOWQuantity', 'TotalIWQuantity')
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.ItemConvertProdRecAtJobWorkerId, F.DocumentNo, F.DocumentDate,
+				F.FromLocationMasterId, F.ToLocationMasterId,
+				F.FromPalletMasterId, F.ToPalletMasterId,
+				F.BranchGodownMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT
+					ICD.ItemConvertProdRecAtJobWorkerId,
+					SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+					SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+				FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
+				GROUP BY ICD.ItemConvertProdRecAtJobWorkerId
+			) Q ON Q.ItemConvertProdRecAtJobWorkerId = F.ItemConvertProdRecAtJobWorkerId
+			ORDER BY
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalOWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalOWQuantity, 0) END DESC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalIWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalIWQuantity, 0) END DESC,
+				F.ItemConvertProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				ItemConvertProdRecAtJobWorkerId, DocumentNo, DocumentDate,
+				FromLocationMasterId, ToLocationMasterId,
+				FromPalletMasterId, ToPalletMasterId,
+				BranchGodownMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				ItemConvertProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.ItemConvertProdRecAtJobWorkerId,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			LM.LocationName  AS FromLocationName,
+			LM1.LocationName AS ToLocationName,
+			PM.PalletName    AS FromPalletName,
+			PM1.PalletName   AS ToPalletName,
+			ISNULL(Agg.UsedQuantity, 0)    AS UsedQuantity,
+			ISNULL(Agg.TotalOWQuantity, 0) AS TotalOWQuantity,
+			ISNULL(Agg.TotalIWQuantity, 0) AS TotalIWQuantity,
+			GM.GodownName AS BranchName
+		FROM #PageHeaders PH
+		LEFT JOIN
+		(
+			SELECT
+				ICD.ItemConvertProdRecAtJobWorkerId,
+				ISNULL(SUM(ICD.Quantity), 0) - ISNULL(SUM(ICD.PendingQuantity), 0) AS UsedQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+				SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+			FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
+			GROUP BY ICD.ItemConvertProdRecAtJobWorkerId
+		) Agg ON Agg.ItemConvertProdRecAtJobWorkerId = PH.ItemConvertProdRecAtJobWorkerId
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON PH.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON PH.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalOWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalOWQuantity, 0) END DESC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalIWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalIWQuantity, 0) END DESC,
+			PH.ItemConvertProdRecAtJobWorkerId DESC;
+
+		SELECT
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalOWQuantity,
+			ISNULL(SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END), 0) AS totalIWQuantity
+		FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.ItemConvertProdRecAtJobWorkerId,
+		SR.DocumentNo,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate,
+		LM.LocationName AS FromLocationName,LM1.LocationName AS ToLocationName
+		,PM.PalletName AS FromPalletName,PM1.PalletName AS ToPalletName,
+		--ICD2.ItemName AS FromItemName,ICD3.ItemName AS ToItemName,
+		SR1.UsedQuantity
+		,(SELECT SUM(Quantity) FROM ItemConvertProdRecAtJobWorkerDetails WHERE TransactionType = ''O'' AND ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId) AS TotalOWQuantity
+		,(SELECT SUM(Quantity) FROM ItemConvertProdRecAtJobWorkerDetails WHERE TransactionType = ''I'' AND ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId) AS TotalIWQuantity
+		,GM.GodownName AS BranchName
+		FROM ItemConvertProdRecAtJobWorker SR With (Nolock)		
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,ItemConvertProdRecAtJobWorkerId
+		FROM ItemConvertProdRecAtJobWorkerDetails 
+		GROUP BY ItemConvertProdRecAtJobWorkerId
+		)SR1
+		ON SR1.ItemConvertProdRecAtJobWorkerId = SR.ItemConvertProdRecAtJobWorkerId
+		LEFT JOIN LocationMaster LM
+		ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN LocationMaster LM1
+		ON SR.ToLocationMasterId = LM1.LocationMasterId
+		LEFT JOIN PalletMaster PM
+		ON SR.FromPalletMasterId = PM.PalletMasterId
+		LEFT JOIN PalletMaster PM1
+		ON SR.ToPalletMasterId = PM1.PalletMasterId
+		WHERE 
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @FromPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromPalletMasterId = ' +  CONVERT(VARCHAR(18),@FromPalletMasterId)
+		END
+		IF @toPalletMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToPalletMasterId= ' +  CONVERT(VARCHAR(18),@toPalletMasterId) 
+		END
+		IF @FromItemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.FromItemMasterId = ' +  CONVERT(VARCHAR(18),@FromItemMasterId) 
+		END
+		IF @toItemMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.ToItemMasterId = ' +  CONVERT(VARCHAR(18),@toItemMasterId) 
+		END
+		
+	
+
+		
+		EXEC (@sqlString)
+
+
+	SET NOCOUNT OFF
+
+END
+GO
+-- <<<< END: WMS_ItemConvertProdRecAtJobWorkerGet.sql <<<<

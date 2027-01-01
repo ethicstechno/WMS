@@ -73,13 +73,15 @@ BEGIN
 			SR.ToLocationMasterId,
 			SR.FromPalletMasterId,
 			SR.ToPalletMasterId,
-			SR.BranchGodownMasterId
+			SR.BranchGodownMasterId,
+			ISNULL(GM.GodownName, '') AS BranchName
 		INTO #Filtered
 		FROM dbo.ItemConvertProdRecAtJobWorker SR WITH (NOLOCK)
-		LEFT JOIN dbo.LocationMaster LM  WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
-		LEFT JOIN dbo.LocationMaster LM1 WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
-		LEFT JOIN dbo.PalletMaster PM    WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
-		LEFT JOIN dbo.PalletMaster PM1   WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		LEFT JOIN dbo.LocationMaster LM     WITH (NOLOCK) ON SR.FromLocationMasterId = LM.LocationMasterId
+		LEFT JOIN dbo.LocationMaster LM1    WITH (NOLOCK) ON SR.ToLocationMasterId   = LM1.LocationMasterId
+		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON SR.FromPalletMasterId   = PM.PalletMasterId
+		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON SR.ToPalletMasterId     = PM1.PalletMasterId
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
 		WHERE SR.CompanyMasterId      = @companyMasterId
 		  AND SR.BranchGodownMasterId = @branchGodownMasterId
 		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
@@ -107,21 +109,54 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		INSERT INTO #PageHeaders
-		SELECT
-			ItemConvertProdRecAtJobWorkerId, DocumentNo, DocumentDate,
-			FromLocationMasterId, ToLocationMasterId,
-			FromPalletMasterId, ToPalletMasterId,
-			BranchGodownMasterId, @TotalRecords
-		FROM #Filtered
-		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
-			ItemConvertProdRecAtJobWorkerId DESC
-		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
-		OPTION (RECOMPILE);
+		IF @SortColumn IN ('TotalOWQuantity', 'TotalIWQuantity')
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.ItemConvertProdRecAtJobWorkerId, F.DocumentNo, F.DocumentDate,
+				F.FromLocationMasterId, F.ToLocationMasterId,
+				F.FromPalletMasterId, F.ToPalletMasterId,
+				F.BranchGodownMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN
+			(
+				SELECT
+					ICD.ItemConvertProdRecAtJobWorkerId,
+					SUM(CASE WHEN ICD.TransactionType = 'O' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalOWQuantity,
+					SUM(CASE WHEN ICD.TransactionType = 'I' THEN ISNULL(ICD.Quantity, 0) ELSE 0 END) AS TotalIWQuantity
+				FROM dbo.ItemConvertProdRecAtJobWorkerDetails ICD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.ItemConvertProdRecAtJobWorkerId = ICD.ItemConvertProdRecAtJobWorkerId
+				GROUP BY ICD.ItemConvertProdRecAtJobWorkerId
+			) Q ON Q.ItemConvertProdRecAtJobWorkerId = F.ItemConvertProdRecAtJobWorkerId
+			ORDER BY
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalOWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalOWQuantity, 0) END DESC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalIWQuantity, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalIWQuantity, 0) END DESC,
+				F.ItemConvertProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				ItemConvertProdRecAtJobWorkerId, DocumentNo, DocumentDate,
+				FromLocationMasterId, ToLocationMasterId,
+				FromPalletMasterId, ToPalletMasterId,
+				BranchGodownMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				ItemConvertProdRecAtJobWorkerId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
 
 		SELECT
 			PH.ItemConvertProdRecAtJobWorkerId,
@@ -153,10 +188,16 @@ BEGIN
 		LEFT JOIN dbo.PalletMaster PM       WITH (NOLOCK) ON PH.FromPalletMasterId   = PM.PalletMasterId
 		LEFT JOIN dbo.PalletMaster PM1      WITH (NOLOCK) ON PH.ToPalletMasterId     = PM1.PalletMasterId
 		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'      AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'    AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'      AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalOWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalOWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalOWQuantity, 0) END DESC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'ASC'  THEN ISNULL(Agg.TotalIWQuantity, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalIWQuantity' AND @SortDirection = 'DESC' THEN ISNULL(Agg.TotalIWQuantity, 0) END DESC,
 			PH.ItemConvertProdRecAtJobWorkerId DESC;
 
 		SELECT

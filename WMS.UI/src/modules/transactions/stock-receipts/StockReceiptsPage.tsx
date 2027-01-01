@@ -55,12 +55,14 @@ export function StockReceiptsPage() {
   const columns: Column<StockReceiptListRow>[] = [
     { key: 'documentNo', header: 'Document No', sortable: true, sortKey: 'DocumentNo' },
     { key: 'documentDate', header: 'Document Date', sortable: true, sortKey: 'DocumentDate' },
-    { key: 'branchName', header: 'Branch Name' },
-    { key: 'divisionName', header: 'Division Name' },
-    { key: 'partyAccountName', header: 'Party Name' },
+    { key: 'branchName', header: 'Branch Name', sortable: true, sortKey: 'BranchName' },
+    { key: 'divisionName', header: 'Division Name', sortable: true, sortKey: 'DivisionName' },
+    { key: 'partyAccountName', header: 'Party Name', sortable: true, sortKey: 'PartyAccountName' },
     {
       key: 'totalQuantity',
       header: 'Total Quantity',
+      sortable: true,
+      sortKey: 'TotalQuantity',
       className: 'text-right',
       render: (r) => formatQty(r.totalQuantity),
       exportValue: (r) => formatQty(r.totalQuantity),

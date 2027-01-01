@@ -46,9 +46,9 @@ export function LoginPage() {
       </div>
 
       {/* Main Split Card — Dynamic viewport-scaled proportions */}
-      <div className="relative z-10 flex w-full max-w-[440px] flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] transition-colors duration-200 dark:border-slate-800 dark:bg-[#111827] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] lg:h-[85dvh] lg:min-h-[620px] lg:max-h-[860px] lg:w-[88vw] lg:max-w-[1380px] lg:flex-row">
+      <div className="relative z-10 flex w-full max-w-[400px] flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] transition-colors duration-200 dark:border-slate-800 dark:bg-[#111827] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] lg:h-[540px] lg:max-h-[80dvh] lg:w-full lg:max-w-[920px] lg:flex-row">
         {/* Left Form Panel */}
-        <div className="relative z-10 flex w-full flex-col justify-between bg-white px-6 py-8 transition-colors duration-200 dark:bg-[#111827] sm:px-10 sm:py-10 lg:w-[39%] xl:w-[37%] lg:shrink-0 lg:rounded-r-[28px] lg:px-11 lg:py-10 lg:shadow-[10px_0_30px_-10px_rgba(15,23,42,0.12)] dark:lg:shadow-[10px_0_30px_-10px_rgba(0,0,0,0.45)]">
+        <div className="relative z-10 flex w-full flex-col justify-between bg-white px-6 py-7 transition-colors duration-200 dark:bg-[#111827] sm:px-8 sm:py-8 lg:w-[40%] xl:w-[39%] lg:shrink-0 lg:rounded-r-[24px] lg:px-9 lg:py-7 lg:shadow-[10px_0_30px_-10px_rgba(15,23,42,0.12)] dark:lg:shadow-[10px_0_30px_-10px_rgba(0,0,0,0.45)]">
           {/* Top Brand Row */}
           <div className="flex items-center">
             <img
@@ -59,7 +59,7 @@ export function LoginPage() {
           </div>
 
           {/* Center Form */}
-          <div className="my-10 w-full">
+          <div className="my-6 w-full">
             <div className="mb-6">
               <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[22px]">
                 Welcome to{' '}

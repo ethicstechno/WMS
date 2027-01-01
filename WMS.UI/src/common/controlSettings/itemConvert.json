@@ -46,7 +46,8 @@
         "fieldCaption": "Branch Name",
         "displayOrder": 3,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "totalOWQuantity",
@@ -55,7 +56,8 @@
         "fieldCaption": "Total OW Qty",
         "displayOrder": 4,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "totalIWQuantity",
@@ -64,7 +66,8 @@
         "fieldCaption": "Total IW Qty",
         "displayOrder": 5,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       }
     ],
     "ADD": [

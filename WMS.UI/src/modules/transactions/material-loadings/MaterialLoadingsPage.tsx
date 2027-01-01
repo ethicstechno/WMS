@@ -54,10 +54,10 @@ export function MaterialLoadingsPage() {
   const columns: Column<MaterialLoadingRow>[] = [
     { key: 'documentNo', header: 'ML NO', sortable: true, sortKey: 'DocumentNo' },
     { key: 'documentDate', header: 'ML Date', sortable: true, sortKey: 'DocumentDate' },
-    { key: 'adviceNo', header: 'Advice No' },
-    { key: 'adviceDate', header: 'Advice Date' },
+    { key: 'adviceNo', header: 'Advice No', sortable: true, sortKey: 'AdviceNo' },
+    { key: 'adviceDate', header: 'Advice Date', sortable: true, sortKey: 'AdviceDate' },
     { key: 'branchName', header: 'Branch Name', sortable: true, sortKey: 'BranchName' },
-    { key: 'divisionName', header: 'Division Name' },
+    { key: 'divisionName', header: 'Division Name', sortable: true, sortKey: 'DivisionName' },
     { key: 'accountName', header: 'Party Name', sortable: true, sortKey: 'AccountName' },
     {
       key: 'totalAdviceQty',
