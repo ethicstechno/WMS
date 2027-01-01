@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS, QUOTED_IDENTIFIER ON
+SET ANSI_NULLS, QUOTED_IDENTIFIER ON
 GO
 Create Proc [dbo].[WMS_MunimSalesAdviceCancellationFromMaterialLoading]
 (
@@ -116,7 +116,12 @@ Begin
 
 	Set @DocumentNo=(Select DocumentNo From #TempMaxDocumentNo)
 
-Begin Tran 
+DECLARE @tranStarted BIT = 0;
+IF @@TRANCOUNT = 0
+BEGIN
+	Begin Tran
+	SET @tranStarted = 1;
+END
 Begin Try
 	
 	If @SalesAdviceCancellationBatchWiseDetailsId=0 and @ShortCloseQuantity>0
@@ -146,6 +151,7 @@ Begin Try
 				,YearId
 				,AmendNo
 				,AmendDate
+				,AmendReason
 				,EntryDateTime
 				,EntryComputer
 				,EntryUserMasterId
@@ -157,6 +163,7 @@ Begin Try
 				,EditDepartmentMasterId
 				,EditVersion
 				,CommonSerialId
+				,isDigitalSignatureRequired
 			)
 			Select 
 				 @CompanyMasterId
@@ -175,6 +182,7 @@ Begin Try
 				,@YearId as YearId
 				,0 as AmendNo
 				,null as AmendDate
+				,'' as AmendReason
 				,@EntryDateTime as EntryDateTime
 				,@EntryComputer as EntryComputer
 				,@EntryUserMasterId as EntryUserMasterId
@@ -186,6 +194,7 @@ Begin Try
 				,0 as EditDepartmentMasterId
 				,'' as EditVersion
 				,0 as CommonSerialId 
+				,0 as isDigitalSignatureRequired
 
 			SET @SalesAdviceCancellationId = ( SELECT SCOPE_IDENTITY() AS [SCOPE_IDENTITY()] )
 			
@@ -309,7 +318,8 @@ Begin Try
 
 	End
 
-	Commit
+	IF @tranStarted = 1
+		Commit
 
 	--Print ('Commit')
 	
@@ -317,13 +327,16 @@ End Try
 
 Begin Catch
 
-	rollback
+	IF @tranStarted = 1 AND @@TRANCOUNT > 0
+		rollback
 
 	--Print ('rollback')
+	;THROW
 
 End Catch	
 
-Drop Table #TempMaxDocumentNo
+IF OBJECT_ID('tempdb..#TempMaxDocumentNo') IS NOT NULL
+	Drop Table #TempMaxDocumentNo
 
     SET NOCOUNT OFF
     SET XACT_ABORT OFF

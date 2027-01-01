@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using WMS.API.oAuthHelper;
 using WMS.BLL.Master;
@@ -14,16 +13,13 @@ namespace WMS.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly JwtTokenService _jwtTokenService;
-        private readonly IMemoryCache _cache;
         private readonly string _defaultProfilePic;
 
         public AuthController(
             JwtTokenService jwtTokenService,
-            IMemoryCache cache,
             IConfiguration config)
         {
             _jwtTokenService = jwtTokenService;
-            _cache = cache;
             _defaultProfilePic = config["Defaults:ProfilePic"]
                 ?? throw new InvalidOperationException("Configuration key 'Defaults:ProfilePic' is not configured.");
         }

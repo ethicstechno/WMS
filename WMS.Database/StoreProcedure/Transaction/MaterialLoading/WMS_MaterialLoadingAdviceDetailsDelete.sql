@@ -37,10 +37,20 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink  WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId)
 	BEGIN
+		DECLARE @parentDetailHistoryId BIGINT = NULL;
 		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
 		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
 		LEFT JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
 		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+
+		SELECT TOP 1 @parentDetailHistoryId = MLDH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		INNER JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
+		INNER JOIN MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+			ON MLDH.MaterialLoadingDetailsId = PL.MaterialLoadingDetailsId
+			AND MLDH.MaterialLoadingHistoryId = ML.HistoryId
+		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId
+		ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC;
 
 		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
 		(
@@ -55,7 +65,7 @@ BEGIN
 			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
 			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
 			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
+			@parentDetailHistoryId
 		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
 		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 		

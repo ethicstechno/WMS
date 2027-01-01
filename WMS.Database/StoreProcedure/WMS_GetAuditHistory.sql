@@ -273,6 +273,9 @@ BEGIN
                             CASE c.name
                                 WHEN 'Quantity'        THEN 'Qty'
                                 WHEN 'PendingQuantity' THEN 'Pending Qty'
+                                WHEN 'LodingQty'       THEN 'Loading Qty'
+                                WHEN 'BreakageQty'     THEN 'Breakage Qty'
+                                WHEN 'ShortCloseQty'   THEN 'Short Close Qty'
                                 WHEN 'BatchNo'         THEN 'Batch No'
                                 WHEN 'BatchStatus'     THEN 'Batch Status'
                                 ELSE c.name
@@ -339,6 +342,7 @@ BEGIN
         H.' + QUOTENAME(@historyPkColumn) + N',
         CASE
             WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime' ELSE N'H.ActionDateTime' END + N'
+            WHEN ISNULL(H.ActionType, '''') <> ''DELETE'' AND H.Prev_ActionDateTime IS NOT NULL THEN H.Prev_ActionDateTime
             ELSE H.ActionDateTime
         END,
         CASE
@@ -349,6 +353,7 @@ BEGIN
         ' + CASE WHEN @hasActionReason = 1 THEN N'NULLIF(LTRIM(RTRIM(H.ActionReason)), '''')' ELSE N'NULL' END + N',
         CASE
             WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName' ELSE N'UM.UserName' END + N'
+            WHEN ISNULL(H.ActionType, '''') <> ''DELETE'' AND PUM.UserName IS NOT NULL THEN PUM.UserName
             ELSE ISNULL(UM.UserName, ''System'')
         END,
         CASE
@@ -357,13 +362,16 @@ BEGIN
         END
     FROM (
         SELECT SRH.*,
-               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo'
+               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo,
+               LAG(SRH.ActionDateTime, 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS Prev_ActionDateTime,
+               LAG(SRH.ActionByUserMasterId, 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS Prev_ActionByUserMasterId'
                + ISNULL(@lagColsSql, N'') + N'
         FROM [dbo].' + QUOTENAME(@historyTableName) + N' SRH WITH (NOLOCK)
         WHERE SRH.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
     ) H
     LEFT JOIN [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK) ON B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
     LEFT JOIN [dbo].[UserMaster] UM WITH (NOLOCK) ON UM.UserMasterId = H.ActionByUserMasterId
+    LEFT JOIN [dbo].[UserMaster] PUM WITH (NOLOCK) ON PUM.UserMasterId = H.Prev_ActionByUserMasterId
     ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = B.EntryUserMasterId' ELSE N'' END + N'
     ' + ISNULL(@headerJoinsSql, N'') + N';
 
@@ -658,6 +666,184 @@ BEGIN
     SET @sql += N'
     END;
     ';
+
+    -- E. Optional MaterialLoadingDetailsPalletLinkHistory diff (Pallet-level changes)
+    IF @baseTableName = 'MaterialLoading'
+       AND OBJECT_ID(N'[dbo].[MaterialLoadingDetailsPalletLinkHistory]', 'U') IS NOT NULL
+       AND OBJECT_ID(N'[dbo].[MaterialLoadingDetailsPalletLink]', 'U') IS NOT NULL
+    BEGIN
+        SET @sql += N'
+    IF OBJECT_ID(''tempdb..#PLHistSeq'') IS NOT NULL DROP TABLE #PLHistSeq;
+    IF OBJECT_ID(''tempdb..#PLSnap'') IS NOT NULL DROP TABLE #PLSnap;
+
+    SELECT
+        MLH.MaterialLoadingHistoryId AS HistoryId,
+        ROW_NUMBER() OVER (ORDER BY MLH.MaterialLoadingHistoryId ASC) AS SeqNo,
+        LAG(MLH.MaterialLoadingHistoryId, 1) OVER (ORDER BY MLH.MaterialLoadingHistoryId ASC) AS PrevHistoryId
+    INTO #PLHistSeq
+    FROM [dbo].[MaterialLoadingHistory] MLH WITH (NOLOCK)
+    WHERE MLH.MaterialLoadingId = @referenceId;
+
+    SELECT
+        COALESCE(MDH.MaterialLoadingHistoryId, NearH.MaterialLoadingHistoryId) AS HistoryId,
+        PLH.MaterialLoadingDetailsPalletLinkId AS PalletLinkId,
+        PLH.MaterialLoadingDetailsId AS DetailsId,
+        PLH.PalletMasterId,
+        PLH.LocationMasterId,
+        ISNULL(PLH.LodingQty, 0) AS LodingQty,
+        ISNULL(PLH.BreakageQty, 0) AS BreakageQty,
+        PLH.MaterialLoadingDetailsPalletLinkHistoryId AS PkId
+    INTO #PLSnap
+    FROM [dbo].[MaterialLoadingDetailsPalletLinkHistory] PLH WITH (NOLOCK)
+    LEFT JOIN [dbo].[MaterialLoadingDetailsHistory] MDH WITH (NOLOCK)
+        ON MDH.MaterialLoadingDetailsHistoryId = PLH.MaterialLoadingDetailsHistoryId
+    OUTER APPLY (
+        SELECT TOP 1 H2.MaterialLoadingHistoryId
+        FROM [dbo].[MaterialLoadingHistory] H2 WITH (NOLOCK)
+        WHERE PLH.MaterialLoadingDetailsHistoryId IS NULL
+          AND H2.MaterialLoadingId = @referenceId
+        ORDER BY ABS(DATEDIFF(MILLISECOND, H2.ActionDateTime, PLH.ActionDateTime)) ASC,
+                 H2.MaterialLoadingHistoryId ASC
+    ) NearH
+    WHERE PLH.MaterialLoadingId = @referenceId
+      AND COALESCE(MDH.MaterialLoadingHistoryId, NearH.MaterialLoadingHistoryId) IS NOT NULL;
+
+    ;WITH PLPair AS (
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, S.PalletLinkId
+        FROM #PLHistSeq HS
+        INNER JOIN #PLSnap S ON S.HistoryId = HS.HistoryId
+        WHERE HS.SeqNo > 1
+        UNION
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, S.PalletLinkId
+        FROM #PLHistSeq HS
+        INNER JOIN #PLSnap S ON S.HistoryId = HS.PrevHistoryId
+        WHERE HS.SeqNo > 1
+    ),
+    PLCompare AS (
+        SELECT
+            PR.HistoryId,
+            PR.PalletLinkId,
+            C.PalletLinkId AS C_Pk,
+            P.PalletLinkId AS P_Pk,
+            C.PalletMasterId AS C_PalId, P.PalletMasterId AS P_PalId,
+            C.LocationMasterId AS C_LocId, P.LocationMasterId AS P_LocId,
+            C.LodingQty AS C_Load, P.LodingQty AS P_Load,
+            C.BreakageQty AS C_Brk, P.BreakageQty AS P_Brk,
+            REPLACE(REPLACE(ISNULL(IM.ItemName, N''Detail #'' + CAST(COALESCE(C.DetailsId, P.DetailsId) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS ItemNameEsc,
+            REPLACE(REPLACE(ISNULL(CPM.PalletName, N''Pallet #'' + CAST(ISNULL(C.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS C_PalName,
+            REPLACE(REPLACE(ISNULL(PPM.PalletName, N''Pallet #'' + CAST(ISNULL(P.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS P_PalName,
+            REPLACE(REPLACE(ISNULL(CLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS C_LocName,
+            REPLACE(REPLACE(ISNULL(PLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS P_LocName
+        FROM PLPair PR
+        OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = PR.HistoryId AND PalletLinkId = PR.PalletLinkId ORDER BY PkId DESC) C
+        OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = PR.PrevHistoryId AND PalletLinkId = PR.PalletLinkId ORDER BY PkId DESC) P
+        OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetails] MLD WITH (NOLOCK) WHERE MLD.MaterialLoadingDetailsId = COALESCE(C.DetailsId, P.DetailsId)) LD
+        OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetailsHistory] MLDH WITH (NOLOCK) WHERE LD.ItemMasterId IS NULL AND MLDH.MaterialLoadingDetailsId = COALESCE(C.DetailsId, P.DetailsId) ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC) LDH
+        LEFT JOIN Munim003..ItemMaster IM WITH (NOLOCK) ON IM.ItemMasterId = COALESCE(LD.ItemMasterId, LDH.ItemMasterId)
+        LEFT JOIN [dbo].[PalletMaster] CPM WITH (NOLOCK) ON CPM.PalletMasterId = C.PalletMasterId
+        LEFT JOIN [dbo].[PalletMaster] PPM WITH (NOLOCK) ON PPM.PalletMasterId = P.PalletMasterId
+        LEFT JOIN [dbo].[LocationMaster] CLM WITH (NOLOCK) ON CLM.LocationMasterId = C.LocationMasterId
+        LEFT JOIN [dbo].[LocationMaster] PLM WITH (NOLOCK) ON PLM.LocationMasterId = P.LocationMasterId
+    ),
+    PLFrags AS (
+        SELECT
+            HistoryId,
+            CASE
+                WHEN P_Pk IS NULL AND C_Pk IS NOT NULL THEN
+                    N'',{"field":"Pallet Added ('' + ItemNameEsc + N'')","oldValue":"—","newValue":"'' + C_PalName + N'' | '' + C_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), C_Load) + CASE WHEN C_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), C_Brk) ELSE N'''' END + N''"}''
+                WHEN C_Pk IS NULL AND P_Pk IS NOT NULL THEN
+                    N'',{"field":"Pallet Removed ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N'' | '' + P_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), P_Load) + CASE WHEN P_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), P_Brk) ELSE N'''' END + N''","newValue":"—"}''
+                WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL THEN
+                    ISNULL(CASE WHEN ISNULL(C_PalId, 0) <> ISNULL(P_PalId, 0) THEN N'',{"field":"Pallet ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N''","newValue":"'' + C_PalName + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_LocId, 0) <> ISNULL(P_LocId, 0) THEN N'',{"field":"Pallet Location ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + P_LocName + N''","newValue":"'' + C_LocName + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_Load, 0) <> ISNULL(P_Load, 0) THEN N'',{"field":"Pallet Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Load) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Load) + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_Brk, 0) <> ISNULL(P_Brk, 0) THEN N'',{"field":"Pallet Brk Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Brk) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Brk) + N''"}'' END, N'''')
+                ELSE N''''
+            END AS Fragment
+        FROM PLCompare
+    ),
+    PLAgg AS (
+        SELECT HistoryId, STRING_AGG(Fragment, N'''') AS AllFragments
+        FROM PLFrags
+        WHERE Fragment <> N''''
+        GROUP BY HistoryId
+    )
+    UPDATE AT
+    SET AT.ChangesJson =
+        CASE
+            WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(PA.AllFragments, 1, 1, N'''') + N'']''
+            ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, PA.AllFragments)
+        END
+    FROM #AuditTimeline AT
+    INNER JOIN PLAgg PA ON PA.HistoryId = AT.SourceId;
+
+    IF @latestHistId IS NOT NULL
+    BEGIN
+        ;WITH LivePLIds AS (
+            SELECT DISTINCT MaterialLoadingDetailsPalletLinkId AS PalletLinkId
+            FROM [dbo].[MaterialLoadingDetailsPalletLink] WITH (NOLOCK)
+            WHERE MaterialLoadingId = @referenceId
+            UNION
+            SELECT DISTINCT PalletLinkId
+            FROM #PLSnap
+            WHERE HistoryId = @latestHistId
+        ),
+        LivePLCompare AS (
+            SELECT
+                L.PalletLinkId,
+                C.MaterialLoadingDetailsPalletLinkId AS C_Pk,
+                P.PalletLinkId AS P_Pk,
+                C.PalletMasterId AS C_PalId, P.PalletMasterId AS P_PalId,
+                C.LocationMasterId AS C_LocId, P.LocationMasterId AS P_LocId,
+                ISNULL(C.LodingQty, 0) AS C_Load, ISNULL(P.LodingQty, 0) AS P_Load,
+                ISNULL(C.BreakageQty, 0) AS C_Brk, ISNULL(P.BreakageQty, 0) AS P_Brk,
+                REPLACE(REPLACE(ISNULL(IM.ItemName, N''Detail #'' + CAST(COALESCE(C.MaterialLoadingDetailsId, P.DetailsId) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS ItemNameEsc,
+                REPLACE(REPLACE(ISNULL(CPM.PalletName, N''Pallet #'' + CAST(ISNULL(C.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS C_PalName,
+                REPLACE(REPLACE(ISNULL(PPM.PalletName, N''Pallet #'' + CAST(ISNULL(P.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS P_PalName,
+                REPLACE(REPLACE(ISNULL(CLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS C_LocName,
+                REPLACE(REPLACE(ISNULL(PLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS P_LocName
+            FROM LivePLIds L
+            LEFT JOIN [dbo].[MaterialLoadingDetailsPalletLink] C WITH (NOLOCK) ON C.MaterialLoadingDetailsPalletLinkId = L.PalletLinkId
+            OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = @latestHistId AND PalletLinkId = L.PalletLinkId ORDER BY PkId DESC) P
+            OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetails] MLD WITH (NOLOCK) WHERE MLD.MaterialLoadingDetailsId = COALESCE(C.MaterialLoadingDetailsId, P.DetailsId)) LD
+            OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetailsHistory] MLDH WITH (NOLOCK) WHERE LD.ItemMasterId IS NULL AND MLDH.MaterialLoadingDetailsId = COALESCE(C.MaterialLoadingDetailsId, P.DetailsId) ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC) LDH
+            LEFT JOIN Munim003..ItemMaster IM WITH (NOLOCK) ON IM.ItemMasterId = COALESCE(LD.ItemMasterId, LDH.ItemMasterId)
+            LEFT JOIN [dbo].[PalletMaster] CPM WITH (NOLOCK) ON CPM.PalletMasterId = C.PalletMasterId
+            LEFT JOIN [dbo].[PalletMaster] PPM WITH (NOLOCK) ON PPM.PalletMasterId = P.PalletMasterId
+            LEFT JOIN [dbo].[LocationMaster] CLM WITH (NOLOCK) ON CLM.LocationMasterId = C.LocationMasterId
+            LEFT JOIN [dbo].[LocationMaster] PLM WITH (NOLOCK) ON PLM.LocationMasterId = P.LocationMasterId
+        ),
+        LivePLFrags AS (
+            SELECT
+                CASE
+                    WHEN P_Pk IS NULL AND C_Pk IS NOT NULL THEN
+                        N'',{"field":"Pallet Added ('' + ItemNameEsc + N'')","oldValue":"—","newValue":"'' + C_PalName + N'' | '' + C_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), C_Load) + CASE WHEN C_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), C_Brk) ELSE N'''' END + N''"}''
+                    WHEN C_Pk IS NULL AND P_Pk IS NOT NULL THEN
+                        N'',{"field":"Pallet Removed ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N'' | '' + P_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), P_Load) + CASE WHEN P_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), P_Brk) ELSE N'''' END + N''","newValue":"—"}''
+                    WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL THEN
+                        ISNULL(CASE WHEN ISNULL(C_PalId, 0) <> ISNULL(P_PalId, 0) THEN N'',{"field":"Pallet ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N''","newValue":"'' + C_PalName + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_LocId, 0) <> ISNULL(P_LocId, 0) THEN N'',{"field":"Pallet Location ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + P_LocName + N''","newValue":"'' + C_LocName + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_Load, 0) <> ISNULL(P_Load, 0) THEN N'',{"field":"Pallet Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Load) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Load) + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_Brk, 0) <> ISNULL(P_Brk, 0) THEN N'',{"field":"Pallet Brk Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Brk) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Brk) + N''"}'' END, N'''')
+                    ELSE N''''
+                END AS Fragment
+            FROM LivePLCompare
+        )
+        UPDATE AT
+        SET AT.ChangesJson =
+            CASE
+                WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(LA.AllFragments, 1, 1, N'''') + N'']''
+                ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, LA.AllFragments)
+            END
+        FROM #AuditTimeline AT
+        CROSS JOIN (SELECT STRING_AGG(Fragment, N'''') AS AllFragments FROM LivePLFrags WHERE Fragment <> N'''') LA
+        WHERE AT.SourceId = -1 AND LA.AllFragments IS NOT NULL AND LA.AllFragments <> N'''';
+    END;
+
+    DROP TABLE IF EXISTS #PLHistSeq;
+    DROP TABLE IF EXISTS #PLSnap;
+    ';
+    END
 
     -- Return ONLY entries with actual changes (keep CREATED always)
     SET @sql += N'

@@ -80,9 +80,18 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		DECLARE @parentDetailHistoryId BIGINT = NULL;
 		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
 		FROM MaterialLoading ML WITH(NOLOCK)
 		WHERE ML.MaterialLoadingId = @materialLoadingId;
+
+		SELECT TOP 1 @parentDetailHistoryId = MLDH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+		INNER JOIN MaterialLoading ML WITH(NOLOCK)
+			ON ML.MaterialLoadingId = MLDH.MaterialLoadingId
+			AND ML.HistoryId = MLDH.MaterialLoadingHistoryId
+		WHERE MLDH.MaterialLoadingDetailsId = @materialLoadingDetailsId
+		ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC;
 
 		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
 		(
@@ -97,7 +106,7 @@ BEGIN
 			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
 			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
 			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
+			@parentDetailHistoryId
 		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
 		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 

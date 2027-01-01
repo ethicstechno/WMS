@@ -85,12 +85,19 @@ BEGIN
 		)
 		SELECT
 			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
-			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
-			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
-			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
-		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
-		WHERE MaterialLoadingId = @materialLoadingId;
+			PL.MaterialLoadingDetailsPalletLinkId, PL.MaterialLoadingDetailsId, PL.MaterialLoadingId,
+			PL.PalletMasterId, PL.LocationMasterId, PL.DocumentDetailsId, PL.DocumentType,
+			PL.ReferanceBatchDetailsStockId, PL.ReferanceType, PL.Quantity, PL.LodingQty, PL.BreakageQty,
+			DH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		OUTER APPLY (
+			SELECT TOP 1 MLDH.MaterialLoadingDetailsHistoryId
+			FROM MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+			WHERE MLDH.MaterialLoadingDetailsId = PL.MaterialLoadingDetailsId
+			  AND MLDH.MaterialLoadingHistoryId = @historyId
+			ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC
+		) DH
+		WHERE PL.MaterialLoadingId = @materialLoadingId;
 
 	CREATE TABLE #TMP(
 	Id int IDENTITY(1,1),

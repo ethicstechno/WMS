@@ -119,6 +119,38 @@ function renderFieldLabel(field: string) {
       </span>
     )
   }
+  if (lower === 'pallet added') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold dark:text-emerald-400">
+        <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+        <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+          Pallet
+        </span>
+        <span>Added</span>
+      </span>
+    )
+  }
+  if (lower === 'pallet removed') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-rose-700 font-semibold dark:text-rose-400">
+        <FontAwesomeIcon icon={faTrash} className="text-[10px]" />
+        <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+          Pallet
+        </span>
+        <span>Removed</span>
+      </span>
+    )
+  }
+  if (lower.startsWith('pallet ')) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+          Pallet
+        </span>
+        <span>{field.replace(/^Pallet\s+/i, '')}</span>
+      </span>
+    )
+  }
   return <span>{field}</span>
 }
 

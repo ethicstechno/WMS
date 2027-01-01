@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -20,12 +20,7 @@ namespace WMS.Helper
 
 
         public static string DateFormat => StaticConfig.GetSection("DateFormat").Value.ToString(); 
-        public static string CrystalReportURL => StaticConfig.GetSection("CrystalReportURL").Value.ToString(); 
-        public static string TimeFormat => StaticConfig.GetSection("TimeFormat").Value.ToString(); 
-        public static string DateTimeFormat => DateFormat + " " + TimeFormat;
-        public static string JsDateFormat => StaticConfig.GetSection("JsDateFormat").Value.ToString(); 
-        public static string JsTimeFormat => StaticConfig.GetSection("JsTimeFormat").Value.ToString();
-        public static string JsDateTimeFormat => JsDateFormat + " " + JsTimeFormat;
+        public static string CrystalReportURL => StaticConfig.GetSection("CrystalReportURL").Value.ToString();
         #region ConnetionString
         public static string ConnectionString
         {

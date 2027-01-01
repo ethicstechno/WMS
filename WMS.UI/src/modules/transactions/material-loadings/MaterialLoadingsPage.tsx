@@ -62,6 +62,8 @@ export function MaterialLoadingsPage() {
     {
       key: 'totalAdviceQty',
       header: 'Total Advice Qty',
+      sortable: true,
+      sortKey: 'TotalAdviceQty',
       className: 'text-right',
       render: (r) => formatQty(r.totalAdviceQty),
       exportValue: (r) => formatQty(r.totalAdviceQty),
@@ -70,6 +72,8 @@ export function MaterialLoadingsPage() {
     {
       key: 'totalLodingQty',
       header: 'Total Loading Qty',
+      sortable: true,
+      sortKey: 'TotalLodingQty',
       className: 'text-right',
       render: (r) => formatQty(r.totalLodingQty),
       exportValue: (r) => formatQty(r.totalLodingQty),
@@ -78,6 +82,8 @@ export function MaterialLoadingsPage() {
     {
       key: 'totalBreakageQty',
       header: 'Total Breakage Qty',
+      sortable: true,
+      sortKey: 'TotalBreakageQty',
       className: 'text-right',
       render: (r) => formatQty(r.totalBreakageQty),
       exportValue: (r) => formatQty(r.totalBreakageQty),

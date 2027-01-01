@@ -32,8 +32,7 @@ function normalizeRules(raw: unknown): DataLockRule[] {
 /**
  * Fetches data-lock rules for a transaction form in Add/Edit mode (`enabled === true`).
  * Validates without disabling dates in the calendar picker:
- * - If a rule matches `categoryId`, checks against that rule's date.
- * - Otherwise falls back to a global rule (`categoryMasterId === 0`), if present.
+ * - Matches strictly by `categoryId` (`categoryMasterId === Number(categoryId || 0)`).
  * - Any date `<= lockDate` is treated as locked.
  */
 export function useDataLock(formId: number, enabled: boolean) {
@@ -68,19 +67,13 @@ export function useDataLock(formId: number, enabled: boolean) {
     (categoryId?: number): string | null => {
       if (rules.length === 0) return null
       const cat = Number(categoryId || 0)
-      const candidates: string[] = []
-
-      const globalRule = rules.find((r) => r.categoryMasterId === 0)
-      if (globalRule) candidates.push(globalRule.dataLockTillDate)
-
-      if (cat > 0) {
-        const match = rules.find((r) => r.categoryMasterId === cat)
-        if (match) candidates.push(match.dataLockTillDate)
-      }
-
-      if (candidates.length === 0) return null
+      const matches = rules.filter((r) => r.categoryMasterId === cat)
+      if (matches.length === 0) return null
       // ISO yyyy-MM-dd strings sort chronologically: pick the strictest (latest) lock date
-      return candidates.reduce((latest, curr) => (curr > latest ? curr : latest))
+      return matches.reduce(
+        (latest, curr) => (curr.dataLockTillDate > latest ? curr.dataLockTillDate : latest),
+        matches[0].dataLockTillDate
+      )
     },
     [rules]
   )

@@ -685,3 +685,13 @@ GO
 --WMS_ItemConvertProdRecAtJobWorkerDetailsGet.sql
 --WMS_MaterialLoadingDetailsGet.sql
 ------------------------------------------------------Deep 31/12/2026 END---------------------------
+
+------------------------------------------------------Deep 01/01/2027 START---------------------------
+-- WMS_MunimSalesAdviceCancellationFromMaterialLoading.sql
+-- WMS_MaterialLoadingAdviceDetailsDataGet.sql
+-- WMS_MaterialLoadingGet.sql
+-- WMS_MaterialLoadingDetailsPalletLinkInsertUpdate.sql (link MaterialLoadingDetailsHistoryId)
+-- WMS_MaterialLoadingAdviceDetailsDelete.sql (link MaterialLoadingDetailsHistoryId)
+-- WMS_MaterialLoadingDelete.sql (link MaterialLoadingDetailsHistoryId)
+-- WMS_GetAuditHistory.sql (fix off-by-one UPDATE timestamp/user, friendly qty labels, MaterialLoadingDetailsPalletLinkHistory diff)
+------------------------------------------------------Deep 01/01/2027 END---------------------------

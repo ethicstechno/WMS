@@ -101,23 +101,51 @@ BEGIN
 
 		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
 
-		INSERT INTO #PageHeaders
-		SELECT
-			MaterialLoadingId, DocumentNo, DocumentDate,
-			BranchGodownMasterId, PartyAccountMasterId, @TotalRecords
-		FROM #Filtered
-		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
-			CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
-			CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
-			CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'ASC'  THEN AccountName END ASC,
-			CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'DESC' THEN AccountName END DESC,
-			MaterialLoadingId DESC
-		OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
-		OPTION (RECOMPILE);
+		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty')
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.MaterialLoadingId, F.DocumentNo, F.DocumentDate,
+				F.BranchGodownMasterId, F.PartyAccountMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN (
+				SELECT
+					MLD.MaterialLoadingId,
+					ISNULL(SUM(MLD.LodingQty), 0)   AS TotalLodingQty,
+					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty
+				FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.MaterialLoadingId = MLD.MaterialLoadingId
+				GROUP BY MLD.MaterialLoadingId
+			) Q ON Q.MaterialLoadingId = F.MaterialLoadingId
+			ORDER BY
+				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalLodingQty, 0)   END ASC,
+				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalLodingQty, 0)   END DESC,
+				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalBreakageQty, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalBreakageQty, 0) END DESC,
+				F.MaterialLoadingId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				MaterialLoadingId, DocumentNo, DocumentDate,
+				BranchGodownMasterId, PartyAccountMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'ASC'  THEN AccountName END ASC,
+				CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'DESC' THEN AccountName END DESC,
+				MaterialLoadingId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
 
 		SELECT
 			PH.MaterialLoadingId,
@@ -172,14 +200,18 @@ BEGIN
 		) SR1 ON SR1.MaterialLoadingId = PH.MaterialLoadingId
 		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON SR1.DivisionMasterId = DM.DivisionMasterId
 		ORDER BY
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
-			CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
-			CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
-			CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
-			CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
-			CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'ASC'  THEN SR1.CustomerName END ASC,
-			CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'DESC' THEN SR1.CustomerName END DESC,
+			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'ASC'  THEN SR1.CustomerName END ASC,
+			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'DESC' THEN SR1.CustomerName END DESC,
+			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalLodingQty, 0) END ASC,
+			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(SR1.TotalLodingQty, 0) END DESC,
+			CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalBreakageQty, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(SR1.TotalBreakageQty, 0) END DESC,
 			PH.MaterialLoadingId DESC;
 
 		SELECT

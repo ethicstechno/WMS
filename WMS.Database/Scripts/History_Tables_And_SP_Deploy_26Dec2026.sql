@@ -6508,12 +6508,19 @@ BEGIN
 		)
 		SELECT
 			ISNULL(@effActionBy, 0), GETDATE(), 'DELETE', @actionReason,
-			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
-			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
-			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
-		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
-		WHERE MaterialLoadingId = @materialLoadingId;
+			PL.MaterialLoadingDetailsPalletLinkId, PL.MaterialLoadingDetailsId, PL.MaterialLoadingId,
+			PL.PalletMasterId, PL.LocationMasterId, PL.DocumentDetailsId, PL.DocumentType,
+			PL.ReferanceBatchDetailsStockId, PL.ReferanceType, PL.Quantity, PL.LodingQty, PL.BreakageQty,
+			DH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		OUTER APPLY (
+			SELECT TOP 1 MLDH.MaterialLoadingDetailsHistoryId
+			FROM MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+			WHERE MLDH.MaterialLoadingDetailsId = PL.MaterialLoadingDetailsId
+			  AND MLDH.MaterialLoadingHistoryId = @historyId
+			ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC
+		) DH
+		WHERE PL.MaterialLoadingId = @materialLoadingId;
 
 	CREATE TABLE #TMP(
 	Id int IDENTITY(1,1),
@@ -6883,9 +6890,18 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		DECLARE @parentDetailHistoryId BIGINT = NULL;
 		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
 		FROM MaterialLoading ML WITH(NOLOCK)
 		WHERE ML.MaterialLoadingId = @materialLoadingId;
+
+		SELECT TOP 1 @parentDetailHistoryId = MLDH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+		INNER JOIN MaterialLoading ML WITH(NOLOCK)
+			ON ML.MaterialLoadingId = MLDH.MaterialLoadingId
+			AND ML.HistoryId = MLDH.MaterialLoadingHistoryId
+		WHERE MLDH.MaterialLoadingDetailsId = @materialLoadingDetailsId
+		ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC;
 
 		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
 		(
@@ -6900,7 +6916,7 @@ BEGIN
 			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
 			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
 			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
+			@parentDetailHistoryId
 		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
 		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 
@@ -7082,10 +7098,20 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM MaterialLoadingDetailsPalletLink  WITH(NOLOCK) WHERE MaterialLoadingDetailsPalletLinkId=@materialLoadingDetailsPalletLinkId)
 	BEGIN
+		DECLARE @parentDetailHistoryId BIGINT = NULL;
 		SELECT @effActionBy = ISNULL(@actionByUserMasterId, 0)
 		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
 		LEFT JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
 		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
+
+		SELECT TOP 1 @parentDetailHistoryId = MLDH.MaterialLoadingDetailsHistoryId
+		FROM MaterialLoadingDetailsPalletLink PL WITH(NOLOCK)
+		INNER JOIN MaterialLoading ML WITH(NOLOCK) ON ML.MaterialLoadingId = PL.MaterialLoadingId
+		INNER JOIN MaterialLoadingDetailsHistory MLDH WITH(NOLOCK)
+			ON MLDH.MaterialLoadingDetailsId = PL.MaterialLoadingDetailsId
+			AND MLDH.MaterialLoadingHistoryId = ML.HistoryId
+		WHERE PL.MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId
+		ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC;
 
 		INSERT INTO MaterialLoadingDetailsPalletLinkHistory
 		(
@@ -7100,7 +7126,7 @@ BEGIN
 			MaterialLoadingDetailsPalletLinkId, MaterialLoadingDetailsId, MaterialLoadingId,
 			PalletMasterId, LocationMasterId, DocumentDetailsId, DocumentType,
 			ReferanceBatchDetailsStockId, ReferanceType, Quantity, LodingQty, BreakageQty,
-			NULL
+			@parentDetailHistoryId
 		FROM MaterialLoadingDetailsPalletLink WITH(NOLOCK)
 		WHERE MaterialLoadingDetailsPalletLinkId = @materialLoadingDetailsPalletLinkId;
 		
@@ -8954,6 +8980,9 @@ BEGIN
                             CASE c.name
                                 WHEN 'Quantity'        THEN 'Qty'
                                 WHEN 'PendingQuantity' THEN 'Pending Qty'
+                                WHEN 'LodingQty'       THEN 'Loading Qty'
+                                WHEN 'BreakageQty'     THEN 'Breakage Qty'
+                                WHEN 'ShortCloseQty'   THEN 'Short Close Qty'
                                 WHEN 'BatchNo'         THEN 'Batch No'
                                 WHEN 'BatchStatus'     THEN 'Batch Status'
                                 ELSE c.name
@@ -9020,6 +9049,7 @@ BEGIN
         H.' + QUOTENAME(@historyPkColumn) + N',
         CASE
             WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryDate = 1 THEN N'B.EntryDateTime' ELSE N'H.ActionDateTime' END + N'
+            WHEN ISNULL(H.ActionType, '''') <> ''DELETE'' AND H.Prev_ActionDateTime IS NOT NULL THEN H.Prev_ActionDateTime
             ELSE H.ActionDateTime
         END,
         CASE
@@ -9030,6 +9060,7 @@ BEGIN
         ' + CASE WHEN @hasActionReason = 1 THEN N'NULLIF(LTRIM(RTRIM(H.ActionReason)), '''')' ELSE N'NULL' END + N',
         CASE
             WHEN H.SeqNo = 1 AND ISNULL(H.ActionType, '''') <> ''DELETE'' AND ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName IS NOT NULL' ELSE N'1=0' END + N' THEN ' + CASE WHEN @hasEntryUser = 1 THEN N'EU.UserName' ELSE N'UM.UserName' END + N'
+            WHEN ISNULL(H.ActionType, '''') <> ''DELETE'' AND PUM.UserName IS NOT NULL THEN PUM.UserName
             ELSE ISNULL(UM.UserName, ''System'')
         END,
         CASE
@@ -9038,13 +9069,16 @@ BEGIN
         END
     FROM (
         SELECT SRH.*,
-               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo'
+               ROW_NUMBER() OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS SeqNo,
+               LAG(SRH.ActionDateTime, 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS Prev_ActionDateTime,
+               LAG(SRH.ActionByUserMasterId, 1) OVER (ORDER BY SRH.' + QUOTENAME(@historyPkColumn) + N' ASC) AS Prev_ActionByUserMasterId'
                + ISNULL(@lagColsSql, N'') + N'
         FROM [dbo].' + QUOTENAME(@historyTableName) + N' SRH WITH (NOLOCK)
         WHERE SRH.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
     ) H
     LEFT JOIN [dbo].' + QUOTENAME(@baseTableName) + N' B WITH (NOLOCK) ON B.' + QUOTENAME(@fkIdColumn) + N' = @referenceId
     LEFT JOIN [dbo].[UserMaster] UM WITH (NOLOCK) ON UM.UserMasterId = H.ActionByUserMasterId
+    LEFT JOIN [dbo].[UserMaster] PUM WITH (NOLOCK) ON PUM.UserMasterId = H.Prev_ActionByUserMasterId
     ' + CASE WHEN @hasEntryUser = 1 THEN N'LEFT JOIN [dbo].[UserMaster] EU WITH (NOLOCK) ON EU.UserMasterId = B.EntryUserMasterId' ELSE N'' END + N'
     ' + ISNULL(@headerJoinsSql, N'') + N';
 
@@ -9340,6 +9374,184 @@ BEGIN
     END;
     ';
 
+    -- E. Optional MaterialLoadingDetailsPalletLinkHistory diff (Pallet-level changes)
+    IF @baseTableName = 'MaterialLoading'
+       AND OBJECT_ID(N'[dbo].[MaterialLoadingDetailsPalletLinkHistory]', 'U') IS NOT NULL
+       AND OBJECT_ID(N'[dbo].[MaterialLoadingDetailsPalletLink]', 'U') IS NOT NULL
+    BEGIN
+        SET @sql += N'
+    IF OBJECT_ID(''tempdb..#PLHistSeq'') IS NOT NULL DROP TABLE #PLHistSeq;
+    IF OBJECT_ID(''tempdb..#PLSnap'') IS NOT NULL DROP TABLE #PLSnap;
+
+    SELECT
+        MLH.MaterialLoadingHistoryId AS HistoryId,
+        ROW_NUMBER() OVER (ORDER BY MLH.MaterialLoadingHistoryId ASC) AS SeqNo,
+        LAG(MLH.MaterialLoadingHistoryId, 1) OVER (ORDER BY MLH.MaterialLoadingHistoryId ASC) AS PrevHistoryId
+    INTO #PLHistSeq
+    FROM [dbo].[MaterialLoadingHistory] MLH WITH (NOLOCK)
+    WHERE MLH.MaterialLoadingId = @referenceId;
+
+    SELECT
+        COALESCE(MDH.MaterialLoadingHistoryId, NearH.MaterialLoadingHistoryId) AS HistoryId,
+        PLH.MaterialLoadingDetailsPalletLinkId AS PalletLinkId,
+        PLH.MaterialLoadingDetailsId AS DetailsId,
+        PLH.PalletMasterId,
+        PLH.LocationMasterId,
+        ISNULL(PLH.LodingQty, 0) AS LodingQty,
+        ISNULL(PLH.BreakageQty, 0) AS BreakageQty,
+        PLH.MaterialLoadingDetailsPalletLinkHistoryId AS PkId
+    INTO #PLSnap
+    FROM [dbo].[MaterialLoadingDetailsPalletLinkHistory] PLH WITH (NOLOCK)
+    LEFT JOIN [dbo].[MaterialLoadingDetailsHistory] MDH WITH (NOLOCK)
+        ON MDH.MaterialLoadingDetailsHistoryId = PLH.MaterialLoadingDetailsHistoryId
+    OUTER APPLY (
+        SELECT TOP 1 H2.MaterialLoadingHistoryId
+        FROM [dbo].[MaterialLoadingHistory] H2 WITH (NOLOCK)
+        WHERE PLH.MaterialLoadingDetailsHistoryId IS NULL
+          AND H2.MaterialLoadingId = @referenceId
+        ORDER BY ABS(DATEDIFF(MILLISECOND, H2.ActionDateTime, PLH.ActionDateTime)) ASC,
+                 H2.MaterialLoadingHistoryId ASC
+    ) NearH
+    WHERE PLH.MaterialLoadingId = @referenceId
+      AND COALESCE(MDH.MaterialLoadingHistoryId, NearH.MaterialLoadingHistoryId) IS NOT NULL;
+
+    ;WITH PLPair AS (
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, S.PalletLinkId
+        FROM #PLHistSeq HS
+        INNER JOIN #PLSnap S ON S.HistoryId = HS.HistoryId
+        WHERE HS.SeqNo > 1
+        UNION
+        SELECT DISTINCT HS.HistoryId, HS.SeqNo, HS.PrevHistoryId, S.PalletLinkId
+        FROM #PLHistSeq HS
+        INNER JOIN #PLSnap S ON S.HistoryId = HS.PrevHistoryId
+        WHERE HS.SeqNo > 1
+    ),
+    PLCompare AS (
+        SELECT
+            PR.HistoryId,
+            PR.PalletLinkId,
+            C.PalletLinkId AS C_Pk,
+            P.PalletLinkId AS P_Pk,
+            C.PalletMasterId AS C_PalId, P.PalletMasterId AS P_PalId,
+            C.LocationMasterId AS C_LocId, P.LocationMasterId AS P_LocId,
+            C.LodingQty AS C_Load, P.LodingQty AS P_Load,
+            C.BreakageQty AS C_Brk, P.BreakageQty AS P_Brk,
+            REPLACE(REPLACE(ISNULL(IM.ItemName, N''Detail #'' + CAST(COALESCE(C.DetailsId, P.DetailsId) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS ItemNameEsc,
+            REPLACE(REPLACE(ISNULL(CPM.PalletName, N''Pallet #'' + CAST(ISNULL(C.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS C_PalName,
+            REPLACE(REPLACE(ISNULL(PPM.PalletName, N''Pallet #'' + CAST(ISNULL(P.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS P_PalName,
+            REPLACE(REPLACE(ISNULL(CLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS C_LocName,
+            REPLACE(REPLACE(ISNULL(PLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS P_LocName
+        FROM PLPair PR
+        OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = PR.HistoryId AND PalletLinkId = PR.PalletLinkId ORDER BY PkId DESC) C
+        OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = PR.PrevHistoryId AND PalletLinkId = PR.PalletLinkId ORDER BY PkId DESC) P
+        OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetails] MLD WITH (NOLOCK) WHERE MLD.MaterialLoadingDetailsId = COALESCE(C.DetailsId, P.DetailsId)) LD
+        OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetailsHistory] MLDH WITH (NOLOCK) WHERE LD.ItemMasterId IS NULL AND MLDH.MaterialLoadingDetailsId = COALESCE(C.DetailsId, P.DetailsId) ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC) LDH
+        LEFT JOIN Munim003..ItemMaster IM WITH (NOLOCK) ON IM.ItemMasterId = COALESCE(LD.ItemMasterId, LDH.ItemMasterId)
+        LEFT JOIN [dbo].[PalletMaster] CPM WITH (NOLOCK) ON CPM.PalletMasterId = C.PalletMasterId
+        LEFT JOIN [dbo].[PalletMaster] PPM WITH (NOLOCK) ON PPM.PalletMasterId = P.PalletMasterId
+        LEFT JOIN [dbo].[LocationMaster] CLM WITH (NOLOCK) ON CLM.LocationMasterId = C.LocationMasterId
+        LEFT JOIN [dbo].[LocationMaster] PLM WITH (NOLOCK) ON PLM.LocationMasterId = P.LocationMasterId
+    ),
+    PLFrags AS (
+        SELECT
+            HistoryId,
+            CASE
+                WHEN P_Pk IS NULL AND C_Pk IS NOT NULL THEN
+                    N'',{"field":"Pallet Added ('' + ItemNameEsc + N'')","oldValue":"—","newValue":"'' + C_PalName + N'' | '' + C_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), C_Load) + CASE WHEN C_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), C_Brk) ELSE N'''' END + N''"}''
+                WHEN C_Pk IS NULL AND P_Pk IS NOT NULL THEN
+                    N'',{"field":"Pallet Removed ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N'' | '' + P_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), P_Load) + CASE WHEN P_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), P_Brk) ELSE N'''' END + N''","newValue":"—"}''
+                WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL THEN
+                    ISNULL(CASE WHEN ISNULL(C_PalId, 0) <> ISNULL(P_PalId, 0) THEN N'',{"field":"Pallet ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N''","newValue":"'' + C_PalName + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_LocId, 0) <> ISNULL(P_LocId, 0) THEN N'',{"field":"Pallet Location ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + P_LocName + N''","newValue":"'' + C_LocName + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_Load, 0) <> ISNULL(P_Load, 0) THEN N'',{"field":"Pallet Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Load) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Load) + N''"}'' END, N'''')
+                    + ISNULL(CASE WHEN ISNULL(C_Brk, 0) <> ISNULL(P_Brk, 0) THEN N'',{"field":"Pallet Brk Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Brk) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Brk) + N''"}'' END, N'''')
+                ELSE N''''
+            END AS Fragment
+        FROM PLCompare
+    ),
+    PLAgg AS (
+        SELECT HistoryId, STRING_AGG(Fragment, N'''') AS AllFragments
+        FROM PLFrags
+        WHERE Fragment <> N''''
+        GROUP BY HistoryId
+    )
+    UPDATE AT
+    SET AT.ChangesJson =
+        CASE
+            WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(PA.AllFragments, 1, 1, N'''') + N'']''
+            ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, PA.AllFragments)
+        END
+    FROM #AuditTimeline AT
+    INNER JOIN PLAgg PA ON PA.HistoryId = AT.SourceId;
+
+    IF @latestHistId IS NOT NULL
+    BEGIN
+        ;WITH LivePLIds AS (
+            SELECT DISTINCT MaterialLoadingDetailsPalletLinkId AS PalletLinkId
+            FROM [dbo].[MaterialLoadingDetailsPalletLink] WITH (NOLOCK)
+            WHERE MaterialLoadingId = @referenceId
+            UNION
+            SELECT DISTINCT PalletLinkId
+            FROM #PLSnap
+            WHERE HistoryId = @latestHistId
+        ),
+        LivePLCompare AS (
+            SELECT
+                L.PalletLinkId,
+                C.MaterialLoadingDetailsPalletLinkId AS C_Pk,
+                P.PalletLinkId AS P_Pk,
+                C.PalletMasterId AS C_PalId, P.PalletMasterId AS P_PalId,
+                C.LocationMasterId AS C_LocId, P.LocationMasterId AS P_LocId,
+                ISNULL(C.LodingQty, 0) AS C_Load, ISNULL(P.LodingQty, 0) AS P_Load,
+                ISNULL(C.BreakageQty, 0) AS C_Brk, ISNULL(P.BreakageQty, 0) AS P_Brk,
+                REPLACE(REPLACE(ISNULL(IM.ItemName, N''Detail #'' + CAST(COALESCE(C.MaterialLoadingDetailsId, P.DetailsId) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS ItemNameEsc,
+                REPLACE(REPLACE(ISNULL(CPM.PalletName, N''Pallet #'' + CAST(ISNULL(C.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS C_PalName,
+                REPLACE(REPLACE(ISNULL(PPM.PalletName, N''Pallet #'' + CAST(ISNULL(P.PalletMasterId, 0) AS NVARCHAR(20))), ''\'', ''\\''), ''"'', ''\"'') AS P_PalName,
+                REPLACE(REPLACE(ISNULL(CLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS C_LocName,
+                REPLACE(REPLACE(ISNULL(PLM.LocationName, N''—''), ''\'', ''\\''), ''"'', ''\"'') AS P_LocName
+            FROM LivePLIds L
+            LEFT JOIN [dbo].[MaterialLoadingDetailsPalletLink] C WITH (NOLOCK) ON C.MaterialLoadingDetailsPalletLinkId = L.PalletLinkId
+            OUTER APPLY (SELECT TOP 1 * FROM #PLSnap WHERE HistoryId = @latestHistId AND PalletLinkId = L.PalletLinkId ORDER BY PkId DESC) P
+            OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetails] MLD WITH (NOLOCK) WHERE MLD.MaterialLoadingDetailsId = COALESCE(C.MaterialLoadingDetailsId, P.DetailsId)) LD
+            OUTER APPLY (SELECT TOP 1 ItemMasterId FROM [dbo].[MaterialLoadingDetailsHistory] MLDH WITH (NOLOCK) WHERE LD.ItemMasterId IS NULL AND MLDH.MaterialLoadingDetailsId = COALESCE(C.MaterialLoadingDetailsId, P.DetailsId) ORDER BY MLDH.MaterialLoadingDetailsHistoryId DESC) LDH
+            LEFT JOIN Munim003..ItemMaster IM WITH (NOLOCK) ON IM.ItemMasterId = COALESCE(LD.ItemMasterId, LDH.ItemMasterId)
+            LEFT JOIN [dbo].[PalletMaster] CPM WITH (NOLOCK) ON CPM.PalletMasterId = C.PalletMasterId
+            LEFT JOIN [dbo].[PalletMaster] PPM WITH (NOLOCK) ON PPM.PalletMasterId = P.PalletMasterId
+            LEFT JOIN [dbo].[LocationMaster] CLM WITH (NOLOCK) ON CLM.LocationMasterId = C.LocationMasterId
+            LEFT JOIN [dbo].[LocationMaster] PLM WITH (NOLOCK) ON PLM.LocationMasterId = P.LocationMasterId
+        ),
+        LivePLFrags AS (
+            SELECT
+                CASE
+                    WHEN P_Pk IS NULL AND C_Pk IS NOT NULL THEN
+                        N'',{"field":"Pallet Added ('' + ItemNameEsc + N'')","oldValue":"—","newValue":"'' + C_PalName + N'' | '' + C_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), C_Load) + CASE WHEN C_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), C_Brk) ELSE N'''' END + N''"}''
+                    WHEN C_Pk IS NULL AND P_Pk IS NOT NULL THEN
+                        N'',{"field":"Pallet Removed ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N'' | '' + P_LocName + N'' | Qty: '' + CONVERT(NVARCHAR(30), P_Load) + CASE WHEN P_Brk > 0 THEN N'' | Brk: '' + CONVERT(NVARCHAR(30), P_Brk) ELSE N'''' END + N''","newValue":"—"}''
+                    WHEN C_Pk IS NOT NULL AND P_Pk IS NOT NULL THEN
+                        ISNULL(CASE WHEN ISNULL(C_PalId, 0) <> ISNULL(P_PalId, 0) THEN N'',{"field":"Pallet ('' + ItemNameEsc + N'')","oldValue":"'' + P_PalName + N''","newValue":"'' + C_PalName + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_LocId, 0) <> ISNULL(P_LocId, 0) THEN N'',{"field":"Pallet Location ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + P_LocName + N''","newValue":"'' + C_LocName + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_Load, 0) <> ISNULL(P_Load, 0) THEN N'',{"field":"Pallet Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Load) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Load) + N''"}'' END, N'''')
+                        + ISNULL(CASE WHEN ISNULL(C_Brk, 0) <> ISNULL(P_Brk, 0) THEN N'',{"field":"Pallet Brk Qty ['' + C_PalName + N''] ('' + ItemNameEsc + N'')","oldValue":"'' + CONVERT(NVARCHAR(30), P_Brk) + N''","newValue":"'' + CONVERT(NVARCHAR(30), C_Brk) + N''"}'' END, N'''')
+                    ELSE N''''
+                END AS Fragment
+            FROM LivePLCompare
+        )
+        UPDATE AT
+        SET AT.ChangesJson =
+            CASE
+                WHEN AT.ChangesJson = N''[]'' THEN N''['' + STUFF(LA.AllFragments, 1, 1, N'''') + N'']''
+                ELSE STUFF(AT.ChangesJson, LEN(AT.ChangesJson), 0, LA.AllFragments)
+            END
+        FROM #AuditTimeline AT
+        CROSS JOIN (SELECT STRING_AGG(Fragment, N'''') AS AllFragments FROM LivePLFrags WHERE Fragment <> N'''') LA
+        WHERE AT.SourceId = -1 AND LA.AllFragments IS NOT NULL AND LA.AllFragments <> N'''';
+    END;
+
+    DROP TABLE IF EXISTS #PLHistSeq;
+    DROP TABLE IF EXISTS #PLSnap;
+    ';
+    END
+
     -- Return ONLY entries with actual changes (keep CREATED always)
     SET @sql += N'
     DELETE FROM #AuditTimeline
@@ -9414,7 +9626,7 @@ GO
 -- ===========================================================================
 -- Global\WMS_GetMaxDocumentNo.sql (Company + Branch + Category + Year)
 -- ===========================================================================
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetMaxDocumentNo')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_GetMaxDocumentNo')
 BEGIN
 	
 	DROP PROCEDURE WMS_GetMaxDocumentNo
@@ -9973,3 +10185,1080 @@ BEGIN
 END
 GO
 GO
+
+/* ================================================================================
+   Material Loading SP Updates (01/01/2027)
+   - WMS_MunimSalesAdviceCancellationFromMaterialLoading
+   - WMS_MaterialLoadingAdviceDetailsDataGet
+   - WMS_MaterialLoadingGet
+   ================================================================================ */
+
+-- >>>> BEGIN: WMS_MaterialLoadingAdviceDetailsDataGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingAdviceDetailsDataGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_MaterialLoadingAdviceDetailsDataGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingAdviceDetailsDataGet  8058,' ','2023-01-01','2023-07-30',37,'',7290,0,'',10053
+* PURPOSE	: For get the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingAdviceDetailsDataGet]
+(
+	@accountMasterId NUMERIC(18,0),
+	@docNo VARCHAR(100),
+	@fromDate DATE='2023-04-01',
+	@toDate DATE='2023-04-30',
+	@palletMasterId NUMERIC(18,0),
+	@batchno VARCHAR(30),
+	@itemMasterId NUMERIC(18,0),
+	@referanceBatchDetailsStockId NUMERIC(18,0),
+	@referanceType VARCHAR(100),
+	@materialLoadingId NUMERIC(18,0),
+	@materialLoadingDetailsId NUMERIC(18,0),
+	@categoryMasterId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+
+BEGIN
+	
+	
+	SET NOCOUNT ON;
+	SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	DECLARE @sqlString NVARCHAR(max) =''
+	Declare @PalletName varchar (100)
+		
+	IF @materialLoadingDetailsId > 0
+	BEGIN
+		SELECT TOP 1 @fromDate = SA.DocumentDate,@toDate = SA.DocumentDate,@materialLoadingId = MaterialLoadingId  
+		FROM Munim003..SalesAdvice sa
+		inner join Munim003..salesAdviceDetailsCalculation sdc
+		on sa.salesadviceid = sdc.SalesAdviceId
+		INNER JOIN MaterialLoadingDetails MLD
+		ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+		WHERE MLD.MaterialLoadingDetailsId = @materialLoadingDetailsId
+	END
+	
+	Select @PalletName=PalletName From PalletMaster Where PalletMasterId=@palletMasterId
+	
+	
+	IF @batchno = ''
+	BEGIN
+		SET @batchno = '%'
+	END
+		
+		CREATE TABLE #tmp
+		(
+			Id INT NOT NULL IDENTITY(1,1),
+			ItemMasterId NUMERIC(18,0),
+			BatchNo VARCHAR(30),
+			PendingQuantity NUMERIC(18,0),
+			ReferanceBatchDetailsStockId NUMERIC(18,0),
+			ReferanceType VARCHAR(100),
+			PalletMasterId NUMERIC(18,0),
+			LocationMasterId NUMERIC(18,0),
+			PalletName VARCHAR(100),
+			LocationName VARCHAR(100),
+			DocumentDetailsId NUMERIC(18,0),
+			DocumentType VARCHAR(100),
+			DivisionMasterId NUMERIC(18,0)
+		)
+
+		INSERT INTO #tmp  
+		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity 
+		AS Quantity
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SRD.LocationMasterId,'',''
+		,StockReceiptDetailsId,'StockReceipt',SR.DivisionMasterId
+		FROM StockReceipt SR
+		INNER JOIN StockReceiptDetails SRD
+		ON SRD.StockReceiptId = SR.StockReceiptId 
+		AND (SRD.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		
+		INSERT INTO #tmp  
+		SELECT LTD.ItemMasterId,
+		LTD.BatchNo ,LTD.PendingQuantity 
+		AS Quantity
+		,LTD.ReferanceBatchDetailsStockId,LTD.ReferanceType,LT.PalletMasterId,LT.ToLocationMasterId,'',''
+		,LocationTransferDetailsId,'LocationTransfer',LTD.DivisionMasterId
+		FROM LocationTransfer LT
+		INNER JOIN LocationTransferDetails LTD
+		ON LT.LocationTransferId = LTD.LocationTransferId 		
+		AND (LT.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND LTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+
+		INSERT INTO #tmp  
+		SELECT PTD.ItemMasterId,
+		PTD.BatchNo,PTD.PendingQuantity 
+		AS Quantity
+		,PTD.ReferanceBatchDetailsStockId,PTD.ReferanceType,PT.ToPalletMasterId,PT.ToLocationMasterId,'',''
+		,PalletTransferDetailsId,'PalletTransfer',PTD.DivisionMasterId
+		FROM PalletTransfer PT
+		INNER JOIN PalletTransferDetails PTD
+		ON PTD.PalletTransferId = PT.PalletTransferId 		
+		AND (PT.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End))  AND PTD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+
+		INSERT INTO #tmp  
+		SELECT  ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity  
+		AS Quantity,
+		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.ToPalletMasterId,ICD.ToLocationMasterId,'',''
+		,ItemConvertDetailsId,'ItemConvert',ICD.DivisionMasterId
+		FROM ItemConvert IC
+		INNER JOIN ItemConvertDetails  ICD 
+		ON IC.ItemConvertId = ICD.ItemConvertId
+		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
+		AND (ICD.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		AND ICD.Transactiontype='I'	
+		AND ICD.PendingQuantity > 0   
+		
+		INSERT INTO #tmp
+		SELECT SRD.ItemMasterId,SRD.BatchNo ,SRD.PendingQuantity AS Quantity
+		,SRD.ReferanceBatchDetailsStockId,SRD.ReferanceType,SRD.PalletMasterId,SRD.LocationMasterId,'',''
+		,ProdRecAtJobWorkerDetailsId,'ProdRecAtJobWorker',SR.DivisionMasterId
+		FROM ProdRecAtJobWorker SR
+		INNER JOIN ProdRecAtJobWorkerDetails SRD
+		ON SRD.ProdRecAtJobWorkerId = SR.ProdRecAtJobWorkerId
+		AND (SRD.PalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) AND SRD.PendingQuantity > 0 AND BatchNo LIKE @batchno
+		AND ItemMasterId = @itemMasterId --AND ReferanceBatchDetailsStockId = @referanceBatchDetailsStockId AND ReferanceType = @referanceType
+		
+		INSERT INTO #tmp
+		SELECT ICD.ItemMasterId,ICD.BatchNo,ICD.PendingQuantity AS Quantity,
+		ICD.ReferanceBatchDetailsStockId,ICD.ReferanceType,ICD.ToPalletMasterId,ICD.ToLocationMasterId,'',''
+		,ItemConvertProdRecAtJobWorkerDetailsId,'ItemConvertProdRecAtJobWorker',ICD.DivisionMasterId
+		FROM ItemConvertProdRecAtJobWorker IC
+		INNER JOIN ItemConvertProdRecAtJobWorkerDetails ICD on IC.ItemConvertProdRecAtJobWorkerId=ICD.ItemConvertProdRecAtJobWorkerId 
+		AND ItemMasterId = @itemMasterId AND PendingQuantity > 0  AND BatchNo LIKE @batchno
+		AND (ICD.ToPalletMasterId = @palletMasterId or 1=(Case when @palletMasterId=0 then 1 Else 0 End)) 
+		AND ICD.Transactiontype='I'	
+		AND ICD.PendingQuantity > 0 
+
+
+		--SELECT * FROM #tmp
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN StockReceiptDetails PD
+		ON P.DocumentDetailsId = PD.StockReceiptDetailsId 
+		AND P.DocumentType = 'StockReceipt'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		--SELECT * FROM #tmp
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN LocationTransferDetails PD
+		ON P.DocumentDetailsId = PD.LocationTransferDetailsId 
+		AND P.DocumentType = 'LocationTransfer'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)    
+		SELECT PD.ItemMasterId,PD.BatchNo,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN PalletTransferDetails PD
+		ON P.DocumentDetailsId = PD.PalletTransferDetailsId 
+		AND P.DocumentType = 'PalletTransfer'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ItemConvertDetails PD
+		ON P.DocumentDetailsId = PD.ItemConvertDetailsId 
+		AND P.DocumentType = 'ItemConvert'  AND PD.Transactiontype = 'I'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo ,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ProdRecAtJobWorkerDetails PD
+		ON P.DocumentDetailsId = PD.ProdRecAtJobWorkerDetailsId 
+		AND P.DocumentType = 'ProdRecAtJobWorker'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+
+		INSERT INTO #tmp(ItemMasterId,BatchNo,PendingQuantity,ReferanceBatchDetailsStockId,ReferanceType
+		,PalletMasterId,LocationMasterId,DocumentDetailsId,DocumentType,DivisionMasterId)  
+		SELECT PD.ItemMasterId,PD.BatchNo,0 AS Quantity
+		,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+		FROM 
+		MaterialLoadingDetailsPalletLink P
+		INNER JOIN ItemConvertProdRecAtJobWorkerDetails PD
+		ON P.DocumentDetailsId = PD.ItemConvertProdRecAtJobWorkerDetailsId 
+		AND P.DocumentType = 'ItemConvertProdRecAtJobWorker'  AND PD.Transactiontype = 'I'
+		AND P.MaterialLoadingId  = @materialLoadingId AND PD.PendingQuantity = 0
+		AND PD.ItemMasterId = @itemMasterId
+		AND (P.PalletMasterId = @palletMasterId OR @palletMasterId = 0)
+		AND PD.BatchNo LIKE @batchno
+		GROUP BY PD.ItemMasterId,PD.BatchNo,P.ReferanceBatchDetailsStockId,P.ReferanceType,P.PalletMasterId,P.LocationMasterId
+		,P.DocumentDetailsId,P.DocumentType,PD.DivisionMasterId
+
+		--SELECT * FROM #tmp
+
+		UPDATE #tmp SET 
+		PalletName = T2.PalletName,
+		LocationName =	T2.LocationName
+		FROM #tmp T1
+		INNER JOIN(
+		SELECT P.PalletName,L.LocationName,Id FROM #tmp T 
+		LEFT JOIN PalletMaster P
+		ON T.PalletMasterId = P.PalletMasterId
+		LEFT JOIN LocationMaster L
+		ON T.LocationMasterId = L.LocationMasterId
+		) AS T2
+		ON T1.Id = t2.Id
+	
+		SET @sqlString = 		
+		'SELECT
+		S.SalesAdviceId,
+		SD.SalesAdviceDetailsId,
+		SDC.SalesAdviceDetailsCalculationId,		
+		CategoryName + '' / '' + CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,
+		CONVERT(VARCHAR,S.DocumentDate, 105) AS AdviceDate,
+		I.ItemCode + '' - '' + I.ItemName AS ItemName,
+		SD.ItemMasterId,
+		SDC.BatchNo,
+		CURDOC.TotalDocQty - (ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0)) AS AllotedQty,
+		T.PendingQuantity + CURDOC.TotalDocQty AS PendingQty, -----wms pending	
+		CASE WHEN '+ CONVERT(VARCHAR(18),@materialLoadingDetailsId) +' > 0 
+			THEN ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedLoadingQty,0)) 
+			WHEN '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0 
+			THEN ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedQty,0)) 		
+			ELSE (SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) 
+		END AS AdviceQty, -----munim pending
+		CASE WHEN SDC.SalesAdviceDetailsCalculationId = ISNULL(MLDPL.SalesAdviceDetailsCalculationId,0) AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
+			THEN ISNULL(MLDPL.LodingQty,0)
+			ELSE 0 END AS LodingQty,
+		CASE WHEN SDC.SalesAdviceDetailsCalculationId = ISNULL(MLDPL.SalesAdviceDetailsCalculationId,0) AND '+ CONVERT(VARCHAR(18),@materialLoadingId) +' > 0
+			THEN ISNULL(MLDPL.BreakageQty,0) 
+			ELSE 0 END AS BreakageQty,
+		CASE WHEN T.PendingQuantity < SDC.PendingQuantity THEN T.PendingQuantity ELSE ((SDC.Quantity-SDC.CancelledQuantity) - ISNULL(TEMQTY.SavedLoadingQty,0)) END AS ValidQty,-- NOT USED
+		T.PalletName,
+		T.LocationName,
+		T.PalletMasterId,
+		T.LocationMasterId,
+		T.DocumentDetailsId,
+		T.DocumentType,
+		T.DivisionMasterId, 
+		REPLACE(SDC.TableName,''BatchDetails'','''') AS ReferanceType,
+		SDC.ReferenceId AS ReferanceBatchDetailsStockId,
+		ISNULL(MLDPL.MaterialLoadingDetailsPalletLinkId,0) AS MaterialLoadingDetailsPalletLinkId,
+		ISNULL(MLDPL.MaterialLoadingDetailsId,0) AS MaterialLoadingDetailsId,
+		ISNULL(MLDPL.MaterialLoadingId,0) AS MaterialLoadingId,
+		(ISNULL(MLDPL.LodingQty,0) + ISNULL(MLDPL.BreakageQty,0) ) AS PreQuantity
+		FROM Munim003..SalesAdvice S
+		INNER JOIN  Munim003..SalesAdviceDetails SD
+		ON S.SalesAdviceId = SD.SalesAdviceId'
+		IF @accountMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND PartyAccountMasterId = ' + CONVERT(VARCHAR(18),@accountMasterId) + ''
+		END
+		IF LEN(@docNo) > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND DocumentNo = ''' + @docNo + ''''
+		END
+		IF @categoryMasterId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' AND S.CategoryMasterId = ' + CONVERT(VARCHAR(18),@categoryMasterId) + ''
+		END
+		SET @sqlString =  @sqlString + '
+		AND S.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' 
+		AND S.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) + '''
+		AND ItemMasterId = '+ CONVERT(VARCHAR(18),@itemMasterId) +'		
+		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
+		LEFT JOIN (
+					SELECT 
+					 SalesAdviceDetailsCalculationId
+					,SUM(LodingQty + BreakageQty) AS SavedQty
+					,SUM(LodingQty) as SavedLoadingQty
+					,SUM(CASE WHEN MaterialLoadingId='+ CONVERT(VARCHAR(18),@materialLoadingId) +' THEN (LodingQty) ELSE 0 END) AS CurrDocSavedQty
+					,SUM(CASE WHEN MaterialLoadingdetailsId='+ CONVERT(VARCHAR(18),@materialLoadingDetailsId) +' THEN LodingQty ELSE 0 END) AS CurrDocSavedLoadingQty
+					FROM MaterialLoadingdetails					 
+					GROUP BY SalesAdviceDetailsCalculationId
+				  ) AS TEMQTY ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		AND SDC.ReferenceId > 0 --AND SDC.PendingQuantity > 0
+		INNER JOIN #tmp T ON SDC.ReferenceId = T.ReferanceBatchDetailsStockId 
+		AND REPLACE(SDC.TableName,''BatchDetails'','''') COLLATE DATABASE_DEFAULT = T.ReferanceType COLLATE DATABASE_DEFAULT
+		--ON SD.ItemMasterId = T.ItemMasterId AND T.BatchNo = SDC.BatchNo
+		OUTER APPLY (
+			SELECT ISNULL(SUM(ISNULL(LodingQty,0) + ISNULL(BreakageQty,0)), 0) AS TotalDocQty
+			FROM MaterialLoadingDetailsPalletLink
+			WHERE DocumentDetailsId = T.DocumentDetailsId
+			AND DocumentType COLLATE DATABASE_DEFAULT = T.DocumentType COLLATE DATABASE_DEFAULT
+			AND MaterialLoadingId = '+ CONVERT(VARCHAR(18),@materialLoadingId) +'
+		) AS CURDOC
+		LEFT JOIN(
+			SELECT 
+				MAX(MLDPL.MaterialLoadingDetailsPalletLinkId) AS MaterialLoadingDetailsPalletLinkId,
+				MAX(MLDPL.MaterialLoadingDetailsId) AS MaterialLoadingDetailsId,
+				MAX(MLDPL.MaterialLoadingId) AS MaterialLoadingId,
+				MLD.SalesAdviceDetailsCalculationId,
+				MLDPL.DocumentDetailsId,
+				MLDPL.DocumentType,
+				SUM(ISNULL(MLDPL.LodingQty,0)) AS LodingQty,
+				SUM(ISNULL(MLDPL.BreakageQty,0)) AS BreakageQty
+				FROM MaterialLoadingDetails MLD
+				INNER JOIN MaterialLoadingDetailsPalletLink MLDPL
+				ON MLD.MaterialLoadingDetailsId = MLDPL.MaterialLoadingDetailsId
+				WHERE MLD.MaterialLoadingId='+ CONVERT(VARCHAR(18),@materialLoadingId) +'
+				GROUP BY MLD.SalesAdviceDetailsCalculationId, MLDPL.DocumentDetailsId, MLDPL.DocumentType
+		) AS MLDPL
+		ON MLDPL.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId 
+		AND MLDPL.DocumentDetailsId = T.DocumentDetailsId 
+		AND MLDPL.DocumentType COLLATE DATABASE_DEFAULT = T.DocumentType COLLATE DATABASE_DEFAULT				
+		LEFT JOIN Munim003..CategoryMaster C
+		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..DivisionMaster D
+		ON S.DivisionMasterId = D.DivisionMasterId
+		LEFT JOIN Munim003..ItemMaster I
+		ON SD.ItemMasterId = I.ItemMasterId
+		WHERE '
+		IF @materialLoadingDetailsId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedLoadingQty,0))  > 0 ' 
+		END
+		ELSE IF  @materialLoadingId > 0
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0) + ISNULL(TEMQTY.CurrDocSavedQty,0))  > 0 ' 
+		END
+		ELSE 
+		BEGIN
+			SET @sqlString =  @sqlString + ' ((SDC.Quantity-SDC.CancelledQuantity)- ISNULL(TEMQTY.SavedLoadingQty,0)) > 0 ' 
+		END
+		SET @sqlString =  @sqlString + ' ORDER BY SDC.SalesAdviceDetailsCalculationId'
+		
+
+
+
+	
+		--PRINT (substring (@sqlString,1,4000))
+		--PRINT (substring (@sqlString,4001,8000))
+		EXEC (@sqlString)
+	
+
+	SET NOCOUNT OFF
+	SET XACT_ABORT OFF
+
+END
+GO
+-- <<<< END: WMS_MaterialLoadingAdviceDetailsDataGet.sql <<<<
+
+-- >>>> BEGIN: WMS_MaterialLoadingGet.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingGet')
+BEGIN
+	
+	DROP PROCEDURE WMS_MaterialLoadingGet
+
+END
+GO
+/*******************************************************************
+* PROCEDURE	: WMS_MaterialLoadingGet
+* PURPOSE	: For get the MaterialLoading records 
+* REMARKS	: 
+* CREATED ON: 24.04.2023
+* AUTHOR	:Nisargi Patel
+********************************************************************/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [WMS_MaterialLoadingGet]
+(
+	@Fromdate date='2021-04-01',
+	@todate date='2023-12-30',
+	@palletMasterId NUMERIC(18,0)=0,
+	@locationMasterId NUMERIC(18,0)=0,
+	@partyAccountMasterId NUMERIC(18,0)=0,
+	@companyMasterId NUMERIC(18,0)=0,
+	@branchGodownMasterId NUMERIC(18,0)=0,
+	@PageNumber INT = NULL,
+	@PageSize INT = NULL,
+	@SearchText NVARCHAR(100) = NULL,
+	@SortColumn VARCHAR(50) = 'DocumentDate',
+	@SortDirection VARCHAR(4) = 'DESC',
+	@TotalRecords INT = 0 OUTPUT
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	
+	SET NOCOUNT ON;    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+	BEGIN
+		IF @PageNumber < 1 SET @PageNumber = 1;
+		IF @PageSize < 1 SET @PageSize = 25;
+		IF @PageSize > 200 SET @PageSize = 200;
+
+		DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+		DECLARE @SearchPattern NVARCHAR(102) = CASE WHEN NULLIF(LTRIM(RTRIM(@SearchText)), '') IS NOT NULL
+													THEN '%' + LTRIM(RTRIM(@SearchText)) + '%'
+													ELSE NULL END;
+
+		CREATE TABLE #PageHeaders
+		(
+			MaterialLoadingId    NUMERIC(18,0) PRIMARY KEY,
+			DocumentNo           INT,
+			DocumentDate         DATE,
+			BranchGodownMasterId NUMERIC(18,0),
+			PartyAccountMasterId NUMERIC(18,0),
+			TotalCount           INT
+		);
+
+		SELECT
+			SR.MaterialLoadingId,
+			SR.DocumentNo,
+			SR.DocumentDate,
+			SR.BranchGodownMasterId,
+			SR.PartyAccountMasterId,
+			ISNULL(GM.GodownName, '') AS BranchName,
+			ISNULL(AM.AccountName, '') AS AccountName
+		INTO #Filtered
+		FROM dbo.MaterialLoading SR WITH (NOLOCK)
+		LEFT JOIN Munim003..GodownMaster GM  WITH (NOLOCK) ON SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN Munim003..AccountMaster AM WITH (NOLOCK) ON SR.PartyAccountMasterId = AM.AccountMasterId
+		WHERE SR.CompanyMasterId      = @companyMasterId
+		  AND SR.BranchGodownMasterId = @branchGodownMasterId
+		  AND (@Fromdate IS NULL OR SR.DocumentDate >= @Fromdate)
+		  AND (@todate   IS NULL OR SR.DocumentDate <= @todate)
+		  AND (@partyAccountMasterId = 0 OR SR.PartyAccountMasterId = @partyAccountMasterId)
+		  AND (@SearchPattern IS NULL OR (
+				CAST(SR.DocumentNo AS NVARCHAR(20)) LIKE @SearchPattern
+			 OR GM.GodownName  LIKE @SearchPattern
+			 OR AM.AccountName LIKE @SearchPattern
+			 OR EXISTS (
+					SELECT 1
+					FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
+					INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC WITH (NOLOCK) ON SDC.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+					INNER JOIN Munim003..SalesAdviceDetails SD WITH (NOLOCK) ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+					INNER JOIN Munim003..SalesAdvice S WITH (NOLOCK) ON S.SalesAdviceId = SD.SalesAdviceId
+					LEFT JOIN Munim003..CategoryMaster C WITH (NOLOCK) ON C.CategoryMasterId = S.CategoryMasterId
+					LEFT JOIN Munim003..AccountMaster AM2 WITH (NOLOCK) ON AM2.AccountMasterId = S.PartyAccountMasterId
+					WHERE MLD.MaterialLoadingId = SR.MaterialLoadingId
+					  AND (
+							(ISNULL(C.CategoryName, '') + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo)) LIKE @SearchPattern
+						 OR AM2.AccountName LIKE @SearchPattern
+					  )
+			 )
+		  ))
+		OPTION (RECOMPILE);
+
+		SELECT @TotalRecords = COUNT(1) FROM #Filtered;
+
+		IF @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty', 'TotalBreakageQty')
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				F.MaterialLoadingId, F.DocumentNo, F.DocumentDate,
+				F.BranchGodownMasterId, F.PartyAccountMasterId, @TotalRecords
+			FROM #Filtered F
+			LEFT JOIN (
+				SELECT
+					MLD.MaterialLoadingId,
+					ISNULL(SUM(MLD.LodingQty), 0)   AS TotalLodingQty,
+					ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty
+				FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
+				INNER JOIN #Filtered F2 ON F2.MaterialLoadingId = MLD.MaterialLoadingId
+				GROUP BY MLD.MaterialLoadingId
+			) Q ON Q.MaterialLoadingId = F.MaterialLoadingId
+			ORDER BY
+				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalLodingQty, 0)   END ASC,
+				CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalLodingQty, 0)   END DESC,
+				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(Q.TotalBreakageQty, 0) END ASC,
+				CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(Q.TotalBreakageQty, 0) END DESC,
+				F.MaterialLoadingId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+		ELSE
+		BEGIN
+			INSERT INTO #PageHeaders
+			SELECT
+				MaterialLoadingId, DocumentNo, DocumentDate,
+				BranchGodownMasterId, PartyAccountMasterId, @TotalRecords
+			FROM #Filtered
+			ORDER BY
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'ASC'  THEN DocumentNo END ASC,
+				CASE WHEN @SortColumn = 'DocumentNo'   AND @SortDirection = 'DESC' THEN DocumentNo END DESC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'ASC'  THEN DocumentDate END ASC,
+				CASE WHEN @SortColumn = 'DocumentDate' AND @SortDirection = 'DESC' THEN DocumentDate END DESC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'ASC'  THEN BranchName END ASC,
+				CASE WHEN @SortColumn = 'BranchName'   AND @SortDirection = 'DESC' THEN BranchName END DESC,
+				CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'ASC'  THEN AccountName END ASC,
+				CASE WHEN @SortColumn = 'AccountName'  AND @SortDirection = 'DESC' THEN AccountName END DESC,
+				MaterialLoadingId DESC
+			OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY
+			OPTION (RECOMPILE);
+		END
+
+		SELECT
+			PH.MaterialLoadingId,
+			SR1.CustomerName AS Accountname,
+			PH.DocumentNo,
+			CONVERT(VARCHAR(10), PH.DocumentDate, 105) AS DocumentDate,
+			SR1.AdviceNo,
+			SR1.AdviceDate,
+			ISNULL(SR1.UsedQuantity, 0)     AS UsedQuantity,
+			ISNULL(SR1.TotalLodingQty, 0)   AS TotalAdviceQty,
+			ISNULL(SR1.TotalLodingQty, 0)   AS TotalLodingQty,
+			ISNULL(SR1.TotalBreakageQty, 0) AS TotalBreakageQty,
+			GM.GodownName AS BranchName,
+			DM.DivisionName
+		FROM #PageHeaders PH
+		LEFT JOIN Munim003..GodownMaster GM WITH (NOLOCK) ON PH.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN
+		(
+			SELECT
+				MLD.MaterialLoadingId,
+				ISNULL(SUM(MLD.LodingQty), 0)   AS TotalLodingQty,
+				ISNULL(SUM(MLD.BreakageQty), 0) AS TotalBreakageQty,
+				ISNULL(SUM(Tmp.AdviceQty), 0)   AS TotalAdviceQty,
+				MAX(Tmp.AdviceNo)               AS AdviceNo,
+				MAX(Tmp.AdviceDate)             AS AdviceDate,
+				MAX(MLD.DivisionMasterId)       AS DivisionMasterId,
+				SUM(CASE WHEN Tmp.ReferenceId = mld1.ReferanceBatchDetailsStockId AND Tmp.PendingQuantity > 0 THEN 0 ELSE MLD.LodingQty END) AS UsedQuantity,
+				MAX(Tmp.CustomerName)           AS CustomerName
+			FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
+			INNER JOIN #PageHeaders P ON P.MaterialLoadingId = MLD.MaterialLoadingId
+			LEFT JOIN (
+				SELECT DISTINCT ReferanceBatchDetailsStockId, MaterialLoadingDetailsId
+				FROM dbo.MaterialLoadingDetailsPalletLink WITH (NOLOCK)
+			) mld1 ON MLD.MaterialLoadingDetailsId = mld1.MaterialLoadingDetailsId
+			LEFT JOIN
+			(
+				SELECT
+					C.CategoryName + ' / ' + CONVERT(VARCHAR(18), S.DocumentNo) AS AdviceNo,
+					CONVERT(VARCHAR(10), S.DocumentDate, 105) AS AdviceDate,
+					SDC.SalesAdviceDetailsCalculationId,
+					SDC.ReferenceId,
+					am.AccountName AS CustomerName,
+					(SDC.Quantity + SDC.CancelledQuantity) AS AdviceQty,
+					SDC.PendingQuantity
+				FROM Munim003..SalesAdvice S WITH (NOLOCK)
+				INNER JOIN Munim003..SalesAdviceDetails SD WITH (NOLOCK) ON S.SalesAdviceId = SD.SalesAdviceId
+				INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC WITH (NOLOCK) ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId
+				LEFT JOIN Munim003..CategoryMaster C WITH (NOLOCK) ON S.CategoryMasterId = C.CategoryMasterId
+				LEFT JOIN Munim003..AccountMaster am WITH (NOLOCK) ON S.PartyAccountMasterId = am.AccountMasterId
+			) AS Tmp ON Tmp.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId
+			GROUP BY MLD.MaterialLoadingId
+		) SR1 ON SR1.MaterialLoadingId = PH.MaterialLoadingId
+		LEFT JOIN Munim003..DivisionMaster DM WITH (NOLOCK) ON SR1.DivisionMasterId = DM.DivisionMasterId
+		ORDER BY
+			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'ASC'  THEN PH.DocumentNo END ASC,
+			CASE WHEN @SortColumn = 'DocumentNo'                          AND @SortDirection = 'DESC' THEN PH.DocumentNo END DESC,
+			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'ASC'  THEN PH.DocumentDate END ASC,
+			CASE WHEN @SortColumn = 'DocumentDate'                        AND @SortDirection = 'DESC' THEN PH.DocumentDate END DESC,
+			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'ASC'  THEN GM.GodownName END ASC,
+			CASE WHEN @SortColumn = 'BranchName'                          AND @SortDirection = 'DESC' THEN GM.GodownName END DESC,
+			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'ASC'  THEN SR1.CustomerName END ASC,
+			CASE WHEN @SortColumn = 'AccountName'                         AND @SortDirection = 'DESC' THEN SR1.CustomerName END DESC,
+			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalLodingQty, 0) END ASC,
+			CASE WHEN @SortColumn IN ('TotalAdviceQty', 'TotalLodingQty') AND @SortDirection = 'DESC' THEN ISNULL(SR1.TotalLodingQty, 0) END DESC,
+			CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'ASC'  THEN ISNULL(SR1.TotalBreakageQty, 0) END ASC,
+			CASE WHEN @SortColumn = 'TotalBreakageQty'                    AND @SortDirection = 'DESC' THEN ISNULL(SR1.TotalBreakageQty, 0) END DESC,
+			PH.MaterialLoadingId DESC;
+
+		SELECT
+			ISNULL(SUM(MLD.LodingQty), 0)   AS totalAdviceQty,
+			ISNULL(SUM(MLD.LodingQty), 0)   AS totalLodingQty,
+			ISNULL(SUM(MLD.BreakageQty), 0) AS totalBreakageQty
+		FROM dbo.MaterialLoadingDetails MLD WITH (NOLOCK)
+		INNER JOIN #Filtered F ON F.MaterialLoadingId = MLD.MaterialLoadingId;
+
+		DROP TABLE #Filtered;
+		DROP TABLE #PageHeaders;
+		SET NOCOUNT OFF;
+		RETURN;
+	END
+
+	DECLARE @sqlString NVARCHAR(max) =''
+
+	SET @sqlString = '
+		SELECT 
+		SR.MaterialLoadingId
+		--,AM.AccountName
+		,sr1.customername as Accountname
+		,SR.DocumentNo
+		,CONVERT(VARCHAR,SR.DocumentDate, 105) AS DocumentDate
+		,AdviceNo
+		,AdviceDate
+		,Usedquantity AS UsedQuantity
+		,TotalLodingQty AS TotalAdviceQty
+		,TotalLodingQty
+		,TotalBreakageQty
+		,GM.GodownName AS BranchName
+		,DM.DivisionName
+		FROM MaterialLoading SR With (Nolock)
+		LEFT JOIN Munim003..GodownMaster GM
+		ON  SR.BranchGodownMasterId = GM.GodownMasterId
+		LEFT JOIN  ( 
+		SELECT  
+		ISNULL(SUM(LodingQty),0) AS TotalLodingQty, ISNULL(SUM(BreakageQty),0) AS TotalBreakageQty
+		, ISNULL(SUM(AdviceQty),0) AS TotalAdviceQty
+		,MaterialLoadingId,MAX(TMP.AdviceNo) AS AdviceNo,MAX(TMP.AdviceDate) AS AdviceDate,MAX(DivisionMasterId) AS DivisionMasterId
+		, sum(case when tmp.ReferenceId=mld1.ReferanceBatchDetailsStockId and pendingQuantity>0  then 0 else LodingQty end) as UsedQuantity
+		,max(tmp.CustomerName) as CustomerName
+		FROM MaterialLoadingDetails MLD
+		left join (select distinct ReferanceBatchDetailsStockId,MaterialLoadingDetailsId from MaterialLoadingDetailsPalletLink )mld1 on mld.MaterialLoadingDetailsId=mld1.MaterialLoadingDetailsId
+		LEFT JOIN
+		(
+			SELECT CategoryName + '' / '' + CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo,
+			CONVERT(VARCHAR,DocumentDate, 105) AS AdviceDate,SalesAdviceDetailsCalculationId,sdc.ReferenceId
+			,am.accountname as CustomerName
+			,(SDC.Quantity+SDC.CancelledQuantity) AS AdviceQty
+			,(sdc.pendingQuantity)pendingQuantity
+			FROM Munim003..SalesAdvice S
+			INNER JOIN  Munim003..SalesAdviceDetails SD
+			ON S.SalesAdviceId = SD.SalesAdviceId
+			INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+			ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId 
+			LEFT JOIN Munim003..CategoryMaster C
+			ON S.CategoryMasterId = C.CategoryMasterId
+			LEFT JOIN Munim003..AccountMaster am
+			ON S.PartyAccountMasterId = am.accountMasterId
+		) AS Tmp ON 
+		Tmp.SalesAdviceDetailsCalculationId = MLD.SalesAdviceDetailsCalculationId 
+			GROUP BY MaterialLoadingId
+		)SR1
+		ON SR1.MaterialLoadingId = SR.MaterialLoadingId		
+		LEFT JOIN Munim003..DivisionMaster DM
+		ON SR1.DivisionMasterId = DM.DivisionMasterId
+		LEFT JOIN Munim003..AccountMaster AM
+		ON SR.PartyAccountMasterId = AM.AccountMasterId
+		WHERE  
+		SR.CompanyMasterId = ' +  CONVERT(VARCHAR(18),@companyMasterId) +' AND
+		SR.BranchGodownMasterId = ' +  CONVERT(VARCHAR(18),@branchGodownMasterId) +' AND
+		SR.DocumentDate >=''' + CONVERT(VARCHAR(18),@Fromdate) + ''' AND
+		SR.DocumentDate <=''' + CONVERT(VARCHAR(18),@todate) +''''
+
+		IF @partyAccountMasterId > 0
+		BEGIN
+		SET @sqlString = @sqlString + '
+		AND SR.PartyAccountMasterId = ' +  CONVERT(VARCHAR(18),@partyAccountMasterId) 
+		END
+		
+		
+		EXEC (@sqlString)
+
+	SET NOCOUNT OFF
+
+END
+GO
+-- <<<< END: WMS_MaterialLoadingGet.sql <<<<
+
+-- >>>> BEGIN: WMS_MunimSalesAdviceCancellationFromMaterialLoading.sql >>>>
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MunimSalesAdviceCancellationFromMaterialLoading')
+BEGIN
+	DROP PROCEDURE WMS_MunimSalesAdviceCancellationFromMaterialLoading
+END
+GO
+SET ANSI_NULLS, QUOTED_IDENTIFIER ON
+GO
+Create Proc [dbo].[WMS_MunimSalesAdviceCancellationFromMaterialLoading]
+(
+ @MaterialLoadingId numeric (18,0)
+,@MaterialLoadingDetailsId numeric (18,0)
+)
+As
+Begin
+	
+	SET NOCOUNT ON;
+    SET XACT_ABORT ON    
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	--Begin Tran 
+	--rollback
+	--Declare @MaterialLoadingId numeric (18,0)=1357
+	--Declare @MaterialLoadingDetailsId numeric (18,0)=8954
+	Declare @SalesAdviceDetailsCalculationId numeric (18,0)
+	Declare @SalesAdviceDetailsId numeric (18,0)
+	Declare @SalesOrderDetailsId numeric (18,0)
+	Declare @ShortCloseQuantity numeric (18,3)
+	Declare @InwardTableName varchar (100)
+	Declare @InwardBatchDetailsStockId numeric (18,0)
+	Declare @CompanyMasterId numeric (18,0)
+	Declare @BranchGodownMasterId numeric (18,0)
+	Declare @DivisionMasterId numeric (18,0)
+	Declare @CategoryMasterId numeric (18,0)
+	Declare @PartyAccountMasterId numeric (18,0)
+	Declare @EntryDateTime datetime
+	Declare @EntryComputer varchar (25)
+	Declare @EntryUserMasterId numeric (18,0)
+	Declare @EntryDepartmentMasterId numeric (18,0)
+	Declare @EntryVersion varchar (25)
+	Declare @SalesAdviceCancellationId numeric (18,0)
+	Declare @SalesAdviceCancellationDetailsId numeric (18,0)
+	Declare @SalesAdviceCancellationBatchWiseDetailsId numeric (18,0)
+	Declare @Inward_UpdateQuery varchar (max)
+	Declare @SADC_UpdateQuery varchar (max)
+	Declare @SAD_UpdateQuery varchar (max)
+	Declare @SOD_UpdateQuery varchar (max)
+
+
+	Declare @DocumentDate date
+	Declare @YearId int
+	Declare @DocumentNo int 
+	Declare @l_Condition varchar (Max)
+
+
+
+	CREATE TABLE #TempMaxDocumentNo
+	(
+		DocumentNo int
+	)
+
+
+	Select 
+		 @SalesAdviceDetailsCalculationId=MLD.SalesAdviceDetailsCalculationId
+		,@SalesAdviceCancellationBatchWiseDetailsId=ISNULL(SACBWD.SalesAdviceCancellationBatchWiseDetailsId,0)
+		,@ShortCloseQuantity=MLD.ShortCloseQty
+		,@CompanyMasterId=ML.CompanyMasterId
+		,@BranchGodownMasterId=ML.BranchGodownMasterId
+		,@DivisionMasterId=MLD.DivisionMasterId
+		,@DocumentDate=ML.DocumentDate 
+		,@EntryComputer='WMS'
+		,@EntryDateTime=ML.EntryDateTime
+		,@EntryUserMasterId=ML.EntryUserMasterId
+	From WMS..MaterialLoadingDetails MLD
+	Inner Join WMS..MaterialLoading ML on MLD.MaterialLoadingId=ML.MaterialLoadingId
+	Left Join Munim003..SalesAdviceCancellationBatchWiseDetails SACBWD on MLD.SalesAdviceCancellationBatchWiseDetailsId=SACBWD.SalesAdviceCancellationBatchWiseDetailsId
+	Where 
+	MaterialLoadingDetailsId=@MaterialLoadingDetailsId
+
+	Select 
+		 @InwardTableName=SADC.TableName
+		,@InwardBatchDetailsStockId=SADC.ReferenceId 
+		,@SalesAdviceDetailsId=SAD.SalesAdviceDetailsId
+		,@SalesOrderDetailsId=SAD.SalesOrderDetailsId
+		,@EntryDepartmentMasterId=SA.EntryDepartmentMasterId
+		,@EntryVersion=SA.EntryVersion
+		,@PartyAccountMasterId=SA.PartyAccountMasterId
+	From Munim003..SalesAdviceDetailsCalculation SADC
+	Inner Join Munim003..SalesAdviceDetails SAD on SADC.SalesAdviceDetailsId=SAD.SalesAdviceDetailsId
+	Inner Join Munim003..SalesAdvice SA on SADC.SalesAdviceId=SA.SalesAdviceId
+	Where 
+	SalesAdviceDetailsCalculationId=@SalesAdviceDetailsCalculationId
+
+	Select 
+		 @SalesAdviceCancellationId=SACBWD.SalesAdviceCancellationId
+		,@SalesAdviceCancellationDetailsId=Max(Case when SACD.SalesAdviceDetailsId=@SalesAdviceDetailsId Then SACBWD.SalesAdviceCancellationDetailsId Else 0 End)
+	From MaterialLoadingDetails MLD
+	Inner Join Munim003..SalesAdviceCancellationBatchWiseDetails SACBWD on MLD.SalesAdviceCancellationBatchWiseDetailsId=SACBWD.SalesAdviceCancellationBatchWiseDetailsId
+	Inner Join Munim003..SalesAdviceCancellationDetails SACD on SACBWD.SalesAdviceCancellationDetailsId=SACD.SalesAdviceCancellationDetailsId
+	Where 
+	MLD.MaterialLoadingId=@MaterialLoadingId
+	Group by
+	SACBWD.SalesAdviceCancellationId
+
+	Set @CategoryMasterId=(Select CategoryMasterId From Munim003..CategoryMaster Where ApplicableFormId=369 and CategoryName ='Auto Delink')		
+
+	Set @YearId=(Select MAX(YearId) From Munim003..CompanyGroupChild Where CompanyMasterId=@CompanyMasterId and OpeningDate<=@DocumentDate and ClosingDate>=@DocumentDate)
+
+	SET @l_Condition = ('CompanyMasterId = '+ convert (varchar(20),@CompanyMasterId) + ' AND BranchGodownMasterId = ' + convert (varchar(20),@BranchGodownMasterId ) + ' AND CategoryMasterId = '+convert (varchar(20),@CategoryMasterId )+' AND YearID ='+convert (varchar(20),@YearId )+'')
+
+				
+	--Print (@CompanyMasterId)
+	--Print (@BranchGodownMasterId)
+	--Print (@DocumentDate)
+	--Print (@CategoryMasterId)
+	--Print (@YearId)
+	--Print (@l_Condition)
+
+	TrunCate Table #TempMaxDocumentNo
+
+	INSERT INTO #TempMaxDocumentNo		
+	EXEC Munim003..CMSP_GetorSetDocumentNo 1,'SalesAdviceCancellation',@l_Condition,0,0,1
+
+	Set @DocumentNo=(Select DocumentNo From #TempMaxDocumentNo)
+
+DECLARE @tranStarted BIT = 0;
+IF @@TRANCOUNT = 0
+BEGIN
+	Begin Tran
+	SET @tranStarted = 1;
+END
+Begin Try
+	
+	If @SalesAdviceCancellationBatchWiseDetailsId=0 and @ShortCloseQuantity>0
+	Begin
+	
+		
+		If ISNULL(@SalesAdviceCancellationId,0)=0 
+		Begin 
+			
+			--Print('Header Insert')
+			
+			Insert into Munim003..SalesAdviceCancellation
+			(
+				 CompanyMasterId
+				,DivisionMasterId
+				,BranchGodownMasterId
+				,CategoryMasterId
+				,PartyAccountMasterId
+				,LoginDetailsTransactionId
+				,SourceFormId
+				,DocumentDate
+				,DocumentNo
+				,ReferenceDate
+				,ReferenceNo
+				,AuthorizationRequired
+				,SpecialNote
+				,YearId
+				,AmendNo
+				,AmendDate
+				,AmendReason
+				,EntryDateTime
+				,EntryComputer
+				,EntryUserMasterId
+				,EntryDepartmentMasterId
+				,EntryVersion
+				,EditDateTime
+				,EditComputer
+				,EditUserMasterId
+				,EditDepartmentMasterId
+				,EditVersion
+				,CommonSerialId
+				,isDigitalSignatureRequired
+			)
+			Select 
+				 @CompanyMasterId
+				,@DivisionMasterId
+				,@BranchGodownMasterId
+				,@CategoryMasterId as CategoryMasterId
+				,@PartyAccountMasterId
+				,0 as LoginDetailsTransactionId
+				,369 as SourceFormId
+				,Convert(Date,GetDate()) as DocumentDate
+				,@DocumentNo as DocumentNo
+				,Convert(Date,GetDate()) as ReferenceDate
+				,'' as ReferenceNo
+				,0 as AuthorizationRequired
+				,'' as SpecialNote
+				,@YearId as YearId
+				,0 as AmendNo
+				,null as AmendDate
+				,'' as AmendReason
+				,@EntryDateTime as EntryDateTime
+				,@EntryComputer as EntryComputer
+				,@EntryUserMasterId as EntryUserMasterId
+				,@EntryDepartmentMasterId as EntryDepartmentMasterId
+				,@EntryVersion as EntryVersion
+				,null as EditDateTime
+				,'' as EditComputer
+				,0 as EditUserMasterId
+				,0 as EditDepartmentMasterId
+				,'' as EditVersion
+				,0 as CommonSerialId 
+				,0 as isDigitalSignatureRequired
+
+			SET @SalesAdviceCancellationId = ( SELECT SCOPE_IDENTITY() AS [SCOPE_IDENTITY()] )
+			
+			Insert into Munim003..SalesAdviceCancellationTerms values (@SalesAdviceCancellationId,'','')
+		
+		End 
+
+		
+		If Isnull(@SalesAdviceCancellationDetailsId,0)=0
+		Begin
+		
+			--Print('Details Insert')
+			--Print(@SalesAdviceCancellationDetailsId)
+			
+			Insert Into Munim003..SalesAdviceCancellationDetails 
+			(
+				 SalesAdviceCancellationId
+				,SalesAdviceDetailsId
+				,SalesOrderDetailsId
+				,SerialNo
+				,AdviceCancelledQuantity
+				,CancelledFreeQuantity
+				,CancelledAdditionalFreeQuantity
+				,CancelledClaimQuantity
+				,CancellationReason
+				,Remarks
+				,AmendNo
+				,TransactionMode
+				,Unit
+				,ExcessCancelQuantity
+			)
+			
+			Select 
+				 @SalesAdviceCancellationId as SalesAdviceCancellationId
+				,@SalesAdviceDetailsId
+				,@SalesOrderDetailsId
+				,0 as SerialNo
+				,@ShortCloseQuantity as AdviceCancelledQuantity
+				,0 as CancelledFreeQuantity
+				,0 as CancelledAdditionalFreeQuantity
+				,0 as CancelledClaimQuantity
+				,'Auto Delink and Cancelled From WMS' as CancellationReason
+				,'' as Remarks
+				,SA.AmendNo
+				,SADC.TransactionMode
+				,SADC.Unit
+				,0 as ExcessCancelQuantity 
+			From Munim003..SalesAdviceDetailsCalculation SADC
+			Inner Join Munim003..SalesAdvice SA on SADC.SalesAdviceId=SA.SalesAdviceId
+			Where SalesAdviceDetailsCalculationId=@SalesAdviceDetailsCalculationId
+			
+
+			SET @SalesAdviceCancellationDetailsId = ( SELECT SCOPE_IDENTITY() AS [SCOPE_IDENTITY()] ) 
+			
+			----Print ('06_SalesAdviceCancellationDetails Insert End')
+			
+		End
+		Else
+		Begin
+		
+			--Print('Details Update')
+			--Print(@SalesAdviceCancellationDetailsId)
+			Update SADC Set SADC.AdviceCancelledQuantity=SADC.AdviceCancelledQuantity+@ShortCloseQuantity From  Munim003..SalesAdviceCancellationDetails  SADC  Where SalesAdviceCancellationDetailsId=@SalesAdviceCancellationDetailsId
+		
+
+		End
+		
+		
+		----Batch Details Insert
+		Insert into Munim003..SalesAdviceCancellationBatchWiseDetails	
+		(
+			 SalesAdviceCancellationDetailsId
+			,SalesAdviceCancellationId
+			,SalesAdviceDetailsCalculationId
+			,SerialNo
+			,AdviceCancelledQuantity
+			,CancelledFreeQuantity
+			,CancelledAdditionalFreeQuantity
+			,CancelledClaimQuantity
+			,TransactionMode
+			,Unit
+			,Remarks
+		)		
+		Select 
+			 @SalesAdviceCancellationDetailsId
+			,@SalesAdviceCancellationId
+			,SADC.SalesAdviceDetailsCalculationId
+			,0 as SerialNo
+			,@ShortCloseQuantity as AdviceCancelledQuantity
+			,0 as CancelledFreeQuantity
+			,0 as CancelledAdditionalFreeQuantity
+			,0 as CancelledClaimQuantity
+			,SADC.TransactionMode
+			,SADC.Unit
+			,'MaterialLoadingDetailsId='+CONVERT(varchar(20),@MaterialLoadingDetailsId) as Remarks 
+		From Munim003..SalesAdviceDetailsCalculation SADC
+		Inner Join Munim003..SalesAdvice SA on SADC.SalesAdviceId=SA.SalesAdviceId
+		Where SalesAdviceDetailsCalculationId=@SalesAdviceDetailsCalculationId
+
+		SET @SalesAdviceCancellationBatchWiseDetailsId = ( SELECT SCOPE_IDENTITY() AS [SCOPE_IDENTITY()] ) 
+
+		Set @Inward_UpdateQuery='Update BDS Set BDS.AllotedAvailableQuantity=AllotedAvailableQuantity-'+CONVERT(varchar(20),@ShortCloseQuantity)+' From Munim003..'+@InwardTableName+'Stock as BDS Where BDS.'+@InwardTableName+'StockId='+CONVERT(varchar(20),@InwardBatchDetailsStockId)+''
+
+		Set @SADC_UpdateQuery='Update SADC Set SADC.PendingQuantity=SADC.PendingQuantity-'+CONVERT(varchar(20),@ShortCloseQuantity)+',SADC.CancelledQuantity=SADC.CancelledQuantity+'+CONVERT(varchar(20),@ShortCloseQuantity)+' From Munim003..SalesAdviceDetailsCalculation SADC Where SADC.SalesAdviceDetailsCalculationId='+CONVERT(varchar(20),@SalesAdviceDetailsCalculationId)+''
+
+		Set @SAD_UpdateQuery='Update SAD Set SAD.PendingQuantity=SAD.PendingQuantity-'+CONVERT(varchar(20),@ShortCloseQuantity)+',SAD.CancelledQuantity=SAD.CancelledQuantity+'+CONVERT(varchar(20),@ShortCloseQuantity)+' From Munim003..SalesAdviceDetails SAD Where SAD.SalesAdviceDetailsId='+CONVERT(varchar(20),@SalesAdviceDetailsId)+''
+
+		Set @SOD_UpdateQuery='Update SOD Set SOD.PendingQuantity=SOD.PendingQuantity+'+CONVERT(varchar(20),@ShortCloseQuantity)+' From Munim003..SalesOrderDetails SOD Where SOD.SalesOrderDetailsId='+CONVERT(varchar(20),@SalesOrderDetailsId)+''
+		
+		Update WMS..MaterialLoadingDetails Set SalesAdviceCancellationBatchWiseDetailsId=@SalesAdviceCancellationBatchWiseDetailsId Where MaterialLoadingDetailsId=@MaterialLoadingDetailsId
+		
+		--Print (@Inward_UpdateQuery)
+		--Print (@SADC_UpdateQuery)
+		--Print (@SAD_UpdateQuery)
+		--Print (@SOD_UpdateQuery)
+
+		Exec (@Inward_UpdateQuery)
+		Exec (@SADC_UpdateQuery)
+		Exec (@SAD_UpdateQuery)
+		Exec (@SOD_UpdateQuery)
+
+	End
+
+	IF @tranStarted = 1
+		Commit
+
+	--Print ('Commit')
+	
+End Try
+
+Begin Catch
+
+	IF @tranStarted = 1 AND @@TRANCOUNT > 0
+		rollback
+
+	--Print ('rollback')
+	;THROW
+
+End Catch	
+
+IF OBJECT_ID('tempdb..#TempMaxDocumentNo') IS NOT NULL
+	Drop Table #TempMaxDocumentNo
+
+    SET NOCOUNT OFF
+    SET XACT_ABORT OFF
+
+
+End
+GO
+-- <<<< END: WMS_MunimSalesAdviceCancellationFromMaterialLoading.sql <<<<

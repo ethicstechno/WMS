@@ -228,6 +228,7 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
           const d = res.data
           const rows = (d.itemTransferDetails || []).map((r) => ({
             ...r,
+            shortClose: Boolean(r.shortClose) || Number(r.shortCloseQty ?? 0) > 0,
             preBreakageQty: Number(r.breakageQty ?? 0),
             materialLoadingDetailsPalletLink: (r.materialLoadingDetailsPalletLink || []).map((lnk) => {
               const savedQty = Number(lnk.materialLoadingDetailsPalletLinkId || 0) > 0
@@ -1200,7 +1201,6 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
               )
             })
           const adviceTarget = round3(Number(activeParent?.adviceQty ?? adviceRows[0]?.adviceQty ?? 0))
-          const allotedTotal = round3(adviceRows.reduce((s, r) => s + Number(r.allotedQty ?? 0), 0))
           const availTotal = round3(adviceRows.reduce((s, r) => s + Number(r.pendingQty ?? 0), 0))
           const preservedLinks = getPreservedLinks(adviceRows)
           const preservedLoading = round3(preservedLinks.reduce((s, r) => s + Number(r.lodingQty ?? 0), 0))
@@ -1233,7 +1233,7 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
                 </div>
               )}
 
-              <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+              <div className="max-h-[48vh] overflow-auto rounded-xl border border-slate-200/90 dark:border-slate-800 sm:max-h-[60vh]">
                 <ResponsiveDetailTable
                   controller="MaterialLoadingPalletAllocation"
                   rows={filteredAdviceRows.map(({ row, idx }) => ({ row, origIdx: idx }))}
@@ -1317,8 +1317,6 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
                       align: 'right',
                       headerClassName: 'w-24 whitespace-nowrap',
                       cellClassName: 'w-24 tabular-nums whitespace-nowrap',
-                      footerClassName: 'tabular-nums',
-                      footer: () => adviceTarget.toFixed(3),
                       render: (a) => Number(a.adviceQty ?? 0).toFixed(3),
                     },
                     {
@@ -1327,8 +1325,6 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
                       align: 'right',
                       headerClassName: 'w-24 whitespace-nowrap',
                       cellClassName: 'w-24 tabular-nums whitespace-nowrap',
-                      footerClassName: 'tabular-nums',
-                      footer: () => allotedTotal.toFixed(3),
                       render: (a) => Number(a.allotedQty ?? 0).toFixed(3),
                     },
                     {
@@ -1418,6 +1414,17 @@ export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = 
                   </span>
                 </div>
                 <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+                  {isEdit && numericId > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setHistoryOpen(true)}
+                      title="Audit History"
+                      className="mr-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:text-white sm:mr-0"
+                    >
+                      <img src={APP_ICONS.activity} alt="" className="h-3.5 w-3.5 object-contain" />
+                      <span>History</span>
+                    </button>
+                  )}
                   <WmsButton variant="secondary" onClick={() => setAdviceModalOpen(false)}>
                     Cancel
                   </WmsButton>

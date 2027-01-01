@@ -93,7 +93,8 @@
         "fieldCaption": "Total Advice Qty",
         "displayOrder": 8,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "totalLodingQty",
@@ -102,7 +103,8 @@
         "fieldCaption": "Total Loading Qty",
         "displayOrder": 9,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       },
       {
         "controlName": "totalBreakageQty",
@@ -111,7 +113,8 @@
         "fieldCaption": "Total Breakage Qty",
         "displayOrder": 10,
         "isVisible": true,
-        "isEditable": false
+        "isEditable": false,
+        "isSortable": true
       }
     ],
     "ADD": [
