@@ -60,10 +60,7 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuer = true,
         ValidateAudience = true,
         ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        // Grace period after token expiry to tolerate minor server clock differences
-        ClockSkew = TimeSpan.FromMinutes(builder.Configuration.GetValue<int?>("Jwt:ClockSkewMinutes")
-            ?? throw new InvalidOperationException("Configuration key 'Jwt:ClockSkewMinutes' is not configured."))
+        ValidateIssuerSigningKey = true
     };
 
     options.Events = new JwtBearerEvents
