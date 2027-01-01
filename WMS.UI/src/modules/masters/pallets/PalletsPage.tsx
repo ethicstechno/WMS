@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { PalletEditPage } from './PalletEditPage'
 import { DataTable, Column } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { RowActions } from '../../../common/RowActions'
@@ -18,7 +19,7 @@ interface PalletRow extends Record<string, unknown> {
 }
 
 export function PalletsPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
 
   const list = usePagedList<PalletRow>({
@@ -61,7 +62,8 @@ export function PalletsPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -71,13 +73,13 @@ export function PalletsPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="pallets"
-        onAdd={hasPermission('Pallet', 'add') ? () => navigate('/masters/pallets/new') : undefined}
+        onAdd={hasPermission('Pallet', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
-        onRowClick={(row) => navigate(`/masters/pallets/${row.palletMasterId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.palletMasterId)}
         actions={(row) => (
           <RowActions
             onQr={() => handleQr(row)}
-            onEdit={hasPermission('Pallet', 'edit') ? () => navigate(`/masters/pallets/${row.palletMasterId}`) : undefined}
+            onEdit={hasPermission('Pallet', 'edit') ? () => formMode.openEdit(row.palletMasterId) : undefined}
             onDelete={hasPermission('Pallet', 'delete') ? () => handleDelete(row) : undefined}
           />
         )}
@@ -85,5 +87,15 @@ export function PalletsPage() {
 
       <QrPreviewModal preview={qrPreview} onClose={closeQrPreview} />
     </div>
+    {formMode.isFormOpen && (
+      <PalletEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { UserEditPage } from './UserEditPage'
 import { DataTable, Column } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { RowActions } from '../../../common/RowActions'
@@ -19,7 +20,7 @@ interface UserRow extends Record<string, unknown> {
 }
 
 export function UsersPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
 
   const list = usePagedList<UserRow>({
@@ -53,7 +54,8 @@ export function UsersPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -63,16 +65,26 @@ export function UsersPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="users"
-        onAdd={hasPermission('User', 'add') ? () => navigate('/masters/users/new') : undefined}
+        onAdd={hasPermission('User', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
-        onRowClick={(row) => navigate(`/masters/users/${row.userMasterId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.userMasterId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('User', 'edit') ? () => navigate(`/masters/users/${row.userMasterId}`) : undefined}
+            onEdit={hasPermission('User', 'edit') ? () => formMode.openEdit(row.userMasterId) : undefined}
             onDelete={hasPermission('User', 'delete') ? () => handleDelete(row) : undefined}
           />
         )}
       />
     </div>
+    {formMode.isFormOpen && (
+      <UserEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

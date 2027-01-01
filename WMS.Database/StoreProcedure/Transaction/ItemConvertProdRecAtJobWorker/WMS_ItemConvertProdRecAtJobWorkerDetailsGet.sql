@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsGet
@@ -30,10 +30,15 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT IC.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	SELECT IC.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FromPalletName,
 	ISNULL(PM1.PalletName,'') ToPalletName,IC1.UsedQuantity
 	FROM ItemConvertProdRecAtJobWorker IC
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = IC.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = IC.BranchGodownMasterId
 	LEFT JOIN LocationMaster LM ON IC.FromLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON IC.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON IC.FROMPalletMasterId = PM.PalletMasterId

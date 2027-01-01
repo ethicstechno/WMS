@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
@@ -54,7 +55,7 @@ const RIGHT_COLS: { key: RightField; label: string }[] = [
 const rowKey = (r: Pick<RoleDetailRow, 'menuType' | 'formId'>) =>
   `${(r.menuType || 'M').trim().toUpperCase()}:${r.formId}`
 
-export function UserRoleEditPage() {
+export function UserRoleEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
@@ -214,7 +215,8 @@ export function UserRoleEditPage() {
         userRoleDetails: rights,
       })
       if (res.code === 200) {
-        navigate('/masters/user-roles', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/masters/user-roles', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save user role.' })
       }
@@ -240,7 +242,7 @@ export function UserRoleEditPage() {
             isViewOnly={isViewOnly}
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
-            onCancel={() => navigate('/masters/user-roles')}
+            onCancel={() => (onClose ? onClose() : navigate('/masters/user-roles'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">

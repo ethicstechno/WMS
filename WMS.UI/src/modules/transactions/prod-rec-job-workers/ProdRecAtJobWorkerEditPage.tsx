@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
@@ -97,7 +98,7 @@ const emptyLookups: Lookups = {
   batchStatuses: [],
 }
 
-export function ProdRecAtJobWorkerEditPage() {
+export function ProdRecAtJobWorkerEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
@@ -708,7 +709,8 @@ export function ProdRecAtJobWorkerEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.PROD_REC_JOB_WORKERS, payload)
       if (res.code === 200) {
-        navigate('/transactions/prod-rec-job-workers', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/transactions/prod-rec-job-workers', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save receipt.' })
       }
@@ -735,7 +737,7 @@ export function ProdRecAtJobWorkerEditPage() {
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
-            onCancel={() => navigate('/transactions/prod-rec-job-workers')}
+            onCancel={() => (onClose ? onClose() : navigate('/transactions/prod-rec-job-workers'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">

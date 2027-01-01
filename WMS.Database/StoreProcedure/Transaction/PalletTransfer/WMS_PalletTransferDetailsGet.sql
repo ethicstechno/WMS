@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_PalletTransferDetailsGet
@@ -30,10 +30,15 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
 	
-	SELECT PT.*,ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	SELECT PT.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(PM.PalletName,'') FROMPalletName,
 	ISNULL(PM1.PalletName,'') ToPalletName,PT1.UsedQuantity
 	FROM PalletTransfer PT
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = PT.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = PT.BranchGodownMasterId
 	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId

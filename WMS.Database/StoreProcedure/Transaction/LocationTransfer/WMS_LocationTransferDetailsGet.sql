@@ -1,4 +1,4 @@
-﻿IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsGet')
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsGet')
 BEGIN
 	
 	DROP PROCEDURE WMS_LocationTransferDetailsGet
@@ -31,11 +31,15 @@ BEGIN
 
 	
 	SELECT LT.*,ISNULL(GM.GodownName,'') GodownName,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
 	ISNULL(LM1.LocationName,'') ToLocationName,
 	ISNULL(LM.LocationName,'') CurrentLocationName,
 	ISNULL(PM.PalletName,'') PalletName,LT1.UsedQuantity
 	FROM LocationTransfer LT
 	LEFT JOIN  Munim003..GodownMaster GM ON LT.GodownMasterId=GM.GodownMasterId
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = LT.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = LT.BranchGodownMasterId
 	LEFT JOIN LocationMaster LM ON LT.CurrentLocationMasterId = LM.LocationMasterId
 	LEFT JOIN LocationMaster LM1 ON LT.ToLocationMasterId = LM1.LocationMasterId
 	LEFT JOIN PalletMaster PM ON LT.PalletMasterId = PM.PalletMasterId

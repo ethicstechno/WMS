@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { LocationTransferEditPage } from './LocationTransferEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -30,7 +31,7 @@ interface LocationTransferRow extends Record<string, unknown> {
 }
 
 export function LocationTransfersPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
   const [palletFilterId, setPalletFilterId] = useState(0)
   const [palletFilterName, setPalletFilterName] = useState('')
@@ -113,7 +114,8 @@ export function LocationTransfersPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -123,7 +125,7 @@ export function LocationTransfersPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="location-transfers"
-        onAdd={hasPermission('LocationTransfer', 'add') ? () => navigate('/transactions/location-transfers/new') : undefined}
+        onAdd={hasPermission('LocationTransfer', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -168,10 +170,10 @@ export function LocationTransfersPage() {
             />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/location-transfers/${row.locationTransferId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.locationTransferId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('LocationTransfer', 'edit') ? () => navigate(`/transactions/location-transfers/${row.locationTransferId}`) : undefined}
+            onEdit={hasPermission('LocationTransfer', 'edit') ? () => formMode.openEdit(row.locationTransferId) : undefined}
             onDelete={hasPermission('LocationTransfer', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
@@ -191,5 +193,15 @@ export function LocationTransfersPage() {
         onScan={handleQrScan}
       />
     </div>
+    {formMode.isFormOpen && (
+      <LocationTransferEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
@@ -33,7 +34,7 @@ const emptyForm: LocationForm = {
   deActivated: false,
 }
 
-export function LocationEditPage() {
+export function LocationEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { getFormId } = useAuth()
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
@@ -103,7 +104,8 @@ export function LocationEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.LOCATIONS, form)
       if (res.code === 200) {
-        navigate('/masters/locations', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/masters/locations', { replace: true })
       } else if (res.code === 302) {
         setAlert({ type: 'warning', message: 'Location already exists.' })
       } else {
@@ -131,29 +133,29 @@ export function LocationEditPage() {
             isViewOnly={isViewOnly}
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
-            onCancel={() => navigate('/masters/locations')}
+            onCancel={() => (onClose ? onClose() : navigate('/masters/locations'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">
-          <CollapsibleCard title={sectionTitle}>
-            <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-              <DynamicFormFields
-                controller="Location"
-                mode={formMode}
-                form={form as unknown as Record<string, unknown>}
-                formId={getFormId('Location')}
-                errors={fieldErrors}
-                lookupLabels={{ godownMasterId: form.godownName || '' }}
-                readOnlyFields={isEdit || codeReadOnly ? { locationCode: true } : undefined}
-                disabledFields={{ godownMasterId: Boolean(form.allowDelete) }}
-                defaultMaxLength={{ locationCode: 10, locationName: 50 }}
-                onChange={(field, value) => {
-                  setForm((prev) => ({ ...prev, [field]: value }))
-                  clearFieldError(field)
-                }}
-              />
-            </div>
-          </CollapsibleCard>
+            <CollapsibleCard title={sectionTitle}>
+              <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+                <DynamicFormFields
+                  controller="Location"
+                  mode={formMode}
+                  form={form as unknown as Record<string, unknown>}
+                  formId={getFormId('Location')}
+                  errors={fieldErrors}
+                  lookupLabels={{ godownMasterId: form.godownName || '' }}
+                  readOnlyFields={isEdit || codeReadOnly ? { locationCode: true } : undefined}
+                  disabledFields={{ godownMasterId: Boolean(form.allowDelete) }}
+                  defaultMaxLength={{ locationCode: 10, locationName: 50 }}
+                  onChange={(field, value) => {
+                    setForm((prev) => ({ ...prev, [field]: value }))
+                    clearFieldError(field)
+                  }}
+                />
+              </div>
+            </CollapsibleCard>
 
           </fieldset>
         </>

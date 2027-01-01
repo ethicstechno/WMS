@@ -9499,3 +9499,477 @@ BEGIN
 
 END
 GO
+
+-- =====================================================================
+-- Added 01/01/2027: Transaction DetailsGet SPs
+-- (Added CompanyName & BranchGodownName LEFT JOINs)
+-- =====================================================================
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_LocationTransferDetailsGet')
+BEGIN
+	DROP PROCEDURE WMS_LocationTransferDetailsGet
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [WMS_LocationTransferDetailsGet]
+(
+	@locationTransferId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	SELECT LT.*,ISNULL(GM.GodownName,'') GodownName,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(LM.LocationName,'') CurrentLocationName,
+	ISNULL(PM.PalletName,'') PalletName,LT1.UsedQuantity
+	FROM LocationTransfer LT
+	LEFT JOIN  Munim003..GodownMaster GM ON LT.GodownMasterId=GM.GodownMasterId
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = LT.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = LT.BranchGodownMasterId
+	LEFT JOIN LocationMaster LM ON LT.CurrentLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON LT.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON LT.PalletMasterId = PM.PalletMasterId
+	LEFT JOIN  (
+		SELECT
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,LocationTransferId
+		FROM LocationTransferDetails
+		GROUP BY LocationTransferId
+		)LT1
+		ON LT1.LocationTransferId = LT.LocationTransferId
+	WHERE LT.LocationTransferId = @locationTransferId
+
+	SELECT DISTINCT (PreTable.PendingQuantity + LTD.Quantity) AS PendingQuantity,LTD.*,IM.ItemName ,
+	LTD.Quantity - LTD.PendingQuantity AS UsedQuantity,
+	LTD.Quantity AS PreQuantity,DM.DivisionName
+	FROM LocationTransferDetails LTD
+	INNER JOIN Munim003..DivisionMaster DM
+	ON LTD.DivisionMasterId = DM.DivisionMasterId
+	INNER JOIN	Munim003..ItemMaster IM
+	ON LTD.ItemMasterId=IM.ItemMasterId
+	LEFT JOIN
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType
+		FROM ItemConvertDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = LTD.DocumentDetailsId AND PreTable.DocumentType = LTD.DocumentType
+	WHERE LocationTransferId = @locationTransferId
+
+	SET NOCOUNT OFF
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_PalletTransferDetailsGet')
+BEGIN
+	DROP PROCEDURE WMS_PalletTransferDetailsGet
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [WMS_PalletTransferDetailsGet]
+(
+	@palletTransferId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	SELECT PT.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') FROMPalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,PT1.UsedQuantity
+	FROM PalletTransfer PT
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = PT.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = PT.BranchGodownMasterId
+	LEFT JOIN LocationMaster LM ON PT.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON PT.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON PT.FROMPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON PT.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN  (
+		SELECT
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,PalletTransferId
+		FROM PalletTransferDetails
+		GROUP BY PalletTransferId
+	)PT1
+	ON PT1.PalletTransferId = PT.PalletTransferId
+	WHERE PT.PalletTransferId = @palletTransferId
+
+	SELECT
+	DISTINCT
+	DM.DivisionName,ISNULL((PreTable.PendingQuantity + PTD.Quantity),0) AS PendingQuantity
+	,PTD.*
+	,IM.ItemName
+	,PTD.Quantity - PTD.PendingQuantity AS UsedQuantity
+	,PTD.Quantity AS PreQuantity,PreTable.PendingQuantity AS PreDocumentPendingQuantity
+	FROM PalletTransferDetails PTD
+	INNER JOIN	Munim003..ItemMaster IM
+	ON PTD.ItemMasterId=IM.ItemMasterId
+	INNER JOIN Munim003..DivisionMaster DM
+	ON PTD.DivisionMasterId = DM.DivisionMasterId
+	LEFT JOIN
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType
+		FROM ItemConvertDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = PTD.DocumentDetailsId AND PreTable.DocumentType = PTD.DocumentType
+	WHERE PalletTransferId = @palletTransferId
+
+	SET NOCOUNT OFF
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertDetailsGet')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertDetailsGet
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [WMS_ItemConvertDetailsGet]
+(
+	@itemConvertId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	SELECT IC.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') FromPalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,IC1.UsedQuantity
+	FROM ItemConvert IC
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = IC.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = IC.BranchGodownMasterId
+	LEFT JOIN LocationMaster LM ON IC.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON IC.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON IC.FROMPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON IC.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN
+	(
+		SELECT
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,ItemConvertId
+		FROM ItemConvertDetails WHERE TransactionType = 'I'
+		GROUP BY ItemConvertId
+	)IC1
+	ON IC1.ItemConvertId = IC.ItemConvertId
+	WHERE IC.ItemConvertId = @itemConvertId
+
+	SELECT DISTINCT
+	IM.ItemMasterId,
+	IM.ItemName,
+	ICD.ItemConvertId,
+	ICD.PendingQuantity AS ActualPendingQuantity,
+	ICD.Unit,ICD.BatchNo,ICD.Quantity,
+	ICD.ItemConvertDetailsId,
+	ICD.ReferanceBatchDetailsStockId,
+	ICD.ReferanceType,
+	ICD.DocumentDetailsId,
+	ICD.DocumentType,
+	ICD.DivisionMasterId,
+	DM.DivisionName,
+	ICD.Remarks,
+	(PreTable.PendingQuantity + ICD.Quantity) AS PendingQuantity,
+	PreTable.PendingQuantity AS PreDocumentPendingQuantity,
+	IM1.ItemMasterId AS ToItemMasterId,
+	IM1.ItemName AS ToItemName,
+	ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity,
+	ICD.Quantity AS PreQuantity,
+	ICD2.BatchNo AS InwardBatchNo,
+	ICD2.Quantity AS InwardQuantity,
+	ICD2.Unit AS InwardUnit,
+	ISNULL(LM.LocationName,'') LocationName,
+	ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') PalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,
+	ICD.FromLocationMasterId AS LocationMasterId,
+	ICD.ToLocationMasterId,
+	ICD.FromPalletMasterId AS PalletMasterId,
+	ICD.ToPalletMasterId
+	FROM ItemConvert SR With (Nolock)
+	INNER JOIN  ItemConvertDetails ICD
+	ON SR.ItemConvertId=ICD.ItemConvertId AND ICD.Transactiontype='O'
+	INNER JOIN Munim003..DivisionMaster DM
+	ON ICD.DivisionMasterId = DM.DivisionMasterId
+	LEFT JOIN LocationMaster LM ON ICD.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON ICD.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON ICD.FromPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON ICD.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN Munim003..ItemMaster IM
+	ON ICD.ItemMasterId = IM.ItemMasterId
+	LEFT JOIN  ItemConvertDetails ICD2
+	ON SR.ItemConvertId=ICD2.ItemConvertId AND ICD2.Transactiontype='I' AND ICD2.ParentItemConvertDetailsId = ICD.ItemConvertDetailsId
+	LEFT JOIN Munim003..ItemMaster IM1
+	ON ICD2.ItemMasterId = IM1.ItemMasterId
+	LEFT JOIN
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvert' AS DocumentType
+		FROM ItemConvertDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = ICD.DocumentDetailsId AND PreTable.DocumentType = ICD.DocumentType
+	WHERE SR.ItemConvertId = @itemConvertId
+
+	SET NOCOUNT OFF
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_ItemConvertProdRecAtJobWorkerDetailsGet')
+BEGIN
+	DROP PROCEDURE WMS_ItemConvertProdRecAtJobWorkerDetailsGet
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [WMS_ItemConvertProdRecAtJobWorkerDetailsGet]
+(
+	@itemConvertProdRecAtJobWorkerId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+	SELECT IC.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') FromLocationName,ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') FromPalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,IC1.UsedQuantity
+	FROM ItemConvertProdRecAtJobWorker IC
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = IC.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = IC.BranchGodownMasterId
+	LEFT JOIN LocationMaster LM ON IC.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON IC.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON IC.FROMPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON IC.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN
+	(
+		SELECT
+		ISNULL(SUM(Quantity),0) - ISNULL(SUM(PendingQuantity),0) AS UsedQuantity
+		,ItemConvertProdRecAtJobWorkerId
+		FROM ItemConvertProdRecAtJobWorkerDetails WHERE TransactionType = 'I'
+		GROUP BY ItemConvertProdRecAtJobWorkerId
+	)IC1
+	ON IC1.ItemConvertProdRecAtJobWorkerId = IC.ItemConvertProdRecAtJobWorkerId
+	WHERE IC.ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
+
+	SELECT DISTINCT
+	IM.ItemMasterId,
+	IM.ItemName,
+	ICD.ItemConvertProdRecAtJobWorkerId,
+	ICD.PendingQuantity AS ActualPendingQuantity,
+	ICD.Unit,ICD.BatchNo,ICD.Quantity,
+	ICD.ItemConvertProdRecAtJobWorkerDetailsId,
+	ICD.ReferanceBatchDetailsStockId,
+	ICD.ReferanceType,
+	ICD.DocumentDetailsId,
+	ICD.DocumentType,
+	ICD.DivisionMasterId,
+	DM.DivisionName,
+	ICD.Remarks,
+	(ISNULL(PreTable.PendingQuantity,0) + ISNULL(ICD.Quantity,0)) AS PendingQuantity,
+	ISNULL(PreTable.PendingQuantity,0) AS PreDocumentPendingQuantity,
+	IM1.ItemMasterId AS ToItemMasterId,
+	IM1.ItemName AS ToItemName,
+	ICD2.Quantity - ICD2.PendingQuantity AS UsedQuantity,
+	ICD.Quantity AS PreQuantity,
+	ICD2.BatchNo AS InwardBatchNo,
+	ICD2.Quantity AS InwardQuantity,
+	ICD2.Unit AS InwardUnit,
+	ISNULL(LM.LocationName,'') LocationName,
+	ISNULL(LM1.LocationName,'') ToLocationName,
+	ISNULL(PM.PalletName,'') PalletName,
+	ISNULL(PM1.PalletName,'') ToPalletName,
+	ICD.FromLocationMasterId AS LocationMasterId,
+	ICD.ToLocationMasterId,
+	ICD.FromPalletMasterId AS PalletMasterId,
+	ICD.ToPalletMasterId
+	FROM ItemConvertProdRecAtJobWorker SR With (Nolock)
+	INNER JOIN  ItemConvertProdRecAtJobWorkerDetails ICD
+	ON SR.ItemConvertProdRecAtJobWorkerId=ICD.ItemConvertProdRecAtJobWorkerId AND ICD.Transactiontype='O'
+	INNER JOIN Munim003..DivisionMaster DM
+	ON ICD.DivisionMasterId = DM.DivisionMasterId
+	LEFT JOIN LocationMaster LM ON ICD.FromLocationMasterId = LM.LocationMasterId
+	LEFT JOIN LocationMaster LM1 ON ICD.ToLocationMasterId = LM1.LocationMasterId
+	LEFT JOIN PalletMaster PM ON ICD.FromPalletMasterId = PM.PalletMasterId
+	LEFT JOIN PalletMaster PM1 ON ICD.ToPalletMasterId = PM1.PalletMasterId
+	LEFT JOIN Munim003..ItemMaster IM
+	ON ICD.ItemMasterId = IM.ItemMasterId
+	LEFT JOIN  ItemConvertProdRecAtJobWorkerDetails ICD2
+	ON SR.ItemConvertProdRecAtJobWorkerId=ICD2.ItemConvertProdRecAtJobWorkerId AND ICD2.Transactiontype='I' AND ICD2.ParentItemConvertProdRecAtJobWorkerDetailsId = ICD.ItemConvertProdRecAtJobWorkerDetailsId
+	LEFT JOIN Munim003..ItemMaster IM1
+	ON ICD2.ItemMasterId = IM1.ItemMasterId
+	LEFT JOIN
+	(
+		SELECT StockReceiptDetailsId AS DocumentDetailsId,PendingQuantity,'StockReceipt' AS DocumentType
+		FROM StockReceiptDetails
+		UNION
+		SELECT LocationTransferDetailsId AS DocumentDetailsId,PendingQuantity ,'LocationTransfer' AS DocumentType
+		FROM LocationTransferDetails
+		UNION
+		SELECT PalletTransferDetailsId AS DocumentDetailsId,PendingQuantity,'PalletTransfer' AS DocumentType
+		FROM PalletTransferDetails
+		UNION
+		SELECT ItemConvertProdRecAtJobWorkerDetailsId AS DocumentDetailsId,PendingQuantity,'ItemConvertProdRecAtJobWorker' AS DocumentType
+		FROM ItemConvertProdRecAtJobWorkerDetails
+	) AS PreTable
+	ON PreTable.DocumentDetailsId = ICD.DocumentDetailsId AND PreTable.DocumentType = ICD.DocumentType
+	WHERE SR.ItemConvertProdRecAtJobWorkerId = @itemConvertProdRecAtJobWorkerId
+
+	SET NOCOUNT OFF
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.objects WHERE type = 'P' AND name='WMS_MaterialLoadingDetailsGet')
+BEGIN
+	DROP PROCEDURE WMS_MaterialLoadingDetailsGet
+END
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [WMS_MaterialLoadingDetailsGet]
+(
+	@materialLoadingId NUMERIC(18,0)
+)
+WITH ENCRYPTION
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+	DECLARE @fromDate date,
+	@toDate date,
+	@docNo VARCHAR(100)
+
+	SELECT DISTINCT ISNULL(SalesAdviceId,0) AS SalesAdviceId,SDC.AdviceNo as DocNo,ML.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
+	ISNULL(LM.LocationName,'') LocationName,
+	ISNULL(SDC.PartyAccountName,'') PartyAccountName
+	,SDC.CategoryMasterId
+	,ISNULL(SDC.CategoryName,'') AS CategoryName
+	FROM MaterialLoading ML
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = ML.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = ML.BranchGodownMasterId
+	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
+	LEFT JOIN MaterialLoadingDetails MLD ON ML.MaterialLoadingId = MLD.MaterialLoadingId
+	LEFT JOIN
+	(
+		SELECT DISTINCT S.SalesAdviceId,
+		DocumentNo,DocumentDate,S.DivisionMasterId,SalesAdviceDetailsCalculationId,ReferenceId,PendingQuantity
+		,AM.AccountName AS PartyAccountName,S.CategoryMasterId,ISNULL(C.CategoryName,'') AS CategoryName,CONVERT(VARCHAR(18),DocumentNo) AS AdviceNo
+		FROM  Munim003..SalesAdvice S
+		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+		ON S.SalesAdviceId = SDC.SalesAdviceId  AND SDC.ReferenceId > 0
+		LEFT JOIN Munim003..CategoryMaster C
+		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..AccountMaster AM
+			ON S.PartyAccountMasterId = AM.AccountMasterId
+	)SDC
+	ON MLD.SalesAdviceDetailsCalculationId= SDC.SalesAdviceDetailsCalculationId
+	WHERE ML.MaterialLoadingId = @materialLoadingId
+
+	SELECT @fromDate = FromDate,@toDate = ToDate,@docNo = DocNo
+	FROM MaterialLoading
+	WHERE MaterialLoadingId = @materialLoadingId
+
+	SELECT S.SalesAdviceId,SD.SalesAdviceDetailsId,MaterialLoadingId,MaterialLoadingDetailsId,SD.ItemMasterId,LodingQty,BreakageQty,
+		SD.Unit,SDC.BatchNo,SDC.SalesAdviceDetailsCalculationId,D.DivisionName,S.DivisionMasterId,ItemName
+		,((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0))   AS AdviceQty,
+		 CategoryName + ' / ' + CONVERT(VARCHAR(18),DocumentNo) AS DocNo,AM.AccountName AS PartyAccountName
+		 ,CONVERT(VARCHAR(18),S.DocumentNo) AS AdviceNo,S.CategoryMasterId,SDC.ReferenceId AS ReferanceBatchDetailsStockId,
+		REPLACE(SDC.TableName,'BatchDetails','') AS ReferanceType,ShortCloseQty,CASE WHEN ShortCloseQty > 0 THEN 1 ELSE 0 END AS ShortClose
+		FROM  Munim003..SalesAdvice S
+		INNER JOIN Munim003..SalesAdviceDetails SD
+		ON S.SalesAdviceId = SD.SalesAdviceId
+		INNER JOIN Munim003..SalesAdviceDetailsCalculation SDC
+		ON SD.SalesAdviceDetailsId = SDC.SalesAdviceDetailsId  AND SDC.ReferenceId > 0
+		AND DocumentDate<= @toDate AND DocumentDate > = @fromDate AND DocumentNo = @docNo
+		LEFT JOIN
+		(
+			SELECT MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId,SUM(LodingQty) AS LodingQty , SUM(BreakageQty) AS BreakageQty,ISNULL(ShortCloseQty,0) AS ShortCloseQty
+			FROM MaterialLoadingdetails
+			WHERE MaterialLoadingId = @materialLoadingId
+			GROUP BY MaterialLoadingId,MaterialLoadingDetailsId,SalesAdviceDetailsCalculationId,ShortCloseQty
+		) AS ML
+		ON SDC.SalesAdviceDetailsCalculationId = ML.SalesAdviceDetailsCalculationId
+		LEFT JOIN Munim003..ItemMaster I
+		ON SD.ItemMasterId = I.ItemMasterId
+		LEFT JOIN Munim003..CategoryMaster C
+		ON S.CategoryMasterId = C.CategoryMasterId
+		LEFT JOIN Munim003..AccountMaster AM
+		ON S.PartyAccountMasterId = AM.AccountMasterId
+		LEFT JOIN Munim003..DivisionMaster D
+		ON S.DivisionMasterId = D.DivisionMasterId
+		LEFT JOIN (
+		SELECT SalesAdviceDetailsCalculationId,SUM(LodingQty) AS SavedQty
+		FROM MaterialLoadingdetails
+		GROUP BY SalesAdviceDetailsCalculationId
+		) AS TEMQTY
+		ON TEMQTY.SalesAdviceDetailsCalculationId = SDC.SalesAdviceDetailsCalculationId
+		WHERE ((SDC.Quantity-SDC.CancelledQuantity+ ISNULL(LodingQty,0)) - ISNULL(SavedQty,0)) > 0
+
+	SELECT MLDPL.*,PalletName,LocationName
+	FROM MaterialLoadingDetailsPalletLink MLDPL
+	INNER JOIN PalletMaster P
+	ON MLDPL.PalletMasterId = P.PalletMasterId
+	INNER JOIN LocationMaster L
+	ON MLDPL.LocationMasterId = L.LocationMasterId
+	WHERE MLDPL.MaterialLoadingId = @materialLoadingId
+
+	SET NOCOUNT OFF
+END
+GO
+GO

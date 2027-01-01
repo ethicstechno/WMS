@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
@@ -107,7 +108,7 @@ interface MaterialLoadingForm {
 const linkKey = (r: AdviceDetailRow, fallbackCalcId = 0) =>
   `${r.documentDetailsId || 0}|${r.documentType || ''}|${r.referanceBatchDetailsStockId || 0}|${r.referanceType || ''}|${r.palletMasterId || 0}|${r.locationMasterId || 0}|${r.salesAdviceDetailsCalculationId || fallbackCalcId || 0}`
 
-export function MaterialLoadingEditPage() {
+export function MaterialLoadingEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
@@ -836,7 +837,10 @@ export function MaterialLoadingEditPage() {
         ...header,
         itemTransferDetailsJson: JSON.stringify(payloadRows),
       })
-      if (res.code === 200) navigate('/transactions/material-loadings', { replace: true })
+      if (res.code === 200) {
+        if (onSaved) onSaved()
+        else navigate('/transactions/material-loadings', { replace: true })
+      }
       else setAlert({ type: 'error', message: res.message || 'Failed to save material loading.' })
     } catch {
       setAlert({ type: 'error', message: 'Unable to save material loading. Please try again.' })
@@ -861,7 +865,7 @@ export function MaterialLoadingEditPage() {
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
-            onCancel={() => navigate('/transactions/material-loadings')}
+            onCancel={() => (onClose ? onClose() : navigate('/transactions/material-loadings'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">

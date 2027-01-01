@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
@@ -78,7 +79,7 @@ interface PalletTransferForm {
   itemTransferDetails: GlobalDetailRow[]
 }
 
-export function PalletTransferEditPage() {
+export function PalletTransferEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
@@ -506,7 +507,8 @@ export function PalletTransferEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.PALLET_TRANSFERS, payload)
       if (res.code === 200) {
-        navigate('/transactions/pallet-transfers', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/transactions/pallet-transfers', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save transfer.' })
       }
@@ -533,7 +535,7 @@ export function PalletTransferEditPage() {
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
-            onCancel={() => navigate('/transactions/pallet-transfers')}
+            onCancel={() => (onClose ? onClose() : navigate('/transactions/pallet-transfers'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">

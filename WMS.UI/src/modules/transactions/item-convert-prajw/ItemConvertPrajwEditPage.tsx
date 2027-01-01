@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
@@ -99,7 +100,7 @@ interface PrajwForm {
 
 const disabledInputCls = 'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400'
 
-export function ItemConvertPrajwEditPage() {
+export function ItemConvertPrajwEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
@@ -524,7 +525,10 @@ export function ItemConvertPrajwEditPage() {
     setSaving(true)
     try {
       const res = await commonService.save(API_ENDPOINTS.ITEM_CONVERT_PRAJW, payload)
-      if (res.code === 200) navigate('/transactions/item-convert-prajw', { replace: true })
+      if (res.code === 200) {
+        if (onSaved) onSaved()
+        else navigate('/transactions/item-convert-prajw', { replace: true })
+      }
       else setAlert({ type: 'error', message: res.message || 'Failed to save convert.' })
     } catch {
       setAlert({ type: 'error', message: 'Unable to save convert. Please try again.' })
@@ -549,7 +553,7 @@ export function ItemConvertPrajwEditPage() {
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
-            onCancel={() => navigate('/transactions/item-convert-prajw')}
+            onCancel={() => (onClose ? onClose() : navigate('/transactions/item-convert-prajw'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">

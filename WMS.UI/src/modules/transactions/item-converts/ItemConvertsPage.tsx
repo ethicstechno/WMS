@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { ItemConvertEditPage } from './ItemConvertEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -23,7 +24,7 @@ interface ItemConvertRow extends Record<string, unknown> {
 }
 
 export function ItemConvertsPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
   const [fromPalletFilterId, setFromPalletFilterId] = useState(0)
   const [fromPalletFilterName, setFromPalletFilterName] = useState('')
@@ -95,7 +96,8 @@ export function ItemConvertsPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -105,7 +107,7 @@ export function ItemConvertsPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="item-converts"
-        onAdd={hasPermission('ItemConvert', 'add') ? () => navigate('/transactions/item-converts/new') : undefined}
+        onAdd={hasPermission('ItemConvert', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -139,10 +141,10 @@ export function ItemConvertsPage() {
             />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/item-converts/${row.itemConvertId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.itemConvertId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('ItemConvert', 'edit') ? () => navigate(`/transactions/item-converts/${row.itemConvertId}`) : undefined}
+            onEdit={hasPermission('ItemConvert', 'edit') ? () => formMode.openEdit(row.itemConvertId) : undefined}
             onDelete={hasPermission('ItemConvert', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
@@ -156,5 +158,15 @@ export function ItemConvertsPage() {
         onScan={handleQrScan}
       />
     </div>
+    {formMode.isFormOpen && (
+      <ItemConvertEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

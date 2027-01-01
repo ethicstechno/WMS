@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { ItemConvertPrajwEditPage } from './ItemConvertPrajwEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -23,7 +24,7 @@ interface PrajwRow extends Record<string, unknown> {
 }
 
 export function ItemConvertPrajwPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
   const [fromPalletFilterId, setFromPalletFilterId] = useState(0)
   const [fromPalletFilterName, setFromPalletFilterName] = useState('')
@@ -95,7 +96,8 @@ export function ItemConvertPrajwPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -105,7 +107,7 @@ export function ItemConvertPrajwPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="item-convert-prajw"
-        onAdd={hasPermission('ItemConvertProdRecAtJobWorker', 'add') ? () => navigate('/transactions/item-convert-prajw/new') : undefined}
+        onAdd={hasPermission('ItemConvertProdRecAtJobWorker', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -139,10 +141,10 @@ export function ItemConvertPrajwPage() {
             />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/item-convert-prajw/${row.itemConvertProdRecAtJobWorkerId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.itemConvertProdRecAtJobWorkerId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('ItemConvertProdRecAtJobWorker', 'edit') ? () => navigate(`/transactions/item-convert-prajw/${row.itemConvertProdRecAtJobWorkerId}`) : undefined}
+            onEdit={hasPermission('ItemConvertProdRecAtJobWorker', 'edit') ? () => formMode.openEdit(row.itemConvertProdRecAtJobWorkerId) : undefined}
             onDelete={hasPermission('ItemConvertProdRecAtJobWorker', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
@@ -156,5 +158,15 @@ export function ItemConvertPrajwPage() {
         onScan={handleQrScan}
       />
     </div>
+    {formMode.isFormOpen && (
+      <ItemConvertPrajwEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

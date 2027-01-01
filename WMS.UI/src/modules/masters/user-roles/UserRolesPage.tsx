@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { UserRoleEditPage } from './UserRoleEditPage'
 import { DataTable, Column } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { RowActions } from '../../../common/RowActions'
@@ -14,7 +15,7 @@ interface UserRoleRow extends Record<string, unknown> {
 }
 
 export function UserRolesPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
 
   const list = usePagedList<UserRoleRow>({
@@ -47,7 +48,8 @@ export function UserRolesPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -57,16 +59,26 @@ export function UserRolesPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="user-roles"
-        onAdd={hasPermission('UserRole', 'add') ? () => navigate('/masters/user-roles/new') : undefined}
+        onAdd={hasPermission('UserRole', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
-        onRowClick={(row) => navigate(`/masters/user-roles/${row.userRoleId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.userRoleId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('UserRole', 'edit') ? () => navigate(`/masters/user-roles/${row.userRoleId}`) : undefined}
+            onEdit={hasPermission('UserRole', 'edit') ? () => formMode.openEdit(row.userRoleId) : undefined}
             onDelete={hasPermission('UserRole', 'delete') ? () => handleDelete(row) : undefined}
           />
         )}
       />
     </div>
+    {formMode.isFormOpen && (
+      <UserRoleEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

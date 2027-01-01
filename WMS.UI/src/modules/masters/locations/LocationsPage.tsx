@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { LocationEditPage } from './LocationEditPage'
 import { DataTable, Column } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
 import { RowActions } from '../../../common/RowActions'
@@ -18,7 +19,7 @@ interface LocationRow extends Record<string, unknown> {
 }
 
 export function LocationsPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
 
   const list = usePagedList<LocationRow>({
@@ -62,7 +63,8 @@ export function LocationsPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -72,13 +74,13 @@ export function LocationsPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="locations"
-        onAdd={hasPermission('Location', 'add') ? () => navigate('/masters/locations/new') : undefined}
+        onAdd={hasPermission('Location', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
-        onRowClick={(row) => navigate(`/masters/locations/${row.locationMasterId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.locationMasterId)}
         actions={(row) => (
           <RowActions
             onQr={() => handleQr(row)}
-            onEdit={hasPermission('Location', 'edit') ? () => navigate(`/masters/locations/${row.locationMasterId}`) : undefined}
+            onEdit={hasPermission('Location', 'edit') ? () => formMode.openEdit(row.locationMasterId) : undefined}
             onDelete={hasPermission('Location', 'delete') ? () => handleDelete(row) : undefined}
           />
         )}
@@ -86,5 +88,15 @@ export function LocationsPage() {
 
       <QrPreviewModal preview={qrPreview} onClose={closeQrPreview} />
     </div>
+    {formMode.isFormOpen && (
+      <LocationEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

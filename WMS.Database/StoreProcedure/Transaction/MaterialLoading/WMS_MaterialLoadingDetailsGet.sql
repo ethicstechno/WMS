@@ -33,11 +33,15 @@ BEGIN
 	@docNo VARCHAR(100)
 	
 	SELECT DISTINCT ISNULL(SalesAdviceId,0) AS SalesAdviceId,SDC.AdviceNo as DocNo,ML.*,
+	ISNULL(CM.CompanyName,'') CompanyName,
+	ISNULL(GM1.GodownName,'') BranchGodownName,
 	ISNULL(LM.LocationName,'') LocationName,
 	ISNULL(SDC.PartyAccountName,'') PartyAccountName
 	,SDC.CategoryMasterId
 	,ISNULL(SDC.CategoryName,'') AS CategoryName
 	FROM MaterialLoading ML
+	LEFT JOIN Munim003..CompanyMaster CM ON CM.CompanyMasterId = ML.CompanyMasterId
+	LEFT JOIN Munim003..GodownMaster GM1 ON GM1.GodownMasterId = ML.BranchGodownMasterId
 	LEFT JOIN LocationMaster LM ON ML.LocationMasterId = LM.LocationMasterId
 	LEFT JOIN MaterialLoadingDetails MLD ON ML.MaterialLoadingId = MLD.MaterialLoadingId
 	LEFT JOIN

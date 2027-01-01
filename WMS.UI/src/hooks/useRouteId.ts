@@ -2,8 +2,9 @@ import { useCallback } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
 /**
- * Safely parses a `:id` route param into `{ id, numericId, isEdit, isViewMode, exitViewMode }`.
- * Treats `'new'` and non-numeric values as `numericId = 0, isEdit = false`.
+ * Safely parses either a `:id` route param OR an `?id=...` query param
+ * (EthicsConnect-style inline form mode) into `{ id, numericId, isEdit, isViewMode, exitViewMode }`.
+ * Treats `'new'`, `'add'`, and non-numeric values as `numericId = 0, isEdit = false`.
  * Supports `?mode=view` query param for read-only row-click viewing.
  */
 export function useRouteId(): {
@@ -13,8 +14,10 @@ export function useRouteId(): {
   isViewMode: boolean
   exitViewMode: () => void
 } {
-  const { id } = useParams<{ id: string }>()
+  const { id: routeId } = useParams<{ id: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
+  const queryId = searchParams.get('id') || undefined
+  const id = routeId ?? queryId
   const numericId = id && id !== 'new' && /^\d+$/.test(id) ? Number(id) : 0
   const isEdit = numericId > 0
   const isViewMode = isEdit && searchParams.get('mode') === 'view'

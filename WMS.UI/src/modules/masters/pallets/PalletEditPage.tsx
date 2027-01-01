@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useControlSetting } from '../../../hooks/useControlSetting'
 import { EditPageHeader } from '../../../common/EditPageHeader'
@@ -30,7 +31,7 @@ const emptyForm: PalletForm = {
   deActivated: false,
 }
 
-export function PalletEditPage() {
+export function PalletEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
 
@@ -98,7 +99,8 @@ export function PalletEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.PALLETS, form)
       if (res.code === 200) {
-        navigate('/masters/pallets', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/masters/pallets', { replace: true })
       } else if (res.code === 302) {
         setAlert({ type: 'warning', message: 'Pallet already exists.' })
       } else {
@@ -126,7 +128,7 @@ export function PalletEditPage() {
             isViewOnly={isViewOnly}
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
-            onCancel={() => navigate('/masters/pallets')}
+            onCancel={() => (onClose ? onClose() : navigate('/masters/pallets'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">

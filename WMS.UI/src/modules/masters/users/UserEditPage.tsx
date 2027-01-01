@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useFieldErrors } from '../../../hooks/useFieldErrors'
 import { useControlSetting } from '../../../hooks/useControlSetting'
 import { commonService } from '../../../api/commonService'
@@ -55,7 +56,7 @@ const emptyLookups: UserLookups = {
   divisionMasters: [],
 }
 
-export function UserEditPage() {
+export function UserEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { getFormId } = useAuth()
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
@@ -145,7 +146,8 @@ export function UserEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.USERS, form)
       if (res.code === 200) {
-        navigate('/masters/users', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/masters/users', { replace: true })
       } else if (res.code === 302) {
         setAlert({ type: 'warning', message: 'User already exists.' })
       } else {
@@ -173,7 +175,7 @@ export function UserEditPage() {
             isViewOnly={isViewOnly}
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             saving={saving}
-            onCancel={() => navigate('/masters/users')}
+            onCancel={() => (onClose ? onClose() : navigate('/masters/users'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="space-y-3">

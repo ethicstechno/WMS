@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { StockReceiptEditPage } from './StockReceiptEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -22,7 +23,7 @@ interface StockReceiptListRow extends Record<string, unknown> {
 }
 
 export function StockReceiptsPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission, getFormId } = useAuth()
   const [categoryFilter, setCategoryFilter] = useState('0')
   const [divisionFilter, setDivisionFilter] = useState('0')
@@ -68,40 +69,52 @@ export function StockReceiptsPage() {
   ]
 
   return (
-    <div className="space-y-4">
-      {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
+    <>
+      <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
+        {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
-      <DataTable
-        controller="StockReceipt"
-        title="Stock Receipt"
-        compactErp
-        {...list.tableProps}
-        columns={columns}
-        exportFileName="stock-receipts"
-        onAdd={hasPermission('StockReceipt', 'add') ? () => navigate('/transactions/stock-receipts/new') : undefined}
-        addLabel="Create New"
-        filterBar={
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            <DateRangeFilter
-              fromDate={list.fromDate}
-              toDate={list.toDate}
-              onFromDateChange={(v) => { list.setFromDate(v); list.setPageNumber(1) }}
-              onToDateChange={(v) => { list.setToDate(v); list.setPageNumber(1) }}
+        <DataTable
+          controller="StockReceipt"
+          title="Stock Receipt"
+          compactErp
+          {...list.tableProps}
+          columns={columns}
+          exportFileName="stock-receipts"
+          onAdd={hasPermission('StockReceipt', 'add') ? () => formMode.openAdd() : undefined}
+          addLabel="Create New"
+          filterBar={
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <DateRangeFilter
+                fromDate={list.fromDate}
+                toDate={list.toDate}
+                onFromDateChange={(v) => { list.setFromDate(v); list.setPageNumber(1) }}
+                onToDateChange={(v) => { list.setToDate(v); list.setPageNumber(1) }}
+              />
+              <LookupSelect label="Category" value={categoryFilter} apiType="CategoryMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setCategoryFilter(v); list.setPageNumber(1) }} />
+              <LookupSelect label="Division" value={divisionFilter} apiType="DivisionMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setDivisionFilter(v); list.setPageNumber(1) }} />
+              <LookupSelect label="Party" value={partyFilter} apiType="PartyAccountMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setPartyFilter(v); list.setPageNumber(1) }} />
+            </div>
+          }
+          onRowClick={(row) => formMode.openView(row.stockReceiptId)}
+          actions={(row) => (
+            <RowActions
+              onEdit={hasPermission('StockReceipt', 'edit') ? () => formMode.openEdit(row.stockReceiptId) : undefined}
+              onDelete={hasPermission('StockReceipt', 'delete') ? () => handleDelete(row) : undefined}
+              deleteDisabled={Number(row.usedQuantity || 0) !== 0}
             />
-            <LookupSelect label="Category" value={categoryFilter} apiType="CategoryMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setCategoryFilter(v); list.setPageNumber(1) }} />
-            <LookupSelect label="Division" value={divisionFilter} apiType="DivisionMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setDivisionFilter(v); list.setPageNumber(1) }} />
-            <LookupSelect label="Party" value={partyFilter} apiType="PartyAccountMaster" formId={getFormId('StockReceipt')} onChange={(v) => { setPartyFilter(v); list.setPageNumber(1) }} />
-          </div>
-        }
-        onRowClick={(row) => navigate(`/transactions/stock-receipts/${row.stockReceiptId}?mode=view`)}
-        actions={(row) => (
-          <RowActions
-            onEdit={hasPermission('StockReceipt', 'edit') ? () => navigate(`/transactions/stock-receipts/${row.stockReceiptId}`) : undefined}
-            onDelete={hasPermission('StockReceipt', 'delete') ? () => handleDelete(row) : undefined}
-            deleteDisabled={Number(row.usedQuantity || 0) !== 0}
-          />
-        )}
-      />
-    </div>
+          )}
+        />
+      </div>
+
+      {formMode.isFormOpen && (
+        <StockReceiptEditPage
+          onClose={formMode.closeForm}
+          onSaved={() => {
+            formMode.closeForm()
+            list.loadData()
+          }}
+        />
+      )}
+    </>
   )
 }

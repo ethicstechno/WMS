@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { ProdRecAtJobWorkerEditPage } from './ProdRecAtJobWorkerEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -22,7 +23,7 @@ interface ProdRecRow extends Record<string, unknown> {
 }
 
 export function ProdRecAtJobWorkersPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission, getFormId } = useAuth()
   const [categoryFilter, setCategoryFilter] = useState('0')
   const [divisionFilter, setDivisionFilter] = useState('0')
@@ -68,7 +69,8 @@ export function ProdRecAtJobWorkersPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -78,7 +80,7 @@ export function ProdRecAtJobWorkersPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="prod-rec-job-workers"
-        onAdd={hasPermission('ProdRecAtJobWorker', 'add') ? () => navigate('/transactions/prod-rec-job-workers/new') : undefined}
+        onAdd={hasPermission('ProdRecAtJobWorker', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -93,15 +95,25 @@ export function ProdRecAtJobWorkersPage() {
             <LookupSelect label="Party" value={partyFilter} apiType="PartyAccountMaster" formId={getFormId('ProdRecAtJobWorker')} onChange={(v) => { setPartyFilter(v); list.setPageNumber(1) }} />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/prod-rec-job-workers/${row.prodRecAtJobWorkerId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.prodRecAtJobWorkerId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('ProdRecAtJobWorker', 'edit') ? () => navigate(`/transactions/prod-rec-job-workers/${row.prodRecAtJobWorkerId}`) : undefined}
+            onEdit={hasPermission('ProdRecAtJobWorker', 'edit') ? () => formMode.openEdit(row.prodRecAtJobWorkerId) : undefined}
             onDelete={hasPermission('ProdRecAtJobWorker', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
         )}
       />
     </div>
+    {formMode.isFormOpen && (
+      <ProdRecAtJobWorkerEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

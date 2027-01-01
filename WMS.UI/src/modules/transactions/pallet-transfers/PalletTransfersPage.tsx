@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { PalletTransferEditPage } from './PalletTransferEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -32,7 +33,7 @@ interface PalletTransferRow extends Record<string, unknown> {
 }
 
 export function PalletTransfersPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission } = useAuth()
   const [fromPalletFilterId, setFromPalletFilterId] = useState(0)
   const [fromPalletFilterName, setFromPalletFilterName] = useState('')
@@ -126,7 +127,8 @@ export function PalletTransfersPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -136,7 +138,7 @@ export function PalletTransfersPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="pallet-transfers"
-        onAdd={hasPermission('PalletTransfer', 'add') ? () => navigate('/transactions/pallet-transfers/new') : undefined}
+        onAdd={hasPermission('PalletTransfer', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -192,10 +194,10 @@ export function PalletTransfersPage() {
             />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/pallet-transfers/${row.palletTransferId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.palletTransferId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('PalletTransfer', 'edit') ? () => navigate(`/transactions/pallet-transfers/${row.palletTransferId}`) : undefined}
+            onEdit={hasPermission('PalletTransfer', 'edit') ? () => formMode.openEdit(row.palletTransferId) : undefined}
             onDelete={hasPermission('PalletTransfer', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
@@ -217,5 +219,15 @@ export function PalletTransfersPage() {
         onScan={handleQrScan}
       />
     </div>
+    {formMode.isFormOpen && (
+      <PalletTransferEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }

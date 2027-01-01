@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRouteId } from '../../../hooks/useRouteId'
+import { InlineFormProps } from '../../../hooks/useListFormMode'
 import { useTableSort, compareValues, useRowIndexLookup } from '../../../hooks/useTableSort'
 import { useDocumentNo } from '../../../hooks/useDocumentNo'
 import { useDataLock } from '../../../hooks/useDataLock'
@@ -69,7 +70,7 @@ interface LocationTransferForm {
   itemTransferDetails: GlobalDetailRow[]
 }
 
-export function LocationTransferEditPage() {
+export function LocationTransferEditPage({ onClose, onSaved }: InlineFormProps = {}) {
   const { numericId, isEdit, isViewMode, exitViewMode } = useRouteId()
   const navigate = useNavigate()
   const { user, getFormId } = useAuth()
@@ -327,7 +328,8 @@ export function LocationTransferEditPage() {
     try {
       const res = await commonService.save(API_ENDPOINTS.LOCATION_TRANSFERS, payload)
       if (res.code === 200) {
-        navigate('/transactions/location-transfers', { replace: true })
+        if (onSaved) onSaved()
+        else navigate('/transactions/location-transfers', { replace: true })
       } else {
         setAlert({ type: 'error', message: res.message || 'Failed to save transfer.' })
       }
@@ -354,7 +356,7 @@ export function LocationTransferEditPage() {
             onEditClick={!serverViewOnly ? exitViewMode : undefined}
             documentNo={form.documentNo || (isEdit ? numericId : null)}
             saving={saving}
-            onCancel={() => navigate('/transactions/location-transfers')}
+            onCancel={() => (onClose ? onClose() : navigate('/transactions/location-transfers'))}
             onHistoryClick={() => setHistoryOpen(true)}
           />
           <fieldset disabled={isViewOnly} className="min-w-0 space-y-3">

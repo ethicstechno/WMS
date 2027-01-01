@@ -60,6 +60,7 @@ export function LookupSelect({
   const reqIdRef = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
   const shouldScrollRef = useRef(false)
+  const lastLoadedKeyRef = useRef('')
 
   const strValue = String(value ?? '0')
   const strValueRef = useRef(strValue)
@@ -107,6 +108,7 @@ export function LookupSelect({
           setTotalRecords(res.data.recordsTotal || 0)
           setPageNumber(page)
           if (!append) {
+            lastLoadedKeyRef.current = `${apiType}|${searchCriteria}|${formId}|${search.trim()}`
             const selIdx = mapped.findIndex((o) => String(o.value) === strValueRef.current)
             setActiveIndex(selIdx >= 0 ? selIdx : 0)
           }
@@ -141,25 +143,28 @@ export function LookupSelect({
     }
   }, [open])
 
-  // Reset stale remote items when apiType or searchCriteria changes
+  // Reset stale remote items when apiType, searchCriteria, or formId changes
   useEffect(() => {
     reqIdRef.current += 1
     abortRef.current?.abort()
     loadingRef.current = false
+    lastLoadedKeyRef.current = ''
     setLoading(false)
     setRemoteItems([])
     setPageNumber(1)
     setTotalRecords(0)
-  }, [apiType, searchCriteria])
+  }, [apiType, searchCriteria, formId])
 
-  // Debounced server-side fetch while dropdown is open
+  // Debounced server-side fetch while dropdown is open (skip if same query already loaded)
   useEffect(() => {
     if (!open || !apiType) return
+    const currentKey = `${apiType}|${searchCriteria}|${formId}|${query.trim()}`
+    if (lastLoadedKeyRef.current === currentKey) return
     const timer = window.setTimeout(() => {
       fetchRemote(1, query, false)
     }, getConfig().debounceTime)
     return () => window.clearTimeout(timer)
-  }, [open, apiType, query, fetchRemote])
+  }, [open, apiType, searchCriteria, formId, query, fetchRemote])
 
   const localFiltered = useMemo(() => {
     if (apiType) return []
@@ -311,13 +316,12 @@ export function LookupSelect({
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(opt)}
-                  className={`flex w-full items-center justify-between border-b border-slate-200/80 px-2.5 py-1 text-left text-xs transition last:border-b-0 dark:border-slate-700/70 ${
-                    isSelected
+                  className={`flex w-full items-center justify-between border-b border-slate-200/80 px-2.5 py-1 text-left text-xs transition last:border-b-0 dark:border-slate-700/70 ${isSelected
                       ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300'
                       : isActive
                         ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
                         : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/70'
-                  }${isActive && isSelected ? ' ring-1 ring-inset ring-brand-300 dark:ring-brand-600' : ''}`}
+                    }${isActive && isSelected ? ' ring-1 ring-inset ring-brand-300 dark:ring-brand-600' : ''}`}
                 >
                   <span className="truncate">{opt.displayName}</span>
                 </button>

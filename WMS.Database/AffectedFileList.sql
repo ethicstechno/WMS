@@ -677,4 +677,11 @@ GO
 
 -- Insert-only duplicate DocumentNo check centralized in WMS_GetMaxDocumentNo (Company + Branch + Category + Year, WITH NOLOCK)
 --WMS_GetMaxDocumentNo.sql
+
+-- Transaction DetailsGet SPs: added CompanyName & BranchGodownName LEFT JOINs (Munim003..CompanyMaster, Munim003..GodownMaster)
+--WMS_LocationTransferDetailsGet.sql
+--WMS_PalletTransferDetailsGet.sql
+--WMS_ItemConvertDetailsGet.sql (also fixed misplaced WHERE clause in second SELECT)
+--WMS_ItemConvertProdRecAtJobWorkerDetailsGet.sql
+--WMS_MaterialLoadingDetailsGet.sql
 ------------------------------------------------------Deep 31/12/2026 END---------------------------

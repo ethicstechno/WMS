@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useListFormMode } from '../../../hooks/useListFormMode'
+import { MaterialLoadingEditPage } from './MaterialLoadingEditPage'
 import { RowActions } from '../../../common/RowActions'
 import { DataTable, Column, formatQty, sumQty } from '../../../common/DataTable'
 import { AlertBanner } from '../../../common/AlertBanner'
@@ -25,7 +26,7 @@ interface MaterialLoadingRow extends Record<string, unknown> {
 }
 
 export function MaterialLoadingsPage() {
-  const navigate = useNavigate()
+  const formMode = useListFormMode()
   const { hasPermission, getFormId } = useAuth()
   const [partyFilter, setPartyFilter] = useState('0')
 
@@ -85,7 +86,8 @@ export function MaterialLoadingsPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className={formMode.isFormOpen ? 'hidden' : 'space-y-4'}>
       {list.alert && <AlertBanner type={list.alert.type} message={list.alert.message} onClose={() => list.setAlert(null)} />}
 
       <DataTable
@@ -95,7 +97,7 @@ export function MaterialLoadingsPage() {
         {...list.tableProps}
         columns={columns}
         exportFileName="material-loadings"
-        onAdd={hasPermission('MaterialLoading', 'add') ? () => navigate('/transactions/material-loadings/new') : undefined}
+        onAdd={hasPermission('MaterialLoading', 'add') ? () => formMode.openAdd() : undefined}
         addLabel="Create New"
         filterBar={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,15 +116,25 @@ export function MaterialLoadingsPage() {
             />
           </div>
         }
-        onRowClick={(row) => navigate(`/transactions/material-loadings/${row.materialLoadingId}?mode=view`)}
+        onRowClick={(row) => formMode.openView(row.materialLoadingId)}
         actions={(row) => (
           <RowActions
-            onEdit={hasPermission('MaterialLoading', 'edit') ? () => navigate(`/transactions/material-loadings/${row.materialLoadingId}`) : undefined}
+            onEdit={hasPermission('MaterialLoading', 'edit') ? () => formMode.openEdit(row.materialLoadingId) : undefined}
             onDelete={hasPermission('MaterialLoading', 'delete') ? () => handleDelete(row) : undefined}
             deleteDisabled={Number(row.usedQuantity || 0) !== 0}
           />
         )}
       />
     </div>
+    {formMode.isFormOpen && (
+      <MaterialLoadingEditPage
+        onClose={formMode.closeForm}
+        onSaved={() => {
+          formMode.closeForm()
+          list.loadData()
+        }}
+      />
+    )}
+    </>
   )
 }
