@@ -131,10 +131,10 @@ export function LocationTransferEditPage({ onClose, onSaved }: InlineFormProps =
   const { checkDateLock } = useDataLock(getFormId('LocationTransfer'), !isViewOnly)
 
   useEffect(() => {
-    if (!isEdit || loading || serverViewOnly) return
+    if (loading || serverViewOnly) return
     const lock = checkDateLock(form.documentDate)
     if (lock.locked) {
-      setIsViewOnly(true)
+      if (isEdit) setIsViewOnly(true)
       setAlert({ type: 'warning', message: lock.message! })
     }
   }, [isEdit, loading, serverViewOnly, form.documentDate, checkDateLock])

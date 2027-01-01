@@ -326,10 +326,10 @@ export function StockReceiptEditPage({ onClose, onSaved }: InlineFormProps = {})
   const { checkDateLock } = useDataLock(getFormId('StockReceipt'), !isViewOnly)
 
   useEffect(() => {
-    if (!isEdit || loading || serverViewOnly) return
+    if (loading || serverViewOnly) return
     const lock = checkDateLock(form.documentDate, form.categoryMasterId)
     if (lock.locked) {
-      setIsViewOnly(true)
+      if (isEdit) setIsViewOnly(true)
       setAlert({ type: 'warning', message: lock.message! })
     }
   }, [isEdit, loading, serverViewOnly, form.documentDate, form.categoryMasterId, checkDateLock])
