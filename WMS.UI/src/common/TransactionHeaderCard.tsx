@@ -341,13 +341,15 @@ export function TransactionHeaderCard({
   pushLookup(row1Entries, 'location', 'Location', location)
   pushLookup(row1Entries, 'item', 'Item', item)
   if (partyLookup) pushLookup(row1Entries, 'pallet', 'Pallet', pallet, 'pallet-ml')
-  pushText(row1Entries, 'batchNo', 'Batch No', batchNo)
+  if (!item) pushText(row1Entries, 'batchNo', 'Batch No', batchNo)
   pushSelect(row1Entries, 'party', 'Party', party)
-  if (godownName !== undefined && !division) pushGodown(row1Entries, 'godown-r1')
+  const placeGodownInRow2 = godownName !== undefined && (Boolean(division) || Boolean(fromLocation && toLocation))
+  if (godownName !== undefined && !placeGodownInRow2) pushGodown(row1Entries, 'godown-r1')
 
   // Row 2 paired directly under Row 1
   pushSelect(row2Entries, 'category', 'Category', category)
-  if (godownName !== undefined && division) pushGodown(row2Entries, 'godown-r2')
+  if (placeGodownInRow2) pushGodown(row2Entries, 'godown-r2')
+  if (item) pushText(row2Entries, 'batchNo', 'Batch No', batchNo)
   pushLookup(row2Entries, 'toItem', 'To Item', toItem)
   pushLookup(row2Entries, 'toPallet', 'To Pallet', toPallet)
   pushLookup(row2Entries, 'toLocation', 'To Location', toLocation)

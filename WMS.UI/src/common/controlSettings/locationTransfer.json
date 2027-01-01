@@ -31,8 +31,8 @@
       { "controlName": "documentDate", "controlType": "Date", "fieldName": "documentDate", "fieldCaption": "Document Date", "sectionName": "Header Details", "displayOrder": 4, "isVisible": true, "isEditable": true },
       { "controlName": "pallet", "controlType": "Lookup", "fieldName": "pallet", "fieldCaption": "Pallet", "sectionName": "Header Details", "displayOrder": 5, "isVisible": true, "isEditable": true },
       { "controlName": "fromLocation", "controlType": "TextBox", "fieldName": "fromLocation", "fieldCaption": "From Location", "sectionName": "Header Details", "displayOrder": 6, "isVisible": true, "isEditable": false },
-      { "controlName": "toLocation", "controlType": "Lookup", "fieldName": "toLocation", "fieldCaption": "To Location", "sectionName": "Header Details", "displayOrder": 7, "isVisible": true, "isEditable": true },
-      { "controlName": "godownName", "controlType": "TextBox", "fieldName": "godownName", "fieldCaption": "Godown", "sectionName": "Header Details", "displayOrder": 8, "isVisible": true, "isEditable": false }
+      { "controlName": "godownName", "controlType": "TextBox", "fieldName": "godownName", "fieldCaption": "Godown", "sectionName": "Header Details", "displayOrder": 7, "isVisible": true, "isEditable": false },
+      { "controlName": "toLocation", "controlType": "Lookup", "fieldName": "toLocation", "fieldCaption": "To Location", "sectionName": "Header Details", "displayOrder": 8, "isVisible": true, "isEditable": true }
     ],
     "DETAIL": [
       { "controlName": "itemName", "controlType": "TextBox", "fieldName": "itemName", "fieldCaption": "Item Name", "displayOrder": 1, "columnWidth": 290, "isVisible": true, "isEditable": false },
